@@ -1,0 +1,41 @@
+# Local workflow: reverse-ponytail
+
+Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule.2.interimloop](#localrule.2.interimloop)); from that commit, the root WORKFLOW.md.
+
+## The loop
+
+- <a id="localrule.2.interimloop"></a>**localrule.2.interimloop:** Until #3's last commit, this repository follows agent-review.nvim's WORKFLOW.md at `31d0e70`, kept as the git-ignored `work/interim/WORKFLOW.md`. Where it names agent-review.nvim's own tools, files or branches, the settings below apply in their place. Where it says "this file" or "here" of itself, as in `ar.rule.9.3` and `ar.rule.9.4`, this local workflow is meant: a lesson, or a change to the loop, is written here. Where it names `AGENTS.md` as the place for how the code works (`ar.rule.9.3`), this local workflow is meant too, as Claude Code does not load `AGENTS.md` here.
+
+### Where these come from
+
+- **[localrule.2.interimloop](#localrule.2.interimloop): the interim loop.** `issue1.decision.17`: until the core exists, agent-review.nvim's WORKFLOW.md at `31d0e70`, already written for a plugin used by both agents, governs this repository. It is kept git-ignored, so its background quotes stay out of this repository; and as the copy is made again from its pin, a lesson written into it would be lost, so lessons come here.
+
+## Settings
+
+- Repository: the GitHub repository `origin` points at. `origin` uses an SSH host alias, which the Windows `gh.exe` cannot resolve, so each `gh` command is given `--repo` with the owner and name read from `git remote get-url origin` when it runs.
+- Posting account: the account that owns the repository `origin` points at, confirmed with `gh auth status` before anything is posted, in place of the account `ar.rule.5.6` names.
+- Commands: plain `git` and `gh`; this machine's other spellings are in `.reverse-ponytail/sources.local.json`.
+- Branches: work on `dev`; a push is `git push origin dev:rc`; `main` is the default branch, pushed only as [localrule.4.defaultbranch](#localrule.4.defaultbranch) says.
+- Work folder: `work/` - trees in `work/trees/`, agent reports in `work/agent-reports/`, the interim loop in `work/interim/`.
+- Full test run, from 0b, in place of `ar.rule.6.1`: `timeout 300 python3 -m unittest discover -s tools/retention/tests -t tools/retention`, in its own call, judged by its exit code; 300 seconds, not 60, as the tests build throwaway git repositories.
+- Version: none until #4 makes the plugin; `ar.rule.6.2` applies from then.
+- Owner's review: agent-review.nvim, as `ar.rule.8.6` says, run from this repository with the tool path in `.reverse-ponytail/sources.local.json`.
+- Commit size: 200 to 400 lines with tests, as `ar.rule.2.18` says.
+
+## 6. Prepare the commit
+
+- <a id="localrule.1.retention"></a>**localrule.1.retention:** No piece of the source workflows is lost: the retention ledger accounts for each. From the commit that adds the ledgers, `python3 tools/retention/check.py` runs in its own call before each commit ask, again from the pre-commit hook, on the message from the commit-msg hook, and on each pushed commit from the pre-push hook. The ask lists the pieces the commit converted, held or dropped, and every quote whose kind it changed. The build review reads every piece the commit gave an outcome other than kept, every flagged piece it kept, every piece whose quote kinds it changed, and the check's reading list.
+
+### Where these come from
+
+- **[localrule.1.retention](#localrule.1.retention): retention.** Planned on #1 ("Retention: nothing lost") before any rule of the core was written: a rule can lose a clause and still read whole, so every piece of both sources is accounted for in a ledger, and a commit that loses one is refused.
+
+## 9. After the last commit
+
+- <a id="localrule.3.releasegate"></a>**localrule.3.releasegate:** v1 is released only when `python3 tools/retention/check.py --release` passes: no piece pending, no quote unmarked, no owner's quote found in any tracked file, and every piece that needs a build review's reading read against its target as that target now stands.
+- <a id="localrule.4.defaultbranch"></a>**localrule.4.defaultbranch:** Changes `ar.rule.9.1`, which pushes nothing to `main`: `main` is pushed twice, at the first push, holding the repository's first commit alone and made the default branch, and at v1's release, moved to the release commit. Every other push is `dev` to `rc`, as `ar.rule.9.1` says.
+
+### Where these come from
+
+- **[localrule.3.releasegate](#localrule.3.releasegate): the release gate.** Planned on #1 ("The release gate", `issue1.decision.16`): v1 waits until no piece is pending, every piece not kept word for word and every flagged kept piece has been read by a build review, and no passage of the owner's words is in any file of this repository.
+- **[localrule.4.defaultbranch](#localrule.4.defaultbranch): the default branch.** A user installs the plugin from the repository's default branch, and GitHub makes the first branch pushed the default; pushed alone, `rc` would become it, and an install before v1 would get work in progress. Until v1, `main` holds no plugin, so an install fails rather than taking work in progress.
