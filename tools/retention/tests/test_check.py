@@ -18,6 +18,7 @@ CORE = """# The core
 ## Settings and adapters
 
 - <a id="setting.benchmat"></a>**setting.benchmat:** what the bench stands on.
+- <a id="setting.lever"></a>**setting.lever:** which lever opens the lid.
 """
 
 BACKGROUNDS = """# Backgrounds
@@ -439,6 +440,245 @@ class FromTheBuildReview(CheckCase):
     def test_a_draft_rule_must_be_a_local_rule(self):
         self.outcome("aa.step.1.background.2.s2", outcome="held for a project", target="drafts/project/WORKFLOW.md#rule.bench")
         self.assertFails("draft rule drafts/project/WORKFLOW.md#rule.bench does not exist")
+
+
+class KindsCountsReadingsRelease(CheckCase):
+    QUOTED = "aa.step.2.background.1.s2"
+
+    def all_read(self):
+        """Every piece dropped with an answer, every quote marked, all staged and read."""
+        for name in ("one", "two"):
+            rows = self.repos.rows(name)
+            for r in rows[1:]:
+                r.update(outcome="dropped", answer="#2, round 1", kinds=["term"] * len(r["kinds"]))
+            self.repos.save(name, rows)
+        self.repos.stage(".")
+        keys = [r["id"] for n in ("one", "two") for r in self.repos.rows(n)[1:]]
+        code, out = self.repos.check("--read", *keys)
+        self.assertEqual(code, 0, out)
+        self.repos.stage(".")
+
+    # Check 12.
+    def test_an_owner_kind_changed(self):
+        self.outcome(self.QUOTED, kinds=["owner"])
+        self.repos.commit()
+        self.outcome(self.QUOTED, kinds=["term"])
+        self.assertFails(f"{self.QUOTED} (aa.line.23): quote 1 changed from owner to term with no answer")
+        self.outcome(self.QUOTED, answer="#2, comment 3")
+        code, out = self.repos.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"listed: {self.QUOTED} (aa.line.23): quote 1 changed from owner to term", out)
+
+    def test_other_kind_changes_are_listed(self):
+        self.outcome(self.QUOTED, kinds=["term"])
+        self.repos.commit()
+        self.outcome(self.QUOTED, kinds=["label"])
+        code, out = self.repos.check()
+        self.assertEqual(code, 0, out)
+        self.assertIn("quote 1 changed from term to label", out)
+
+    # Check 13.
+    def test_one_text_kept_twice(self):
+        target = "WORKFLOW-BACKGROUND.md#1. Start / Where these come from"
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "*Backs 1.1.*\n\n- **The bench.**"))
+        self.outcome("aa.step.1.paragraph.1.s1", outcome="kept", target=target)
+        self.outcome("aa.step.2.paragraph.1.s1", outcome="kept", target=target)
+        self.assertFails("one of 2 kept pieces of one text, which " + target + " holds 1 times")
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "*Backs 1.1.*\n\n*Backs 1.1.*\n\n- **The bench.**"))
+        self.assertPasses()
+
+    # Check 14.
+    def test_a_reading_goes_stale_with_its_target_or_its_why(self):
+        self.all_read()
+        self.assertPasses("--staged", "--release")
+        self.outcome("aa.rule.1.1.s1", outcome="reworded", target="rule.drybench", why="w", answer=None)
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read against its target", "--staged", "--release")
+        self.assertEqual(self.repos.check("--read", "aa.rule.1.1.s1")[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.repos.write("WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry, clean bench."))
+        self.repos.stage(".")
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
+        self.repos.write("WORKFLOW.md", CORE)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.outcome("aa.rule.1.1.s1", why="w, said again")
+        self.assertFails("not read", "--staged", "--release")
+        self.repos.commit()
+        self.outcome("aa.step.1.heading.1", answer="#2, round 2")
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
+
+    def test_a_reading_typed_by_hand(self):
+        self.all_read()
+        self.outcome("aa.rule.1.1.s1", read="0" * 16)
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
+
+    def test_read_refuses_unknown_failing_or_unstaged(self):
+        self.assertEqual(self.repos.check("--read", "aa.rule.9.9.s1")[0], 1)
+        self.outcome("aa.rule.1.1.s1", outcome="dropped")
+        code, out = self.repos.check("--read", "aa.rule.1.1.s1")
+        self.assertEqual(code, 1)
+        self.assertIn("not read, as unknown or failing: aa.rule.1.1.s1", out)
+        self.outcome("aa.rule.1.1.s1", answer="a")
+        self.repos.set("aa.rule.2.1.s1", why="unstaged")
+        code, out = self.repos.check("--read", "aa.rule.1.1.s1")
+        self.assertEqual(code, 1)
+        self.assertIn("has unstaged changes", out)
+
+    # Check 15.
+    def test_release_fails_on_pending_unmarked_and_unread(self):
+        self.all_read()
+        self.assertPasses("--staged", "--release")
+        cases = [
+            (dict(outcome="pending", answer=None), "pending at the release"),
+            (dict(kinds=["unmarked"]), "a quote unmarked at the release"),
+            (dict(outcome="converted", target="rule.drybench", why="w", answer=None), "not read against its target"),
+        ]
+        for fields, words in cases:
+            with self.subTest(words=words):
+                rows = {n: self.repos.rows(n) for n in ("one", "two")}
+                try:
+                    self.outcome(self.QUOTED, **fields)
+                    self.assertFails(f"{self.QUOTED} (aa.line.23): {words}", "--staged", "--release")
+                finally:
+                    for n, r in rows.items():
+                        self.repos.save(n, r)
+                    self.repos.stage(".")
+
+    def test_an_owner_kind_changed_on_an_old_answer(self):
+        self.outcome(self.QUOTED, outcome="dropped", answer="#2, round 1", kinds=["owner"])
+        self.repos.commit()
+        self.outcome(self.QUOTED, kinds=["term"])
+        self.assertFails("quote 1 changed from owner to term with no answer")
+        self.outcome(self.QUOTED, answer="#2, round 1; the quote is a term: #2, comment 4")
+        self.assertPasses()
+
+    def test_release_with_one_ledger_never_added(self):
+        self.all_read()
+        os.remove(os.path.join(self.repos.root, self.repos.ledger_path("two")))
+        self.repos.stage(".")
+        self.assertFails(f"{self.repos.ledger_path('two')}: no ledger at the release", "--staged", "--release")
+
+    def test_every_field_of_a_reading(self):
+        self.all_read()
+        key = self.QUOTED
+        self.outcome(key, outcome="made general", target="rule.drybench", why="w", detail="setting.benchmat", answer=None)
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        # Each change leaves the target text as it was, so only the field itself can make the reading stale.
+        same = CORE.replace("Something else entirely.", "The lid is opened on a dry bench.").replace(
+            "which lever opens the lid.", "what the bench stands on.")
+        self.repos.write("WORKFLOW.md", same)
+        self.repos.stage(".")
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        changes = {
+            "target": dict(target="rule.other"),
+            "detail": dict(detail="setting.lever"),
+            "kinds": dict(kinds=["label"]),
+            "why": dict(why="w2"),
+            "answer": dict(answer="a"),
+        }
+        for field, fields in changes.items():
+            with self.subTest(field=field):
+                rows = {n: self.repos.rows(n) for n in ("one", "two")}
+                try:
+                    self.outcome(key, **fields)
+                    self.assertFails(f"{key} (aa.line.23): not read", "--staged", "--release")
+                finally:
+                    for n, r in rows.items():
+                        self.repos.save(n, r)
+                    self.repos.stage(".")
+        self.repos.write("WORKFLOW.md", same.replace("what the bench stands on.", "what the bench stands on, and why.", 1))
+        self.repos.stage(".")
+        self.assertFails(f"{key} (aa.line.23): not read", "--staged", "--release")
+
+    def test_the_outcome_of_a_reading(self):
+        self.all_read()
+        key = self.QUOTED
+        self.outcome(key, outcome="reworded", target="rule.drybench", why="w", answer=None)
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.outcome(key, outcome="converted")
+        self.assertFails(f"{key} (aa.line.23): not read", "--staged", "--release")
+
+    def test_held_and_merged_readings_follow_their_targets(self):
+        self.all_read()
+        held, kept, merged = "aa.step.1.background.2.s2", "aa.rule.1.1.s1", "bb.rule.1.1.s1"
+        self.outcome(held, outcome="held for a project", target="drafts/project/WORKFLOW.md#localrule.1.bench", answer=None)
+        self.outcome(kept, outcome="kept", target="rule.drybench", answer=None)
+        self.outcome(merged, outcome="merged", target=kept, answer=None)
+        self.assertEqual(self.repos.check("--read", held, merged)[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.repos.write("drafts/project/WORKFLOW.md", DRAFT.replace("gave both.**", "gave both.**").replace(
+            "**localrule.1.bench:** One afternoon gave both.", "**localrule.1.bench:** One afternoon gave both, and more."))
+        self.outcome(kept, outcome="reworded", why="w")
+        out = self.assertFails(f"{held} (aa.line.13): not read", "--staged", "--release")
+        self.assertIn(f"{merged} (bb.line.5): not read", out)
+
+    def test_read_writes_only_the_named_entries_in_the_ledger_format(self):
+        self.outcome("aa.rule.1.1.s1", outcome="dropped", answer="a")
+        self.assertEqual(self.repos.check("--read", "aa.rule.1.1.s1")[0], 0)
+        rows = self.repos.rows("one")
+        self.assertEqual([r["id"] for r in rows[1:] if r["read"]], ["aa.rule.1.1.s1"])
+        with open(os.path.join(self.repos.root, self.repos.ledger_path("one")), encoding="utf-8") as f:
+            text = f.read()
+        self.assertTrue(text.splitlines()[0].startswith('{"source":"one","file":'), text.splitlines()[0])
+        line = next(x for x in text.splitlines() if '"aa.rule.1.1.s1"' in x)
+        self.assertTrue(line.startswith('{"id":"aa.rule.1.1.s1","hash":'), line)
+
+    def test_read_refuses_entries_without_fields(self):
+        rows = self.repos.rows("one")
+        del rows[3]["why"]
+        self.repos.save("one", rows)
+        self.repos.stage(".")
+        code, out = self.repos.check("--read", rows[4]["id"])
+        self.assertEqual(code, 1)
+        self.assertIn("entries without fields", out)
+
+    def test_one_heading_kept_twice(self):
+        target = "WORKFLOW-BACKGROUND.md#1. Start / Where these come from"
+        self.outcome("aa.step.1.heading.2", outcome="kept", target=target)
+        self.outcome("aa.step.2.heading.2", outcome="kept", target=target)
+        self.assertFails("one of 2 kept pieces of one text")
+
+    def test_release_without_ledgers(self):
+        for name in ("one", "two"):
+            os.remove(os.path.join(self.repos.root, self.repos.ledger_path(name)))
+        self.repos.stage(".")
+        self.assertFails("--release: no ledger, so no piece is accounted for", "--staged", "--release")
+
+    def test_kept_and_unflagged_needs_no_reading(self):
+        self.all_read()
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench", answer=None)
+        self.assertPasses("--staged", "--release")
+        self.outcome("aa.rule.2.1.s1", outcome="kept", target="rule.other", answer=None)
+        self.repos.write("WORKFLOW.md", CORE.replace("Something else entirely.", "The reading is written down."))
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.outcome("aa.step.1.background.1.s1", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start", answer=None)
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**"))
+        self.repos.stage(".")
+        self.assertFails("aa.step.1.background.1.s1 (aa.line.12): not read", "--staged", "--release")
+
+    def test_a_kept_piece_is_read_against_its_own_block(self):
+        self.all_read()
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**"))
+        self.outcome("aa.step.1.background.1.s1", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start", answer=None)
+        self.assertEqual(self.repos.check("--read", "aa.step.1.background.1.s1")[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        changed = BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**").replace("Its reading drifted.", "Its reading drifted, once.")
+        self.repos.write("WORKFLOW-BACKGROUND.md", changed)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.repos.write("WORKFLOW-BACKGROUND.md", changed.replace("A drop reached the gauge once.", "A drop reached the gauge once, at noon."))
+        self.repos.stage(".")
+        self.assertFails("aa.step.1.background.1.s1 (aa.line.12): not read", "--staged", "--release")
 
 
 if __name__ == "__main__":

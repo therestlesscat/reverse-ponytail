@@ -9,6 +9,7 @@ failure is one line: the piece's key, its source line's key and what failed,
 never the piece's text.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -134,16 +135,17 @@ class Targets:
         if where not in self.cut:
             body = [b for b in blocks if b.kind != "heading"]
             try:
-                both = split.pieces("t", body) + split.pieces("t", [b._replace(kind="rule") for b in body])
+                both = (split.pieces("t", body), split.pieces("t", [b._replace(kind="rule") for b in body]))
             except split.SplitError as e:
                 self.fail(None, where, f"cannot be cut into pieces: {e}", None)
-                both = []
+                both = ([], [])
             self.cut[where] = both
         return self.cut[where]
 
 
-def holds(pieces_, piece, comma_cut):
-    """Whether the target's pieces hold the piece: the same hash, or a comma-cut clause whole."""
+def holds(cuts, piece, comma_cut):
+    """Whether the target's pieces, cut either way, hold the piece: the same hash, or a comma-cut clause whole."""
+    pieces_ = [t for cut in cuts for t in cut]
     if any(t.hash == piece.hash for t in pieces_):
         return True
     if comma_cut:
@@ -160,7 +162,7 @@ def holds(pieces_, piece, comma_cut):
 class Check:
     def __init__(self, root, tree):
         self.root, self.tree, self.targets = root, tree, Targets(tree, self.fail)
-        self.failures = []
+        self.failures, self.listed, self.kept_at, self.index, self.comma = [], [], {}, {}, {}
 
     def fail(self, src, key, what, line=None):
         where = f" ({src}.line.{line})" if src and line else ""
@@ -187,10 +189,11 @@ class Check:
                 return None
         return clones
 
-    def run(self):
+    def load(self):
+        """Steps 1 and 2: the sources and the ledgers. None, or an exit code to stop with."""
         clones = self.sources()
         if clones is None:
-            return 2
+            return None, 2
         base = self.tree.base()
         loaded = {}
         for name, src in split.SOURCES.items():
@@ -211,12 +214,10 @@ class Check:
             blocks = split.parse(split.read_source(clones[name], src["pin"], src["file"]))
             pcs = split.pieces(src["key"], blocks, head.get("cuts", {}))
             loaded[name] = (head, entries, pcs, blocks, old, text)
-        if not loaded:
-            for f in self.failures:
-                print(f)
-            if not self.failures:
-                print("no ledger yet: nothing to check")
-            return 1 if self.failures else 0
+        return loaded, None
+
+    def steps(self, loaded):
+        """Steps 3 to 8 on the loaded ledgers."""
         for name, (head, entries, pcs, blocks, old, text) in loaded.items():
             key = split.SOURCES[name]["key"]
             lines = {p.key: p.line for p in pcs}
@@ -232,15 +233,181 @@ class Check:
                     was = before.get(e["id"])
                     if was and was["outcome"] != "pending" and e["outcome"] == "pending":
                         self.fail(key, e["id"], f"set back to pending from {was['outcome']}", lines.get(e["id"]))
+                    if was:
+                        self.kinds(key, e, was, lines.get(e["id"]))
         self.outcomes(loaded)
+        self.counts()
+        self.readings()
+
+    def run(self, release=False):
+        loaded, code = self.load()
+        if code is not None:
+            return code
+        if not loaded:
+            if release:
+                self.fail(None, "--release", "no ledger, so no piece is accounted for")
+            for f in self.failures:
+                print(f)
+            if not self.failures:
+                print("no ledger yet: nothing to check")
+            return 1 if self.failures else 0
+        self.steps(loaded)
+        if release:
+            for name in split.SOURCES:
+                if name not in loaded:
+                    self.fail(None, f"{split.LEDGER_DIR}/{name}.jsonl", "no ledger at the release")
+            self.release()
         for f in self.failures:
             print(f)
+        for note in self.listed:
+            print(f"listed: {note}")
         return 1 if self.failures else 0
+
+    def read(self, keys):
+        """--read: write each named piece's reading hash into its ledger line, from the targets as staged."""
+        loaded, code = self.load()
+        if code is not None:
+            return code
+        self.steps(loaded)
+        if any("an entry without" in f for f in self.failures):
+            for f in self.failures:
+                print(f)
+            print("check.py --read: a ledger has entries without fields; mend them first", file=sys.stderr)
+            return 1
+        bad = [k for k in keys if k not in self.reading]
+        bad += [k for k in keys if any(f.startswith(k + " ") or f.startswith(k + ":") for f in self.failures)]
+        if bad:
+            for f in self.failures:
+                print(f)
+            print(f"check.py --read: not read, as unknown or failing: {', '.join(sorted(set(bad)))}", file=sys.stderr)
+            return 1
+        for name, (head, entries, *_rest) in loaded.items():
+            path = os.path.join(self.root, split.LEDGER_DIR, f"{name}.jsonl")
+            with open(path, encoding="utf-8") as f:
+                on_disk = f.read()
+            if on_disk != self.tree.read(f"{split.LEDGER_DIR}/{name}.jsonl"):
+                print(f"check.py --read: {split.LEDGER_DIR}/{name}.jsonl has unstaged changes; stage them first", file=sys.stderr)
+                return 1
+            changed = False
+            for e in entries:
+                if e["id"] in keys:
+                    e["read"], changed = self.reading[e["id"]], True
+            if changed:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("\n".join([json.dumps(head, separators=(",", ":"))] +
+                                      [json.dumps(e, separators=(",", ":")) for e in entries]) + "\n")
+        for k in keys:
+            print(f"{k}: read {self.reading[k]}")
+        return 0
+
+    # ---- Step 6: quote kinds against HEAD ----------------------------------------
+
+    def kinds(self, src, e, was, line):
+        """A quote taken off `owner` needs an answer naming the owner's yes to it: a new one, not
+        an answer the entry already had in HEAD for another reason."""
+        old, new = was.get("kinds") or [], e.get("kinds") or []
+        fresh = bool(e.get("answer")) and e.get("answer") != was.get("answer")
+        for n, (a, b) in enumerate(zip(old, new), 1):
+            if a == b:
+                continue
+            if a == "owner" and not fresh:
+                self.fail(src, e["id"], f"quote {n} changed from owner to {b} with no answer naming the owner's yes", line)
+            else:
+                self.listed.append(f"{e['id']} ({src}.line.{line}): quote {n} changed from {a} to {b}")
+
+    # ---- Step 7: kept text counted --------------------------------------------------
+
+    def counts(self):
+        for (where, hash_), keys in self.kept_at.items():
+            if all(self.index[k][3].kind == "heading" for k in keys):
+                have = 1
+            else:
+                have = max(sum(1 for t in cut if t.hash == hash_) for cut in self.targets.cut.get(where, ([],)))
+            if len(keys) > have:
+                for key in keys:
+                    src, line = key.split(".")[0], self.by_key[key].line
+                    self.fail(src, key, f"one of {len(keys)} kept pieces of one text, which {where} holds {have} times", line)
+
+    # ---- Step 8: readings -----------------------------------------------------------
+
+    def readings(self):
+        """Each piece's reading hash: SHA-256, first 16 hex digits, of the JSON array [target text,
+        outcome, target, detail, kinds, why, answer] written with no spaces, as UTF-8 with non-ASCII
+        characters not escaped; a block's text is as the parser gives it (a rule without its anchor)."""
+        self.reading, self.unread = {}, set()
+        for key, (name, e, piece, block, _) in self.index.items():
+            text = self.target_text(e, piece)
+            fields = [text, e.get("outcome"), e.get("target"), e.get("detail"), e.get("kinds"), e.get("why"), e.get("answer")]
+            self.reading[key] = hashlib.sha256(
+                json.dumps(fields, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+            if e.get("read") != self.reading[key]:
+                self.unread.add(key)
+
+    def block_text(self, target, piece=None):
+        """A rule's block, a section's blocks (for a kept piece only the block holding it,
+        issue2.question.13; a kept heading, its section's heading), or ""."""
+        got, why = self.resolve(target)
+        if why:
+            return ""
+        blocks = got[2]
+        if piece is not None:
+            if self.index[piece.key][3].kind == "heading":
+                return got[1].text if got[1] else ""
+            for b in blocks:
+                try:
+                    cut = (split.pieces("t", [b]), split.pieces("t", [b._replace(kind="rule")]))
+                except split.SplitError:
+                    break
+                if holds(cut, piece, self.comma.get(piece.key, False)):
+                    return b.text
+        return "\n".join(b.text for b in blocks)
+
+    def local_text(self, target):
+        path, _, rule = (target or "").partition("#")
+        if path in self.tree.files():
+            found = [b for _, _, b in self.targets.rule(rule, [path]) if b]
+            if found:
+                return found[0].text
+        return ""
+
+    def target_text(self, e, piece):
+        outcome, target = e.get("outcome"), e.get("target")
+        if outcome == "kept":
+            return self.block_text(target, piece)
+        if outcome in ("reworded", "converted"):
+            return self.block_text(target)
+        if outcome == "made general":
+            detail = e.get("detail") or ""
+            if detail.startswith(("setting.", "adapter.")):
+                listed = (self.targets.sections(SETTINGS_LIST[0]) or {}).get(SETTINGS_LIST[1]) or []
+                found = [b.text for _, under in listed for b in under if b.kind == "rule" and b.key == detail]
+                detail_text = found[0] if found else ""
+            else:
+                detail_text = self.local_text(detail)
+            return self.block_text(target) + "\n" + detail_text
+        if outcome == "held for a project":
+            return self.local_text(target)
+        if outcome == "merged" and target in self.index:
+            _, other, opiece, _, _ = self.index[target]
+            return f"{opiece.hash} {other.get('outcome')} {other.get('target')}"
+        return ""
+
+    # ---- Step 10: the release gate ------------------------------------------------------
+
+    def release(self):
+        for key, (name, e, piece, block, _) in self.index.items():
+            src, line = split.SOURCES[name]["key"], piece.line
+            if e.get("outcome") == "pending":
+                self.fail(src, key, "pending at the release", line)
+            if "unmarked" in (e.get("kinds") or []):
+                self.fail(src, key, "a quote unmarked at the release", line)
+            if (e.get("outcome") != "kept" or piece.flags) and key in self.unread:
+                self.fail(src, key, "not read against its target as it stands (check.py --read)", line)
 
     # ---- Step 5: each outcome holds ---------------------------------------------
 
     def outcomes(self, loaded):
-        index, self.by_key = {}, {}
+        index, self.by_key = self.index, {}
         for name, (head, entries, pcs, blocks, _, _) in loaded.items():
             src = split.SOURCES[name]["key"]
             by_key = {p.key: p for p in pcs}
@@ -315,12 +482,18 @@ class Check:
             heading = got[1]
             if heading is None or heading.text != piece.text:
                 self.fail(src, key, "kept heading is not the heading of its target section", piece.line)
+            else:
+                self.kept_at.setdefault((got[0], piece.hash), []).append(key)
         else:
             m = re.search(r"\.c(\d+)$", key)
             before = self.by_key.get(f"{key[:m.start()]}.c{int(m.group(1)) - 1}") if m else None
             comma = bool(m) and (piece.text.endswith(",") or bool(before and before.text.endswith(",")))
-            if not holds(self.targets.pieces(got[0], got[2]), piece, comma):
+            self.comma[key] = comma
+            cuts = self.targets.pieces(got[0], got[2])
+            if not holds(cuts, piece, comma):
                 self.fail(src, key, f"kept, but {e['target']} does not hold its text", piece.line)
+            elif not comma:
+                self.kept_at.setdefault((got[0], piece.hash), []).append(key)
 
     def detail(self, src, key, detail, line):
         if detail.startswith(("setting.", "adapter.")):
@@ -368,6 +541,14 @@ def rule_numbers(block):
 
 
 def main(argv, root=split.ROOT):
+    """check.py [--staged | --commit <sha>] [--release], or check.py --read <key>..."""
+    if argv[:1] == ["--read"]:
+        if len(argv) < 2:
+            print("usage: check.py --read <key>...", file=sys.stderr)
+            return 1
+        return _guard(lambda: Check(root, Tree(root, "staged")).read(argv[1:]))
+    release = "--release" in argv
+    argv = [a for a in argv if a != "--release"]
     if argv == ["--staged"]:
         tree = Tree(root, "staged")
     elif len(argv) == 2 and argv[0] == "--commit":
@@ -378,11 +559,15 @@ def main(argv, root=split.ROOT):
     elif not argv:
         tree = Tree(root)
     else:
-        print("usage: check.py [--staged | --commit <sha>]", file=sys.stderr)
+        print("usage: check.py [--staged | --commit <sha>] [--release] | --read <key>...", file=sys.stderr)
         return 1
+    return _guard(lambda: Check(root, tree).run(release))
+
+
+def _guard(run):
     try:
-        return Check(root, tree).run()
-    except split.SplitError as e:
+        return run()
+    except (split.SplitError, OSError) as e:
         print(f"check.py: {e}", file=sys.stderr)
         return 1
 

@@ -32,6 +32,8 @@ SOURCE_ONE = """# Steps one
 ### Where these come from
 
 *Backs 1.1.*
+
+- **2.1 Asked.** The helper said "keep the bench dry" twice.
 """
 
 SOURCE_TWO = """# Steps two
