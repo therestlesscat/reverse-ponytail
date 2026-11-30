@@ -1,0 +1,445 @@
+"""0d: the check of outcomes (#2's plan, "Checks" 1 to 11 of the check)."""
+
+import os
+import unittest
+from unittest import mock
+
+import split
+from tests.repos import Repos, git
+
+CORE = """# The core
+
+## 1. Start
+
+- <a id="rule.drybench"></a>**rule.drybench:** The lid is opened on a dry bench.
+- <a id="rule.gauge"></a>**rule.gauge:** The gauge is read twice; the card is filled in, signed, and filed.
+- <a id="rule.other"></a>**rule.other:** Something else entirely.
+
+## Settings and adapters
+
+- <a id="setting.benchmat"></a>**setting.benchmat:** what the bench stands on.
+"""
+
+BACKGROUNDS = """# Backgrounds
+
+## 1. Start
+
+### Where these come from
+
+- **The bench.** A drop reached the gauge once.
+
+### Notes
+
+- **Notes.** Its reading drifted.
+
+## 2. Measure
+
+### Where these come from
+
+- **Other.** Something else again.
+"""
+
+DRAFT = """# A project's draft
+
+- <a id="localrule.1.bench"></a>**localrule.1.bench:** One afternoon gave both.
+- <a id="rule.bench"></a>**rule.bench:** One afternoon gave both.
+"""
+
+
+class CheckCase(unittest.TestCase):
+    def setUp(self):
+        self.repos = Repos()
+        self.repos.write("WORKFLOW.md", CORE)
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS)
+        self.repos.write("drafts/project/WORKFLOW.md", DRAFT)
+        self.repos.new_ledgers()
+        self.repos.stage(".")
+
+    def tearDown(self):
+        self.repos.close()
+
+    def outcome(self, key, **fields):
+        self.repos.set(key, **fields)
+        self.repos.stage(".")
+
+    def assertPasses(self, *argv):
+        code, out = self.repos.check(*argv)
+        self.assertEqual(code, 0, out)
+
+    def assertFails(self, words, *argv):
+        code, out = self.repos.check(*argv)
+        self.assertEqual(code, 1, out)
+        self.assertIn(words, out)
+        return out
+
+
+class TheFourNamedBreaks(CheckCase):
+    def test_pending_ledgers_pass(self):
+        self.assertPasses()
+
+    # Check 1.
+    def test_kept_sentence_deleted_from_its_target(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.assertPasses()
+        self.repos.write("WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): kept, but rule.drybench does not hold its text")
+
+    # Check 2.
+    def test_kept_piece_moved_under_another_rule(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        moved = CORE.replace("**rule.drybench:** The lid is opened on a dry bench.", "**rule.drybench:** Gone.")
+        moved = moved.replace("Something else entirely.", "The lid is opened on a dry bench.")
+        self.repos.write("WORKFLOW.md", moved)
+        self.assertFails("kept, but rule.drybench does not hold its text")
+
+    # Check 3.
+    def test_targets_that_name_nothing(self):
+        cases = [
+            ("aa.rule.1.1.s1", dict(outcome="kept", target="rule.nothing"), "core rule rule.nothing is found in no"),
+            ("aa.rule.1.1.s1", dict(outcome="reworded", target="WORKFLOW.md#Nope", why="w"), "does not exist"),
+            ("aa.rule.1.1.s1", dict(outcome="merged", target="bb.rule.9.9.s1"), "no piece of either ledger"),
+            ("aa.rule.1.1.s1", dict(outcome="held for a project", target="drafts/project/WORKFLOW.md#localrule.9.x"),
+             "draft rule"),
+        ]
+        for key, fields, words in cases:
+            with self.subTest(fields=fields):
+                self.repos.new_ledgers()
+                self.outcome(key, **fields)
+                self.assertFails(words)
+
+    # Check 4.
+    def test_outcome_set_back_to_pending(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.repos.commit()
+        self.outcome("aa.rule.1.1.s1", outcome="pending", target=None)
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): set back to pending from kept")
+
+
+class SourcesAndLedgers(CheckCase):
+    # Check 5.
+    def test_pin_not_in_its_clone(self):
+        with mock.patch.dict(split.SOURCES["one"], pin="0" * 40):
+            code, out = self.repos.check()
+        self.assertEqual(code, 2)
+        self.assertIn(f"pin {'0' * 40} is not a commit", out)
+
+    def test_clone_read_with_the_hook_variables_set(self):
+        dot_git = os.path.join(self.repos.root, ".git")
+        with mock.patch.dict(os.environ, {"GIT_DIR": dot_git, "GIT_INDEX_FILE": os.path.join(dot_git, "index")}):
+            self.assertPasses("--staged")
+
+    # Check 6.
+    def test_ledger_and_source_that_differ(self):
+        rows = self.repos.rows("one")
+        cases = {
+            "an entry with no piece": lambda r: r.append(dict(r[3], id="aa.rule.9.9.s1")),
+            "a piece with no entry": lambda r: r.pop(3),
+            "in the ledger": lambda r: r[3].update(hash="0" * 16),
+            "quote kinds for": lambda r: r[3].update(kinds=["unmarked"]),
+            "ledger splitter": lambda r: r[0].update(splitter=0),
+        }
+        for words, edit in cases.items():
+            with self.subTest(words=words):
+                changed = [dict(r) for r in rows]
+                edit(changed)
+                self.repos.save("one", changed)
+                self.assertFails(words)
+
+    # Check 9.
+    def test_ledger_deleted_from_the_tree(self):
+        self.repos.commit()
+        os.remove(os.path.join(self.repos.root, self.repos.ledger_path("one")))
+        self.assertFails("a ledger in HEAD is gone from the tree")
+
+    def test_first_ledgers_are_checked_whole_when_staged(self):
+        self.assertPasses("--staged")
+        self.repos.set("aa.rule.1.1.s1", hash="0" * 16)
+        self.repos.stage(".")
+        self.assertFails("in the ledger", "--staged")
+
+
+class Outcomes(CheckCase):
+    # Check 7.
+    def test_outcomes_missing_what_they_need(self):
+        cases = [
+            (dict(outcome="dropped"), "dropped with no answer"),
+            (dict(outcome="reworded", target="rule.drybench"), "reworded with no why"),
+            (dict(outcome="made general", target="rule.drybench", why="w"), "made general with no detail"),
+            (dict(outcome="made general", target="rule.drybench", why="w", detail="setting.nothing"),
+             "detail setting.nothing is not in"),
+            (dict(outcome="changed upstream"), "changed upstream needs a ledger that spans two pins"),
+            (dict(outcome="moved"), "unknown outcome"),
+        ]
+        for fields, words in cases:
+            with self.subTest(fields=fields):
+                self.repos.new_ledgers()
+                self.outcome("aa.rule.1.1.s1", **fields)
+                self.assertFails(words)
+
+    def test_outcomes_with_what_they_need_pass(self):
+        self.outcome("aa.rule.1.1.s1", outcome="made general", target="rule.drybench", why="w", detail="setting.benchmat")
+        self.outcome("aa.rule.1.2.s1.c1", outcome="converted", target="WORKFLOW.md#1. Start", why="w")
+        self.outcome("aa.step.1.background.2.s2", outcome="held for a project",
+                     target="drafts/project/WORKFLOW.md#localrule.1.bench")
+        self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="#2, round 1")
+        self.assertPasses()
+
+    # Check 8.
+    def test_merges_that_fail(self):
+        cases = [
+            (dict(outcome="merged", target="aa.rule.1.2.s1.c1"), {}, "not the same text or the same rule"),
+            (dict(outcome="merged", target="bb.rule.1.1.s1"), {}, "whose outcome is pending"),
+            (dict(outcome="merged", target="bb.step.1.background.1.s2"),
+             {"bb.step.1.background.1.s2": dict(outcome="dropped", answer="a")}, "whose outcome is dropped"),
+        ]
+        for fields, other, words in cases:
+            with self.subTest(fields=fields):
+                self.repos.new_ledgers()
+                for k, f in other.items():
+                    self.outcome(k, **f)
+                self.outcome("aa.rule.1.1.s1", **fields)
+                self.assertFails(words)
+        self.repos.new_ledgers()
+        self.outcome("bb.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.outcome("aa.rule.2.1.s1", outcome="merged", target="bb.rule.1.1.s1")
+        self.assertFails("not the same text or the same rule")
+
+    def test_merges_that_pass(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.outcome("bb.rule.1.1.s1", outcome="merged", target="aa.rule.1.1.s1")
+        self.outcome("aa.step.1.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
+        self.outcome("bb.step.1.heading.2", outcome="merged", target="aa.step.1.heading.2")
+        self.outcome("aa.step.1.paragraph.1.s1", outcome="converted", target="WORKFLOW.md#1. Start", why="w")
+        self.outcome("aa.step.2.paragraph.1.s1", outcome="merged", target="aa.step.1.paragraph.1.s1")
+        self.assertPasses()
+
+
+class Targets(CheckCase):
+    # Check 10.
+    def test_kept_in_a_section(self):
+        target = "WORKFLOW-BACKGROUND.md#1. Start / Where these come from"
+        self.outcome("aa.step.1.background.1.s2", outcome="kept", target=target)
+        self.assertPasses()
+        self.outcome("aa.step.1.background.1.s2", target="WORKFLOW-BACKGROUND.md#2. Measure / Where these come from")
+        self.assertFails("does not hold its text")
+        self.outcome("aa.step.1.background.1.s2", target=target)
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("A drop reached", "Once a drop reached"))
+        self.assertFails("does not hold its text")
+
+    def test_kept_heading(self):
+        self.outcome("aa.step.1.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
+        self.assertPasses()
+        self.outcome("aa.step.1.heading.2", target="rule.drybench")
+        self.assertFails("kept heading is not the heading of its target section")
+
+    def test_kept_clauses_in_a_keyed_rule(self):
+        self.outcome("aa.rule.1.2.s1.c1", outcome="kept", target="rule.gauge")
+        self.outcome("aa.rule.1.2.s1.c2", outcome="kept", target="rule.gauge")
+        self.assertPasses()
+
+    def test_kept_comma_cut_clause(self):
+        rows = self.repos.rows("one")
+        sentence = "The gauge is read twice; the card is filled in, signed, and filed."
+        rows[0]["cuts"] = {"aa.rule.1.2.s1": [sentence.index("signed")]}
+        self.repos.save("one", rows)
+        pcs = split.load("one", self.repos.root)[0]
+        self.repos.write(self.repos.ledger_path("one"), split.write_ledger(split.header("one", rows[0]["cuts"]), pcs))
+        self.outcome("aa.rule.1.2.s1.c3", outcome="kept", target="rule.gauge")
+        self.assertPasses()
+
+    def test_core_rule_found_twice(self):
+        self.repos.write("OTHER.md", '- <a id="rule.drybench"></a>**rule.drybench:** Again.\n')
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.assertFails("core rule rule.drybench is found in OTHER.md:1, WORKFLOW.md:5")
+
+
+class Modes(CheckCase):
+    # Check 11.
+    def test_staged_and_working_tree(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.assertPasses("--staged")
+        self.assertPasses()
+        self.repos.write("WORKFLOW.md", "# Broken\n")
+        self.assertPasses("--staged")
+        self.assertFails("core rule rule.drybench is found in no tracked Markdown file")
+
+    def test_target_in_an_ignored_file(self):
+        self.repos.write("ignored/core.md", CORE)
+        self.outcome("aa.rule.1.1.s1", outcome="reworded", target="ignored/core.md#1. Start", why="w")
+        self.assertFails("is not in git's index")
+        self.assertFails("is not in git's index", "--staged")
+
+    def test_a_commit(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.repos.commit()
+        sha = git(self.repos.root, "rev-parse", "HEAD").strip()
+        self.assertPasses("--commit", sha)
+        self.repos.write("WORKFLOW.md", "# Broken\n")
+        self.repos.stage(".")
+        self.repos.commit()
+        self.assertFails("is found in no tracked Markdown file", "--commit", git(self.repos.root, "rev-parse", "HEAD").strip())
+
+
+
+class FromTheBuildReview(CheckCase):
+    def test_a_file_the_parser_stops_on_is_one_failure_among_others(self):
+        self.repos.write("README.md", "# Readme\n\n```sh\nmake\n")
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.outcome("aa.rule.2.1.s1", outcome="dropped")
+        out = self.assertFails("README.md: cannot be read as a target: line 3: a code fence that is never closed")
+        self.assertIn("aa.rule.2.1.s1 (aa.line.17): dropped with no answer", out)
+
+    def test_a_target_section_with_odd_quotes(self):
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("Its reading drifted.", 'Its reading drifted 2" a day.'))
+        self.outcome("aa.step.1.background.1.s3", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start")
+        self.assertFails("WORKFLOW-BACKGROUND.md#1. Start: cannot be cut into pieces")
+
+    def test_both_ledgers_deleted(self):
+        self.repos.commit()
+        for name in ("one", "two"):
+            os.remove(os.path.join(self.repos.root, self.repos.ledger_path(name)))
+        out = self.assertFails("a ledger in HEAD is gone from the tree")
+        self.assertNotIn("nothing to check", out)
+
+    def test_a_commit_that_does_not_exist(self):
+        code, out = self.repos.check("--commit", "nosuchsha")
+        self.assertEqual(code, 1)
+        self.assertIn("nosuchsha is not a commit", out)
+
+    def test_a_heading_path_found_twice(self):
+        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS + "\n## 1. Start\n\n### Where these come from\n\n- **Again.** x.\n")
+        self.outcome("aa.step.1.background.1.s2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
+        self.assertFails("is found in WORKFLOW-BACKGROUND.md:5, WORKFLOW-BACKGROUND.md:21")
+
+    def test_the_title_has_no_heading_path(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="WORKFLOW.md#")
+        self.assertFails("target section WORKFLOW.md# does not exist")
+
+    def test_an_anchor_written_in_a_paragraph_counts(self):
+        self.repos.write("OTHER.md", '<a id="rule.drybench"></a>**rule.drybench:** Again.\n')
+        self.repos.write("tools/retention/notes.md", '- <a id="rule.drybench"></a>**rule.drybench:** Not counted.\n')
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.assertFails("core rule rule.drybench is found in OTHER.md:1, WORKFLOW.md:5")
+
+    def test_rules_under_tools_retention_are_not_targets(self):
+        self.repos.write("tools/retention/notes.md", '- <a id="rule.drybench"></a>**rule.drybench:** Not counted.\n')
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.assertPasses()
+
+    def test_an_entry_missing_a_field(self):
+        rows = self.repos.rows("one")
+        del rows[3]["kinds"]
+        self.repos.save("one", rows)
+        self.assertFails(f"{rows[3]['id']}: an entry without kinds")
+
+    def test_every_step_runs_after_a_failure(self):
+        self.repos.set("aa.rule.1.1.s1", hash="0" * 16)
+        self.outcome("aa.rule.2.1.s1", outcome="dropped")
+        out = self.assertFails("in the ledger")
+        self.assertIn("dropped with no answer", out)
+
+    def test_a_kept_heading_as_text_inside_a_section(self):
+        self.outcome("aa.step.1.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start")
+        self.assertFails("kept heading is not the heading of its target section")
+
+    def test_a_section_ends_at_the_next_heading_of_its_level(self):
+        self.outcome("aa.step.1.background.1.s3", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Notes")
+        self.assertPasses()
+        self.outcome("aa.step.1.background.1.s3", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
+        self.assertFails("does not hold its text")
+        self.outcome("aa.step.1.background.1.s3", target="WORKFLOW-BACKGROUND.md#1. Start")
+        self.assertPasses()
+
+    def test_a_commit_is_compared_with_its_first_parent(self):
+        self.repos.commit()
+        root = git(self.repos.root, "rev-parse", "HEAD").strip()
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.repos.commit()
+        self.outcome("aa.rule.1.1.s1", outcome="pending", target=None)
+        self.repos.commit()
+        back = git(self.repos.root, "rev-parse", "HEAD").strip()
+        self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="a")
+        self.repos.commit()
+        self.assertFails("set back to pending from kept", "--commit", back)
+        self.assertPasses("--commit", root)
+        self.repos.write("WORKFLOW.md", "# Broken\n")
+        self.repos.stage(".")
+        self.assertPasses("--commit", git(self.repos.root, "rev-parse", "HEAD").strip())
+        self.repos.write("WORKFLOW.md", CORE)
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.repos.commit()
+        git(self.repos.root, "rm", "-q", "--cached", "WORKFLOW.md")
+        self.assertPasses("--commit", git(self.repos.root, "rev-parse", "HEAD").strip())
+
+    def test_cross_source_merges_by_text_and_step(self):
+        self.outcome("aa.step.1.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
+        self.outcome("aa.step.2.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#2. Measure / Where these come from")
+        self.outcome("aa.step.1.heading.1", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start")
+        for target in ("aa.step.2.heading.2", "aa.step.1.heading.1"):
+            with self.subTest(target=target):
+                self.outcome("bb.step.1.heading.2", outcome="merged", target=target)
+                self.assertFails("not the same text or the same rule")
+
+    def test_merges_by_the_numbers_of_a_background_title(self):
+        self.outcome("bb.rule.1.2.s1", outcome="kept", target="rule.gauge")
+        self.repos.write("WORKFLOW.md", CORE.replace("signed, and filed.", "signed, and filed. The card is kept."))
+        self.repos.stage(".")
+        self.outcome("aa.step.1.background.2.s2", outcome="merged", target="bb.rule.1.2.s1")
+        self.assertPasses()
+        self.outcome("aa.step.1.background.1.s2", outcome="merged", target="bb.rule.1.2.s1")
+        self.assertFails("not the same text or the same rule")
+
+    def test_comma_cut_clauses_need_commas_on_both_sides(self):
+        sentence = "The gauge is read twice; the card is filled in, signed, and filed."
+        rows = self.repos.rows("one")
+        cuts = {"aa.rule.1.2.s1": [sentence.index("signed")]}
+        pcs = split.load("one", self.repos.root, cuts)[0]
+        self.repos.write(self.repos.ledger_path("one"), split.write_ledger(split.header("one", cuts), pcs))
+        self.outcome("aa.rule.1.2.s1.c3", outcome="kept", target="rule.gauge")
+        self.outcome("aa.rule.1.2.s1.c1", outcome="kept", target="rule.gauge")
+        self.outcome("aa.rule.1.2.s1.c2", outcome="kept", target="rule.gauge")
+        self.assertPasses()
+        for changed in ("The gauge is read twice; the card is filled in and signed, and filed.",
+                        "The gauge is read twice; the card is filled in, signed, and filed today.",
+                        "The gauge is read twice; the card is filled in today, signed, and filed.",
+                        "First, The gauge is read twice; the card is filled in, signed, and filed."):
+            with self.subTest(changed=changed):
+                self.repos.write("WORKFLOW.md", CORE.replace(sentence, changed))
+                self.assertFails("rule.gauge does not hold its text")
+        for key in ("aa.rule.1.2.s1.c1", "aa.rule.1.2.s1.c2"):
+            self.outcome(key, outcome="pending", target=None)
+        self.repos.write("WORKFLOW.md", CORE.replace(sentence, "The gauge is read twice; the card is filled in and signed, and filed."))
+        self.assertFails("aa.rule.1.2.s1.c3 (aa.line.6): kept, but rule.gauge does not hold its text")
+
+    def test_a_sentence_with_a_semicolon_kept_across_kinds(self):
+        self.outcome("aa.rule.1.2.s1.c2", outcome="kept", target="WORKFLOW.md#1. Start")
+        self.repos.write("WORKFLOW.md", CORE + "\n## 3. Notes\n\nThe gauge is read twice; the card is filled in, signed, and filed.\n")
+        self.outcome("aa.rule.1.2.s1.c2", target="WORKFLOW.md#3. Notes")
+        self.assertPasses()
+
+    def test_settings_and_adapters_only_from_their_section(self):
+        self.outcome("aa.rule.1.1.s1", outcome="made general", target="rule.drybench", why="w", detail="setting.benchmat")
+        self.assertPasses()
+        self.repos.write("WORKFLOW.md", CORE.replace("## Settings and adapters", "## Other"))
+        self.assertFails("detail setting.benchmat is not in")
+
+    def test_made_general_and_converted_need_their_target_and_why(self):
+        for fields, words in ((dict(outcome="made general", target="rule.nothing", why="w", detail="setting.benchmat"),
+                               "core rule rule.nothing is found in no"),
+                              (dict(outcome="converted", target="rule.drybench"), "converted with no why")):
+            with self.subTest(fields=fields):
+                self.repos.new_ledgers()
+                self.outcome("aa.rule.1.1.s1", **fields)
+                self.assertFails(words)
+
+    def test_a_draft_rule_must_be_a_local_rule(self):
+        self.outcome("aa.step.1.background.2.s2", outcome="held for a project", target="drafts/project/WORKFLOW.md#rule.bench")
+        self.assertFails("draft rule drafts/project/WORKFLOW.md#rule.bench does not exist")
+
+
+if __name__ == "__main__":
+    unittest.main()
