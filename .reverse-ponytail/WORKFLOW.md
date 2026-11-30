@@ -19,8 +19,16 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 - Work folder: `work/` - trees in `work/trees/`, agent reports in `work/agent-reports/`, the interim loop in `work/interim/`.
 - Full test run, from 0b, in place of `ar.rule.6.1`: `timeout 300 python3 -m unittest discover -s tools/retention/tests -t tools/retention`, in its own call, judged by its exit code; 300 seconds, not 60, as the tests build throwaway git repositories.
 - Version: none until #4 makes the plugin; `ar.rule.6.2` applies from then.
-- Owner's review: agent-review.nvim, as `ar.rule.8.6` says, run from this repository with the tool path in `.reverse-ponytail/sources.local.json`.
+- Owner's review: agent-review.nvim, as `ar.rule.8.6` says, run from this repository with the tool path in `.reverse-ponytail/sources.local.json`. A review still open from the last commit is closed, with any other open review, by `bin/agent-review start --replace` once the owner agrees, in place of `:AgentReview close`.
 - Commit size: 200 to 400 lines with tests, as `ar.rule.2.18` says.
+
+## 1. Take the issue
+
+- <a id="localrule.12.issuetextshown"></a>**localrule.12.issuetextshown:** Changes `ar.rule.1.5`, which files an issue asked for mid-task with no text shown first: the issue's text is quoted whole, and posted on the owner's yes, as `ar.rule.6.11` asks of text put to the owner. A word with two meanings is asked in the same message, in place of the reading `ar.rule.1.5` takes.
+
+### Where these come from
+
+- **[localrule.12.issuetextshown](#localrule.12.issuetextshown): the text shown first.** On 2026-11-28 #2 was filed with a body the owner had not seen, partly the agent's own lines, and GitHub keeps every edit. On 2026-11-30 #18 and #19, asked for mid-task, were quoted whole with their readings asked, and posted on the owner's answers.
 
 ## 2. Write the plan
 
@@ -33,14 +41,17 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 - **[localrule.5.issuesfirst](#localrule.5.issuesfirst): issues first.** On #1 (2026-11-28), once its plan was posted, one sub-issue was filed and at once planned in detail; the owner stopped that and asked for every issue to be filed first, without plans, and taken one at a time. #3 to #17 were then filed before any plan was written.
 - **[localrule.8.keys](#localrule.8.keys): keys.** In #2's planning (2026-11-29) the owner asked for exact names a link can reach, in place of labels such as L1, for every rule and reference, and for the format to reach the documents users write with the plugin. The format is in #2's plan ("Keys") and in a comment on #3.
 - **[localrule.9.runfirst](#localrule.9.runfirst): run it first.** #2's plan said `gh` finds the repository from `origin`; 0a's build review ran it and found that `gh.exe` here cannot resolve `origin`'s SSH host alias, which the Repository setting now works around.
+- **`ar.rule.2.18`: commit sizes here.** #2's commits, planned at about 130, 300, 430, 400, 340, 440 and 1,200 lines, landed as 67, 399, 661, 964, 463, 550 and 1,633; tests were 218 of 399, 320 of 661, 574 of 964, 242 of 463 and 364 of 550 lines in 0b to 0f.
 
 ## 4. The owner's round
 
 - <a id="localrule.6.showedits"></a>**localrule.6.showedits:** Changes `ar.rule.3.3` and adds to `ar.rule.4.3`: after a review, each proposed change is shown with its section and its old and new text, and only those the owner picks are made, each block in place; a plan tab is never re-imported whole, as that resets its tables' column widths and detaches comments.
+- <a id="localrule.15.reviewsize"></a>**localrule.15.reviewsize:** Before material is put to the owner to read whole - a report, a doc of every piece - its size is said, in items and lines, and the part that needs a decision is offered on its own.
 
 ### Where these come from
 
 - **[localrule.6.showedits](#localrule.6.showedits): show the edits.** In #2's planning (2026-11-29) the plan tab was replaced whole three times (rounds 2, 5 and 6): each time the column widths the owner had set were reset, and in round 5 a comment thread on the replaced text had to be detached; the owner then asked to see what a review needs changed before any change is made, and not to be given a rewritten doc again.
+- **[localrule.15.reviewsize](#localrule.15.reviewsize): the size of a reading.** On 2026-11-30 the 0g review doc held both sources whole, about 1,600 pieces. The owner found it too long to read, read the table of 18 uncertain marks, and moved the rest into #3's commits.
 
 ## 5. Post, then build
 
@@ -53,10 +64,12 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 ## 6. Prepare the commit
 
 - <a id="localrule.1.retention"></a>**localrule.1.retention:** No piece of the source workflows is lost: the retention ledger accounts for each. From the commit that adds the ledgers, `python3 tools/retention/check.py` runs in its own call before each commit ask, again from the pre-commit hook, on the message from the commit-msg hook, and on each pushed commit from the pre-push hook. The ask lists the pieces the commit converted, held or dropped, and every quote whose kind it changed. The build review reads every piece the commit gave an outcome other than kept, every flagged piece it kept, every piece whose quote kinds it changed, and the check's reading list.
+- <a id="localrule.14.commacuts"></a>**localrule.14.commacuts:** A comma cut is marked where a comma separates requirements of a rule, so that one can be dropped while the rest stays: the items of a required list, a second case added with ", or ...,", a trailing ", not ..." that states a requirement of its own, and a qualifier that is a requirement of its own, such as "unpushed commits included". No cut at an introductory phrase, a list of examples, or an apposition that holds no required item; and none that parts a subject from its verb where the piece between them is no requirement of its own. Cuts go through a build review before the commit that writes them, as a cut added later moves keys.
 
 ### Where these come from
 
 - **[localrule.1.retention](#localrule.1.retention): retention.** Planned on #1 ("Retention: nothing lost") before any rule of the core was written: a rule can lose a clause and still read whole, so every piece of both sources is accounted for in a ledger, and a commit that loses one is refused.
+- **[localrule.14.commacuts](#localrule.14.commacuts): where commas are cut.** In 0g (2026-11-30) the first pass cut 438 commas in 231 sentences. The build review found 28 more in 21 sentences, and one cut in both sources that parted a subject from its verb, leaving a piece that is no requirement of its own.
 
 ## 9. After the last commit
 
@@ -71,3 +84,12 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 - **[localrule.4.defaultbranch](#localrule.4.defaultbranch): the default branch.** A user installs the plugin from the repository's default branch, and GitHub makes the first branch pushed the default; pushed alone, `rc` would become it, and an install before v1 would get work in progress. Until v1, `main` holds no plugin, so an install fails rather than taking work in progress.
 - **[localrule.10.learnings](#localrule.10.learnings): the learnings round.** The first learnings round here (2026-11-29) followed `ar.rule.9.3` without the four counts, which sit in agent-review.nvim's `AGENTS.md`, and without the `/learnings` skill's References check; the owner asked whether the round matched agent-review.nvim's learnings setup, which may be added to here but not cut.
 - **[localrule.11.noremoval](#localrule.11.noremoval): nothing removed.** In the same round the owner allowed additions but no removals; a proposal to remove three memory notes that local rules took over was withdrawn, and the notes now point at those rules.
+
+## A. Agents in the loop
+
+- <a id="localrule.13.ownprocesses"></a>**localrule.13.ownprocesses:** Adds to `ar.rule.a.6`: the agent itself, not only its reviewers, stops only processes it started, by process id.
+
+### Where these come from
+
+- **[localrule.13.ownprocesses](#localrule.13.ownprocesses): its own processes.** During 0d (2026-11-30) a `pkill -f` on a pattern stopped the agent's own waiting loop.
+- **`ar.rule.a.1`: timings measured here.** On 2026-11-29 and 30: plan reviews of #2's rounds 1 and 6, 13.6 and 10.0 minutes, 191 and 161 k tokens; build reviews of 0a and the learnings commit, 2.2 and 2.7 minutes, 68 and 71 k; of 0b to 0g, 4.5, 5.6, 7.9, 6.4, 12.4 and 7.5 minutes, and 88, 104, 116, 96, 113 and 156 k, on commits that landed at 399, 661, 964, 463, 550 and 1,633 lines. Times and tokens are the agents' own records; the times the reports give for themselves run two to three times higher.
