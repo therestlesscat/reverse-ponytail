@@ -22,6 +22,34 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 - Owner's review: agent-review.nvim, as `ar.rule.8.6` says, run from this repository with the tool path in `.reverse-ponytail/sources.local.json`.
 - Commit size: 200 to 400 lines with tests, as `ar.rule.2.18` says.
 
+## 2. Write the plan
+
+- <a id="localrule.5.issuesfirst"></a>**localrule.5.issuesfirst:** A parent plan's sub-issues are all filed first, each with what is known, what it is expected to do and what is open, and no plan; each is then planned in turn, when the owner picks it.
+- <a id="localrule.8.keys"></a>**localrule.8.keys:** Plans, issues and comments name rules, decisions and questions by key, as #2's plan defines them ("Keys"), linked where the definition is in the same text.
+- <a id="localrule.9.runfirst"></a>**localrule.9.runfirst:** A plan's claim about what a command does on this machine is run once before the plan is posted.
+
+### Where these come from
+
+- **[localrule.5.issuesfirst](#localrule.5.issuesfirst): issues first.** On #1 (2026-11-28), once its plan was posted, one sub-issue was filed and at once planned in detail; the owner stopped that and asked for every issue to be filed first, without plans, and taken one at a time. #3 to #17 were then filed before any plan was written.
+- **[localrule.8.keys](#localrule.8.keys): keys.** In #2's planning (2026-11-29) the owner asked for exact names a link can reach, in place of labels such as L1, for every rule and reference, and for the format to reach the documents users write with the plugin. The format is in #2's plan ("Keys") and in a comment on #3.
+- **[localrule.9.runfirst](#localrule.9.runfirst): run it first.** #2's plan said `gh` finds the repository from `origin`; 0a's build review ran it and found that `gh.exe` here cannot resolve `origin`'s SSH host alias, which the Repository setting now works around.
+
+## 4. The owner's round
+
+- <a id="localrule.6.showedits"></a>**localrule.6.showedits:** Changes `ar.rule.3.3` and adds to `ar.rule.4.3`: after a review, each proposed change is shown with its section and its old and new text, and only those the owner picks are made, each block in place; a plan tab is never re-imported whole, as that resets its tables' column widths and detaches comments.
+
+### Where these come from
+
+- **[localrule.6.showedits](#localrule.6.showedits): show the edits.** In #2's planning (2026-11-29) the plan tab was replaced whole three times (rounds 2, 5 and 6): each time the column widths the owner had set were reset, and in round 5 a comment thread on the replaced text had to be detached; the owner then asked to see what a review needs changed before any change is made, and not to be given a rewritten doc again.
+
+## 5. Post, then build
+
+- <a id="localrule.7.finallinks"></a>**localrule.7.finallinks:** A Final's links point at GitHub anchors: an `<a id>` on each target, linked as `#user-content-<id>` and checked with `gh api markdown` before posting, never the doc's own block ids; a link between the two comments of a split Final is written as code.
+
+### Where these come from
+
+- **[localrule.7.finallinks](#localrule.7.finallinks): links in a Final.** #2's plan held 40 links to the doc's own block ids, which mean nothing on GitHub. Its Final's 20 links were written as `#user-content-` anchors instead, and GitHub's render, which gave headings no ids, matched every one. In a Final it takes the place of the `#<key>` form in #2's "Keys", which is not checked on GitHub yet.
+
 ## 6. Prepare the commit
 
 - <a id="localrule.1.retention"></a>**localrule.1.retention:** No piece of the source workflows is lost: the retention ledger accounts for each. From the commit that adds the ledgers, `python3 tools/retention/check.py` runs in its own call before each commit ask, again from the pre-commit hook, on the message from the commit-msg hook, and on each pushed commit from the pre-push hook. The ask lists the pieces the commit converted, held or dropped, and every quote whose kind it changed. The build review reads every piece the commit gave an outcome other than kept, every flagged piece it kept, every piece whose quote kinds it changed, and the check's reading list.
@@ -34,8 +62,12 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 
 - <a id="localrule.3.releasegate"></a>**localrule.3.releasegate:** v1 is released only when `python3 tools/retention/check.py --release` passes: no piece pending, no quote unmarked, no owner's quote found in any tracked file, and every piece that needs a build review's reading read against its target as that target now stands.
 - <a id="localrule.4.defaultbranch"></a>**localrule.4.defaultbranch:** Changes `ar.rule.9.1`, which pushes nothing to `main`: `main` is pushed twice, at the first push, holding the repository's first commit alone and made the default branch, and at v1's release, moved to the release commit. Every other push is `dev` to `rc`, as `ar.rule.9.1` says.
+- <a id="localrule.10.learnings"></a>**localrule.10.learnings:** Changes `ar.rule.9.3`: where it names the four counts in `AGENTS.md`, they are agent-review.nvim's at `31d0e70` - Verified, Required, Adding value, Not a duplicate - and each item says how it passed each. agent-review.nvim's `/learnings` skill is not installed here: its steps are followed from `ar.rule.9.3`, with the skill's own check, at `31d0e70` in `.claude/skills/learnings/SKILL.md`, for something learned from another project, proposed for the README's References.
+- <a id="localrule.11.noremoval"></a>**localrule.11.noremoval:** Changes `ar.rule.9.3`: nothing recorded is removed. A learnings round may add or correct; an entry another one takes over stays, saying where it moved, and a fact shown wrong is corrected in place, the correction said.
 
 ### Where these come from
 
 - **[localrule.3.releasegate](#localrule.3.releasegate): the release gate.** Planned on #1 ("The release gate", `issue1.decision.16`): v1 waits until no piece is pending, every piece not kept word for word and every flagged kept piece has been read by a build review, and no passage of the owner's words is in any file of this repository.
 - **[localrule.4.defaultbranch](#localrule.4.defaultbranch): the default branch.** A user installs the plugin from the repository's default branch, and GitHub makes the first branch pushed the default; pushed alone, `rc` would become it, and an install before v1 would get work in progress. Until v1, `main` holds no plugin, so an install fails rather than taking work in progress.
+- **[localrule.10.learnings](#localrule.10.learnings): the learnings round.** The first learnings round here (2026-11-29) followed `ar.rule.9.3` without the four counts, which sit in agent-review.nvim's `AGENTS.md`, and without the `/learnings` skill's References check; the owner asked whether the round matched agent-review.nvim's learnings setup, which may be added to here but not cut.
+- **[localrule.11.noremoval](#localrule.11.noremoval): nothing removed.** In the same round the owner allowed additions but no removals; a proposal to remove three memory notes that local rules took over was withdrawn, and the notes now point at those rules.
