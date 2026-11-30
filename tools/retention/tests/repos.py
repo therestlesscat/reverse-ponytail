@@ -62,11 +62,11 @@ def git(where, *args, env=None):
 class Repos:
     """Two source clones at a pin each, and a repository holding ledgers and targets."""
 
-    def __init__(self):
+    def __init__(self, one=SOURCE_ONE, two=SOURCE_TWO):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = os.path.join(self.tmp.name, "repo")
         sources, clones = {}, {}
-        for name, key, text in (("one", "aa", SOURCE_ONE), ("two", "bb", SOURCE_TWO)):
+        for name, key, text in (("one", "aa", one), ("two", "bb", two)):
             clone = os.path.join(self.tmp.name, name)
             os.makedirs(clone)
             with open(os.path.join(clone, "WORKFLOW.md"), "w", encoding="utf-8") as f:

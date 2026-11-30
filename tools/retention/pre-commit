@@ -1,0 +1,6 @@
+#!/bin/sh
+# The retention check of what is staged (#2). Called from .git/hooks/pre-commit as
+# `sh tools/retention/pre-commit`; its exit code is the hook's. A temporary index
+# (GIT_INDEX_FILE) is passed on as git gave it, so the commit's own index is read.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+timeout 120 python3 -B tools/retention/check.py --staged

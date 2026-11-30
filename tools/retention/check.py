@@ -2,7 +2,12 @@
 
     python3 tools/retention/check.py             the working tree, before a commit ask
     python3 tools/retention/check.py --staged    what is staged (the pre-commit hook)
-    python3 tools/retention/check.py --commit X  commit X (the pre-push hook)
+    python3 tools/retention/check.py --commit X  commit X and its message
+        [--since R]                              and every commit from R to X: the pre-push hook,
+                                                 R all zeros for a new branch (what no remote has)
+    python3 tools/retention/check.py --message F the leak check of a commit message (commit-msg)
+    python3 tools/retention/check.py --release   also the release gate
+    python3 tools/retention/check.py --read K... record that pieces were read against their targets
 
 Exit 1 on any failure, 2 when a source or its pin is missing, 0 otherwise. A
 failure is one line: the piece's key, its source line's key and what failed,
@@ -23,6 +28,34 @@ OUTCOMES = ("pending", "kept", "reworded", "made general", "converted", "merged"
 FINAL = ("kept", "reworded", "made general", "converted")
 SETTINGS_LIST = ("WORKFLOW.md", "Settings and adapters")
 NUMBERS = re.compile(r"\b(\d+|A)\.(\d+)\b")
+WORD = re.compile(r"\w+")
+ZERO = "0" * 40
+BLOBS = {}
+
+
+def words(text):
+    """A text's words, case folded, so punctuation and whitespace count for nothing."""
+    return WORD.findall(text.casefold())
+
+
+def quote_texts(text):
+    """The text inside each quote of a piece, in order, as the splitter counts them."""
+    return [text[m.start() + 1:m.end() - 1] for m in split.QUOTE.finditer(split._plain(text))]
+
+
+def cat_blobs(root, shas):
+    """Blob texts by id, read in one git call."""
+    r = subprocess.run(["git", "-C", root, "cat-file", "--batch"], input=("\n".join(shas) + "\n").encode(),
+                       capture_output=True, timeout=60)
+    if r.returncode:
+        raise OSError(f"git cat-file: {r.stderr.decode('utf-8', 'replace').strip()}")
+    data, i, out = r.stdout, 0, {}
+    for sha in shas:
+        nl = data.index(b"\n", i)
+        size = int(data[i:nl].split()[2])
+        out[sha] = data[nl + 1:nl + 1 + size].decode("utf-8", "replace")
+        i = nl + 1 + size + 1
+    return out
 
 
 class Tree:
@@ -35,7 +68,7 @@ class Tree:
     def git(self, *args):
         # This repository's own calls keep git's variables: a temporary index is read as given.
         r = subprocess.run(["git", "-C", self.root, *args], capture_output=True, text=True,
-                           encoding="utf-8", timeout=60)
+                           encoding="utf-8", errors="replace", timeout=60)
         return r.stdout if r.returncode == 0 else None
 
     def files(self):
@@ -49,11 +82,29 @@ class Tree:
             return None
         if self.mode == "work":
             try:
-                with open(os.path.join(self.root, path), encoding="utf-8") as f:
+                with open(os.path.join(self.root, path), encoding="utf-8", errors="replace") as f:
                     return f.read()
             except OSError:
                 return None
         return self.git("show", f"{self.sha}:{path}" if self.mode == "commit" else f":{path}")
+
+    def texts(self):
+        """Every tracked file's text, for the leak check: from disk, or blobs read in one git call."""
+        if self.mode == "work":
+            return {p: self.read(p) for p in sorted(self.files())}
+        if self.mode == "commit":
+            records = [r.split("\t", 1) for r in (self.git("ls-tree", "-r", "-z", self.sha) or "").split("\0") if r]
+            pairs = [(path, head.split()[2]) for head, path in records if head.split()[1] == "blob"]
+        else:
+            records = [r.split("\t", 1) for r in (self.git("ls-files", "-s", "-z") or "").split("\0") if r]
+            pairs = [(path, head.split()[1]) for head, path in records if head.split()[0] != "160000"]
+        need = sorted({sha for _, sha in pairs if sha not in BLOBS})
+        if need:
+            BLOBS.update(cat_blobs(self.root, need))
+        return {path: BLOBS[sha] for path, sha in pairs}
+
+    def message(self, sha):
+        return self.git("log", "-1", "--format=%B", sha) or ""
 
     def base(self):
         """The tree this one is compared with: HEAD, or the commit's first parent."""
@@ -163,6 +214,7 @@ class Check:
     def __init__(self, root, tree):
         self.root, self.tree, self.targets = root, tree, Targets(tree, self.fail)
         self.failures, self.listed, self.kept_at, self.index, self.comma = [], [], {}, {}, {}
+        self.patterns, self.reading_list, self.seen = {}, [], set()
 
     def fail(self, src, key, what, line=None):
         where = f" ({src}.line.{line})" if src and line else ""
@@ -238,8 +290,10 @@ class Check:
         self.outcomes(loaded)
         self.counts()
         self.readings()
+        self.owner_quotes(loaded)
+        self.scan_tree(self.tree)
 
-    def run(self, release=False):
+    def run(self, release=False, since=None):
         loaded, code = self.load()
         if code is not None:
             return code
@@ -252,6 +306,10 @@ class Check:
                 print("no ledger yet: nothing to check")
             return 1 if self.failures else 0
         self.steps(loaded)
+        if self.tree.mode == "commit":
+            self.scan(self.tree.message(self.tree.sha), f"the message of {self.tree.sha[:12]}")
+            if since:
+                self.pushed(since)
         if release:
             for name in split.SOURCES:
                 if name not in loaded:
@@ -261,6 +319,28 @@ class Check:
             print(f)
         for note in self.listed:
             print(f"listed: {note}")
+        for note in self.reading_list:
+            print(f"reading list: {note}")
+        return 1 if self.failures else 0
+
+    def message(self, path):
+        """--message: the leak check of a commit message, with the ledgers as staged."""
+        loaded, code = self.load()
+        if code is not None:
+            return code
+        with open(path, encoding="utf-8", errors="replace") as f:
+            text = f.read()
+        # What git commits: with `commit -v` the file also holds the diff below a scissors line,
+        # and git strips that and its comment lines only after this hook.
+        mark = (self.tree.git("config", "core.commentChar") or "#").strip()
+        mark = mark if len(mark) == 1 else "#"
+        lines = text.splitlines()
+        cut = next((i for i, line in enumerate(lines) if line == f"{mark} ------------------------ >8 ------------------------"), len(lines))
+        text = "\n".join("" if line.startswith(mark) else line for line in lines[:cut])
+        self.owner_quotes(loaded, outcomes=False)
+        self.scan(text, "the commit message")
+        for f in self.failures:
+            print(f)
         return 1 if self.failures else 0
 
     def read(self, keys):
@@ -391,6 +471,68 @@ class Check:
             _, other, opiece, _, _ = self.index[target]
             return f"{opiece.hash} {other.get('outcome')} {other.get('target')}"
         return ""
+
+    # ---- Step 9: no owner's quote leaks ----------------------------------------------
+
+    def owner_quotes(self, loaded, outcomes=True):
+        """The word runs each quote marked `owner` is looked for by (issue2.question.4), and the
+        reading list; a piece holding one cannot be kept, reworded or made general."""
+        shared, owners = set(), []
+        for name, (head, entries, pcs, blocks, _, _) in loaded.items():
+            src = split.SOURCES[name]["key"]
+            by_key = {p.key: p for p in pcs}
+            for e in entries:
+                p = by_key.get(e["id"])
+                if p is None:
+                    continue
+                kinds = e.get("kinds") or []
+                for n, text in enumerate(quote_texts(p.text), 1):
+                    kind, w = (kinds[n - 1] if n <= len(kinds) else None), tuple(words(text))
+                    if kind in ("term", "label"):
+                        shared.add(w)
+                    elif kind == "owner":
+                        owners.append((src, e, p, n, w))
+        for src, e, p, n, w in owners:
+            if outcomes and e.get("outcome") in ("kept", "reworded", "made general"):
+                self.fail(src, e["id"], f"holds owner quote {n}, so it cannot be {e['outcome']}: "
+                                        "convert, merge, hold or drop it", p.line)
+            if len(w) <= 2 or w in shared:
+                self.reading_list.append(f"{e['id']} quote {n}")
+                continue
+            for run in ([w] if len(w) <= 5 else [w[i:i + 6] for i in range(len(w) - 5)]):
+                self.patterns.setdefault(run, []).append((src, e["id"], n, p.line))
+
+    def scan(self, text, where):
+        """Fail each owner quote whose words, or a six-word run of them, are in the text."""
+        if not self.patterns or not text:
+            return
+        located = [(w, n) for n, line in enumerate(text.splitlines(), 1) for w in words(line)]
+        seq = [w for w, _ in located]
+        for length in sorted({len(r) for r in self.patterns}):
+            for i in range(len(seq) - length + 1):
+                for src, key, n, line in self.patterns.get(tuple(seq[i:i + length]), ()):
+                    if (key, n, where) not in self.seen:
+                        self.seen.add((key, n, where))
+                        self.fail(src, key, f"owner quote {n} found in {where}:{located[i][1]}", line)
+
+    def scan_tree(self, tree, label=None):
+        if not self.patterns:
+            return
+        for path, text in tree.texts().items():
+            self.scan(text, f"{path} in {label}" if label else path)
+
+    def pushed(self, since):
+        """Every commit of a push before its tip: its files and its message."""
+        args = (["rev-list", self.tree.sha, "--not", "--remotes"] if since == ZERO
+                else ["rev-list", f"{since}..{self.tree.sha}"])
+        out = self.tree.git(*args)
+        if out is None:
+            self.fail(None, "--since", f"cannot list the commits from {since} to {self.tree.sha}")
+            return
+        for sha in out.split():
+            if sha != self.tree.sha:
+                self.scan_tree(Tree(self.root, "commit", sha), sha[:12])
+                self.scan(self.tree.message(sha), f"the message of {sha[:12]}")
 
     # ---- Step 10: the release gate ------------------------------------------------------
 
@@ -541,27 +683,34 @@ def rule_numbers(block):
 
 
 def main(argv, root=split.ROOT):
-    """check.py [--staged | --commit <sha>] [--release], or check.py --read <key>..."""
+    """check.py [--staged | --commit <sha> [--since <sha>]] [--release], --message <file>, or --read <key>..."""
     if argv[:1] == ["--read"]:
         if len(argv) < 2:
             print("usage: check.py --read <key>...", file=sys.stderr)
             return 1
         return _guard(lambda: Check(root, Tree(root, "staged")).read(argv[1:]))
+    if len(argv) == 2 and argv[0] == "--message":
+        return _guard(lambda: Check(root, Tree(root, "staged")).message(argv[1]))
     release = "--release" in argv
     argv = [a for a in argv if a != "--release"]
+    since = None
+    if len(argv) == 4 and argv[0] == "--commit" and argv[2] == "--since":
+        since, argv = argv[3], argv[:2]
     if argv == ["--staged"]:
         tree = Tree(root, "staged")
     elif len(argv) == 2 and argv[0] == "--commit":
-        tree = Tree(root, "commit", argv[1])
-        if not tree.git("rev-parse", "--verify", "-q", argv[1] + "^{commit}"):
+        sha = Tree(root).git("rev-parse", "--verify", "-q", argv[1] + "^{commit}")
+        if not sha:
             print(f"check.py: {argv[1]} is not a commit", file=sys.stderr)
             return 1
+        tree = Tree(root, "commit", sha.strip())
     elif not argv:
         tree = Tree(root)
     else:
-        print("usage: check.py [--staged | --commit <sha>] [--release] | --read <key>...", file=sys.stderr)
+        print("usage: check.py [--staged | --commit <sha> [--since <sha>]] [--release] | --message <file>"
+              " | --read <key>...", file=sys.stderr)
         return 1
-    return _guard(lambda: Check(root, tree).run(release))
+    return _guard(lambda: Check(root, tree).run(release, since))
 
 
 def _guard(run):
