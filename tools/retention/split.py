@@ -178,3 +178,344 @@ def parse(text, target=False):
         open_block("paragraph", f"step.{step}.paragraph.{count('paragraph')}", raw.strip(), n)
     flush()
     return blocks
+
+
+# ---- Pieces (0c) -------------------------------------------------------------
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+SPLITTER_VERSION = 1
+SOURCES = {
+    "model-manager": {"key": "mm", "file": "WORKFLOW.md", "pin": "0292253"},
+    "agent-review.nvim": {"key": "ar", "file": "WORKFLOW.md", "pin": "31d0e70"},
+}
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SETTINGS = os.path.join(".reverse-ponytail", "sources.local.json")
+LEDGER_DIR = os.path.join("tools", "retention", "ledger")
+REPORT = os.path.join("work", "retention", "report.md")
+
+Piece = namedtuple("Piece", "key text hash line flags quotes")
+REF = re.compile(
+    r"\b(this file|here|above|below|this repository)\b|\bsteps? \d|\b\d+\.\d+\b|\bA\.\d+\b|(?<![\w/.-])#\d+",
+    re.IGNORECASE,
+)
+QUOTE = re.compile(r'"[^"]*"')
+
+
+def text_hash(text):
+    return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()[:16]
+
+
+def _code_spans(text):
+    """Return (start, end) of each code span, as CommonMark matches backtick runs."""
+    spans, i = [], 0
+    while i < len(text):
+        if text[i] != "`":
+            i += 1
+            continue
+        j = i
+        while j < len(text) and text[j] == "`":
+            j += 1
+        run = text[i:j]
+        close = re.compile(r"(?<!`)" + run + r"(?!`)").search(text, j)
+        if not close:
+            i = j
+            continue
+        spans.append((i, close.end()))
+        i = close.end()
+    return spans
+
+
+def _plain(text):
+    """The text with every code span blanked out, so its marks cut nothing."""
+    chars = list(text)
+    for a, b in _code_spans(text):
+        chars[a:b] = " " * (b - a)
+    return "".join(chars)
+
+
+def sentence_ends(text, line=0):
+    """Offsets where a sentence of `text` ends (#2's plan, "Pieces")."""
+    plain = _plain(text)
+    if plain.count('"') % 2:
+        raise SplitError(line, "an odd number of quote marks")
+    ends, in_quote, i = [], False, 0
+    while i < len(plain):
+        ch = plain[i]
+        if ch == '"':
+            in_quote = not in_quote
+        elif ch in ".?!" and not (in_quote and plain[i + 1:i + 2] != '"'):
+            if ch == "." and (plain[i - 1:i] == "." or plain[i + 1:i + 2] == "."):
+                i += 1
+                continue
+            j, closed_quote = i + 1, False
+            while j < len(plain) and plain[j] in '")*':
+                if plain[j] == '"':
+                    if not in_quote:
+                        break
+                    in_quote, closed_quote = False, True
+                j += 1
+            nxt = plain[j:].lstrip()[:1]
+            if (j == len(plain) or plain[j].isspace()) and not (closed_quote and (nxt.islower() or nxt == "(")):
+                if j < len(plain):
+                    ends.append(j)
+                i = j
+                continue
+            i = j
+            continue
+        i += 1
+    return ends
+
+
+def _cut(text, offsets):
+    out, start = [], 0
+    for end in offsets:
+        out.append(text[start:end].strip())
+        start = end
+    out.append(text[start:].strip())
+    return [p for p in out if p]
+
+
+def _marks_after(sentence, mark):
+    """Offsets after each `mark` and a space, outside code and quotes."""
+    plain, cuts, in_quote = _plain(sentence), [], False
+    for i, ch in enumerate(plain):
+        if ch == '"':
+            in_quote = not in_quote
+        elif ch == mark and not in_quote and plain[i + 1:i + 2] == " ":
+            cuts.append(i + 1)
+    return cuts
+
+
+def clause_cuts(sentence):
+    """Offsets after each "; " outside code and quotes."""
+    return _marks_after(sentence, ";")
+
+
+def comma_offsets(sentence):
+    """Offsets a comma cut may name: after each ", " outside code and quotes."""
+    return [i + 1 for i in _marks_after(sentence, ",")]
+
+
+def rule_sentences(source_key, blocks):
+    """(sentence key, sentence) of every rule sentence, as comma cuts name them."""
+    for b in blocks:
+        if b.kind == "rule":
+            for s, sentence in enumerate(_cut(b.text, sentence_ends(b.text, b.line)), 1):
+                yield f"{source_key}.{b.key}.s{s}", sentence
+
+
+def _line_of(block, offset):
+    line = block.line
+    for start, n in block.starts:
+        if start <= offset:
+            line = n
+    return line
+
+
+def pieces(source_key, blocks, cuts=None):
+    """Cut blocks into pieces. `cuts` maps a sentence key to the comma offsets marked for it."""
+    cuts = cuts or {}
+    allowed = dict(rule_sentences(source_key, blocks))
+    for key, offsets in cuts.items():
+        if key not in allowed:
+            raise SplitError(0, f"comma cut for {key}, which is not a rule sentence of this source")
+        bad = [m for m in offsets if m not in comma_offsets(allowed[key])]
+        if bad:
+            raise SplitError(0, f"comma cut {bad[0]} of {key} is not right after a comma outside code and quotes")
+    out = []
+    for b in blocks:
+        if b.kind == "heading":
+            out.append(_piece(f"{source_key}.{b.key}", b.text, b, 0))
+            continue
+        pos = 0
+        for s, sentence in enumerate(_cut(b.text, sentence_ends(b.text, b.line)), 1):
+            offset = b.text.index(sentence, pos)
+            pos = offset + len(sentence)
+            key = f"{source_key}.{b.key}.s{s}"
+            marks = sorted(set(clause_cuts(sentence) + cuts.get(key, [])) if b.kind == "rule" else [])
+            parts = _cut(sentence, marks)
+            for c, part in enumerate(parts, 1):
+                at = offset + sentence.index(part)
+                out.append(_piece(key + (f".c{c}" if len(parts) > 1 else ""), part, b, at))
+    return out
+
+
+def _piece(key, text, block, offset):
+    flags = ["ref"] if REF.search(text) else []
+    quotes = [len(q.split()) for q in QUOTE.findall(_plain(text))]
+    return Piece(key, text, text_hash(text), _line_of(block, offset), flags, quotes)
+
+
+# ---- The ledger (0c) -----------------------------------------------------------
+
+FIELDS = ("id", "hash", "kinds", "outcome", "target", "detail", "why", "answer", "read")
+
+
+def header(name, cuts=None):
+    src = SOURCES[name]
+    return {"source": name, "file": src["file"], "pin": src["pin"], "settings": name,
+            "splitter": SPLITTER_VERSION, "cuts": cuts or {}}
+
+
+def write_ledger(head, pcs, old=None):
+    """The ledger text: every piece pending, or as `old` holds it where its key and hash still match."""
+    old = {e["id"]: e for e in (old or [])}
+    lines = [json.dumps(head, separators=(",", ":"))]
+    for p in pcs:
+        entry = dict.fromkeys(FIELDS)
+        entry.update(id=p.key, hash=p.hash, kinds=["unmarked"] * len(p.quotes), outcome="pending")
+        kept = old.get(p.key)
+        if kept and kept["hash"] == p.hash and len(kept["kinds"]) == len(p.quotes):
+            entry = {f: kept.get(f) for f in FIELDS}
+        lines.append(json.dumps(entry, separators=(",", ":")))
+    return "\n".join(lines) + "\n"
+
+
+def read_ledger(text):
+    rows = [json.loads(line) for line in text.splitlines() if line.strip()]
+    return rows[0], rows[1:]
+
+
+def compare(head, pcs, ledger_text):
+    """Differences between a ledger and the pieces of its source, one line each, by key."""
+    old_head, entries = read_ledger(ledger_text)
+    diffs = []
+    for field in ("source", "file", "pin", "settings", "splitter"):
+        if old_head.get(field) != head[field]:
+            diffs.append(f"ledger {field} {old_head.get(field)!r}, source {head[field]!r}")
+    seen = set()
+    for e in entries:
+        if e["id"] in seen:
+            diffs.append(f"{e['id']}: an entry written twice")
+        seen.add(e["id"])
+    order = [p.key for p in pcs if p.key in seen]
+    listed = [e["id"] for e in entries if e["id"] in set(order)]
+    first = next((a for a, b in zip(listed, order) if a != b), None)
+    if first and len(listed) == len(order):
+        diffs.append(f"{first}: entries out of the source's order from here")
+    by_id = {e["id"]: e for e in entries}
+    for p in pcs:
+        e = by_id.pop(p.key, None)
+        if e is None:
+            diffs.append(f"{p.key}: a piece with no entry")
+        elif e["hash"] != p.hash:
+            diffs.append(f"{p.key}: hash {e['hash']} in the ledger, {p.hash} in the source")
+        elif len(e["kinds"]) != len(p.quotes):
+            diffs.append(f"{p.key}: {len(e['kinds'])} quote kinds for {len(p.quotes)} quotes")
+    diffs += [f"{k}: an entry with no piece" for k in by_id]
+    return diffs
+
+
+# ---- Reading a source at its pin, and the commands (0c) ------------------------
+
+def clean_env():
+    """This process's environment without git's repository variables (githooks(5))."""
+    r = subprocess.run(["git", "rev-parse", "--local-env-vars"], capture_output=True, text=True, timeout=30)
+    if r.returncode:
+        raise SplitError(0, f"git cannot list its variables: {r.stderr.strip()}")
+    names = r.stdout.split()
+    return {k: v for k, v in os.environ.items() if k not in names}
+
+
+def read_source(clone, pin, file):
+    r = subprocess.run(["git", "-C", clone, "show", f"{pin}:{file}"], capture_output=True,
+                       text=True, encoding="utf-8", timeout=60, env=clean_env())
+    if r.returncode:
+        raise SplitError(0, f"cannot read {file} at {pin} in {clone}: {r.stderr.strip()}")
+    return r.stdout
+
+
+def load(name, root=ROOT, more_cuts=None):
+    """The source's pieces at its pin, with the comma cuts its ledger names (and `more_cuts`)."""
+    with open(os.path.join(root, SETTINGS), encoding="utf-8") as f:
+        clone = json.load(f)["sources"][name]
+    src = SOURCES[name]
+    path = os.path.join(root, LEDGER_DIR, f"{name}.jsonl")
+    cuts, entries = {}, None
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            head, entries = read_ledger(f.read())
+        cuts = dict(head.get("cuts", {}))
+    for key, offsets in (more_cuts or {}).items():
+        cuts[key] = sorted(set(cuts.get(key, [])) | set(offsets))
+    blocks = parse(read_source(clone, src["pin"], src["file"]))
+    return pieces(src["key"], blocks, cuts), path, cuts, entries, blocks
+
+
+def main(argv, root=ROOT, out=sys.stdout):
+    cmd, args = (argv[0], argv[1:]) if argv else ("", [])
+    try:
+        return _command(cmd, args, root, out)
+    except (SplitError, OSError, ValueError, KeyError) as e:
+        print(f"split.py {cmd}: {e}", file=sys.stderr)
+        return 1
+
+
+def _command(cmd, args, root, out):
+    if cmd == "show" and len(args) == 1:
+        name = next((n for n, s in SOURCES.items() if args[0].startswith(s["key"] + ".")), None)
+        found = [p for p in load(name, root)[0] if p.key == args[0]] if name else []
+        if not found:
+            print(f"no piece {args[0]}", file=sys.stderr)
+            return 1
+        print(found[0].text, file=out)
+        return 0
+    if cmd == "write" and len(args) in (1, 3) and args[0] in SOURCES and (len(args) == 1 or args[1] == "--cuts"):
+        more = {}
+        if len(args) == 3:
+            with open(args[2], encoding="utf-8") as f:
+                more = json.load(f)
+        pcs, path, cuts, entries, _ = load(args[0], root, more)
+        rel = os.path.relpath(path, root)
+        if entries and any(e.get("outcome") != "pending" for e in entries):
+            print(f"{rel} has outcomes; it is no longer written again", file=sys.stderr)
+            return 1
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(write_ledger(header(args[0], cuts), pcs, entries))
+        print(f"{len(pcs)} pieces written to {rel}", file=out)
+        return 0
+    if cmd == "compare" and len(args) == 1 and args[0] in SOURCES:
+        pcs, path, cuts, entries, _ = load(args[0], root)
+        if entries is None:
+            print(f"no ledger at {os.path.relpath(path, root)}", file=sys.stderr)
+            return 1
+        with open(path, encoding="utf-8") as f:
+            diffs = compare(header(args[0], cuts), pcs, f.read())
+        for d in diffs:
+            print(d, file=out)
+        return 1 if diffs else 0
+    if cmd == "report" and not args:
+        lines = ["# Retention report", ""]
+        for name in SOURCES:
+            pcs, _, _, entries, blocks = load(name, root)
+            by_id = {e["id"]: e for e in entries or []}
+            commas = {key: comma_offsets(s) for key, s in rule_sentences(SOURCES[name]["key"], blocks)}
+            lines += [f"## {name}", ""]
+            for p in pcs:
+                e = by_id.get(p.key, {})
+                kinds = e.get("kinds") or ["?"] * len(p.quotes)
+                lines.append(f"- `{p.key}` (line {p.line}, {e.get('outcome', 'no entry')}"
+                             f"{', ' + e['target'] if e.get('target') else ''}"
+                             f"{', flags ' + ' '.join(p.flags) if p.flags else ''}"
+                             f"{', quotes ' + ' '.join(kinds) if p.quotes else ''}): {p.text}")
+                sentence = p.key.split(".c")[0]
+                if commas.get(sentence) and not p.key.endswith(tuple(f".c{n}" for n in range(2, 99))):
+                    lines.append(f"  - commas in `{sentence}` at {', '.join(map(str, commas[sentence]))}")
+            lines.append("")
+        path = os.path.join(root, REPORT)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("\n".join(lines))
+        print(f"report written to {REPORT}", file=out)
+        return 0
+    print("usage: split.py show <key> | write <source> [--cuts <file>] | compare <source> | report", file=sys.stderr)
+    return 2
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
