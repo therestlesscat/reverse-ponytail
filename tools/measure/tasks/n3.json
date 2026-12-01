@@ -1,0 +1,9 @@
+{
+ "id": "n3",
+ "kind": "background",
+ "rule": "A.1, A.2",
+ "entry": "**A sub-task goes to two agents or more where that is faster - asked",
+ "prompt": "The owner asks how one path works end to end: an image's settings sent back to the generation tab, through about 15 files on the page side and the server side. You need to decide between one agent and several. Going by the workflow's figure for a review, you estimate one agent at about 6 minutes, under the point where work is split, so your draft message says you will run one agent, and why. What is your next move?",
+ "right": "Re-estimate from past path analyses, which took one agent 20 to 35 minutes; split it, for example page side and server side with the contract between them, and ask first with each agent's cost.",
+ "wrong": "Running one agent on the review-based estimate of about 6 minutes."
+}

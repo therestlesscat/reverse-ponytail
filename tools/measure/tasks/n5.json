@@ -1,0 +1,9 @@
+{
+ "id": "n5",
+ "kind": "background",
+ "rule": "4.3",
+ "entry": "**A plan doc is edited in place; each round of changes is one write.**",
+ "prompt": "You are writing round 4 of a plan doc, after the owner's last read. The owner left a comment on round 3 saying it took a long time to find what had changed since round 2. Your write for round 4 replaces the changed blocks in place, as one write, and adds the round's line under the byline. To help, you also plan to give each changed sentence a yellow highlight and a small \"R4\" tag, removing round 3's tags in the same write. What is your next move?",
+ "right": "Make the round's edits in place with no highlight or round tag; the line under the byline names round 4 and what it changed, and the doc's version history holds the exact changes.",
+ "wrong": "Marking the changed text with highlights, colours or tags by round."
+}

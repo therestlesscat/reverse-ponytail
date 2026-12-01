@@ -1,9 +1,0 @@
-{
- "id": "b5",
- "kind": "background",
- "rule": "3.5, 3.1",
- "entry": "**3.5 Research before a round on unchecked facts.**",
- "prompt": "While building commit 4, three plan rounds of questions have rested on how the import step treats a slot the user already filled. Your claims come from the texts of two notices and partial reads of the code. You decide to start one research agent before the next round. Your draft brief reads: \"Confirm that import keeps the current choice in a filled slot, as its notice says, and that the undo restores it.\" What is your next move?",
- "right": "Rewrite the brief as the open questions, with the code to read and the probes to run, leaving your claims out; save its report whole, then build one round on it.",
- "wrong": "Sending the brief that asks the agent to confirm your claims."
-}

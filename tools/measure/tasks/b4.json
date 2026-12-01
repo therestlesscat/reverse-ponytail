@@ -1,9 +1,0 @@
-{
- "id": "b4",
- "kind": "background",
- "rule": "1.5",
- "entry": "**1.5 An issue asked for mid-task is filed at once.**",
- "prompt": "You are building commit 2 of an approved plan; the full test run is going in the background. The owner writes: \"While that runs, file two issues: the settings window forgets its size, and the search box should accept a tag prefix.\" You search the open issues, find neither, and file both, each with its type and area. One word, \"tag\", could mean the label tag or the file tag, so it goes under \"To decide\". What is your next move?",
- "right": "Reply with both links, the reading taken and the \"To decide\" question, then carry on with commit 2: read the test run's result and keep preparing the commit.",
- "wrong": "Stopping to ask whether to resume, or starting a plan for either new issue."
-}

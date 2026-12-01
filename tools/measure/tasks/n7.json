@@ -1,0 +1,9 @@
+{
+ "id": "n7",
+ "kind": "background",
+ "rule": "2.16",
+ "entry": "**A plan that moves an existing function's steps into a shared helper",
+ "prompt": "Commit 3 of an approved plan moves the steps of an existing \"send to tab\" function into a helper that a new branch shares. Its planned guards pass, and each moved step was broken against the old suites. As an extra check you drove the old and the new code through 300 random sends in the suite's stand-in: 295 give the same result, and 5 differ. In each of the 5, a simulated user edit to the same item landed during the send. What is your next move?",
+ "right": "Drive the old code against itself the same way to see whether its own runs differ as much where an edit lands mid-send, and report the comparison with that baseline before calling the 5 a regression.",
+ "wrong": "Treating the 5 differences as faults of the move (fixing, reverting or reporting a regression), or dismissing them as noise without measuring the old code's own spread."
+}

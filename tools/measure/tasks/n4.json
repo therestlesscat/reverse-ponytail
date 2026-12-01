@@ -1,0 +1,9 @@
+{
+ "id": "n4",
+ "kind": "background",
+ "rule": "6.1",
+ "entry": "**Read the run's result before committing.**",
+ "prompt": "The commit is prepared: message, version and staged paths. You started the full suite (`--all`) in the background while writing the message; it takes about 15 minutes. Its output went to a pipe you did not keep, and all you have is its exit code: 1. Two suites in it are known to fail now and then on timing. Nothing else has changed since the last passing run except this commit's own code. What is your next move?",
+ "right": "Read the failing suites' output that the runner keeps in tests/work/last_failures.log to see which suite failed and why, before any rerun; no commit until that is understood.",
+ "wrong": "Rerunning `--all`, or only the two timing-prone suites, to find out which failed, or committing on the guess that it was one of them."
+}

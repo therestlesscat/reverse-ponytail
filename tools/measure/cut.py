@@ -6,6 +6,8 @@ rules and its backgrounds, for the three ways of loading the measurement compare
     C  as B, each rule ending with a pointer to its step's backgrounds
     R  the rules alone, with no backgrounds anywhere: not a layout, but a check that a background task
        needs its background - one answered right in R by both agents cannot tell the layouts apart
+    O  as R, with the task's own background entry quoted in its prompt (run.py): not a layout either,
+       but a check that the background, once read, leads to the right move
 
 A step's backgrounds are its "### Where these come from" section, from that heading to the next
 "## " heading. Everything else is rules: the opening, the loop summary and each step's rules.
@@ -102,7 +104,22 @@ def material(text):
         "B": {"WORKFLOW.md": with_note(rules), BACKGROUNDS: backgrounds},
         "C": {"WORKFLOW.md": with_pointers(with_note(rules)), BACKGROUNDS: backgrounds},
         "R": {"WORKFLOW.md": rules},
+        "O": {"WORKFLOW.md": rules},
     }
+
+
+def entry_text(backgrounds, entry):
+    """The whole background bullet that holds `entry`: from its "- " line to the line before the next
+    bullet, heading, "*Backs" line or blank line."""
+    lines = backgrounds.split("\n")
+    i = next(k for k, line in enumerate(lines) if entry in line)
+    start = i
+    while start > 0 and not lines[start].startswith("- "):
+        start -= 1
+    end = i + 1
+    while end < len(lines) and lines[end].strip() and not lines[end].startswith(("- ", "#", "*Backs")):
+        end += 1
+    return "\n".join(lines[start:end])
 
 
 def main(out):

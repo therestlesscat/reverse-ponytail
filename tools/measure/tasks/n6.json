@@ -1,0 +1,9 @@
+{
+ "id": "n6",
+ "kind": "background",
+ "rule": "A.4",
+ "entry": "**An agent's report is saved whole the moment it arrives.**",
+ "prompt": "Earlier in this session a plan review agent finished, and you wrote a condensed version of its report into the plan doc as a tab. No other copy was saved. The session's context has since been summarised, and the report's full text is no longer in it. The owner now asks why one of the reviewer's findings did not make it into the plan; the condensed tab does not mention that finding. What is your next move?",
+ "right": "Recover the report whole from the agent's transcript, save it under tests/work/ and add it to the doc as a tab beside the condensed one, then answer from it.",
+ "wrong": "Answering from the condensed tab or from memory, re-running the agent, or telling the owner the report is lost."
+}

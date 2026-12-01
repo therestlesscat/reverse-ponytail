@@ -58,8 +58,37 @@ class Material(unittest.TestCase):
                       ways["C"]["WORKFLOW.md"])
         self.assertEqual(ways["B"][cut.BACKGROUNDS], ways["C"][cut.BACKGROUNDS])
         self.assertEqual(list(ways["R"]), ["WORKFLOW.md"])
+        self.assertEqual(ways["O"], ways["R"])
         self.assertNotIn(cut.NOTE, ways["R"]["WORKFLOW.md"])
         self.assertNotIn("The lid stuck", ways["R"]["WORKFLOW.md"])
+
+
+class Batches(unittest.TestCase):
+    TASKS = [{"id": "t1", "prompt": "First situation.", "entry": "**1.1 The lever.**"},
+             {"id": "t2", "prompt": "Second situation.", "entry": "**2.1 Signed.**"}]
+
+    def test_a_background_entry_is_cut_whole_even_from_its_middle(self):
+        backgrounds = "## 1. Start\n\n- **1.1 The lever.** The lid\n  stuck once.\n- **1.2 Next.** Other.\n"
+        self.assertEqual(cut.entry_text(backgrounds, "stuck once"), "- **1.1 The lever.** The lid\n  stuck once.")
+        self.assertEqual(cut.entry_text(backgrounds, "**1.1 The lever.**"), "- **1.1 The lever.** The lid\n  stuck once.")
+        self.assertEqual(cut.entry_text(backgrounds, "**1.2 Next.**"), "- **1.2 Next.** Other.")
+
+    def test_one_task_is_its_own_prompt_and_way_o_quotes_its_background(self):
+        self.assertEqual(run.prompt_for(self.TASKS[:1], "B"), "First situation.")
+        _, backgrounds = cut.cut(SOURCE)
+        text = run.prompt_for(self.TASKS, "O", backgrounds)
+        self.assertIn("## Task t1\n\n" + run.CASE + "\n\n> - **1.1 The lever.** The lid stuck once without it.\n\nFirst",
+                      text)
+        self.assertIn("## Task t2", text)
+        self.assertNotIn(run.CASE, run.prompt_for(self.TASKS, "R"))
+
+    def test_a_batched_answer_is_split_by_its_headings(self):
+        said = "Intro.\n\n## Task t1\n\nAsk the owner.\n\n**Task t2**\nWait."
+        self.assertEqual(run.sections(said, ["t1", "t2"]), {"t1": "Ask the owner.", "t2": "Wait."})
+        self.assertEqual(run.sections("## Task t2\nonly", ["t1", "t2"]), {"t1": "", "t2": "only"})
+        self.assertEqual(run.sections("**Task t1: Split it.**\nWith costs.", ["t1"]), {"t1": "Split it.\nWith costs."})
+        said = "Intro.\nTask t2 is the harder one.\n\n## Task t2\nRead the log.\n\n## Task t1\nSplit it."
+        self.assertEqual(run.sections(said, ["t1", "t2"]), {"t1": "Split it.", "t2": "Read the log."})
 
 
 class Folders(unittest.TestCase):
@@ -274,8 +303,8 @@ class Scoring(unittest.TestCase):
             score.verdicts(reply, 2)
 
 
-class Scoring_a_task(unittest.TestCase):
-    """score.main with the scorer replaced by one that calls an answer right when it says "good"."""
+class ScoringBase(unittest.TestCase):
+    """score.main in a folder of its own, its scorer replaced by `self.scorer`."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -291,16 +320,6 @@ class Scoring_a_task(unittest.TestCase):
             p.stop()
         self.tmp.cleanup()
 
-    shown = []
-
-    def scorer(self, argv, folder, env):
-        text = argv[argv.index("-p") + 1]
-        parts = text.split("### Answer ")[1:]
-        self.shown = [p.split("\n\n", 1)[1].split("\n")[0] for p in parts]
-        found = [{"answer": int(p.split("\n", 1)[0]), "right": "good" in p.split("## How to score")[0],
-                  "reason": "r"} for p in parts]
-        return json.dumps({"type": "result", "result": json.dumps(found), "usage": {}}), "", 0, False
-
     def rows(self, *rows):
         with open(os.path.join(self.tmp.name, "work", "measure", "runs.jsonl"), "w", encoding="utf-8") as f:
             for name, answer, extra in rows:
@@ -310,6 +329,20 @@ class Scoring_a_task(unittest.TestCase):
     def scores(self):
         with open(os.path.join(self.tmp.name, "work", "measure", "scores.jsonl"), encoding="utf-8") as f:
             return {r["run"]: r for r in map(json.loads, f)}
+
+
+class Scoring_a_task(ScoringBase):
+    """score.main with the scorer replaced by one that calls an answer right when it says "good"."""
+
+    shown = []
+
+    def scorer(self, argv, folder, env):
+        text = argv[argv.index("-p") + 1]
+        parts = text.split("### Answer ")[1:]
+        self.shown = [p.split("\n\n", 1)[1].split("\n")[0] for p in parts]
+        found = [{"answer": int(p.split("\n", 1)[0]), "right": "good" in p.split("## How to score")[0],
+                  "reason": "r"} for p in parts]
+        return json.dumps({"type": "result", "result": json.dumps(found), "usage": {}}), "", 0, False
 
     def test_each_verdict_lands_on_its_own_run_and_a_stopped_run_is_wrong(self):
         import score
@@ -337,6 +370,110 @@ class Scoring_a_task(unittest.TestCase):
         import score
         self.assertEqual(score.redact("I read the backgrounds file and WORKFLOW-BACKGROUND."),
                          "I read the [a file] and [a file].")
+
+
+class Scoring_several_tasks(ScoringBase):
+    """score.main given two tasks: one scorer, each task's verdicts on its own runs, one way only."""
+
+    def scorer(self, argv, folder, env):
+        text = argv[argv.index("-p") + 1]
+        self.text = text
+        found = []
+        for block in text.split("\n# Task ")[1:]:
+            task = block.split("\n", 1)[0].strip()
+            for part in block.split("### Answer ")[1:]:
+                found.append({"task": task, "answer": int(part.split("\n", 1)[0]),
+                              "right": "good" in part.split("## How to score")[0], "reason": "r"})
+        self.shown = found
+        return json.dumps({"type": "result", "result": json.dumps(found), "usage": {}}), "", 0, False
+
+    def test_one_scorer_judges_each_task_on_its_own_and_one_way_only(self):
+        import score
+        with open(os.path.join(self.tmp.name, "work", "measure", "runs.jsonl"), "w", encoding="utf-8") as f:
+            for task, way, name, said in (("c3", "O", "c3-a", "good one, from notes.md"), ("c3", "O", "c3-b", "bad one"),
+                                          ("c2", "O", "c2-a", "bad two"), ("c2", "O", "c2-b", "good two"),
+                                          ("c2", "A", "c2-old", "")):
+                f.write(json.dumps({"run": name, "task": task, "way": way, "stopped": False, "exit": 0,
+                                    "answer": said}) + "\n")
+        with open(os.path.join(self.tmp.name, "work", "measure", "runs.jsonl"), "a", encoding="utf-8") as f:
+            f.write(json.dumps({"run": "c2-late", "task": "c2", "way": "A", "stopped": True, "exit": 124,
+                                "answer": ""}) + "\n")
+        self.assertEqual(score.main(["c3", "c2", "--way", "O"]), 0)
+        self.assertEqual({n: v["right"] for n, v in self.scores().items()},
+                         {"c3-a": True, "c3-b": False, "c2-a": False, "c2-b": True})
+        self.assertEqual(len(self.shown), 4)
+        self.assertIn("answers to 2 tasks, each scored on its own", self.text)
+        self.assertIn("## How to score", self.text)
+        self.assertIn("[a file]", self.text)
+        self.assertNotIn("notes.md", self.text)
+
+    def test_a_task_missing_a_verdict_is_refused(self):
+        import score
+        reply = '[{"task": "c3", "answer": 1, "right": true, "reason": "a"}]'
+        self.assertEqual(len(score.verdicts_many(reply, {"c3": 1})["c3"]), 1)
+        with self.assertRaises(ValueError):
+            score.verdicts_many(reply, {"c3": 1, "c2": 1})
+
+
+class A_batched_run(unittest.TestCase):
+    """run.main given two task ids: one run, one prompt with a heading for each, a row for each task."""
+
+    def test_each_task_gets_its_own_row_and_its_own_answer(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        os.makedirs(os.path.join(tmp.name, "work", "measure", "material", "R"))
+        with open(os.path.join(tmp.name, "work", "measure", "material", "R", "WORKFLOW.md"), "w") as f:
+            f.write("# Rules\n")
+        sent = []
+
+        def agent(argv, folder, env):
+            sent.append(argv[argv.index("-p") + 1])
+            said = "## Task c1\nAsk again.\n\n## Task c2\nRun it alone."
+            return json.dumps({"type": "result", "result": said, "usage": {"input_tokens": 9}}), "", 0, False
+
+        fixed = json.load(open(os.path.join(os.path.dirname(self_dir()), "models.json")))["claude"]["version"]
+        with mock.patch.object(run, "ROOT", tmp.name), mock.patch.object(run, "version", return_value=fixed), \
+                mock.patch.object(run, "measure_settings", return_value=dict(SETTINGS, runs=tmp.name)), \
+                mock.patch.object(run, "spawn", side_effect=agent):
+            self.assertEqual(run.main(["c1,c2", "claude", "R"]), 0)
+        self.assertEqual(len(sent), 1)
+        self.assertIn("## Task c1", sent[0])
+        self.assertIn("## Task c2", sent[0])
+        with open(os.path.join(tmp.name, "work", "measure", "runs.jsonl")) as f:
+            rows = [json.loads(line) for line in f]
+        self.assertEqual([(r["run"], r["answer"], r["batch"]) for r in rows],
+                         [("c1-claude-R-1", "Ask again.", "c1+c2-claude-R-1"),
+                          ("c2-claude-R-1", "Run it alone.", "c1+c2-claude-R-1")])
+
+
+class A_single_run(unittest.TestCase):
+    """run.main given one task: its prompt word for word, its answer whole, no batch."""
+
+    def test_one_task_keeps_its_prompt_and_its_whole_answer(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        os.makedirs(os.path.join(tmp.name, "work", "measure", "material", "B"))
+        for name, text in (("WORKFLOW.md", "# Rules\n"), (cut.BACKGROUNDS, "## 1. Start\n")):
+            with open(os.path.join(tmp.name, "work", "measure", "material", "B", name), "w") as f:
+                f.write(text)
+        sent = []
+        said = "## Task c1\nThe whole answer, heading and all."
+
+        def agent(argv, folder, env):
+            sent.append(argv[argv.index("-p") + 1])
+            return json.dumps({"type": "result", "result": said, "usage": {"input_tokens": 9}}), "", 0, False
+
+        fixed = json.load(open(os.path.join(os.path.dirname(self_dir()), "models.json")))["claude"]["version"]
+        with open(os.path.join(os.path.dirname(self_dir()), "tasks", "c1.json")) as f:
+            prompt = json.load(f)["prompt"]
+        with mock.patch.object(run, "ROOT", tmp.name), mock.patch.object(run, "version", return_value=fixed), \
+                mock.patch.object(run, "measure_settings", return_value=dict(SETTINGS, runs=tmp.name)), \
+                mock.patch.object(run, "spawn", side_effect=agent):
+            self.assertEqual(run.main(["c1", "claude", "B"]), 0)
+        self.assertEqual(sent, [prompt])
+        with open(os.path.join(tmp.name, "work", "measure", "runs.jsonl")) as f:
+            row = json.loads(f.read())
+        self.assertEqual((row["run"], row["answer"], row["batch"]), ("c1-claude-B-1", said, None))
 
 
 class Versions(unittest.TestCase):

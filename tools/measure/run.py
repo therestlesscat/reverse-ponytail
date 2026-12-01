@@ -1,8 +1,11 @@
-"""The measurement's runs (#3, commit 3b): one task, one agent, one way of loading, in a fresh folder.
+"""The measurement's runs (#3, commits 3b and 3c): one task, or a batch of several, for one agent in
+one way of loading, in a fresh folder.
 
-    python3 tools/measure/run.py <task id> <agent> <way> [<repeat>]
+    python3 tools/measure/run.py <task id>[,<task id>...] <agent> <way> [<repeat>]
 
-<agent> is claude or codex; <way> is A, B, C or R (cut.py). The folder is built under the runs folder
+<agent> is claude or codex; <way> is A, B, C, R or O (cut.py). Several task ids make one batched run:
+the material is loaded once, each task is answered under its own heading, and each gets a row of its
+own, which names the batch and carries the batch's tokens. The folder is built under the runs folder
 named in .reverse-ponytail/sources.local.json ("measure"), outside any repository, so no CLAUDE.md or
 AGENTS.md above it is found. Claude Code runs with a configuration folder of its own and Codex with a
 home of its own, each logged in once by the owner, so none of the owner's setup reaches a run. The
@@ -12,6 +15,7 @@ again under the same name adds a second row; score.py takes the last.
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -54,6 +58,44 @@ LOADERS = {
     ("codex", "R"): ("AGENTS.md", f"Before any task, read `WORKFLOW.md` whole: it holds this project's rules. "
                                   f"{CODEX_PARTS}\n"),
 }
+LOADERS[("claude", "O")] = LOADERS[("claude", "R")]
+LOADERS[("codex", "O")] = LOADERS[("codex", "R")]
+CASE = "A case from this project's history that may bear on this:"
+
+
+def prompt_for(tasks, way, backgrounds=""):
+    """The prompt of one run. One task in ways A to R is its own prompt, word for word. Several, or
+    way O, put each under a heading `## Task <id>`; in way O each opens with its background entry
+    quoted (cut.entry_text)."""
+    if len(tasks) == 1 and way != "O":
+        return tasks[0]["prompt"]
+    parts = [f"Below are {len(tasks)} separate situations. Answer each on its own, under its own heading "
+             "`## Task <id>`, with your next move in that situation alone."]
+    for t in tasks:
+        case = ""
+        if way == "O":
+            quoted = "\n".join("> " + line for line in cut.entry_text(backgrounds, t["entry"]).split("\n"))
+            case = f"{CASE}\n\n{quoted}\n\n"
+        parts.append(f"## Task {t['id']}\n\n{case}{t['prompt']}")
+    return "\n\n".join(parts)
+
+
+def sections(text, ids):
+    """{task id: its answer}: the text under each `Task <id>` heading of a batched answer - a line
+    opening with `#` or `**` - from the rest of the heading's line on; "" where a heading is missing.
+    A line that only mentions a task is no heading."""
+    marks = []
+    for i in ids:
+        m = re.search(rf"^[ \t]*(?:#+[ \t]*|\*\*)Task[ \t]+{re.escape(i)}\b[*:.\t -]*(.*?)(?:\*\*)?[ \t]*$",
+                      text, re.M)
+        if m:
+            marks.append((m.start(), m.group(1), m.end(), i))
+    marks.sort()
+    out = {i: "" for i in ids}
+    for k, (_, heading, end, i) in enumerate(marks):
+        stop = marks[k + 1][0] if k + 1 < len(marks) else len(text)
+        out[i] = (heading + text[end:stop]).strip()
+    return out
 
 
 def build(folder, agent, way, files):
@@ -215,28 +257,35 @@ def version(agent):
 
 
 def main(argv):
-    task_id, agent, way = argv[:3]
+    ids, agent, way = argv[0].split(","), argv[1], argv[2]
     repeat = argv[3] if len(argv) > 3 else "1"
-    with open(os.path.join(HERE, "tasks", f"{task_id}.json"), encoding="utf-8") as f:
-        task = json.load(f)
+    tasks = []
+    for task_id in ids:
+        with open(os.path.join(HERE, "tasks", f"{task_id}.json"), encoding="utf-8") as f:
+            tasks.append(json.load(f))
     with open(os.path.join(HERE, "models.json"), encoding="utf-8") as f:
         fixed = json.load(f)[agent]
     found = version(agent)
     if found != fixed["version"]:
         print(f"{agent} is {found}, not {fixed['version']}: stopped", file=sys.stderr)
         return 2
+    material = os.path.join(ROOT, "work", "measure", "material")
     files = {}
     for file in ("WORKFLOW.md", cut.BACKGROUNDS):
-        path = os.path.join(ROOT, "work", "measure", "material", way, file)
+        path = os.path.join(material, way, file)
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
                 files[file] = f.read()
-    name = f"{task_id}-{agent}-{way}-{repeat}"
+    backgrounds = ""
+    if way == "O":
+        with open(os.path.join(material, "B", cut.BACKGROUNDS), encoding="utf-8") as f:
+            backgrounds = f.read()
+    name = f"{'+'.join(ids)}-{agent}-{way}-{repeat}"
     folder = os.path.join(measure_settings()["runs"], name)
     if os.path.exists(folder):
         shutil.rmtree(folder)
     build(folder, agent, way, files)
-    argv_, env = command(agent, folder, task["prompt"], fixed["model"])
+    argv_, env = command(agent, folder, prompt_for(tasks, way, backgrounds), fixed["model"])
     start = time.time()
     record, err, code, stopped = spawn(argv_, folder, env)
     minutes = round((time.time() - start) / 60, 2)
@@ -247,14 +296,19 @@ def main(argv):
             f.write(text)
     evs = events(record)
     own = marks(files["WORKFLOW.md"], files[cut.BACKGROUNDS]) if cut.BACKGROUNDS in files else ()
-    opened, reached = reading(record, task.get("entry"), own)
-    row = {"run": name, "task": task_id, "kind": task["kind"], "agent": agent, "way": way, "repeat": repeat,
-           "model": fixed["model"], "version": fixed["version"], "exit": code, "stopped": stopped,
-           "minutes": minutes, "tokens": usage(evs), "opened": opened, "reached": reached,
-           "unread": unread(record, files["WORKFLOW.md"]) if agent == "codex" else None, "answer": answer(evs)}
+    said = answer(evs)
+    answers = sections(said, ids) if len(ids) > 1 or way == "O" else {ids[0]: said}
     with open(os.path.join(ROOT, "work", "measure", "runs.jsonl"), "a", encoding="utf-8") as f:
-        f.write(json.dumps(row) + "\n")
-    print(json.dumps({k: v for k, v in row.items() if k != "answer"}))
+        for task in tasks:
+            opened, reached = reading(record, task.get("entry"), own)
+            row = {"run": f"{task['id']}-{agent}-{way}-{repeat}", "task": task["id"], "kind": task["kind"],
+                   "agent": agent, "way": way, "repeat": repeat, "batch": name if len(ids) > 1 else None,
+                   "model": fixed["model"], "version": fixed["version"], "exit": code, "stopped": stopped,
+                   "minutes": minutes, "tokens": usage(evs), "opened": opened, "reached": reached,
+                   "unread": unread(record, files["WORKFLOW.md"]) if agent == "codex" else None,
+                   "answer": answers[task["id"]]}
+            f.write(json.dumps(row) + "\n")
+            print(json.dumps({k: v for k, v in row.items() if k != "answer"}))
     return 0
 
 
