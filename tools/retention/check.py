@@ -569,6 +569,8 @@ class Check:
             elif outcome == "dropped":
                 if not e.get("answer"):
                     self.fail(src, key, "dropped with no answer naming the owner's yes", line)
+                if not e.get("why"):
+                    self.fail(src, key, "dropped with no why", line)
             elif outcome == "kept":
                 self.kept(src, key, piece, block, e, cuts)
             elif outcome in ("reworded", "converted"):

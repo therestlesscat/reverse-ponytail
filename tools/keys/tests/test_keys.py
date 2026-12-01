@@ -1,0 +1,196 @@
+"""3d: the key check (#3's plan, "The key check"): each failure from a small file, and a set that passes."""
+
+import contextlib
+import io
+import os
+import subprocess
+import tempfile
+import unittest
+
+import check
+import split
+
+CORE = """# The loop
+
+- <a id="rule.drybench"></a>**rule.drybench:** The lid is opened on a dry bench. See [rule.gauge](#rule.gauge).
+- <a id="rule.gauge"></a>**rule.gauge:** The gauge is read twice, as `rule.drybench` says.
+
+## Settings and adapters
+
+- <a id="setting.benchmat"></a>**setting.benchmat:** The mat under the bench.
+
+```markdown
+- <a id="rule.example"></a>**rule.other:** An example in a fence is not read; nor is `rule.nowhere`.
+```
+"""
+
+LOCAL = """# Local workflow
+
+- <a id="localrule.1.mat"></a>**localrule.1.mat:** Changes [rule.drybench](../WORKFLOW.md#rule.drybench): a felt mat.
+- <a id="localrule.2.card"></a>**localrule.2.card:** As [localrule.1.mat](#localrule.1.mat), and `setting.benchmat`. Not checked: `ar.rule.6.11`, `issue1.decision.15`.
+"""
+
+GOOD = {"WORKFLOW.md": CORE, ".reverse-ponytail/WORKFLOW.md": LOCAL}
+
+
+def found(texts, before=None):
+    return [what for _, _, what in check.failures(texts, before or {})]
+
+
+class Failures(unittest.TestCase):
+    def test_a_correct_set_passes(self):
+        self.assertEqual(check.failures(GOOD, check.keys_in(None)), [])
+
+    def broken(self, path, old, new):
+        texts = dict(GOOD)
+        self.assertIn(old, texts[path])
+        texts[path] = texts[path].replace(old, new)
+        return check.failures(texts, {})
+
+    def test_1_an_anchor_and_its_bold_key_differ(self):
+        got = self.broken("WORKFLOW.md", '"rule.gauge"></a>**rule.gauge:**', '"rule.gauge"></a>**rule.gage:**')
+        self.assertIn(("WORKFLOW.md", 4, "anchor rule.gauge and bold key rule.gage differ"), got)
+
+    def test_1_an_anchor_without_its_bold_key_or_outside_a_bullet(self):
+        got = [w for _, _, w in self.broken("WORKFLOW.md", '"rule.gauge"></a>**rule.gauge:**', '"rule.gauge"></a>The gauge')]
+        self.assertIn("anchor rule.gauge and bold key (none) differ", got)
+        for line in ('  - <a id="rule.deep"></a>**rule.deep:** Indented.\n', 'See <a id="rule.mid"></a>**rule.mid:** here.\n',
+                     '## <a id="rule.head"></a>A heading\n'):
+            with self.subTest(line=line):
+                key = line.split('"')[1]
+                self.assertIn(f"anchor {key} does not open a bullet: a definition is `- <a id=...>`",
+                              found(dict(GOOD, **{"WORKFLOW.md": CORE + line})))
+        quoted = 'An example: `- <a id="rule.x"></a>**rule.y:**` and `[x](#rule.nope)`.\n'
+        self.assertEqual(found(dict(GOOD, **{"WORKFLOW.md": CORE + quoted})), [])
+
+    def test_2_a_key_defined_twice(self):
+        texts = dict(GOOD, **{"docs/keys.md": '- <a id="rule.gauge"></a>**rule.gauge:** Again.\n'})
+        self.assertIn("rule.gauge also defined in WORKFLOW.md line 4", found(texts))
+        twice = LOCAL + '- <a id="localrule.1.mat"></a>**localrule.1.mat:** Again.\n'
+        self.assertIn("localrule.1.mat defined twice in this file (line 3)",
+                      found(dict(GOOD, **{".reverse-ponytail/WORKFLOW.md": twice})))
+        other = '- <a id="localrule.1.mat"></a>**localrule.1.mat:** A draft of its own.\n'
+        self.assertEqual(found(dict(GOOD, **{"drafts/project/WORKFLOW.md": other})), [])
+
+    def test_3_a_reference_that_reaches_nothing(self):
+        cases = [
+            ("WORKFLOW.md", "(#rule.gauge)", "(#rule.gaug)", "rule.gaug is not defined in this file"),
+            (".reverse-ponytail/WORKFLOW.md", "(../WORKFLOW.md#rule.drybench)", "(WORKFLOW.md#rule.drybench)",
+             "rule.drybench is not defined in WORKFLOW.md"),
+            (".reverse-ponytail/WORKFLOW.md", "`setting.benchmat`", "`setting.benchmats`",
+             "setting.benchmats is not defined in anywhere"),
+            ("WORKFLOW.md", "(#rule.gauge)", "(.reverse-ponytail/WORKFLOW.md#rule.gauge)",
+             "rule.gauge is not defined in .reverse-ponytail/WORKFLOW.md"),
+        ]
+        cases.append((".reverse-ponytail/WORKFLOW.md", "(#localrule.1.mat)", "(#rule.gauge)",
+                      "rule.gauge is not defined in this file"))
+        for path, old, new, words in cases:
+            with self.subTest(new=new):
+                self.assertIn(words, [w for _, _, w in self.broken(path, old, new)])
+
+    def test_3_links_and_code_spans_in_their_forms(self):
+        def refs(line):
+            return [(r.key, r.target) for r in check.references("WORKFLOW.md", line)]
+        self.assertEqual(refs('[x](#rule.nope "a title") [y](<#rule.gauge>) ``rule.twice``'),
+                         [("rule.nope", ""), ("rule.gauge", ""), ("rule.twice", None)])
+        self.assertEqual(refs("[x](https://example.invalid/WORKFLOW.md#rule.gauge) `rule.<name>`, `setting.`, `adapter.`"), [])
+        self.assertEqual(refs("A link in code: `[x](#rule.nope)`."), [])
+
+    def test_4_a_key_defined_before_is_gone(self):
+        before = check.keys_in(None)
+        before.update({d.key: d for d in check.definitions("WORKFLOW.md", CORE + '- <a id="rule.old"></a>**rule.old:** Gone.\n')})
+        self.assertIn("rule.old, defined before, is no longer defined: retire it in place", found(GOOD, before))
+        self.assertNotIn("rule.gauge, defined before, is no longer defined: retire it in place", found(GOOD, before))
+
+    def test_4_a_local_rule_gone_from_one_file_while_another_file_holds_its_key(self):
+        draft = '- <a id="localrule.1.mat"></a>**localrule.1.mat:** A draft of its own.\n'
+        both = dict(GOOD, **{"drafts/project/WORKFLOW.md": draft})
+        before = {check.identity(d): d for p, t in both.items() for d in check.definitions(p, t)}
+        self.assertIn("localrule.1.mat, defined before, is no longer defined: retire it in place",
+                      found(dict(GOOD, **{"drafts/project/WORKFLOW.md": "# A draft\n"}), before))
+
+    def test_5_a_key_of_the_wrong_form(self):
+        for bad in ("rule.Gauge", "rule.read-gauge", "rule.gauge.twice", "localrule.x.mat", "setting.bench_mat"):
+            with self.subTest(bad=bad):
+                got = self.broken("WORKFLOW.md", '"rule.gauge"></a>**rule.gauge:**', f'"{bad}"></a>**{bad}:**')
+                self.assertIn(f"{bad}: not lower-case parts joined by dots, its name one word", [w for _, _, w in got])
+
+    def test_6_a_local_rule_number_used_twice(self):
+        got = self.broken(".reverse-ponytail/WORKFLOW.md", "localrule.2.card", "localrule.1.card")
+        self.assertIn("local rule number 1 used twice: localrule.1.mat and localrule.1.card", [w for _, _, w in got])
+
+    def test_a_fence_closes_only_on_its_own_kind_and_may_be_indented(self):
+        text = ("```\nA fence.\n```python\n- <a id=\"rule.inside\"></a>**rule.inside:** Still fenced.\n```\n"
+                "  ~~~\n  `rule.nowhere`\n  ~~~\n- <a id=\"rule.after\"></a>**rule.after:** Read.\n")
+        self.assertEqual([d.key for d in check.definitions("WORKFLOW.md", text)], ["rule.after"])
+        self.assertEqual(check.references("WORKFLOW.md", text), [])
+
+    def test_fenced_code_and_other_keys_are_not_read(self):
+        self.assertEqual([d.key for d in check.definitions("WORKFLOW.md", CORE)],
+                         ["rule.drybench", "rule.gauge", "setting.benchmat"])
+        self.assertEqual({r.key for r in check.references(".reverse-ponytail/WORKFLOW.md", LOCAL)},
+                         {"rule.drybench", "localrule.1.mat", "setting.benchmat"})
+
+
+GIT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+
+
+class Modes(unittest.TestCase):
+    """main on a throwaway repository: what is staged or committed, against HEAD or the parent."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = self.tmp.name
+        self.git("init", "-q")
+        for path, text in dict(GOOD, **{"tools/x/WORKFLOW.md": "[x](#rule.nowhere)\n"}).items():
+            self.write(path, text)
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "one")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        r = subprocess.run(["git", "-C", self.root, *GIT, *args], capture_output=True, text=True, timeout=60,
+                           env=split.clean_env())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return r.stdout
+
+    def write(self, path, text):
+        os.makedirs(os.path.dirname(os.path.join(self.root, path)) or self.root, exist_ok=True)
+        with open(os.path.join(self.root, path), "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def run_check(self, *argv):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            code = check.main(list(argv), root=self.root)
+        return code, out.getvalue()
+
+    def test_staged_and_committed_trees_are_checked_against_the_one_before(self):
+        self.assertEqual(self.run_check("--staged"), (0, ""))
+        self.write("WORKFLOW.md", CORE.replace("- <a id=\"rule.gauge\"></a>**rule.gauge:** The gauge is read twice, as `rule.drybench` says.\n", ""))
+        self.assertEqual(self.run_check("--staged")[0], 0)
+        self.git("add", "WORKFLOW.md")
+        code, out = self.run_check("--staged")
+        self.assertEqual(code, 1)
+        self.assertIn("WORKFLOW.md:4: rule.gauge, defined before, is no longer defined", out)
+        self.assertIn("WORKFLOW.md:3: rule.gauge is not defined in this file", out)
+        self.git("commit", "-q", "-m", "two")
+        self.assertEqual(self.run_check("--commit", self.git("rev-parse", "HEAD").strip())[0], 1)
+        self.assertEqual(self.run_check("--commit", self.git("rev-parse", "HEAD^").strip()), (0, ""))
+        self.assertEqual(self.run_check("--bogus")[0], 2)
+        self.assertEqual(self.run_check("--commit", "0" * 40)[0], 2)
+
+    def test_the_files_it_reads_and_the_ones_it_skips(self):
+        for path in ("docs/x.md", "drafts/p/WORKFLOW.md", "CHANGES.md", "WORKFLOW-BACKGROUND.md", "docs/sub/x.md"):
+            self.write(path, "See `rule.nowhere`.\n")
+        self.git("add", ".")
+        code, out = self.run_check("--staged")
+        self.assertEqual(code, 1)
+        named = sorted(line.split(":", 1)[0] for line in out.splitlines())
+        self.assertEqual(named, ["CHANGES.md", "WORKFLOW-BACKGROUND.md", "docs/x.md", "drafts/p/WORKFLOW.md"])
+
+
+if __name__ == "__main__":
+    unittest.main()

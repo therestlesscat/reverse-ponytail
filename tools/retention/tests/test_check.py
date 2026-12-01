@@ -164,6 +164,7 @@ class Outcomes(CheckCase):
     def test_outcomes_missing_what_they_need(self):
         cases = [
             (dict(outcome="dropped"), "dropped with no answer"),
+            (dict(outcome="dropped", answer="#2, round 1"), "dropped with no why"),
             (dict(outcome="reworded", target="rule.drybench"), "reworded with no why"),
             (dict(outcome="made general", target="rule.drybench", why="w"), "made general with no detail"),
             (dict(outcome="made general", target="rule.drybench", why="w", detail="setting.nothing"),
@@ -182,7 +183,7 @@ class Outcomes(CheckCase):
         self.outcome("aa.rule.1.2.s1.c1", outcome="converted", target="WORKFLOW.md#1. Start", why="w")
         self.outcome("aa.step.1.background.2.s2", outcome="held for a project",
                      target="drafts/project/WORKFLOW.md#localrule.1.bench")
-        self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="#2, round 1")
+        self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="#2, round 1", why="w")
         self.assertPasses()
 
     # Check 8.
@@ -191,7 +192,7 @@ class Outcomes(CheckCase):
             (dict(outcome="merged", target="aa.rule.1.2.s1.c1"), {}, "not the same text or the same rule"),
             (dict(outcome="merged", target="bb.rule.1.1.s1"), {}, "whose outcome is pending"),
             (dict(outcome="merged", target="bb.step.1.background.1.s2"),
-             {"bb.step.1.background.1.s2": dict(outcome="dropped", answer="a")}, "whose outcome is dropped"),
+             {"bb.step.1.background.1.s2": dict(outcome="dropped", answer="a", why="w")}, "whose outcome is dropped"),
         ]
         for fields, other, words in cases:
             with self.subTest(fields=fields):
@@ -363,7 +364,7 @@ class FromTheBuildReview(CheckCase):
         self.outcome("aa.rule.1.1.s1", outcome="pending", target=None)
         self.repos.commit()
         back = git(self.repos.root, "rev-parse", "HEAD").strip()
-        self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="a")
+        self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="a", why="w")
         self.repos.commit()
         self.assertFails("set back to pending from kept", "--commit", back)
         self.assertPasses("--commit", root)
@@ -450,7 +451,7 @@ class KindsCountsReadingsRelease(CheckCase):
         for name in ("one", "two"):
             rows = self.repos.rows(name)
             for r in rows[1:]:
-                r.update(outcome="dropped", answer="#2, round 1", kinds=["term"] * len(r["kinds"]))
+                r.update(outcome="dropped", answer="#2, round 1", why="w", kinds=["term"] * len(r["kinds"]))
             self.repos.save(name, rows)
         self.repos.stage(".")
         keys = [r["id"] for n in ("one", "two") for r in self.repos.rows(n)[1:]]
@@ -519,7 +520,7 @@ class KindsCountsReadingsRelease(CheckCase):
         code, out = self.repos.check("--read", "aa.rule.1.1.s1")
         self.assertEqual(code, 1)
         self.assertIn("not read, as unknown or failing: aa.rule.1.1.s1", out)
-        self.outcome("aa.rule.1.1.s1", answer="a")
+        self.outcome("aa.rule.1.1.s1", answer="a", why="w")
         self.repos.set("aa.rule.2.1.s1", why="unstaged")
         code, out = self.repos.check("--read", "aa.rule.1.1.s1")
         self.assertEqual(code, 1)
@@ -546,7 +547,7 @@ class KindsCountsReadingsRelease(CheckCase):
                     self.repos.stage(".")
 
     def test_an_owner_kind_changed_on_an_old_answer(self):
-        self.outcome(self.QUOTED, outcome="dropped", answer="#2, round 1", kinds=["owner"])
+        self.outcome(self.QUOTED, outcome="dropped", answer="#2, round 1", why="w", kinds=["owner"])
         self.repos.commit()
         self.outcome(self.QUOTED, kinds=["term"])
         self.assertFails("quote 1 changed from owner to term with no answer")
@@ -621,7 +622,7 @@ class KindsCountsReadingsRelease(CheckCase):
         self.assertIn(f"{merged} (bb.line.5): not read", out)
 
     def test_read_writes_only_the_named_entries_in_the_ledger_format(self):
-        self.outcome("aa.rule.1.1.s1", outcome="dropped", answer="a")
+        self.outcome("aa.rule.1.1.s1", outcome="dropped", answer="a", why="w")
         self.assertEqual(self.repos.check("--read", "aa.rule.1.1.s1")[0], 0)
         rows = self.repos.rows("one")
         self.assertEqual([r["id"] for r in rows[1:] if r["read"]], ["aa.rule.1.1.s1"])
