@@ -254,6 +254,60 @@ class Ledger(unittest.TestCase):
         self.save(rows)
         self.assertEqual(self.run_main("write", "fixture")[0], 1)
 
+    def test_a_moved_piece_keeps_its_marks_when_the_pin_moves(self):
+        # #3, commit 3a: a new background before it shifts a quoted piece's key.
+        self.run_main("write", "fixture")
+        rows = self.ledger()
+        moved = next(r for r in rows[1:] if r["id"] == "fx.step.1.background.1.s2")
+        moved["kinds"] = ["owner"]
+        self.save(rows)
+        clone = os.path.join(self.root, "clone")
+        path = os.path.join(clone, "WORKFLOW.md")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text.replace("- **1.1 The lever.**", "- **1.0 The mat.** It is laid first.\n- **1.1 The lever.**"))
+        git = ["git", "-C", clone, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+        env = split.clean_env()
+        subprocess.run(git + ["commit", "-q", "-am", "a new background"], check=True, env=env, timeout=60)
+        pin = subprocess.run(git + ["rev-parse", "HEAD"], check=True, env=env, capture_output=True, text=True).stdout.strip()
+        split.SOURCES["fixture"]["pin"] = pin
+        self.assertEqual(self.run_main("write", "fixture")[0], 0)
+        rows = {r["id"]: r for r in self.ledger()[1:]}
+        self.assertEqual(rows["fx.step.1.background.2.s2"]["hash"], moved["hash"])
+        self.assertEqual(rows["fx.step.1.background.2.s2"]["kinds"], ["owner"])
+        self.assertEqual(self.run_main("compare", "fixture"), (0, ""))
+
+    def test_a_piece_whose_text_changed_at_its_key_loses_its_marks(self):
+        # Guard (#3, commit 3a): a changed text is not the piece the marks were given to.
+        self.run_main("write", "fixture")
+        rows = self.ledger()
+        marked = next(r for r in rows[1:] if r["id"] == "fx.step.1.background.1.s2")
+        marked["kinds"] = ["owner"]
+        self.save(rows)
+        clone = os.path.join(self.root, "clone")
+        path = os.path.join(clone, "WORKFLOW.md")
+        with open(path, encoding="utf-8") as f:
+            text = f.read()
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(text.replace('The helper said "Lift it.', 'The helper wrote "Lift it.'))
+        git = ["git", "-C", clone, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+        env = split.clean_env()
+        subprocess.run(git + ["commit", "-q", "-am", "a changed sentence"], check=True, env=env, timeout=60)
+        pin = subprocess.run(git + ["rev-parse", "HEAD"], check=True, env=env, capture_output=True, text=True).stdout.strip()
+        split.SOURCES["fixture"]["pin"] = pin
+        self.assertEqual(self.run_main("write", "fixture")[0], 0)
+        entry = next(r for r in self.ledger()[1:] if r["id"] == "fx.step.1.background.1.s2")
+        self.assertNotEqual(entry["hash"], marked["hash"])
+        self.assertEqual(entry["kinds"], ["unmarked"])
+
+    def test_a_moved_piece_whose_hash_had_two_markings_stays_unmarked(self):
+        # Guard: the old code carried nothing by hash.
+        rows = [{"id": k, "hash": "h1", "kinds": [kind]} for k, kind in (("fx.a.s1", "owner"), ("fx.b.s1", "term"))]
+        piece = split.Piece("fx.c.s1", '"x"', "h1", 1, [], [1])
+        entry = json.loads(split.write_ledger(split.header("fixture"), [piece], rows).splitlines()[1])
+        self.assertEqual(entry["kinds"], ["unmarked"])
+
     def test_show_prints_the_text_at_the_pin(self):
         self.assertEqual(self.run_main("show", "fx.rule.1.1.s1.c2"), (0, "the gauge is read twice;\n"))
 

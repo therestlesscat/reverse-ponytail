@@ -190,8 +190,8 @@ import sys
 
 SPLITTER_VERSION = 1
 SOURCES = {
-    "model-manager": {"key": "mm", "file": "WORKFLOW.md", "pin": "0292253"},
-    "agent-review.nvim": {"key": "ar", "file": "WORKFLOW.md", "pin": "31d0e70"},
+    "model-manager": {"key": "mm", "file": "WORKFLOW.md", "pin": "0f29450"},
+    "agent-review.nvim": {"key": "ar", "file": "WORKFLOW.md", "pin": "2d729df"},
 }
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SETTINGS = os.path.join(".reverse-ponytail", "sources.local.json")
@@ -363,7 +363,13 @@ def header(name, cuts=None):
 
 
 def write_ledger(head, pcs, old=None):
-    """The ledger text: every piece pending, or as `old` holds it where its key and hash still match."""
+    """The ledger text: every piece pending, or as `old` holds it where its key and hash still match.
+    A piece with no match at its key - its key moved, as when a new block before it shifts its
+    number, or it is new - takes the quote kinds of the old entries of its hash when they all
+    agree (#3, commit 3a)."""
+    by_hash = {}
+    for e in old or []:
+        by_hash.setdefault(e["hash"], []).append(e)
     old = {e["id"]: e for e in (old or [])}
     lines = [json.dumps(head, separators=(",", ":"))]
     for p in pcs:
@@ -372,6 +378,10 @@ def write_ledger(head, pcs, old=None):
         kept = old.get(p.key)
         if kept and kept["hash"] == p.hash and len(kept["kinds"]) == len(p.quotes):
             entry = {f: kept.get(f) for f in FIELDS}
+        else:
+            marks = {tuple(e["kinds"]) for e in by_hash.get(p.hash, []) if len(e["kinds"]) == len(p.quotes)}
+            if len(marks) == 1:
+                entry["kinds"] = list(marks.pop())
         lines.append(json.dumps(entry, separators=(",", ":")))
     return "\n".join(lines) + "\n"
 
