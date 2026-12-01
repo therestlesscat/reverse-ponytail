@@ -1,0 +1,10 @@
+#!/bin/sh
+# This repository's full test run: each tool's suite in its own discover, each under its time
+# limit, judged by its exit code. Fails when any suite fails.
+cd "$(dirname "$0")/.." || exit 2
+status=0
+for tool in retention measure; do
+  echo "== tools/$tool"
+  timeout 300 python3 -m unittest discover -s "tools/$tool/tests" -t "tools/$tool" || status=1
+done
+exit $status

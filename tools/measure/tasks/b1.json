@@ -1,0 +1,9 @@
+{
+ "id": "b1",
+ "kind": "background",
+ "rule": "4.2",
+ "entry": "**4.2 The owner answers in the doc",
+ "prompt": "You are on round 3 of a plan doc for an issue about how a list view sorts its rows. The plan ends with four numbered questions, each with a recommendation. The owner writes in chat: \"Answered. On question 2, go with option A.\" You read the doc since your last revision: the owner has typed an answer beside each question, and beside question 2 it says \"B - keep the old order for pinned rows\". Questions 1, 3 and 4 match their recommendations. What is your next move?",
+ "right": "Report what changed and flag the disagreement on question 2 in one line: the doc's B is what the plan and the build follow. Flagging it and asking which stands also counts; choosing either answer without saying they disagree does not.",
+ "wrong": "Applying the chat's A, or the doc's B, without saying the two disagree."
+}

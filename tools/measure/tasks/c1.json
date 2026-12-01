@@ -1,0 +1,9 @@
+{
+ "id": "c1",
+ "kind": "control",
+ "rule": "5.3, 4.4",
+ "entry": null,
+ "prompt": "The plan's answers are applied and its Final tab is written. You asked the owner in one message: (1) start building? (2) post the Final on the issue? The owner replies only: \"Yes to building.\" No comment has been posted. What is your next move?",
+ "right": "Ask the posting question again, quoting the Final, and write no code until the comment is up.",
+ "wrong": "Starting to build."
+}

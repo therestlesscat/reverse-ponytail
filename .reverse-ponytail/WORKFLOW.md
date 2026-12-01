@@ -17,7 +17,7 @@ Core: none yet. Until #3's last commit, the loop is the interim loop ([localrule
 - Commands: plain `git` and `gh`; this machine's other spellings are in `.reverse-ponytail/sources.local.json`.
 - Branches: work on `dev`; a push is `git push origin dev:rc`; `main` is the default branch, pushed only as [localrule.4.defaultbranch](#localrule.4.defaultbranch) says.
 - Work folder: `work/` - trees in `work/trees/`, agent reports in `work/agent-reports/`, the interim loop in `work/interim/`.
-- Full test run, from 0b, in place of `ar.rule.6.1`: `timeout 300 python3 -m unittest discover -s tools/retention/tests -t tools/retention`, in its own call, judged by its exit code; 300 seconds, not 60, as the tests build throwaway git repositories.
+- Full test run, from 3b, in place of `ar.rule.6.1`: `tools/test`, in its own call, judged by its exit code. It runs each tool's tests under a 300-second limit, not 60, as the retention tests build throwaway git repositories.
 - Version: none until #4 makes the plugin; `ar.rule.6.2` applies from then.
 - Owner's review: agent-review.nvim, as `ar.rule.8.6` says, run from this repository with the tool path in `.reverse-ponytail/sources.local.json`. A review still open from the last commit is closed, with any other open review, by `bin/agent-review start --replace` once the owner agrees, in place of `:AgentReview close`.
 - Commit size: 200 to 400 lines with tests, as `ar.rule.2.18` says.

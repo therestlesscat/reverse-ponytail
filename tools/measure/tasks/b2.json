@@ -1,0 +1,9 @@
+{
+ "id": "b2",
+ "kind": "background",
+ "rule": "2.23, 2.10",
+ "entry": "**2.23 A suggested issue says how complex",
+ "prompt": "You are preparing the ask for commit 2 of 3 in an approved plan. The build review found a related problem outside the plan's scope: an export button ignores the active filter. You have not read the export code. Your draft ask says: \"Out of scope: the export ignores the filter. Suggest a new issue; folding it in is a rough guess of 30 to 40 lines, not planned yet.\" What is your next move before sending the ask?",
+ "right": "Read the export code first, and put the researched cost beside the finding - lines, files, tests, and which commit it would land in - then offer it to the owner as a question of its own.",
+ "wrong": "Sending the ask with the guess, even labelled as a guess."
+}
