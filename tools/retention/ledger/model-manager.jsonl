@@ -108,138 +108,138 @@
 {"id":"mm.step.1.paragraph.6.s1","hash":"9363f881294839d2","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#1. Take the issue / Where these come from","detail":null,"why":"\"this file's plan\" was the plan of model-manager's WORKFLOW.md; in the core \"this file\" is the core","answer":null,"read":null}
 {"id":"mm.step.1.background.7.s1","hash":"ca9a4f324a2031a9","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#1. Take the issue / Where these come from","detail":null,"why":"the bold title's rule number replaced by its key, linked, the title after it in lower case","answer":null,"read":null}
 {"id":"mm.step.1.background.7.s2","hash":"89c35010fd6ce42e","kinds":["owner"],"outcome":"converted","target":"WORKFLOW.md#1. Take the issue / Where these come from","detail":null,"why":"the owner's words written as a statement of what they established (issue1.decision.13): moving the loop out of AGENTS.md is repo maintenance, which needs no issue; \"this loop\" named as model-manager's","answer":null,"read":null}
-{"id":"mm.step.2.heading.1","hash":"92145cf08e257f01","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.1.s1","hash":"cd60f071c6db206e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.1.s2","hash":"1fca3b16243f5dcd","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.1.s3.c1","hash":"a4596ad7bf8b73bc","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.1.s3.c2","hash":"e3b409031f32cc06","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.2.s1","hash":"57c3716428ffbfb3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.2.s2.c1","hash":"ecab97a88e8b6044","kinds":["owner"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.2.s2.c2","hash":"fe692f3c95776c90","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.2.s2.c3","hash":"f486c938fe425c7c","kinds":["label"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c1","hash":"5e00b0f064fb8ade","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c2","hash":"b15128ffbea80f94","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c3","hash":"e4937de535111494","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c4","hash":"03f2af1be1908047","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c5","hash":"67d10c2d60b3a290","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c6","hash":"9aae91c80b9d8b95","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c7","hash":"38ebe80b1c7ae6ca","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c8","hash":"e3c2c68aad9a39cb","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c9","hash":"c329b7e4b795cddd","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c10","hash":"2ed8116819a4c3a4","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c11","hash":"2ff3296f440e76e0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c12","hash":"0563198d05e5c51e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c13","hash":"ae16b6929fc97a93","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.3.s1.c14","hash":"d9703d3a410eb833","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.4.s1","hash":"a1b68061e16bf5f5","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.5.s1.c1","hash":"83c4698f10d1e4b1","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.5.s1.c2","hash":"a0d153985e410908","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.5.s2.c1","hash":"bacdc33a3e71dad9","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.5.s2.c2","hash":"70e6763c24f6d004","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s1.c1","hash":"810154076ef383e7","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s1.c2","hash":"21c8e01f64272a3d","kinds":["label"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c1","hash":"d1658a995e5a45ba","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c2","hash":"f12629a98303a50b","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c3","hash":"8400b080a10d68b7","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c4","hash":"2ac795c91406bd15","kinds":["term","term"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c5","hash":"e9ba45f1fd9f2cdf","kinds":["label"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c6","hash":"75710a616754053e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c7","hash":"f5f00b3fad262e8c","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.6.s2.c8","hash":"3f9af2bff8be5172","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c1","hash":"dbf9b5754eecb808","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c2","hash":"109984345d73d66f","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c3","hash":"6e1bb07a437068f4","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c4","hash":"3cf0db2740897bda","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c5","hash":"2c6f1da625dd43d8","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c6","hash":"cb1b637cd8bf9d51","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s1.c7","hash":"8bcaeaa9d3452cbf","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s2.c1","hash":"abb9885456eda705","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.7.s2.c2","hash":"30f8fd580ab54d7a","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.8.s1.c1","hash":"9e1e52d540f34cae","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.8.s1.c2","hash":"e6740c657b9452fa","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.8.s1.c3","hash":"1c2ae6fa1fa35819","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.8.s2","hash":"98cbed4fea17a99f","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s1.c1","hash":"0b58879c0d47af6d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s1.c2","hash":"0acffc7bdb59a6f2","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s1.c3","hash":"b996dbb9e9ed0a5a","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s1.c4","hash":"5e5039d1c2c81919","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s1.c5","hash":"d41f1245deca1290","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s2.c1","hash":"b13e8883e15ff1e3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.9.s2.c2","hash":"18af79ef57ff1d4a","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c1","hash":"fa75c70791c4c738","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c2","hash":"f89a6a420179d948","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c3","hash":"75afb91ade5bc4f0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c4","hash":"d830e6a5df5b134d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c5","hash":"ebc5f64162c46876","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c6","hash":"7181defce4af234d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c7","hash":"9eb83da7d89e746d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s1.c8","hash":"49fbd9e2c4a2d708","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s2.c1","hash":"bae49cded308b6bf","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.10.s2.c2","hash":"3c78445c6b11aced","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s1.c1","hash":"06a6c4e94c8ba255","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s1.c2","hash":"5781cba5cc2c72bf","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s1.c3","hash":"75f1831b670577fd","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s1.c4","hash":"47e6e357a9616824","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s2.c1","hash":"88cff1da2e64d35d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s2.c2","hash":"7f2c1819e18cba0f","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s2.c3","hash":"b5ce4dd3280409e6","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.12.s1.c1","hash":"7494095f33e57a6c","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.12.s1.c2","hash":"52a66039db16d980","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.12.s1.c3","hash":"8aac23bccd468e7d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.12.s2.c1","hash":"079bd76c52f0f1fe","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.12.s2.c2","hash":"21c2db620abdb305","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.12.s3","hash":"92c56acb50e02226","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.13.s1","hash":"617f9954f4979919","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.13.s2","hash":"1f2155d2d08d3344","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.14.s1","hash":"c0ccc492d5f49995","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.14.s2.c1","hash":"4790aced4106f368","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.14.s2.c2","hash":"f19eb63101e46d5b","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.14.s2.c3","hash":"99e0972bab7dde17","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.15.s1","hash":"1eafec5e7525dfb5","kinds":["term"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.16.s1.c1","hash":"03792b146a8df10f","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.16.s1.c2","hash":"b2bc68e1a22a4b33","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.16.s1.c3","hash":"c446c49d72c1389b","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.16.s1.c4","hash":"2bfae334fe94328a","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.16.s2.c1","hash":"4bfc0a33d0bdb8f6","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.16.s2.c2","hash":"a6831f9bf3b2c8a3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.17.s1","hash":"d35381f56d089a92","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c1","hash":"458b4c023004e626","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c2","hash":"01ceb65e4f39152d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c3","hash":"2f3e5058d952dfab","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c4","hash":"7cf46d84e3704b30","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c5","hash":"2c43bc25861fd5ac","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c6","hash":"8aebc600988f1b54","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c7","hash":"190b302c1eb91627","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s1.c8","hash":"2759ff9be6a7fdf9","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s2","hash":"4f3e6d105328ca58","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s3.c1","hash":"08a73cabfa9a3c7e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s3.c2","hash":"91c1348de48d1001","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.18.s4","hash":"e92475cf47e673b9","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.19.s1","hash":"21bd5abe365b0760","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.20.s1.c1","hash":"d11e432075e206d0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.20.s1.c2","hash":"3f11dde95549a4d4","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.21.s1.c1","hash":"61c08208ffac2869","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.21.s1.c2","hash":"87e6d89fdc6e55b1","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.21.s2.c1","hash":"f92a8ccb74d733e0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.21.s2.c2","hash":"d4028eac68954b39","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.21.s2.c3","hash":"6ec2b56a40c449d3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.21.s2.c4","hash":"9481a74d3c829436","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s1.c1","hash":"ffe8d15e7fe7ef50","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s1.c2","hash":"e5f24709e58c27f7","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s1.c3","hash":"f2c7d934fc1503f7","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s2.c1","hash":"5ce79e111659f6d1","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s2.c2","hash":"810e7728c7e7e171","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s3.c1","hash":"b2865a6a8f123baa","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.22.s3.c2","hash":"7328140523c5bbbc","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.23.s1.c1","hash":"275b01c3a8571f14","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.23.s1.c2","hash":"6929f089cfeb9309","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.23.s2.c1","hash":"0e9f141643cad7b1","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.23.s2.c2","hash":"e48cab7edffb8992","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.23.s2.c3","hash":"8e3a468bafa1870f","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.24.s1.c1","hash":"dc4de5b8c737e162","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.24.s1.c2","hash":"d5435b7ba1fddd92","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.24.s1.c3","hash":"821e4e27da5844db","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.24.s1.c4","hash":"2f6c82b4960b74b0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.step.2.heading.1","hash":"92145cf08e257f01","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.1.s1","hash":"cd60f071c6db206e","kinds":[],"outcome":"kept","target":"rule.askfirst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.1.s2","hash":"1fca3b16243f5dcd","kinds":[],"outcome":"kept","target":"rule.askfirst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.1.s3.c1","hash":"a4596ad7bf8b73bc","kinds":[],"outcome":"kept","target":"rule.askfirst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.1.s3.c2","hash":"e3b409031f32cc06","kinds":[],"outcome":"kept","target":"rule.askfirst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.2.s1","hash":"57c3716428ffbfb3","kinds":[],"outcome":"kept","target":"rule.approvedplan","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.2.s2.c1","hash":"ecab97a88e8b6044","kinds":["owner"],"outcome":"converted","target":"rule.approvedplan","detail":null,"why":"the owner's words of an ask written as what the ask is, an ask to start on a piece of work, such as an issue (issue1.decision.13)","answer":null,"read":null}
+{"id":"mm.rule.2.2.s2.c2","hash":"fe692f3c95776c90","kinds":[],"outcome":"kept","target":"rule.approvedplan","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.2.s2.c3","hash":"f486c938fe425c7c","kinds":["label"],"outcome":"kept","target":"rule.approvedplan","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c1","hash":"5e00b0f064fb8ade","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c2","hash":"b15128ffbea80f94","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c3","hash":"e4937de535111494","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c4","hash":"03f2af1be1908047","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c5","hash":"67d10c2d60b3a290","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c6","hash":"9aae91c80b9d8b95","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c7","hash":"38ebe80b1c7ae6ca","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c8","hash":"e3c2c68aad9a39cb","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c9","hash":"c329b7e4b795cddd","kinds":[],"outcome":"made general","target":"rule.plancontents","detail":"setting.platforms","why":"the WebUIs, the Neovim versions and the two agents are each project's platforms; the core names setting.platforms, and each draft's settings name its own","answer":null,"read":"1463dac73475791e"}
+{"id":"mm.rule.2.3.s1.c10","hash":"2ed8116819a4c3a4","kinds":[],"outcome":"made general","target":"rule.plancontents","detail":"drafts/model-manager/WORKFLOW.md#localrule.4.livedata","why":"the live database is model-manager's; the core names data already stored, and the draft says what it is","answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c11","hash":"2ff3296f440e76e0","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c12","hash":"0563198d05e5c51e","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c13","hash":"ae16b6929fc97a93","kinds":[],"outcome":"kept","target":"rule.plancontents","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.3.s1.c14","hash":"d9703d3a410eb833","kinds":[],"outcome":"reworded","target":"rule.plancontents","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: once versioning exists","answer":null,"read":"4d04e8d98d640418"}
+{"id":"mm.rule.2.4.s1","hash":"a1b68061e16bf5f5","kinds":[],"outcome":"reworded","target":"rule.settingchange","detail":null,"why":"model-manager's examples of work under way, running, paused and queued, joined in one list with agent-review.nvim's","answer":null,"read":"32cf82186ee9d0cb"}
+{"id":"mm.rule.2.5.s1.c1","hash":"83c4698f10d1e4b1","kinds":[],"outcome":"kept","target":"rule.plandoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.5.s1.c2","hash":"a0d153985e410908","kinds":[],"outcome":"kept","target":"rule.plandoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.5.s2.c1","hash":"bacdc33a3e71dad9","kinds":[],"outcome":"kept","target":"rule.plandoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.5.s2.c2","hash":"70e6763c24f6d004","kinds":[],"outcome":"kept","target":"rule.plandoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s1.c1","hash":"810154076ef383e7","kinds":[],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s1.c2","hash":"21c8e01f64272a3d","kinds":["label"],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s2.c1","hash":"d1658a995e5a45ba","kinds":[],"outcome":"reworded","target":"rule.plainwords","detail":null,"why":"agent-review.nvim's wording, naming the table by its heading, Words this plan uses, as rule.headings does","answer":null,"read":"4d9e17d394ceb5b0"}
+{"id":"mm.rule.2.6.s2.c2","hash":"f12629a98303a50b","kinds":[],"outcome":"made general","target":"rule.plainwords","detail":"drafts/model-manager/WORKFLOW.md#localrule.3.pageui","why":"the page is model-manager's; the core names actions as the user meets them, and the draft says as the page shows them","answer":null,"read":"9d586d5027ddb710"}
+{"id":"mm.rule.2.6.s2.c3","hash":"8400b080a10d68b7","kinds":[],"outcome":"reworded","target":"rule.plainwords","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: what happens, the moment it goes wrong, how likely","answer":null,"read":"634c8ebbab92bee1"}
+{"id":"mm.rule.2.6.s2.c4","hash":"2ac795c91406bd15","kinds":["term","term"],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s2.c5","hash":"e9ba45f1fd9f2cdf","kinds":["label"],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s2.c6","hash":"75710a616754053e","kinds":[],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s2.c7","hash":"f5f00b3fad262e8c","kinds":[],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.6.s2.c8","hash":"3f9af2bff8be5172","kinds":[],"outcome":"kept","target":"rule.plainwords","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c1","hash":"dbf9b5754eecb808","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c2","hash":"109984345d73d66f","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c3","hash":"6e1bb07a437068f4","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c4","hash":"3cf0db2740897bda","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c5","hash":"2c6f1da625dd43d8","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c6","hash":"cb1b637cd8bf9d51","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s1.c7","hash":"8bcaeaa9d3452cbf","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s2.c1","hash":"abb9885456eda705","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.7.s2.c2","hash":"30f8fd580ab54d7a","kinds":[],"outcome":"kept","target":"rule.headings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.8.s1.c1","hash":"9e1e52d540f34cae","kinds":[],"outcome":"kept","target":"rule.diagram","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.8.s1.c2","hash":"e6740c657b9452fa","kinds":[],"outcome":"kept","target":"rule.diagram","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.8.s1.c3","hash":"1c2ae6fa1fa35819","kinds":[],"outcome":"kept","target":"rule.diagram","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.8.s2","hash":"98cbed4fea17a99f","kinds":[],"outcome":"kept","target":"rule.diagram","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.9.s1.c1","hash":"0b58879c0d47af6d","kinds":[],"outcome":"reworded","target":"rule.mockup","detail":null,"why":"a window is one kind of UI; the core lists kinds from both projects, and Neovim's own kinds go to agent-review.nvim's draft","answer":null,"read":"ab2c8b856f4194d1"}
+{"id":"mm.rule.2.9.s1.c2","hash":"0acffc7bdb59a6f2","kinds":[],"outcome":"reworded","target":"rule.mockup","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: a line as well as a row","answer":null,"read":"a39ae1d60752290f"}
+{"id":"mm.rule.2.9.s1.c3","hash":"b996dbb9e9ed0a5a","kinds":[],"outcome":"reworded","target":"rule.mockup","detail":null,"why":"a control, joined with agent-review.nvim's key: what each control or key does","answer":null,"read":"0274da715242dee0"}
+{"id":"mm.rule.2.9.s1.c4","hash":"5e5039d1c2c81919","kinds":[],"outcome":"reworded","target":"rule.mockup","detail":null,"why":"agent-review.nvim's wording of the same: what is shown while work is running and after it ends","answer":null,"read":"cce7f168b4082717"}
+{"id":"mm.rule.2.9.s1.c5","hash":"d41f1245deca1290","kinds":[],"outcome":"kept","target":"rule.mockup","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.9.s2.c1","hash":"b13e8883e15ff1e3","kinds":[],"outcome":"held for a project","target":"drafts/model-manager/WORKFLOW.md#localrule.3.pageui","detail":null,"why":"a mock-up the owner presses on the WebUI's stylesheets is model-manager's","answer":null,"read":"bdb354ce9ffd40fb"}
+{"id":"mm.rule.2.9.s2.c2","hash":"18af79ef57ff1d4a","kinds":[],"outcome":"held for a project","target":"drafts/model-manager/WORKFLOW.md#localrule.3.pageui","detail":null,"why":"a mock-up the owner presses on the WebUI's stylesheets is model-manager's","answer":null,"read":"bdb354ce9ffd40fb"}
+{"id":"mm.rule.2.10.s1.c1","hash":"fa75c70791c4c738","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.10.s1.c2","hash":"f89a6a420179d948","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.10.s1.c3","hash":"75afb91ade5bc4f0","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.10.s1.c4","hash":"d830e6a5df5b134d","kinds":[],"outcome":"reworded","target":"rule.forandagainst","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: examples, a setting and a file format","answer":null,"read":"8a8b69f41d478e3a"}
+{"id":"mm.rule.2.10.s1.c5","hash":"ebc5f64162c46876","kinds":[],"outcome":"reworded","target":"rule.forandagainst","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: examples, a watcher, a job and a server","answer":null,"read":"6b046be144e5116b"}
+{"id":"mm.rule.2.10.s1.c6","hash":"7181defce4af234d","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.10.s1.c7","hash":"9eb83da7d89e746d","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.10.s1.c8","hash":"49fbd9e2c4a2d708","kinds":[],"outcome":"made general","target":"rule.forandagainst","detail":"setting.platforms","why":"the WebUIs, the Neovim versions and the two agents are each project's platforms; the core names setting.platforms, and each draft's settings name its own","answer":null,"read":"0b4f39a480e5b416"}
+{"id":"mm.rule.2.10.s2.c1","hash":"bae49cded308b6bf","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.10.s2.c2","hash":"3c78445c6b11aced","kinds":[],"outcome":"kept","target":"rule.forandagainst","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.11.s1.c1","hash":"06a6c4e94c8ba255","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.11.s1.c2","hash":"5781cba5cc2c72bf","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.11.s1.c3","hash":"75f1831b670577fd","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.11.s1.c4","hash":"47e6e357a9616824","kinds":[],"outcome":"reworded","target":"rule.questions","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: its terms and why they matter explained first, with a concrete case of what goes wrong","answer":null,"read":"698dfd79ab515530"}
+{"id":"mm.rule.2.11.s2.c1","hash":"88cff1da2e64d35d","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.11.s2.c2","hash":"7f2c1819e18cba0f","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.11.s2.c3","hash":"b5ce4dd3280409e6","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.12.s1.c1","hash":"7494095f33e57a6c","kinds":[],"outcome":"kept","target":"rule.removal","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.12.s1.c2","hash":"52a66039db16d980","kinds":[],"outcome":"kept","target":"rule.removal","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.12.s1.c3","hash":"8aac23bccd468e7d","kinds":[],"outcome":"kept","target":"rule.removal","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.12.s2.c1","hash":"079bd76c52f0f1fe","kinds":[],"outcome":"kept","target":"rule.removal","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.12.s2.c2","hash":"21c2db620abdb305","kinds":[],"outcome":"kept","target":"rule.removal","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.12.s3","hash":"92c56acb50e02226","kinds":[],"outcome":"kept","target":"rule.removal","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.13.s1","hash":"617f9954f4979919","kinds":[],"outcome":"kept","target":"rule.scope","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.13.s2","hash":"1f2155d2d08d3344","kinds":[],"outcome":"kept","target":"rule.scope","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.14.s1","hash":"c0ccc492d5f49995","kinds":[],"outcome":"kept","target":"rule.ownfinding","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.14.s2.c1","hash":"4790aced4106f368","kinds":[],"outcome":"kept","target":"rule.ownfinding","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.14.s2.c2","hash":"f19eb63101e46d5b","kinds":[],"outcome":"kept","target":"rule.ownfinding","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.14.s2.c3","hash":"99e0972bab7dde17","kinds":[],"outcome":"kept","target":"rule.ownfinding","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.15.s1","hash":"1eafec5e7525dfb5","kinds":["term"],"outcome":"reworded","target":"rule.unchanged","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: code the plan calls unchanged is not moved into shared helpers while building","answer":null,"read":"47f54240c81f161c"}
+{"id":"mm.rule.2.16.s1.c1","hash":"03792b146a8df10f","kinds":[],"outcome":"kept","target":"rule.sharedhelper","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.16.s1.c2","hash":"b2bc68e1a22a4b33","kinds":[],"outcome":"kept","target":"rule.sharedhelper","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.16.s1.c3","hash":"c446c49d72c1389b","kinds":[],"outcome":"kept","target":"rule.sharedhelper","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.16.s1.c4","hash":"2bfae334fe94328a","kinds":[],"outcome":"kept","target":"rule.sharedhelper","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.16.s2.c1","hash":"4bfc0a33d0bdb8f6","kinds":[],"outcome":"kept","target":"rule.sharedhelper","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.16.s2.c2","hash":"a6831f9bf3b2c8a3","kinds":[],"outcome":"kept","target":"rule.sharedhelper","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.17.s1","hash":"d35381f56d089a92","kinds":[],"outcome":"reworded","target":"rule.removesearch","detail":null,"why":"a route, model-manager's, and agent-review.nvim's command in one list; the AGENTS.md files and the memory notes joined with agent-review.nvim's \"this file\", which in a project is its local workflow (#1, point 7)","answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c1","hash":"458b4c023004e626","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c2","hash":"01ceb65e4f39152d","kinds":[],"outcome":"made general","target":"rule.commitsize","detail":"setting.commitsize","why":"the sizes are each project's; the core names setting.commitsize, and each draft's settings name 200 to 400 and about 600","answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c3","hash":"2f3e5058d952dfab","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c4","hash":"7cf46d84e3704b30","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c5","hash":"2c43bc25861fd5ac","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c6","hash":"8aebc600988f1b54","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c7","hash":"190b302c1eb91627","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s1.c8","hash":"2759ff9be6a7fdf9","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s2","hash":"4f3e6d105328ca58","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s3.c1","hash":"08a73cabfa9a3c7e","kinds":[],"outcome":"made general","target":"rule.commitsize","detail":"setting.commitsize","why":"the sizes are each project's; the core names setting.commitsize, and each draft's settings name 200 to 400 and about 600","answer":null,"read":null}
+{"id":"mm.rule.2.18.s3.c2","hash":"91c1348de48d1001","kinds":[],"outcome":"kept","target":"rule.commitsize","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.18.s4","hash":"e92475cf47e673b9","kinds":[],"outcome":"reworded","target":"rule.commitsize","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: tests are about 70 % of a part, and estimates have run low","answer":null,"read":null}
+{"id":"mm.rule.2.19.s1","hash":"21bd5abe365b0760","kinds":[],"outcome":"reworded","target":"rule.checkcanrun","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: so it is not one that cannot run","answer":null,"read":"cbd60343325da06f"}
+{"id":"mm.rule.2.20.s1.c1","hash":"d11e432075e206d0","kinds":[],"outcome":"kept","target":"rule.newroottab","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.20.s1.c2","hash":"3f11dde95549a4d4","kinds":[],"outcome":"kept","target":"rule.newroottab","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.21.s1.c1","hash":"61c08208ffac2869","kinds":[],"outcome":"kept","target":"rule.waiveddoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.21.s1.c2","hash":"87e6d89fdc6e55b1","kinds":[],"outcome":"kept","target":"rule.waiveddoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.21.s2.c1","hash":"f92a8ccb74d733e0","kinds":[],"outcome":"kept","target":"rule.waiveddoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.21.s2.c2","hash":"d4028eac68954b39","kinds":[],"outcome":"kept","target":"rule.waiveddoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.21.s2.c3","hash":"6ec2b56a40c449d3","kinds":[],"outcome":"kept","target":"rule.waiveddoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.21.s2.c4","hash":"9481a74d3c829436","kinds":[],"outcome":"kept","target":"rule.waiveddoc","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.22.s1.c1","hash":"ffe8d15e7fe7ef50","kinds":[],"outcome":"made general","target":"rule.livecheck","detail":"adapter.livecheck","why":"where a live check runs is each project's; the core names adapter.livecheck, and each draft's settings name its own","answer":null,"read":null}
+{"id":"mm.rule.2.22.s1.c2","hash":"e5f24709e58c27f7","kinds":[],"outcome":"kept","target":"rule.livecheck","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.22.s1.c3","hash":"f2c7d934fc1503f7","kinds":[],"outcome":"kept","target":"rule.livecheck","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.22.s2.c1","hash":"5ce79e111659f6d1","kinds":[],"outcome":"kept","target":"rule.livecheck","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.22.s2.c2","hash":"810e7728c7e7e171","kinds":[],"outcome":"kept","target":"rule.livecheck","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.22.s3.c1","hash":"b2865a6a8f123baa","kinds":[],"outcome":"made general","target":"rule.livecheck","detail":"adapter.livecheck","why":"downloads are model-manager's writes; the core keeps agent-review.nvim's wording, a live check writes only what the owner names, and model-manager's draft names downloads in its live check line","answer":null,"read":null}
+{"id":"mm.rule.2.22.s3.c2","hash":"7328140523c5bbbc","kinds":[],"outcome":"reworded","target":"rule.livecheck","detail":null,"why":"agent-review.nvim's wording of the same: where none exists, for model-manager's where the live data has none","answer":null,"read":null}
+{"id":"mm.rule.2.23.s1.c1","hash":"275b01c3a8571f14","kinds":[],"outcome":"kept","target":"rule.foldcost","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.23.s1.c2","hash":"6929f089cfeb9309","kinds":[],"outcome":"kept","target":"rule.foldcost","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.23.s2.c1","hash":"0e9f141643cad7b1","kinds":[],"outcome":"kept","target":"rule.foldcost","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.23.s2.c2","hash":"e48cab7edffb8992","kinds":[],"outcome":"reworded","target":"rule.foldcost","detail":null,"why":"rule number replaced by its key","answer":null,"read":"f5c7a4abb5274ea7"}
+{"id":"mm.rule.2.23.s2.c3","hash":"8e3a468bafa1870f","kinds":[],"outcome":"kept","target":"rule.foldcost","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.24.s1.c1","hash":"dc4de5b8c737e162","kinds":[],"outcome":"kept","target":"rule.tracereadings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.24.s1.c2","hash":"d5435b7ba1fddd92","kinds":[],"outcome":"kept","target":"rule.tracereadings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.24.s1.c3","hash":"821e4e27da5844db","kinds":[],"outcome":"kept","target":"rule.tracereadings","detail":null,"why":null,"answer":null,"read":null}
+{"id":"mm.rule.2.24.s1.c4","hash":"2f6c82b4960b74b0","kinds":[],"outcome":"kept","target":"rule.tracereadings","detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.step.2.heading.2","hash":"642dff85e29e6816","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.step.2.paragraph.1.s1","hash":"34a5325210b50b60","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.step.2.paragraph.1.s2","hash":"ad9dec419636c077","kinds":["term"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}

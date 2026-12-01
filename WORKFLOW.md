@@ -75,32 +75,32 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 ## 2. Write the plan
 
-- <a id="rule.askfirst"></a>**rule.askfirst:** Written in a later commit of #3.
-- <a id="rule.approvedplan"></a>**rule.approvedplan:** Written in a later commit of #3.
-- <a id="rule.plancontents"></a>**rule.plancontents:** Written in a later commit of #3.
-- <a id="rule.settingchange"></a>**rule.settingchange:** Written in a later commit of #3.
-- <a id="rule.plandoc"></a>**rule.plandoc:** Written in a later commit of #3.
-- <a id="rule.plainwords"></a>**rule.plainwords:** Written in a later commit of #3.
-- <a id="rule.headings"></a>**rule.headings:** Written in a later commit of #3.
-- <a id="rule.diagram"></a>**rule.diagram:** Written in a later commit of #3.
-- <a id="rule.mockup"></a>**rule.mockup:** Written in a later commit of #3.
-- <a id="rule.forandagainst"></a>**rule.forandagainst:** Written in a later commit of #3.
-- <a id="rule.questions"></a>**rule.questions:** Written in a later commit of #3.
-- <a id="rule.removal"></a>**rule.removal:** Written in a later commit of #3.
-- <a id="rule.scope"></a>**rule.scope:** Written in a later commit of #3.
-- <a id="rule.ownfinding"></a>**rule.ownfinding:** Written in a later commit of #3.
-- <a id="rule.unchanged"></a>**rule.unchanged:** Written in a later commit of #3.
-- <a id="rule.sharedhelper"></a>**rule.sharedhelper:** Written in a later commit of #3.
-- <a id="rule.removesearch"></a>**rule.removesearch:** Written in a later commit of #3.
-- <a id="rule.commitsize"></a>**rule.commitsize:** Written in a later commit of #3.
-- <a id="rule.checkcanrun"></a>**rule.checkcanrun:** Written in a later commit of #3.
-- <a id="rule.newroottab"></a>**rule.newroottab:** Written in a later commit of #3.
-- <a id="rule.waiveddoc"></a>**rule.waiveddoc:** Written in a later commit of #3.
-- <a id="rule.livecheck"></a>**rule.livecheck:** Written in a later commit of #3.
-- <a id="rule.foldcost"></a>**rule.foldcost:** Written in a later commit of #3.
-- <a id="rule.tracereadings"></a>**rule.tracereadings:** Written in a later commit of #3.
-- <a id="rule.wholesuite"></a>**rule.wholesuite:** Written in a later commit of #3.
-- <a id="rule.keys"></a>**rule.keys:** Written in a later commit of #3.
+- <a id="rule.askfirst"></a>**rule.askfirst:** No code change unless asked. Suggest improvements only when invited. Ask before changing anything, and say what you are about to change.
+- <a id="rule.approvedplan"></a>**rule.approvedplan:** No change without an approved plan. An ask to start on a piece of work, such as an issue, asks for a plan, not code; an issue's own "What" is not one.
+- <a id="rule.plancontents"></a>**rule.plancontents:** A plan says where each thing lives and how it is stored; what each change does, function by function, before and after; the alternatives, pros and cons side by side; what is old and what this work makes new; what it costs (a migration, each platform [setting.platforms](#setting.platforms) names, data already stored); how it is tested, each check failing on the old code first; the commits in build order; the version of each, once versioning exists.
+- <a id="rule.settingchange"></a>**rule.settingchange:** A plan that adds a setting says what changing it does to work under way: something running, paused or queued, a review already open, a reply being waited on.
+- <a id="rule.plandoc"></a>**rule.plandoc:** A plan is a doc the owner can comment on - a Claude Doc when the work is in Claude Code, a ChatGPT Page when it is in Codex - and the doc is the plan. Chat gets a short line and the link; a comment is answered in its own thread.
+- <a id="rule.plainwords"></a>**rule.plainwords:** What before where: a part's job in plain words, its code name after or in a closing "Code:" line. A "Words this plan uses" table when more than a few codebase terms; actions named as the user meets them, not by the function they call; a mechanism told as a short story - what happens, the moment it goes wrong, how likely; tests as situations - today, after, new or a guard - with "fails first" and "guard" said once; each part opens with an italic "In short:" line or two, the part in plain words, written in the same write as the part and left out of the Final tab; file:line only where it helps look something up.
+- <a id="rule.headings"></a>**rule.headings:** The usual headings - Words this plan uses, What and why, the change, what it costs, tests, version and not in this issue, Questions - each kept short. Cut repetition, never data.
+- <a id="rule.diagram"></a>**rule.diagram:** A change to how something decides (a flow, a branch, a fallback, a race) gets a diagram of the old logic and the new, drawn in the first draft, never asked about. The Final tab carries it as mermaid.
+- <a id="rule.mockup"></a>**rule.mockup:** A plan that adds UI - a window, a page, a control, a keymap or a command - says what it shows, what each line or row holds, what each control or key does, and what is shown while work is running and after it ends; with a mock-up.
+- <a id="rule.forandagainst"></a>**rule.forandagainst:** Every suggestion - an option recommended, an idea for scope, a question's recommendation - gets a for and against table of its own, and how complex the change is, lines of code one measure, not the measure: files and shared modules touched, new state or storage (a setting, a file format), new moving parts (a watcher, a job, a server), what else runs through the code, the tests, each platform [setting.platforms](#setting.platforms) names. A proposal names what a new thing contains and why it exists, before its costs.
+- <a id="rule.questions"></a>**rule.questions:** Questions are design decisions, numbered, each with a recommendation, each standing on its own: its terms and why they matter explained first, with a concrete case of what goes wrong. What only presents the plan - a diagram, a table, a mock-up - and costs minutes is put in the draft, not asked, and the round's line says so.
+- <a id="rule.removal"></a>**rule.removal:** Dropping something the owner asked for is asked as a removal: named, said to be the owner's ask, keep or drop. Size is shown as cost, never as the reason. A yes to the larger choice is not that answer.
+- <a id="rule.scope"></a>**rule.scope:** Scope is the owner's: asked about a shared part, show the code shape before changing anything. A behaviour change found inside a refactor becomes its own issue unless the owner folds it in.
+- <a id="rule.ownfinding"></a>**rule.ownfinding:** A plan stays on its own finding. Anything beyond it, from a reviewer or a side agent, goes to the owner as a question of its own, with its cost, before it enters the plan.
+- <a id="rule.unchanged"></a>**rule.unchanged:** "Unchanged" in a plan means byte for byte: code the plan calls unchanged is not moved into shared helpers while building.
+- <a id="rule.sharedhelper"></a>**rule.sharedhelper:** A plan that moves an existing function's steps into a shared helper names the checks covering each moved path, and adds a guard, run on the old code, for a path none covers. Each moved step is broken against the suites as they stood before the change, not the change's own.
+- <a id="rule.removesearch"></a>**rule.removesearch:** A plan that removes a route, a function, a command or a setting searches the project's `AGENTS.md` files, its workflow files - its local workflow, and the core where the project writes it - and the memory notes for it.
+- <a id="rule.commitsize"></a>**rule.commitsize:** The plan lists its commits, each within the size [setting.commitsize](#setting.commitsize) names, tests included, in build order: part, files, checks, size, version, what it needs built first. Each is a part that works on its own. Over the largest size that setting names, the plan says why it cannot be cut further, and the owner decides. A size counts each check with its setup; tests have been about 70 % of a part in agent-review.nvim, and estimates have run low in the projects this loop came from (background below).
+- <a id="rule.checkcanrun"></a>**rule.checkcanrun:** A planned check is read against the rules of what it drives before the plan goes out, so it is not one that cannot run (background: step 5).
+- <a id="rule.newroottab"></a>**rule.newroottab:** A new plan for an issue that already has a plan doc is a new root tab in that doc, after the old root and linked from its byline.
+- <a id="rule.waiveddoc"></a>**rule.waiveddoc:** A waived plan doc moves the plan into the chat, written as the doc would hold it. It waives nothing else: choices asked, a fresh review, an explicit yes, a build review against it. A waived doc does not mean the work should be done as fast as possible.
+- <a id="rule.livecheck"></a>**rule.livecheck:** A bug fix's plan proposes a live check ([adapter.livecheck](#adapter.livecheck)), before and after: the failure seen with the old code, gone with the new. A plan that would skip it asks that as a question, with a recommendation. A live check writes only what the owner names, and can make its own case where none exists.
+- <a id="rule.foldcost"></a>**rule.foldcost:** Every suggestion of a new issue - a plan question, a reply, a finding - says how complex folding it in would be, in the first draft. A follow-up that is researched and cheap is offered for folding, with its cost ([rule.ownfinding](#rule.ownfinding)), rather than filed.
+- <a id="rule.tracereadings"></a>**rule.tracereadings:** Before offering readings of a rule, trace how the value it reads is built, from the code and the data, and have a fresh agent derive the readings from the code, not from yours.
+- <a id="rule.wholesuite"></a>**rule.wholesuite:** A plan that says which existing checks a change breaks has run the whole suite on its prototype, not one test file.
+- <a id="rule.keys"></a>**rule.keys:** Plans, issues, comments and a project's local workflow name every rule, setting, adapter, decision and question by its key, never by a number alone, as a number does not say which file it is in: a link where the document holds the key's definition or reaches it in a file of the same repository, and code elsewhere. A key is lower-case words and numbers joined by dots, the most general part first, its first word saying what it names, each word run together with no space or hyphen, such as `rule.commitsize`, `localrule.4.defaultbranch`, `setting.commitsize` or `issue1.decision.15`; it is given when the thing is written and is never changed or reused; a removed rule keeps its key, marked retired. A rule opens with an anchor of its key, then the key in bold with a colon - `<a id="rule.commitsize"></a>**rule.commitsize:**` - and not with a heading, as GitHub drops the dots from a heading's anchor.
 
 ## 3. Plan review
 
@@ -205,4 +205,7 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 - <a id="adapter.testrun"></a>**adapter.testrun:** The project's full test run: the command that runs every suite, on every version the project supports, and how its result is read.
 - <a id="adapter.review"></a>**adapter.review:** The tool the owner reviews a prepared commit in: how the agent starts a review, checks what it shows against the staged diff, waits, and answers each comment.
+- <a id="adapter.livecheck"></a>**adapter.livecheck:** How the project runs a bug fix's live check: what is started, where the failure is seen before the fix and gone after it.
 - <a id="setting.labels"></a>**setting.labels:** The issue labels the rules name: a new issue's types and areas; the two the owner places an issue with, one for the next release's work and one for the shortlist for the weeks after; and the two an issue that does not reproduce gets.
+- <a id="setting.platforms"></a>**setting.platforms:** What the project runs on and keeps working on - the versions, programs and agents it supports - each a cost a plan weighs and a measure of how complex a change is.
+- <a id="setting.commitsize"></a>**setting.commitsize:** The size a planned commit aims for, tests included, and the size past which the plan says why it cannot be cut further.

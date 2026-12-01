@@ -7,6 +7,9 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `tests/run` on each of the five Neovims the README names, which the loop summary called the suite on all five Neovims.
 - Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): localpr, the owner typing `/localpr:review`, as the loop summary names it; agent-review.nvim since its commit 11c, as its step 8 says.
 - Labels ([setting.labels](../../WORKFLOW.md#setting.labels)): the types `bug`, `enhancement` and `code-refactor`, and an area; `next` for the next release's work and `backlog` for the shortlist for the weeks after; `investigate` and `low-priority` for an issue that does not reproduce.
+- Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): the supported Neovim versions, and both agents - Claude Code and Codex.
+- Live check ([adapter.livecheck](../../WORKFLOW.md#adapter.livecheck)): in a running Neovim.
+- Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 
 ## The loop
 
@@ -27,6 +30,14 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - **[localrule.3.testedon](#localrule.3.testedon): which version.** Where model-manager's rule 1.8 asked on which version an issue was tested, agent-review.nvim's asked on which Neovim and which agent. The core keeps "which version"; for this project, that is the two.
 
 ## 2. Write the plan
+
+- <a id="localrule.4.neovimui"></a>**localrule.4.neovimui:** UI in a plan ([rule.mockup](../../WORKFLOW.md#rule.mockup)) is a window, a buffer, a float, a sign, virtual text, a keymap or a command; an action is named as the user meets it ([rule.plainwords](../../WORKFLOW.md#rule.plainwords)), such as "press `<leader>c` on a visual selection".
+- <a id="localrule.5.saveddata"></a>**localrule.5.saveddata:** The data already stored that a plan's costs name ([rule.plancontents](../../WORKFLOW.md#rule.plancontents)) is the review sessions and comments saved on disk.
+
+### Where these come from
+
+- **[localrule.4.neovimui](#localrule.4.neovimui): Neovim's UI.** agent-review.nvim's rules 2.6 and 2.9 named its UI by Neovim's kinds, and gave an action as a keymap the user presses. The core names UI and actions for any project; Neovim's kinds and keymaps are this project's.
+- **[localrule.5.saveddata](#localrule.5.saveddata): saved reviews.** agent-review.nvim's rule 2.3 named the review sessions and comments already saved on disk among a plan's costs. The core names data already stored, for any project; the saved reviews are this project's.
 
 ## 3. Plan review
 
