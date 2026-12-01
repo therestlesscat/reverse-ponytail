@@ -10,7 +10,7 @@ The rest - the code, its data and its tests, versions, branches, the facts learn
 
 This loop was combined from two projects' workflows: sd-webui-forge-model-manager's, where most of its rules were learned, and agent-review.nvim's, which took that loop whole on 2026-11-26 and added what only it needed. When agent-review.nvim took that loop, where its earlier rules and model-manager's disagreed, model-manager's were kept.
 
-*The backgrounds.* Under each step's "Where these come from", the first group of bullets is as it stood in sd-webui-forge-model-manager's root `AGENTS.md` until 2026-11-26. "This file" in one is that file. A section named in quotes with no file is one of its sections; "How to work here", "Asking, and changing", "Commits, pushes and issues", "Getting it right", "Conventions" and "Proving a change" are where these bullets stood there. An issue number with no repository's name, in a background from model-manager, is sd-webui-forge-model-manager's.
+*The backgrounds.* Under each step's "Where these come from", the bullets before the first note naming another origin are as they stood in sd-webui-forge-model-manager's root `AGENTS.md` until 2026-11-26. "This file" in one is that file. A section named in quotes with no file is one of its sections; "How to work here", "Asking, and changing", "Commits, pushes and issues", "Getting it right", "Conventions" and "Proving a change" are where these bullets stood there. An issue number with no repository's name, in a background from model-manager, is sd-webui-forge-model-manager's.
 
 ## The loop
 
@@ -37,15 +37,41 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 ## 1. Take the issue
 
-- <a id="rule.issuefirst"></a>**rule.issuefirst:** Written in a later commit of #3.
-- <a id="rule.searchfirst"></a>**rule.searchfirst:** Written in a later commit of #3.
-- <a id="rule.related"></a>**rule.related:** Written in a later commit of #3.
-- <a id="rule.oneatatime"></a>**rule.oneatatime:** Written in a later commit of #3.
-- <a id="rule.midtask"></a>**rule.midtask:** Written in a later commit of #3.
-- <a id="rule.labels"></a>**rule.labels:** Written in a later commit of #3.
-- <a id="rule.issuetext"></a>**rule.issuetext:** Written in a later commit of #3.
-- <a id="rule.noreproduce"></a>**rule.noreproduce:** Written in a later commit of #3.
-- <a id="rule.onereading"></a>**rule.onereading:** Written in a later commit of #3.
+- <a id="rule.issuefirst"></a>**rule.issuefirst:** Every change has an issue before its plan is posted; work a check turned up gets one too. Repo maintenance - the agents' own files, such as a move of the local workflow - needs none (background: step 5).
+- <a id="rule.searchfirst"></a>**rule.searchfirst:** Before drafting an issue, search every issue's title and body, and the history's "Fixes #N", unpushed commits included. A finding goes on the issue that already holds it.
+- <a id="rule.related"></a>**rule.related:** Before a plan's first draft, read the open issues on the same path, its "Related issues" first. An issue whose gain another open issue takes is planned with it, each part's gain weighed with the agreed follow-ups done; the smallest change is tried on a prototype before a larger one is designed.
+- <a id="rule.oneatatime"></a>**rule.oneatatime:** Issues grouped together still come one at a time: each planned, built and committed on its own. Two in one plan only when that is clearly faster, saying why.
+- <a id="rule.midtask"></a>**rule.midtask:** An issue asked for in the middle of a task is filed at once, with no plan. Only the half that is new; the issue holding the rest is named; a word with two meanings goes under "To decide" and is asked. No text is shown for approval first; the reply gives the link and the reading taken.
+- <a id="rule.labels"></a>**rule.labels:** A new issue gets a type and an area, from the labels [setting.labels](#setting.labels) names. The label for the next release's work (about ten issues, bug fixes mixed with changes a user sees) or the one for the shortlist for the weeks after goes on only when the owner places it; an issue with neither waits for later. Issues planned together are sub-issues of one parent issue. A label is created on GitHub when it is first needed.
+- <a id="rule.issuetext"></a>**rule.issuetext:** An issue lets someone take it up without redoing the work: what the user sees; why, with the code by file, function and line; every case seen, by the shape of its data; how to see it, with a made-up example; what a fix touches; what is not yet known. Its text follows [rule.publictext](#rule.publictext). Before a draft is shown, each section is checked to be there, and what was seen is told apart from what was counted or read from code.
+- <a id="rule.noreproduce"></a>**rule.noreproduce:** An issue that does not reproduce, or works again with no commit shown to fix it, is not closed: it gets a comment - what was tested, on which version, what would settle it - and the two labels [setting.labels](#setting.labels) names for it.
+- <a id="rule.onereading"></a>**rule.onereading:** An ask that can be read more than one way is taken in one reading, and the reply says which.
+
+### Where these come from
+
+*Backs [rule.related](#rule.related).*
+
+- **An issue whose gain another open issue takes is planned with it.** Before a plan's first draft, the open issues on the same path are read, the issue's own "Related issues" first. Each part's gain is weighed with the agreed follow-ups done, and the smallest change is tried on a prototype before a larger one is designed. #433's plan agreed #407 next in question 1, and went 13 rounds, six reviews and 1,134,565 tokens on hash columns, an object for the image's side and a kept list that #407 mostly made unnecessary. A side agent said so, and the owner judged those rounds wasted time and said #433 and #407 should have been planned as one. One lookup wrapped around unchanged code took a press of 365 checkpoints from 7.6 s to 0.2 s (2026-11-24).
+
+*Backs [rule.searchfirst](#rule.searchfirst).*
+
+- **A finding goes on the issue that already holds it.** Before an issue is drafted, every issue's title and body is searched, and the history's "Fixes #N", unpushed commits included. Of the 2026-10-21 stress test's eight drafts, three belonged to existing issues (#297, #207, and a case #309 listed itself), and #309 had an unpushed "Fixes #309": a comment there would land on an issue about to close. The owner had to ask both times.
+
+*Backs [rule.labels](#rule.labels), [rule.noreproduce](#rule.noreproduce).*
+
+- **The backlog is GitHub's open issues, each with a type (`bug`, `enhancement` or `code-refactor`) and an area.** `next` marks the work planned for the next release, about ten issues mixing bug fixes with changes a user sees; `backlog` the shortlist for the weeks after; an open issue with neither waits for later. Issues planned together are sub-issues of one parent issue. A new issue gets a type and an area, and `next` or `backlog` only when the owner places it: until 2026-11-26 `backlog` went on every issue the owner opened, 92 of 114 open issues carried it, and it said nothing. An issue that does not reproduce, or works again with no commit shown to fix it, is not closed: it gets a comment - what was tested, on which version, what would settle it - and the labels `investigate` and `low-priority`.
+
+*From the agent's notes, brought here on 2026-11-26:*
+
+- **[rule.oneatatime](#rule.oneatatime): issues grouped together still come one at a time.** On 2026-10-08 one plan covered #195 and #196, grouped as "handled together". The owner said a group only means the issues come one after another: each is planned, built and committed on its own. Two go in one plan only when doing them together is clearly faster, and the plan says why.
+
+- **[rule.midtask](#rule.midtask): an issue asked for mid-task is filed at once.** During #434 (2026-11-24) the owner asked for issues mid-task twice, the second time for issues and no other work, and took each of #437 to #440 as filed, with no plan and no text shown first. The open issues are searched first and only the half that is new is filed, naming the one that holds the rest (#440's Hidden state beside #361's rating). A word with two meanings goes under "To decide" and is asked in the reply (#439's term for a checkpoint's kind, read as its base model). The reply gives the link and the reading taken; then the work goes on.
+
+- **[rule.issuetext](#rule.issuetext): an issue lets someone take it up without redoing the work.** The first drafts of #306 to #313 listed findings and ids only, and on 2026-10-19 the owner sent them back: a short issue draft still keeps every finding's information. Gathering the missing parts changed three findings: Forge's DPM++ 2M fallback, the existing missing-file notice, and a 948-image case behind one odd image. An issue carries what the user sees; why, with the code by file, function and line, ours and Forge's; every case seen, by the shape of its data and the values on each side; how many cases one library has, counted read-only; how to see it, with a made-up example; what a fix touches; what is not yet known or was not tried. No image, model or version from the owner's library by id, name or file ([rule.publictext](#rule.publictext)): an earlier note said "image ids as plain numbers", #309 and #331 carry ids, and the owner questioned the image ids in a 2026-11-02 draft. Before a draft is shown, each section is checked to be there, what was seen is told apart from what was counted or read from code, and the draft is searched for ids.
+
+*From the owner, on the plan of model-manager's WORKFLOW.md, 2026-11-26:*
+
+- **[rule.issuefirst](#rule.issuefirst): repo maintenance needs no issue.** Asked to file an issue for moving model-manager's loop out of its AGENTS.md, the owner ruled it repo maintenance, which needs no issue (2026-11-26).
 
 ## 2. Write the plan
 
@@ -179,3 +205,4 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 - <a id="adapter.testrun"></a>**adapter.testrun:** The project's full test run: the command that runs every suite, on every version the project supports, and how its result is read.
 - <a id="adapter.review"></a>**adapter.review:** The tool the owner reviews a prepared commit in: how the agent starts a review, checks what it shows against the staged diff, waits, and answers each comment.
+- <a id="setting.labels"></a>**setting.labels:** The issue labels the rules name: a new issue's types and areas; the two the owner places an issue with, one for the next release's work and one for the shortlist for the weeks after; and the two an issue that does not reproduce gets.
