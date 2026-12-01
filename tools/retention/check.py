@@ -157,7 +157,9 @@ class Targets:
         return found
 
     def sections(self, path):
-        """{heading path: [(heading block, blocks under it)]} of one file; the title has no path."""
+        """{heading path: [(heading block, blocks under it)]} of one file. The title, a level-1
+        heading, has the empty path, so `WORKFLOW.md#` names it; the blocks under it are those before
+        the next heading of any level, the file's opening."""
         got = self.blocks(path)
         if not got:
             return None
@@ -170,11 +172,9 @@ class Targets:
             while stack and stack[-1][0] >= level:
                 stack.pop()
             stack.append((level, b.text))
-            if level == 1:
-                continue
             under = []
             for c in blocks[i + 1:]:
-                if c.kind == "heading" and _level(lines[c.line - 1]) <= level:
+                if c.kind == "heading" and (level == 1 or _level(lines[c.line - 1]) <= level):
                     break
                 under.append(c)
             out.setdefault(" / ".join(t for lv, t in stack if lv > 1), []).append((b, under))

@@ -315,9 +315,21 @@ class FromTheBuildReview(CheckCase):
         self.outcome("aa.step.1.background.1.s2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
         self.assertFails("is found in WORKFLOW-BACKGROUND.md:5, WORKFLOW-BACKGROUND.md:21")
 
-    def test_the_title_has_no_heading_path(self):
+    def test_a_kept_title_targets_the_files_title(self):
+        self.repos.write("WORKFLOW.md", CORE.replace("# The core", "# Steps one"))
+        self.outcome("aa.step.0.heading.1", outcome="kept", target="WORKFLOW.md#")
+        self.assertPasses()
+
+    def test_a_kept_title_must_match_the_files_title(self):
+        self.outcome("aa.step.0.heading.1", outcome="kept", target="WORKFLOW.md#")
+        self.assertFails("kept heading is not the heading of its target section")
+
+    def test_the_titles_section_is_the_opening_alone(self):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="WORKFLOW.md#")
-        self.assertFails("target section WORKFLOW.md# does not exist")
+        self.assertFails("kept, but WORKFLOW.md# does not hold its text")
+        self.repos.write("WORKFLOW.md", CORE.replace("# The core\n", "# The core\n\nThe lid is opened on a dry bench.\n"))
+        self.repos.stage(".")
+        self.assertPasses()
 
     def test_an_anchor_written_in_a_paragraph_counts(self):
         self.repos.write("OTHER.md", '<a id="rule.drybench"></a>**rule.drybench:** Again.\n')
