@@ -457,6 +457,202 @@ def load(name, root=ROOT, more_cuts=None):
     return pieces(src["key"], blocks, cuts), path, cuts, entries, blocks
 
 
+# ---- The mapping table (#3, commit 3n): docs/sources.md, written from the ledgers -----
+
+MAPPING = "docs/sources.md"
+CORE = "WORKFLOW.md"
+DEFINES = re.compile(r'- <a id="((?:rule|setting|adapter)\.[a-z0-9]+)"></a>\*\*')
+COUNTED = ("kept", "reworded", "made general", "converted", "merged")
+TOTALS = COUNTED + ("held for a project", "dropped", "pending")
+DRAFT_COUNTED = ("held for a project",) + COUNTED
+KINDS = ("heading", "paragraph", "background")
+# A core rule with no source piece, and where it was written from.
+NO_SOURCE = {"rule.keys": "written from #3's comment \"Keys for rules and references\""}
+
+
+def _layout(core):
+    """The core's places in its order: the groups of the steps, each [(target, label)], and the
+    settings and adapters. A definition counts only at the start of a line, outside fenced code."""
+    groups = [("Before the steps", [(CORE + "#", "The opening"), (CORE + "#The loop", "The loop")])]
+    settings, step, fence = [], None, False
+    for line in core.splitlines():
+        if line.startswith("```"):
+            fence = not fence
+        if fence:
+            continue
+        if line.startswith("## "):
+            step = line[3:].strip()
+            if step not in ("The loop", "Settings and adapters"):
+                groups.append((step, [(f"{CORE}#{step}", "Its heading")]))
+        elif line.strip() == "### Where these come from" and groups[-1][0] == step:
+            groups[-1][1].append((f"{CORE}#{step} / Where these come from", "Where these come from"))
+        elif DEFINES.match(line):
+            key = DEFINES.match(line).group(1)
+            if step == "Settings and adapters":
+                settings.append(key)
+            elif groups[-1][0] == step:
+                groups[-1][1].append((key, key))
+    return groups, settings
+
+
+def _origin(key):
+    """The source place a piece came from: a source rule, or a step's part and its kind."""
+    m = re.match(r"(\w+)\.rule\.(\w+)\.(\d+)\.", key)
+    if m:
+        return f"{m.group(1)}.rule.{m.group(2)}.{m.group(3)}", None
+    m = re.match(r"(\w+\.step\.\w+)\.(heading|paragraph|background)\.", key)
+    if m:
+        return m.group(1), m.group(2)
+    return ".".join(key.split(".")[:2]), None
+
+
+def _natural(name):
+    order = [s["key"] for s in SOURCES.values()]
+    src = name.split(".")[0]
+    parts = [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in name.split(".")[1:]]
+    return (order.index(src) if src in order else len(order), parts)
+
+
+def _from(entries):
+    places = {}
+    for e in entries:
+        place, kind = _origin(e["id"])
+        places.setdefault(place, set())
+        if kind:
+            places[place].add(kind)
+    return "; ".join(f"`{p}`" + (": " + ", ".join(k + "s" if k != "heading" else k for k in KINDS if k in kinds)
+                                 if kinds else "")
+                     for p, kinds in sorted(places.items(), key=lambda i: _natural(i[0])))
+
+
+def rows(ledgers, core):
+    """The mapping's rows: `ledgers` maps a source's name to its entries, `core` is the core's text.
+    Each piece is counted by its own outcome where its line of descent ends: a merged piece where
+    the piece it merged into went. A made-general piece counts under its target and again under its
+    detail. A place of the core with no piece still has its row; a target the core does not lay out
+    is listed among the others, so no piece goes uncounted."""
+    by_id = {e["id"]: e for es in ledgers.values() for e in es}
+
+    def end(e):
+        seen = set()
+        while e.get("outcome") == "merged" and e.get("target") in by_id and e["id"] not in seen:
+            seen.add(e["id"])
+            e = by_id[e["target"]]
+        return e
+
+    at, into, dropped = {}, {}, []
+    for e in by_id.values():
+        if e.get("outcome") == "dropped":
+            dropped.append(e)
+        elif e.get("outcome") != "pending":
+            at.setdefault(end(e).get("target"), []).append(e)
+            if e.get("outcome") == "made general" and e.get("detail"):
+                into.setdefault(e["detail"], []).append(e)
+
+    def row(label, link, es, note=None):
+        counts = {o: sum(1 for e in es if e.get("outcome") == o) for o in TOTALS}
+        return (label, link, _from(es) or note or "No source piece", counts)
+
+    groups, settings = _layout(core)
+    placed = set()
+    steps = []
+    for name, places in groups:
+        out = []
+        for target, label in places:
+            placed.add(target)
+            link = f"../{CORE}#{target}" if target == label else None
+            out.append(row(label, link, at.get(target, []), NO_SOURCE.get(target)))
+        steps.append((name, out))
+    sets = [row(k, f"../{CORE}#{k}", into.get(k, [])) for k in settings]
+    placed.update(settings)
+    drafts = {}
+    for where, table, outcomes in ((at, "target", None), (into, "detail", ("made general",))):
+        for target, es in where.items():
+            if not (target or "").startswith("drafts/"):
+                continue
+            path, _, anchor = target.partition("#")
+            mine = [e for e in es if outcomes is None or e.get("outcome") in outcomes]
+            drafts.setdefault(path, {}).setdefault(anchor, []).extend(mine)
+            placed.add(target)
+    draft_rows = [(path, [row(a, f"../{path}#{a}" if a.startswith("localrule.") else None, es)
+                          for a, es in sorted(anchors.items(), key=lambda i: _natural("x." + i[0]))])
+                  for path, anchors in sorted(drafts.items())]
+    other = [row(str(t), None, es) for t, es in sorted(at.items(), key=lambda i: str(i[0])) if t not in placed]
+    totals = [(name, SOURCES[name]["pin"], len(es), {o: sum(1 for e in es if e.get("outcome") == o) for o in TOTALS})
+              for name, es in ledgers.items()]
+    return {"totals": totals, "steps": steps, "settings": sets, "drafts": draft_rows,
+            "dropped": sorted(dropped, key=lambda e: _natural(e["id"])), "other": other}
+
+
+def _cell(text):
+    return " ".join(str(text).split()).replace("|", "\\|")
+
+
+def _table(head, lines):
+    return ["| " + " | ".join(head) + " |", "|" + " --- |" * len(head)] + \
+           ["| " + " | ".join(_cell(c) for c in line) + " |" for line in lines]
+
+
+def _named(label, link):
+    return f"[{label}]({link})" if link else label
+
+
+def render(table):
+    """docs/sources.md from rows()."""
+    cap = [o[0].upper() + o[1:] for o in COUNTED]
+    out = ["# Where the core's rules come from", "",
+           "Generated by `python3 tools/retention/split.py mapping` from the retention ledgers in "
+           "`tools/retention/ledger/`, and never edited by hand: the retention check fails when this file "
+           "differs from what that command writes.", "",
+           "A piece is a sentence of a source workflow, or a clause of a rule cut at a comma. Each row counts "
+           "the pieces that went to one place, by their outcome. A merged piece is counted where the piece it "
+           "merged into went. A piece made general is counted under its core rule, and again under the "
+           "setting, adapter or draft rule that took the project's detail.", ""]
+    out += _table(["Source", "Pin", "Pieces"] + [o[0].upper() + o[1:] for o in TOTALS],
+                  [(f"{n}'s WORKFLOW.md", f"`{pin}`", total, *(c[o] for o in TOTALS))
+                   for n, pin, total, c in table["totals"]])
+    out += ["", "## The core", ""]
+    for name, lines in table["steps"]:
+        out += [f"### {name}", ""]
+        out += _table(["Place", "From"] + cap, [(_named(l, k), f, *(c[o] for o in COUNTED)) for l, k, f, c in lines])
+        out.append("")
+    out += ["## Settings and adapters", ""]
+    out += _table(["Setting or adapter", "Made general into it", "From"],
+                  [(_named(l, k), c["made general"], f) for l, k, f, c in table["settings"]])
+    out += ["", "## The drafts", ""]
+    for path, lines in table["drafts"]:
+        out += [f"### `{path}`", ""]
+        out += _table(["Place", "From"] + [o[0].upper() + o[1:] for o in DRAFT_COUNTED],
+                      [(_named(l, k), f, *(c[o] for o in DRAFT_COUNTED)) for l, k, f, c in lines])
+        out.append("")
+    out += ["## Not taken", ""]
+    if table["dropped"]:
+        out += _table(["Piece", "Why"], [(f"`{e['id']}`", e.get("why") or "") for e in table["dropped"]])
+    else:
+        pending = sum(c["pending"] for _, _, _, c in table["totals"])
+        out.append(f"None dropped. Still pending: {pending}." if pending
+                   else "None: every piece of both sources has a place above.")
+    if table["other"]:
+        out += ["", "## Other targets", ""]
+        out += _table(["Target", "From"] + cap, [(l, f, *(c[o] for o in COUNTED)) for l, k, f, c in table["other"]])
+    return "\n".join(out) + "\n"
+
+
+def mapping(root):
+    """Write docs/sources.md from the ledgers and the core on disk; its path relative to root."""
+    ledgers = {}
+    for name in SOURCES:
+        with open(os.path.join(root, LEDGER_DIR, f"{name}.jsonl"), encoding="utf-8") as f:
+            ledgers[name] = read_ledger(f.read())[1]
+    with open(os.path.join(root, CORE), encoding="utf-8") as f:
+        core = f.read()
+    path = os.path.join(root, MAPPING)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(render(rows(ledgers, core)))
+    return MAPPING
+
+
 def main(argv, root=ROOT, out=sys.stdout):
     cmd, args = (argv[0], argv[1:]) if argv else ("", [])
     try:
@@ -524,7 +720,11 @@ def _command(cmd, args, root, out):
             f.write("\n".join(lines))
         print(f"report written to {REPORT}", file=out)
         return 0
-    print("usage: split.py show <key> | write <source> [--cuts <file>] | compare <source> | report", file=sys.stderr)
+    if cmd == "mapping" and not args:
+        print(f"mapping written to {mapping(root)}", file=out)
+        return 0
+    print("usage: split.py show <key> | write <source> [--cuts <file>] | compare <source> | report | mapping",
+          file=sys.stderr)
     return 2
 
 if __name__ == "__main__":

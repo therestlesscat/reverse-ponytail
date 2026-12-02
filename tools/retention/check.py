@@ -292,6 +292,7 @@ class Check:
                         self.kinds(key, e, was, lines.get(e["id"]))
         self.outcomes(loaded)
         self.draft_settings()
+        self.mapping(loaded)
         self.counts()
         self.readings()
         self.owner_quotes(loaded)
@@ -541,6 +542,8 @@ class Check:
     # ---- Step 10: the release gate ------------------------------------------------------
 
     def release(self):
+        if self.tree.read(split.MAPPING) is None:
+            self.fail(None, split.MAPPING, "missing at the release")
         for key, (name, e, piece, block, _) in self.index.items():
             src, line = split.SOURCES[name]["key"], piece.line
             if e.get("outcome") == "pending":
@@ -688,6 +691,23 @@ class Check:
             for k in keys:
                 if f"#{k})" not in text:
                     self.fail(source["key"], path, f"its \"{DRAFT_SETTINGS}\" names no line for {k}")
+
+    def mapping(self, loaded):
+        """docs/sources.md is what split.py mapping writes from the ledgers and the core as this tree
+        holds them. Not yet added, it is not checked, as a ledger is not; once in HEAD it stays."""
+        path, base = split.MAPPING, self.tree.base()
+        have = self.tree.read(path)
+        if have is None:
+            if base and base.read(path) is not None:
+                self.fail(None, path, "in HEAD, gone from the tree")
+            return
+        want = split.render(split.rows({name: v[1] for name, v in loaded.items()},
+                                       self.tree.read(split.CORE) or ""))
+        if have != want:
+            a, b = have.splitlines(), want.splitlines()
+            line = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b))) + 1
+            self.fail(None, path, f"differs from what split.py mapping writes, from its line {line}: "
+                                  "write it again with split.py mapping")
 
     def merged(self, src, key, piece, block, e, index):
         target = e.get("target")

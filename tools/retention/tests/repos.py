@@ -124,6 +124,11 @@ class Repos:
         entry.update(fields)
         self.save(name, rows)
 
+    def map(self):
+        """docs/sources.md written from the ledgers and the core as split.py mapping writes it, staged."""
+        split.mapping(self.root)
+        self.stage(split.MAPPING)
+
     def check(self, *argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):

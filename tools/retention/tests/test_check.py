@@ -515,6 +515,12 @@ class TheGuardOf3n(CheckCase):
 class KindsCountsReadingsRelease(CheckCase):
     QUOTED = "aa.step.2.background.1.s2"
 
+    def assertPasses(self, *argv):
+        """A release needs docs/sources.md (3n): a run meant to pass writes it first."""
+        if "--release" in argv:
+            self.repos.map()
+        super().assertPasses(*argv)
+
     def all_read(self):
         """Every piece dropped with an answer, every quote marked, all staged and read."""
         for name in ("one", "two"):
