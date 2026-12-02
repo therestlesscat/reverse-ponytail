@@ -14,6 +14,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
 - Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now ([rule.commitonyes](../../WORKFLOW.md#rule.commitonyes)). After the release, the version is bumped where a user can see the change or a bug is fixed, and a release version is tagged.
 - Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `work/` - trees and break scripts in `work/trees/`, agents' reports in `work/agent-reports/`.
+- Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): the local branch `dev` goes to the remote branch `rc` (`git push origin dev:rc`); `dev` is never pushed as itself, and nothing is pushed to `main`; the commits to go are listed with `git log origin/rc..dev`.
 
 ## The loop
 

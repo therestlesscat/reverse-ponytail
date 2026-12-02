@@ -14,6 +14,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
 - Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): the version bumped where a user can see the change or a bug is fixed, in the files its `AGENTS.md`'s "Versions" names; a commit that carries a version is tagged.
 - Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `tests/work/`, agents' reports included.
+- Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): `dev` and `main`, as `AGENTS.md`'s "Branches" says; when the owner asks for a push to both, both branches are pushed, with every tag, and a release goes to both; the commits to go are listed with `git log origin/dev..dev`.
 
 ## The loop
 
@@ -67,4 +68,16 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 ## 9. After the last commit
 
+- <a id="localrule.9.learningfiles"></a>**localrule.9.learningfiles:** A learnings round ([rule.learnings](../../WORKFLOW.md#rule.learnings)) also checks `BACKGROUND.md` and `tests/README.md`. An item for the root `AGENTS.md` is a numbered rule line, and its case, where it has one, goes in `BACKGROUND.md` under the same number.
+
+### Where these come from
+
+- **[localrule.9.learningfiles](#localrule.9.learningfiles): where learnings go here.** model-manager's rule 9.3 named the files its learnings check and how its root `AGENTS.md` holds a lesson. The core's learnings rule is the rest.
+
 ## A. Agents in the loop
+
+- <a id="localrule.10.agenttimes"></a>**localrule.10.agenttimes:** One agent's time ([rule.splitagents](../../WORKFLOW.md#rule.splitagents)): a plan or commit review takes 4 to 8 minutes.
+
+### Where these come from
+
+- **[localrule.10.agenttimes](#localrule.10.agenttimes): times of past runs.** model-manager's rule A.1 gave its own runs' times for judging one agent's time. The core judges it from past runs of the kind, and its backgrounds hold the measurements.

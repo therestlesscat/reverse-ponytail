@@ -407,9 +407,9 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 - **A build is read against its plan by a fresh agent before the commit.** Once `--all` passes, one agent is handed the plan as posted - the Final tab, and any later comment on its issue - and the staged diff, never the conversation, and reads each against the other: what the plan calls unchanged, what it names as a check, a rule it keeps. What it finds is surveyed and fixed in the same commit, and the commit is asked for with what it found and its cost. A fix whose plan doc the owner waived is read against the plan as agreed in chat (above). Every such fault in this file was caught by a side agent asked for by chance: #259's moved reads, v37's subset check, #269's replaced check, #287's rule changed mid-build (2026-11-02). Two or more read it at once, split by halves or by question (against the plan; what it reads and writes), by "A sub-task goes to two agents or more where that is faster" below - the owner made that split the usual way for build reviews from then on (2026-11-07), when two halves or about 400 lines of diff were the measure. #406's commit 2, split by question, took 140,414 and 138,027 tokens, under 4 minutes each; #408's five took 131,667 to 174,794 tokens, 4 min 36 s to 7 min 7 s. Asked first, with the cost, as any two agents are. Fresh is a new agent for each commit: one resumed from the commit before knows it. sd-webui-forge-model-manager#434's second commit went to the first's reviewer, read into "1 reviewer for both commits"; the owner asked whether each of the two commits should have had a review of its own. A fresh agent then read both together and found that the gain had been told too widely (2026-11-24). The reviewer runs breaks as well as reading, in a scratch copy. Both of #439's first build reviews were reading only ("inspection-only"), and passed a suite whose label could be taken off every checkpoint found by its hash with no check failing. 0.83.1's reviewer, told it could break code, found by a break that its late-answer guard missed one (2026-11-24).
 
-*From the owner, on this file's plan, 2026-11-26:*
+*From the owner, on the plan of model-manager's WORKFLOW.md, 2026-11-26:*
 
-- **[rule.buildreview](#rule.buildreview), [rule.splitbuild](#rule.splitbuild): two of this file's plan decisions changed what the bullet above says.** Decision 14: a commit is prepared - version, changelog, message - before its build review, so the reviewer reads them too; the bullet's "once --all passes" fixed no order. Decision 12: a build review splits by [rule.splitagents](#rule.splitagents)'s measure, when one agent would take over about 7 minutes, not at two halves or about 400 lines of diff: of 15 batches run side by side, two short commit reviews waited longer split than one agent would have, 0.7 and 0.9 times (the first bullet under A).
+- **[rule.buildreview](#rule.buildreview), [rule.splitbuild](#rule.splitbuild): two of the plan decisions of model-manager's WORKFLOW.md changed what the bullet above says.** Decision 14: a commit is prepared - version, changelog, message - before its build review, so the reviewer reads them too; the bullet's "once --all passes" fixed no order. Decision 12: a build review splits by [rule.splitagents](#rule.splitagents)'s measure, when one agent would take over about 7 minutes, not at two halves or about 400 lines of diff: of 15 batches run side by side, two short commit reviews waited longer split than one agent would have, 0.7 and 0.9 times (the first bullet under A).
 
 *From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
 
@@ -451,20 +451,71 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 ## 9. After the last commit
 
-- <a id="rule.push"></a>**rule.push:** Written in a later commit of #3.
-- <a id="rule.release"></a>**rule.release:** Written in a later commit of #3.
-- <a id="rule.learnings"></a>**rule.learnings:** Written in a later commit of #3.
-- <a id="rule.loopchange"></a>**rule.loopchange:** Written in a later commit of #3.
+- <a id="rule.push"></a>**rule.push:** Pushed only when asked: a push publishes. A push is never inferred from "commit", and never forced. What a push sends, and to which branches, is as [setting.branches](#setting.branches) says. Before a push, the commits to go are listed with author and committer, naming commits from earlier sessions.
+- <a id="rule.release"></a>**rule.release:** A release is the owner's, after their own time using what it releases; it is not proposed as the next step.
+- <a id="rule.learnings"></a>**rule.learnings:** Before `/clear`, the session's learnings are proposed, and nothing is written until the owner's yes. Gather what went wrong and how it was found, what the owner corrected, decided or asked for in their words, facts about the code or environment written nowhere, and the numbers behind each, counted from the source (if a number cannot be checked now, say so). Check what the `AGENTS.md` files, the workflow files - the local workflow, and the core where the project writes it - the README and the memory notes already hold: an entry that covers an item is updated, and a recorded fact shown wrong is corrected or removed. Sort each item into the local workflow, or this file in reverse-ponytail itself (a lesson of the loop), `AGENTS.md` (how the code works, and lessons any agent here needs), the README's References (something learned from another project), memory (the owner's preferences outside the loop, and facts about this machine), or neither. Propose one line per item - its destination, its section, its text - each file item through the four counts, saying how it passed each; write on the yes, and prepare the commit as in step 6. The four counts: Verified, its facts and numbers read from the source (the diff, a run, a file), not remembered; Required, an agent working in the project would get something wrong without it; Adding value, the code, its comments and git history do not already say it; Not a duplicate, searched for in every file the round checks, and an entry that covers it updated instead. In Claude Code the `/learnings` skill runs these steps; in Codex they are followed from here.
+- <a id="rule.loopchange"></a>**rule.loopchange:** A change to the loop - a new rule, a correction, a lesson - goes into the local workflow, or into this file in reverse-ponytail itself, never into memory: memory is one machine's and one agent's, and Codex and other sessions never see it.
+
+### Where these come from
+
+*Backs [rule.push](#rule.push).*
+
+- **Push only when asked.** The repository is public, so a push publishes. A push the owner asks for to both of its branches goes to both, with every tag ("Branches").
+
+*From the agent's notes, brought here on 2026-11-26:*
+
+- **[rule.push](#rule.push): a push is asked for in so many words.** On 2026-09-24 a push followed a plain request to commit; the owner ruled that a push happens only when they ask for it. The repository is public, so a push publishes.
+
+- **[rule.release](#rule.release): the release is the owner's.** On 2026-10-28 the owner explained that a release comes only after they have used the WebUI long enough to judge the changes ready, which takes time they have little of; until then they fix issues, and they release once that trial is done. A release proposed as the next step was set aside for issue work. What waits is said in one line at most; `rc` is pushed when asked.
+
+*From the owner, on the plan of model-manager's WORKFLOW.md, 2026-11-26:*
+
+- **[rule.loopchange](#rule.loopchange): changes to the loop go into the workflow, never to memory.** On 2026-11-26, while model-manager's WORKFLOW.md was planned, the owner asked for a rule that every change to the workflow is written into WORKFLOW.md and none into memory. The plan behind model-manager's WORKFLOW.md had found 29 memory notes holding rules of the loop that no AGENTS.md held, so Codex and other sessions never saw them.
+
+*From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
+
+- **[rule.learnings](#rule.learnings): learnings, written out for Codex too.** agent-review.nvim's AGENTS.md makes learnings the loop's last step and spells the procedure out, so Codex, which never sees model-manager's local `/learnings` skill (`.claude/` is git-ignored), can follow it. model-manager's skill has run the same steps since 2026-10-04.
 
 ## A. Agents in the loop
 
-- <a id="rule.splitagents"></a>**rule.splitagents:** Written in a later commit of #3.
-- <a id="rule.agentcost"></a>**rule.agentcost:** Written in a later commit of #3.
-- <a id="rule.ownfolder"></a>**rule.ownfolder:** Written in a later commit of #3.
-- <a id="rule.savereport"></a>**rule.savereport:** Written in a later commit of #3.
-- <a id="rule.defensive"></a>**rule.defensive:** Written in a later commit of #3.
-- <a id="rule.timelimit"></a>**rule.timelimit:** Written in a later commit of #3.
-- <a id="rule.runclaim"></a>**rule.runclaim:** Written in a later commit of #3.
+- <a id="rule.splitagents"></a>**rule.splitagents:** A survey, an analysis or a review is split across agents when one would take over about 7 minutes and the parts read mostly different things in about equal shares; under that it runs as one, and the message says why. One agent's time is judged from past runs of the kind (the backgrounds below). Agents side by side are waited on for the slowest, and each pays the start and any reading the others do too.
+- <a id="rule.agentcost"></a>**rule.agentcost:** Before starting or resuming two or more agents for one step, say what each does, why it needs an agent of its own, and each one's projected token cost; the owner's yes covers that step alone. A projection is taken from what agents of the kind cost before.
+- <a id="rule.ownfolder"></a>**rule.ownfolder:** Agents at once each get a folder of their own under the scratchpad, so one agent's files never break another's runs.
+- <a id="rule.savereport"></a>**rule.savereport:** An agent's report is saved whole the moment it arrives; a summary goes beside it, never in its place. It is kept in the work folder ([setting.workfolder](#setting.workfolder)), named `<date>-<what it is>.md` - git-ignored, because a report can quote the owner's code and conversation - and added to its doc as a tab of its own. In Claude Code the report is the input of the agent's last `SubagentHandback` call in its transcript; a script copies it into the file, so it is never retyped or shortened, and the transcript is never read into context.
+- <a id="rule.defensive"></a>**rule.defensive:** A security review is briefed as a defensive one: each weakness by its class and place, no steps of an attack.
+- <a id="rule.timelimit"></a>**rule.timelimit:** A reviewer's brief says: every command under a time limit, and stop only processes it started, by process id.
+- <a id="rule.runclaim"></a>**rule.runclaim:** A reviewer's claim is run before it is acted on, or offered to the owner as an option.
+
+### Where these come from
+
+*Backs [rule.splitagents](#rule.splitagents).*
+
+- **A sub-task goes to two agents or more where that is faster - asked first.** An agent's own time is about 76 s to start, 3.7 s a turn and 6.5 s per 1,000 tokens it writes, thinking included; its tools take about a tenth of it (115 runs of 108 agents, fit R² 0.86, 2026-11-10). Agents side by side are waited on for the slowest, and each pays the start and any reading the others do as well. So a survey, an analysis or a review is split - by area, by half, by question, any way that divides it - when one agent would take over about 7 minutes and the parts read mostly different things, in about equal shares. Under that it runs as one agent, and the message says so, with why. How long one agent would take is judged from past runs of the kind: a plan or commit review 4 to 8 minutes, a path of the whole analysis 20 to 35. Of 15 batches run side by side, the 10 whose one agent was estimated at over 7.5 minutes waited 1.3 to 2.6 times less; of the 5 at 7.5 minutes or under, two short commit reviews waited longer than one agent would have (0.7 and 0.9 times), and the rest 1.0 to 1.8 times less. sd-webui-forge-model-manager#408's plan review (one agent, 168,079 tokens, 7 min 37 s) and its survey of other tools' image formats each ran as one agent, though both split; the owner asked for two or more agents on sub-tasks from then on, to save time (2026-11-08), and, asking for this measure, pointed out that more agents are not always faster, so a basis was needed for when to split (2026-11-10). Scripts and data: `tests/work/agent-timing/`.
+
+*Backs [rule.agentcost](#rule.agentcost).*
+
+- **Two agents or more: ask first, with the reason and the cost.** Before starting or resuming two or more agents for one step - side agents, a fan-out, a workflow - say what each will do, why it needs an agent of its own rather than this session, and each one's projected token cost; start them on the owner's yes, which covers that step alone. A projection is taken from what agents of the kind cost before. On #272 (2026-10-14) five agents read one suite each, then were resumed to build them, and the owner heard of each round only once it had started: the reading cost 131-238 k tokens an agent, 0.98 M in all; the building 144-307 k, 1.22 M in all. A read-only analysis by xhigh agents, one path of 7 to 25 files each, cost 270-480 k tokens an agent, about 7.5 M over 20 runs (2026-11-03).
+
+*Backs [rule.ownfolder](#rule.ownfolder).*
+
+- **Agents at once each get a folder of their own** under the scratchpad. On #272 two wrote `hooks.mjs` at its root, and one's proof runs used the other's breaks until it noticed and ran them again.
+
+*Backs [rule.savereport](#rule.savereport).*
+
+- **An agent's report is saved whole the moment it arrives.** A subagent cannot write a report file; its report is its final message, and the session's own context is later summarised. The 2026-11-03 analysis's 19 path docs were written as condensed rewrites, and the reports were kept nowhere until the owner ruled that a summary is fine but no information may be lost. Each was then pulled from its agent's transcript into `tests/work/`, and added to its doc as a tab of its own. A summary goes beside a report, never in its place.
+
+*Backs [rule.defensive](#rule.defensive).*
+
+- **A security review is briefed as a defensive one:** each weakness by its class and place, no steps of an attack. The analysis's security path ran twice: a safety filter withheld the first run's write-up, 372 k tokens lost, and the rerun so briefed delivered.
+
+*From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
+
+- **[rule.timelimit](#rule.timelimit): from agent-review.nvim.** There, one reviewer ran `pkill -f` on a pattern after its own command hung.
+
+*From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
+
+- **[rule.splitagents](#rule.splitagents): timings measured here.** On 2026-11-24 and 25, 32 reviews: plan reviews 2 to 7 minutes and 76 to 157 k tokens; build reviews 1 to 6 minutes and 62 to 135 k; short re-reviews 40 to 130 s and 63 to 85 k. A build review that ran a command which waits took 13 minutes, so such a review is split by the size of its runs, not of its diff. Commit 7, on 2026-11-25: a plan review took 7 minutes and 165 k; build reviews of 1,000 to 2,300 lines of diff took 9 to 17 minutes and 139 to 188 k each. Commit 8, on 2026-11-25 and 26: build reviews of 700 to 1,040 changed lines took 5 to 7 minutes and 106 to 121 k each; short re-reviews 35 s to 9 minutes and 51 to 98 k. Commit 9, on 2026-11-26: plan reviews 10 and 6 minutes, 177 and 150 k; build reviews of about 500 and 230 lines of diff, 7 and 6 minutes, 111 and 112 k each. Commit 10, on 2026-11-26: a plan review took 8 minutes and 162 k; build reviews of about 620 and 900 lines of diff took 5 and 15 minutes and 116 and 151 k, against a projection of 7 to 9 minutes and 110 to 140 k each. Commit 11, on 2026-11-27: plan reviews 6 minutes and 133 k, 6 minutes and 140 k; build reviews of 308, 214 and 426 lines of diff, 5, 7 and 6 minutes and 99, 103 and 125 k; a 35-line license commit, 2.5 minutes and 76 k. Commit 12, on 2026-11-28: a plan review took 7 minutes and 124 k; build reviews of 322 and 578 lines of diff took 18 and 7 minutes and 131 and 156 k. The first reran the author's ten breaks and ran nine of its own, on a test file of about 7 s a run. Issue #5, on 2026-11-29: a plan review took 6 minutes and 112 k; a build review of 130 lines of diff, 9 minutes and 103 k. For other work, the model measured on an earlier project: about 76 s to start, 3.7 s per turn, and 6.5 s per 1,000 tokens it writes, thinking included.
+- **[rule.timelimit](#rule.timelimit): a pattern kill.** One reviewer ran `pkill -f` on a pattern after its own command hung.
 
 ## Settings and adapters
 
@@ -478,3 +529,4 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 - <a id="setting.commands"></a>**setting.commands:** The commands git and gh are run with on this machine, where they are not plain `git` and `gh`.
 - <a id="setting.versioning"></a>**setting.versioning:** The project's versioning rule: the files that hold the version, when a commit raises it and when it does not, its form before and after a release, and which versions are tagged.
 - <a id="setting.workfolder"></a>**setting.workfolder:** The folder inside the repository, git-ignored, that files set aside go in, with the trees and break scripts of a commit and the agents' reports.
+- <a id="setting.branches"></a>**setting.branches:** The branches work is done on and pushed to: the local branch, the remote branch each push goes to, what is never pushed, whether tags go with a push, how the commits to go are listed, and the branches a release goes to.
