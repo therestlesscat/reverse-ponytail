@@ -210,18 +210,18 @@
 {"id":"ar.rule.2.24.s1.c4","hash":"2f6c82b4960b74b0","kinds":[],"outcome":"merged","target":"mm.rule.2.24.s1.c4","detail":null,"why":null,"answer":null,"read":"ebec6faa96592a9f"}
 {"id":"ar.rule.2.25.s1.c1","hash":"38532080397dedcf","kinds":[],"outcome":"kept","target":"rule.wholesuite","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.2.25.s1.c2","hash":"b2c86f3c61524173","kinds":[],"outcome":"kept","target":"rule.wholesuite","detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.heading.2","hash":"642dff85e29e6816","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s1","hash":"5ea972876ad7eb84","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s2","hash":"68954fd019a5be47","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s3","hash":"c2d9e3fdcde8c91c","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s4","hash":"cbb9d900be948628","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s5","hash":"3c95d54eb781b4c8","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s6","hash":"844a9ad6ccd6a46e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s7","hash":"4341316927c970cc","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.1.s8","hash":"0a5c891b28ed841c","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.2.s1","hash":"ffb7cac317b6253e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.2.s2","hash":"daae9b612d1bbe69","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.2.background.2.s3","hash":"fa3d69e1d6984bc7","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.heading.2","hash":"642dff85e29e6816","kinds":[],"outcome":"merged","target":"mm.step.2.heading.2","detail":null,"why":null,"answer":null,"read":"efe2a7f1d2d9401b"}
+{"id":"ar.step.2.background.1.s1","hash":"5ea972876ad7eb84","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":"the bold title's rule numbers replaced by their keys, linked, the title after them in lower case; \"here\" was agent-review.nvim, which the title now names","answer":null,"read":null}
+{"id":"ar.step.2.background.1.s2","hash":"68954fd019a5be47","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.background.1.s3","hash":"c2d9e3fdcde8c91c","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.background.1.s4","hash":"cbb9d900be948628","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.background.1.s5","hash":"3c95d54eb781b4c8","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.background.1.s6","hash":"844a9ad6ccd6a46e","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.background.1.s7","hash":"4341316927c970cc","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.2.background.1.s8","hash":"0a5c891b28ed841c","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":"bd9d1e8526ff1c3d"}
+{"id":"ar.step.2.background.2.s1","hash":"ffb7cac317b6253e","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":"the bold title's rule numbers replaced by their keys, linked, the title after them in lower case","answer":null,"read":null}
+{"id":"ar.step.2.background.2.s2","hash":"daae9b612d1bbe69","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":"d8293fa1e03cccdc"}
+{"id":"ar.step.2.background.2.s3","hash":"fa3d69e1d6984bc7","kinds":[],"outcome":"kept","target":"WORKFLOW.md#2. Write the plan / Where these come from","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.step.3.heading.1","hash":"39ca5635a3e6ee73","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.3.1.s1.c1","hash":"22669f19decee664","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.3.1.s1.c2","hash":"7ed94aa60c1eb20d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
