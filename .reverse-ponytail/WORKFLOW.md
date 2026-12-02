@@ -65,11 +65,13 @@ Core: 0.1.0, the root `WORKFLOW.md`. Until #3's last commit the loop was the int
 
 - <a id="localrule.7.finallinks"></a>**localrule.7.finallinks:** A Final's links point at GitHub anchors: an `<a id>` on each target, linked as `#user-content-<id>` and checked with `gh api markdown` before posting, never the doc's own block ids; a link between the two comments of a split Final is written as code.
 - <a id="localrule.20.liveread"></a>**localrule.20.liveread:** A live check of what an agent reads asks about a part from the middle of the file, and compares the tokens the run used with the file's size: an agent that searches answers a question about one rule without reading the rest.
+- <a id="localrule.22.settingloaded"></a>**localrule.22.settingloaded:** A run that measures a setting is read for any warning that the setting was not loaded, before its result is taken or written down.
 
 ### Where these come from
 
 - **[localrule.7.finallinks](#localrule.7.finallinks): links in a Final.** #2's plan held 40 links to the doc's own block ids, which mean nothing on GitHub. Its Final's 20 links were written as `#user-content-` anchors instead, and GitHub's render, which gave headings no ids, matched every one. In a Final it takes the place of the `#<key>` form in #2's "Keys", which is not checked on GitHub yet.
 - **[localrule.20.liveread](#localrule.20.liveread): a check of what was read.** On 2026-12-02, 3o's live check passed in Codex on a run of 20,522 tokens, fewer than the core's 28k; a side agent's note raised it. Asked about step 5, in the middle of the file, a default Codex run told to answer from one `cat` of the file could not answer, as 17,889 tokens had been cut.
+- **[localrule.22.settingloaded](#localrule.22.settingloaded): a setting that never loaded.** On 2026-12-02 a Codex run with `tool_output_token_limit` in a project `.codex/config.toml` was taken to show the setting changed nothing, and #3's closing comment said so. Its log opened with Codex's warning that an untrusted project's own configuration is disabled. The learnings commit's build review found it, and a correction was posted on #3.
 
 ## 6. Prepare the commit
 
