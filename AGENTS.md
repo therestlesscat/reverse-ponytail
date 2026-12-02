@@ -4,12 +4,7 @@ A plugin for Claude Code and Codex that packages a human-governed development lo
 
 Before any task, and again after a compaction, read these two files whole, in this order:
 
-1. `work/interim/WORKFLOW.md` - the interim loop, agent-review.nvim's WORKFLOW.md at `31d0e70`, which this repository follows until #3's last commit.
-2. `.reverse-ponytail/WORKFLOW.md` - this repository's local workflow: its own rules and settings.
+1. `WORKFLOW.md` - the core: the loop's rules, each step's backgrounds under it, and its settings and adapters.
+2. `.reverse-ponytail/WORKFLOW.md` - this repository's local workflow: its own rules, and the values of the core's settings and adapters.
 
-`work/interim/WORKFLOW.md` is git-ignored. When it is missing, make it from a clone of agent-review.nvim:
-
-```sh
-mkdir -p work/interim
-git -C <agent-review.nvim clone> show 31d0e70:WORKFLOW.md > work/interim/WORKFLOW.md
-```
+In Codex, read `WORKFLOW.md` with one command, run with `max_output_tokens` of at least 40000: the file is about 28k tokens, and a smaller limit cuts out its middle.
