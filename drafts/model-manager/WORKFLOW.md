@@ -10,6 +10,8 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): both WebUIs; a plan's costs name the other WebUI.
 - Live check ([adapter.livecheck](../../WORKFLOW.md#adapter.livecheck)): on the WebUI at port 7880; downloads or other writes only as the owner names them.
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
+- Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
+- Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
 
 ## The loop
 
@@ -42,6 +44,18 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 ## 4. The owner's round
 
 ## 5. Post, then build
+
+- <a id="localrule.5.finalports"></a>**localrule.5.finalports:** A Final ([rule.finaltab](../../WORKFLOW.md#rule.finaltab)) names no ports.
+- <a id="localrule.6.library"></a>**localrule.6.library:** Public text ([rule.publictext](../../WORKFLOW.md#rule.publictext)) holds nothing of the owner's library by id, name or file, and no prompt; a measurement of Civitai names no model. Changes rule.publictext's path: a path starts inside a WebUI's folder, the WebUI named in words, not inside the repository.
+- <a id="localrule.7.playwright"></a>**localrule.7.playwright:** Playwright is asked each time (`AGENTS.md`), for a live check ([rule.livebefore](../../WORKFLOW.md#rule.livebefore)) as for any other.
+- <a id="localrule.8.checkmodels"></a>**localrule.8.checkmodels:** Steps for the owner's own check ([rule.ownercheck](../../WORKFLOW.md#rule.ownercheck)) name the models as well as the files.
+
+### Where these come from
+
+- **[localrule.5.finalports](#localrule.5.finalports): no ports.** model-manager's rule 5.1 left the ports out of a Final. The core's Final rule is the rest.
+- **[localrule.6.library](#localrule.6.library): the owner's library.** model-manager's rule 5.4 kept the owner's models, images and prompts, and Civitai's names for them, out of public text, and set where a path starts in a WebUI. The core keeps personal information and paths out for any project; the library and the WebUIs are this project's.
+- **[localrule.7.playwright](#localrule.7.playwright): Playwright.** model-manager's rule 5.14 asked for Playwright each time, as its `AGENTS.md` does. The core says when a live check runs, and how it runs is the project's.
+- **[localrule.8.checkmodels](#localrule.8.checkmodels): models by name.** model-manager's rule 5.17 named the models a check uses. The core names the files and whatever else a check uses.
 
 ## 6. Prepare the commit
 

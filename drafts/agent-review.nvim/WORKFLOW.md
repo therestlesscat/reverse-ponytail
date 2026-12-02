@@ -10,6 +10,8 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): the supported Neovim versions, and both agents - Claude Code and Codex.
 - Live check ([adapter.livecheck](../../WORKFLOW.md#adapter.livecheck)): in a running Neovim.
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
+- Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
+- Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
 
 ## The loop
 
@@ -44,6 +46,12 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ## 4. The owner's round
 
 ## 5. Post, then build
+
+- <a id="localrule.6.checkkeys"></a>**localrule.6.checkkeys:** Steps for the owner's own check ([rule.ownercheck](../../WORKFLOW.md#rule.ownercheck)) name the keys as well as the files.
+
+### Where these come from
+
+- **[localrule.6.checkkeys](#localrule.6.checkkeys): keys by name.** agent-review.nvim's rule 5.17 named the keys a check presses. The core names the files and whatever else a check uses.
 
 ## 6. Prepare the commit
 
