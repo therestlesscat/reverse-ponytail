@@ -191,23 +191,63 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 ## 3. Plan review
 
-- <a id="rule.planreview"></a>**rule.planreview:** Written in a later commit of #3.
-- <a id="rule.splitreview"></a>**rule.splitreview:** Written in a later commit of #3.
-- <a id="rule.surveyfindings"></a>**rule.surveyfindings:** Written in a later commit of #3.
-- <a id="rule.newlyallows"></a>**rule.newlyallows:** Written in a later commit of #3.
-- <a id="rule.researchfirst"></a>**rule.researchfirst:** Written in a later commit of #3.
-- <a id="rule.conditions"></a>**rule.conditions:** Written in a later commit of #3.
-- <a id="rule.oneplanreview"></a>**rule.oneplanreview:** Written in a later commit of #3.
-- <a id="rule.sortfindings"></a>**rule.sortfindings:** Written in a later commit of #3.
+- <a id="rule.planreview"></a>**rule.planreview:** Every plan round is read by a fresh agent before it goes to the owner: handed the doc, pointed at the code, the project's `AGENTS.md` files and its workflow files (its local workflow, and the core where the project writes it), never the conversation or the author's conclusions. It looks for what the plan assumes without saying.
+- <a id="rule.splitreview"></a>**rule.splitreview:** Two or more when one would take over about 7 minutes ([rule.splitagents](#rule.splitagents)), asked first with the cost ([rule.agentcost](#rule.agentcost)). Each gets the doc exported to one file, the files and functions to read, about 30 tool calls, a numbered list for its report, and the contract between the halves.
+- <a id="rule.surveyfindings"></a>**rule.surveyfindings:** What it finds is surveyed and dealt with in the round's one write; the message to the owner names it, and the agent's cost.
+- <a id="rule.newlyallows"></a>**rule.newlyallows:** A reviewer's fix is read for what it newly allows before it enters the plan. Before code that cleans up, look for not making the thing. When fixes start stacking on fixes, step back and look for the simpler model that removes the need for them.
+- <a id="rule.researchfirst"></a>**rule.researchfirst:** A design question that comes up while building, its facts not yet run or read whole, gets one research agent first, then one round.
+- <a id="rule.conditions"></a>**rule.conditions:** A condition a reviewer puts on a fix ("this still needs X") goes into the plan with the fix, or the plan says why not and the owner is told.
+- <a id="rule.oneplanreview"></a>**rule.oneplanreview:** One review a round, as [rule.onebuildreview](#rule.onebuildreview) says for a commit: its fixes go to the owner, not back to a reviewer.
+- <a id="rule.sortfindings"></a>**rule.sortfindings:** A review's findings are sorted before they enter a plan. Everyday faults go in. A rare timing case, or one only a hand-made file reaches, goes on the plan's list of what it does not do, unless its fix is a line or two with no new state; the round says which went where.
+
+### Where these come from
+
+*Backs [rule.planreview](#rule.planreview), [rule.splitreview](#rule.splitreview), [rule.surveyfindings](#rule.surveyfindings).*
+
+- **A plan round is read by a fresh agent before it goes to the owner.** One agent, or two or more by "A sub-task goes to two agents or more where that is faster" below, handed the doc and pointed at the code and the AGENTS.md files - never the conversation, nor the plan's author's conclusions - looks for what the plan assumes without saying. What it finds is surveyed, and dealt with in the round's one write; the message to the owner names it, and the agent's cost. Side agents caught faults only after building: #259's "unchanged" reads moved into shared helpers, v37's check written as a subset, #269's planned check replaced (2026-11-02, after google/elephant-goldfish-model's "goldfish" reviewers; the plugin, which writes plans to local markdown, was not installed). One agent reading the whole plan, every AGENTS.md and the code took 160-235 k tokens, and the owner found that far too slow (2026-11-07). Split, each is handed the doc exported to one file, the files and functions to read, about 30 tool calls, a numbered list for its report, and the contract between the halves - a route's input and answer - so the seam is read from both sides: #406's two took 4 min 20 s and 5 min 53 s (144,551 and 174,344 tokens), 12 findings each.
+
+*Backs [rule.newlyallows](#rule.newlyallows).*
+
+- **A reviewer's fix is read for what it newly allows before it enters the plan.** #388's first plan review asked that the details panel take the grid's fresh copy of the open model after each reload, so a pin pressed on the card and in the panel would agree. It entered the plan, and with it an open count against the race that swap made. While building, a fresh card turned out to name the model's newest version: after a v2 arrived from a sync, Delete would have deleted v2 under a panel showing v1 - the fault #388 fixes. The owner saw patches stacking on patches, and asked why the panel did not just keep the ids of the model, version and file it had open. The panel now keeps the copy it opened, and both mechanisms went (2026-11-11). And on #436 a build review asked that a refused download leave no empty folder behind. The fix removed folders it had made; about 40 lines that ran at the end of every download, it would have deleted a folder link whose drive was away (`model_manager/AGENTS.md`, "The environment"). It was replaced by making the folder later, at the first byte written: nothing is removed. Before code that cleans up, look for not making the thing (2026-11-24).
+
+*From the agent's notes, brought here on 2026-11-26:*
+
+- **[rule.researchfirst](#rule.researchfirst): research before a round on unchecked facts.** On #232's commit 4 (2026-11-19) three rounds of questions rested on claims read from notice texts and partial reads; one was false (Send's notice said "the current choice is kept", and the code empties that slot). The owner saw the rounds circling, and asked that an agent research the facts before anything more was discussed. One research agent then gave the fact base (312 k tokens, 12 min, probes run), and the round built on it was answered as recommended in full. The agent gets the questions, not the conclusions so far, and its report is saved ([rule.savereport](#rule.savereport)).
+
+*From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
+
+- **[rule.newlyallows](#rule.newlyallows), [rule.conditions](#rule.conditions): from agent-review.nvim.** Its AGENTS.md (2026-11-25) holds two rules the plan review of model-manager's WORKFLOW.md took: "When fixes start stacking on fixes, step back and look for the simpler model that removes the need for them", the lesson sd-webui-forge-model-manager#388 learned in model-manager (the patches stacking on patches, above); and "A condition the reviewer puts on a fix ('this still needs X') goes into the plan with it, or the plan says why not and the owner is told."
+
+*From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
+
+- **[rule.sortfindings](#rule.sortfindings): sorting findings.** On 2026-11-26, commit 9's plan took in every finding of two plan reviews, and grew from 4 parts and about 1,070 lines to 5 parts, about 1,430 lines and 28 checks, mostly for rare cases; the owner had it trimmed back.
 
 ## 4. The owner's round
 
-- <a id="rule.explicityes"></a>**rule.explicityes:** Written in a later commit of #3.
-- <a id="rule.readall"></a>**rule.readall:** Written in a later commit of #3.
-- <a id="rule.editinplace"></a>**rule.editinplace:** Written in a later commit of #3.
-- <a id="rule.answersnotyes"></a>**rule.answersnotyes:** Written in a later commit of #3.
-- <a id="rule.foundlater"></a>**rule.foundlater:** Written in a later commit of #3.
-- <a id="rule.shortanswers"></a>**rule.shortanswers:** Written in a later commit of #3.
+- <a id="rule.explicityes"></a>**rule.explicityes:** A proposal needs an explicit yes. Moving on to something else is not one.
+- <a id="rule.readall"></a>**rule.readall:** When the owner says they responded, in any words - a yes to everything, or one word naming the comments - read the doc since your last read and every comment thread before doing anything, and compare it with what they said in chat. Other sessions may have answered comments or edited sections. A revision that jumped past your own writes means someone wrote - the owner or another session - and is read before going on (background: step 2).
+- <a id="rule.editinplace"></a>**rule.editinplace:** The doc is edited in place - not struck, boxed or put in a tab; the doc's version history keeps every round. A round's edits go in one write, after the owner's last read: the doc is read since the last revision and its comments listed just before it, only the changed blocks are replaced - never a whole tab - and every answer the owner typed in the doc is carried over. A line under the byline names each round and what prompted it. A round that changes a decision rewords every stale question and draft line in the same write. The plan ends with its questions, numbered, each with its recommendation and, once given, its answer beside it.
+- <a id="rule.answersnotyes"></a>**rule.answersnotyes:** Answered questions are not a yes to build. The answers go into the doc in one write, the Final tab is written, then one message asks to post it and to start building (background: step 2).
+- <a id="rule.foundlater"></a>**rule.foundlater:** Anything found later that changes the plan goes back as a plan. A rule changed while building goes to the owner when it is found, before building goes on; with the owner away ([rule.away](#rule.away)), it is listed at the end as a question (background: step 2).
+- <a id="rule.shortanswers"></a>**rule.shortanswers:** "A" or "Y" on a question with no lettered options, or "AR" on any, means its recommendation; on a question with lettered options a letter means that option; "ar all" answers every open question, the chat's included, as recommended. Short answers in a row ("y y n", "ar ar") go by question order; one "y" to two numbered questions answers the first, so say so and ask the second alone. Say the reading in one line and go on.
+
+### Where these come from
+
+*Backs [rule.explicityes](#rule.explicityes).*
+
+- **A proposal needs an explicit yes.** "Go ahead?" answered by moving on to something else is not one; an implementation started on that was undone.
+
+*Backs [rule.editinplace](#rule.editinplace).*
+
+- **A plan doc is edited in place; each round of changes is one write.** The doc always holds the plan as it stands. What a round changes is changed where it stands - not struck, boxed or put in a tab - and the doc's Version history (its name menu) keeps every round and what it removed. A round's edits go in one update, made after the owner's last read: writes made back to back in one sitting showed as one item in the history, and one made after the owner's read as its own (#262, 2026-10-27). A line under the byline names each round and what prompted it. Three other ways failed: highlights tagged by round, which the owner still found hard to follow and slow to take in (sd-webui-forge-model-manager#214, 2026-10-11); a tab per round, away from the words it changes; coloured boxes in the doc, tables to resize, and changes in a row each a box of their own (sd-webui-forge-model-manager#262, 2026-10-26). The plan always ends with its questions, numbered, each with its recommendation and, once given, its answer beside it, so every open decision is in one place. A round that changes a decision rewords, in the same write, every question and draft line it makes stale: #214 part 6's R4 replaced watched folders with a Sync button, and left "watched folders" in two questions and "Add a folder" in the draft's steps until the owner asked.
+
+*From the agent's notes, brought here on 2026-11-26:*
+
+- **[rule.readall](#rule.readall): the owner answers in the doc, sometimes without a word in chat.** Any words count: a yes to everything, an approval, a word to start building, or anything like it about a doc. #136's lost row, found on 7880 (2026-10-08), is told under [rule.plandoc](#rule.plandoc). On 2026-10-14 the owner answered all six of sd-webui-forge-model-manager#259 Plan 2's questions inline, each with the letter Y, and said nothing in chat; it showed only as a write's revision jumping from 16 to 34. On sd-webui-forge-model-manager#425 (2026-11-14) two one-word replies from the owner, one of them misspelt, each meant "I answered in the doc's comment threads". The doc is read since the last revision (a Claude Doc's `read` with `sinceRev`), what changed is listed, anything the chat and the doc disagree on is flagged, and the build follows the doc.
+
+- **[rule.answersnotyes](#rule.answersnotyes): answers, then the Final tab, then one ask.** On #279 (2026-10-15) the answered questions were taken as the go-ahead, 0.59.3 built at once, and posting asked only at the commit. The owner asked why posting and building had not been asked for first. For sd-webui-forge-model-manager#223 the same day the order had been right: the owner asked for the comment's doc first, then "start building?" was answered yes. On sd-webui-forge-model-manager#355 (2026-10-27) the comment's text went to a scratch file; the owner asked that the Final go in a tab of its own, as it had before. The Final tab holds what is posted, not a round.
+
+- **[rule.shortanswers](#rule.shortanswers): how a short answer reads.** On sd-webui-forge-model-manager#217 (2026-10-16) the owner wrote the letter A on question 4, which had no lettered options; asked which option it meant, the owner replied that every question had been answered. "AR" means as recommended, and on a question with lettered options a letter means that option (#365, 2026-10-29). "ar all" answers every open question as recommended (#427, 2026-11-21). A reply that the answers were in the doc, all as recommended, covered the questions asked in chat in the same message too (sd-webui-forge-model-manager#439, 2026-11-24); to "should I restart it, or will you?" the owner answered with a one-letter "you", read as the agent, said so, and done.
 
 ## 5. Post, then build
 
