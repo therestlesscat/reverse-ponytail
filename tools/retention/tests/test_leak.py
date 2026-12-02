@@ -38,7 +38,7 @@ class LeakCase(unittest.TestCase):
         self.repos = Repos(ONE, TWO)
         self.repos.write("WORKFLOW.md", CORE)
         self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS)
-        self.repos.write("drafts/project/WORKFLOW.md", DRAFT)
+        self.repos.write("drafts/one/WORKFLOW.md", DRAFT)
         self.repos.new_ledgers()
         for key, kinds in ((FOUR, ["owner"]), (LONG, ["owner"]), (SHORT, ["owner", "owner"]),
                            (SHARED, ["owner"]), (TERM, ["term"]), (EDGES, ["owner", "owner", "owner"]),

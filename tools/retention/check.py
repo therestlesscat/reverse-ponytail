@@ -27,6 +27,9 @@ OUTCOMES = ("pending", "kept", "reworded", "made general", "converted", "merged"
             "held for a project", "changed upstream", "dropped")
 FINAL = ("kept", "reworded", "made general", "converted")
 SETTINGS_LIST = ("WORKFLOW.md", "Settings and adapters")
+# Each source's draft local workflow, and the section of it that names its settings (#3, 3n).
+DRAFTS = "drafts/{}/WORKFLOW.md"
+DRAFT_SETTINGS = "Settings"
 NUMBERS = re.compile(r"\b(\d+|A)\.(\d+)\b")
 WORD = re.compile(r"\w+")
 ZERO = "0" * 40
@@ -288,6 +291,7 @@ class Check:
                     if was:
                         self.kinds(key, e, was, lines.get(e["id"]))
         self.outcomes(loaded)
+        self.draft_settings()
         self.counts()
         self.readings()
         self.owner_quotes(loaded)
@@ -587,8 +591,9 @@ class Check:
                     self.detail(src, key, e["detail"], line)
             elif outcome == "held for a project":
                 self.draft(src, key, e.get("target"), line)
+                self.held(src, key, piece)
             elif outcome == "merged":
-                self.merged(src, key, piece, block, e.get("target"), index)
+                self.merged(src, key, piece, block, e, index)
 
     def resolve(self, target):
         """The blocks a rule or section target names, or a reason it names nothing."""
@@ -653,8 +658,39 @@ class Check:
         if not rule.startswith("localrule.") or path not in self.tree.files() or not any(
                 b for _, _, b in self.targets.rule(rule, [path])):
             self.fail(src, key, f"draft rule {target} does not exist", line)
+        elif path != own_draft(src):
+            self.fail(src, key, f"draft rule {target} is not in {own_draft(src)}, its own source's draft", line)
 
-    def merged(self, src, key, piece, block, target, index):
+    def held(self, src, key, piece):
+        """A held piece's text is no longer in a rule of the core: it moved to its project's draft.
+        A background may still tell it, as backgrounds keep a rule's older wording."""
+        text = " ".join(piece.text.split())
+        for b in (self.targets.blocks(SETTINGS_LIST[0]) or ([], []))[0]:
+            if b.kind == "rule" and text in " ".join(b.text.split()):
+                self.fail(src, key, f"held for a project, but core rule {b.key} still holds its text", piece.line)
+                return
+
+    def draft_settings(self):
+        """Each source's draft names, in its "Settings", every setting and adapter the core defines."""
+        listed = (self.targets.sections(SETTINGS_LIST[0]) or {}).get(SETTINGS_LIST[1]) or []
+        keys = [b.key for _, under in listed for b in under
+                if b.kind == "rule" and b.key.startswith(("setting.", "adapter."))]
+        for name, source in split.SOURCES.items():
+            path = DRAFTS.format(name)
+            sections = self.targets.sections(path) if path in self.tree.files() else None
+            if sections is None:  # no draft, or one the parser stopped on, which is already a failure
+                continue
+            found = sections.get(DRAFT_SETTINGS)
+            if not found:
+                self.fail(source["key"], path, f"has no \"{DRAFT_SETTINGS}\" section")
+                continue
+            text = " ".join(b.text for _, under in found for b in under)
+            for k in keys:
+                if f"#{k})" not in text:
+                    self.fail(source["key"], path, f"its \"{DRAFT_SETTINGS}\" names no line for {k}")
+
+    def merged(self, src, key, piece, block, e, index):
+        target = e.get("target")
         if target not in index:
             self.fail(src, key, f"merged into {target}, which is no piece of either ledger", piece.line)
             return
@@ -670,6 +706,13 @@ class Check:
             ok = bool(rule_numbers(block) & rule_numbers(oblock))
         if not ok:
             self.fail(src, key, f"merged into {target}, which is not the same text or the same rule", piece.line)
+        elif not same_source and opiece.hash != piece.hash and not e.get("why"):
+            self.fail(src, key, f"merged into {target} of the other source, whose text differs, with no why", piece.line)
+
+
+def own_draft(src):
+    """The draft local workflow of the source whose key is `src`."""
+    return DRAFTS.format(next(n for n, s in split.SOURCES.items() if s["key"] == src))
 
 
 def rule_numbers(block):

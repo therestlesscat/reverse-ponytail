@@ -26,7 +26,7 @@
 {"id":"ar.step.1.heading.1","hash":"f29d7332d863e277","kinds":[],"outcome":"merged","target":"mm.step.1.heading.1","detail":null,"why":null,"answer":null,"read":"6d6bee48017de881"}
 {"id":"ar.rule.1.1.s1.c1","hash":"2e76acdfc306a7e4","kinds":[],"outcome":"merged","target":"mm.rule.1.1.s1.c1","detail":null,"why":null,"answer":null,"read":"14b000598dd29344"}
 {"id":"ar.rule.1.1.s1.c2","hash":"342249a35a03677b","kinds":[],"outcome":"merged","target":"mm.rule.1.1.s1.c2","detail":null,"why":null,"answer":null,"read":"c4cced51961018fb"}
-{"id":"ar.rule.1.1.s2","hash":"f3fb061e7d8f1e7e","kinds":[],"outcome":"merged","target":"mm.rule.1.1.s2","detail":null,"why":null,"answer":null,"read":"ba247671dbc5cd5e"}
+{"id":"ar.rule.1.1.s2","hash":"f3fb061e7d8f1e7e","kinds":[],"outcome":"merged","target":"mm.rule.1.1.s2","detail":null,"why":"the same, without model-manager's pointer to its background, \"(background: step 5)\"","answer":null,"read":null}
 {"id":"ar.rule.1.1.s3","hash":"7b710219ce46c423","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.2.v1plan","detail":null,"why":"the issue agent-review.nvim's v1 is planned on is that project's","answer":null,"read":"7a9574bd0c6e1723"}
 {"id":"ar.rule.1.2.s1.c1","hash":"0745214b52f4795a","kinds":[],"outcome":"merged","target":"mm.rule.1.2.s1.c1","detail":null,"why":null,"answer":null,"read":"1cfb3bd0345446fc"}
 {"id":"ar.rule.1.2.s1.c2","hash":"362bd69311a71cec","kinds":["term"],"outcome":"merged","target":"mm.rule.1.2.s1.c2","detail":null,"why":null,"answer":null,"read":"4bbf823c99ecb1d4"}

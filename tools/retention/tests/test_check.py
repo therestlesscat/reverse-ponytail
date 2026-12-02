@@ -42,6 +42,13 @@ BACKGROUNDS = """# Backgrounds
 
 DRAFT = """# A project's draft
 
+## Settings
+
+- Bench mat ([setting.benchmat](../../WORKFLOW.md#setting.benchmat)): a rubber mat.
+- Lever ([setting.lever](../../WORKFLOW.md#setting.lever)): the left one.
+
+## 1. Start
+
 - <a id="localrule.1.bench"></a>**localrule.1.bench:** One afternoon gave both.
 - <a id="rule.bench"></a>**rule.bench:** One afternoon gave both.
 """
@@ -52,7 +59,7 @@ class CheckCase(unittest.TestCase):
         self.repos = Repos()
         self.repos.write("WORKFLOW.md", CORE)
         self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS)
-        self.repos.write("drafts/project/WORKFLOW.md", DRAFT)
+        self.repos.write("drafts/one/WORKFLOW.md", DRAFT)
         self.repos.new_ledgers()
         self.repos.stage(".")
 
@@ -99,7 +106,7 @@ class TheFourNamedBreaks(CheckCase):
             ("aa.rule.1.1.s1", dict(outcome="kept", target="rule.nothing"), "core rule rule.nothing is found in no"),
             ("aa.rule.1.1.s1", dict(outcome="reworded", target="WORKFLOW.md#Nope", why="w"), "does not exist"),
             ("aa.rule.1.1.s1", dict(outcome="merged", target="bb.rule.9.9.s1"), "no piece of either ledger"),
-            ("aa.rule.1.1.s1", dict(outcome="held for a project", target="drafts/project/WORKFLOW.md#localrule.9.x"),
+            ("aa.rule.1.1.s1", dict(outcome="held for a project", target="drafts/one/WORKFLOW.md#localrule.9.x"),
              "draft rule"),
         ]
         for key, fields, words in cases:
@@ -182,7 +189,7 @@ class Outcomes(CheckCase):
         self.outcome("aa.rule.1.1.s1", outcome="made general", target="rule.drybench", why="w", detail="setting.benchmat")
         self.outcome("aa.rule.1.2.s1.c1", outcome="converted", target="WORKFLOW.md#1. Start", why="w")
         self.outcome("aa.step.1.background.2.s2", outcome="held for a project",
-                     target="drafts/project/WORKFLOW.md#localrule.1.bench")
+                     target="drafts/one/WORKFLOW.md#localrule.1.bench")
         self.outcome("aa.rule.2.1.s1", outcome="dropped", answer="#2, round 1", why="w")
         self.assertPasses()
 
@@ -402,9 +409,9 @@ class FromTheBuildReview(CheckCase):
         self.outcome("bb.rule.1.2.s1", outcome="kept", target="rule.gauge")
         self.repos.write("WORKFLOW.md", CORE.replace("signed, and filed.", "signed, and filed. The card is kept."))
         self.repos.stage(".")
-        self.outcome("aa.step.1.background.2.s2", outcome="merged", target="bb.rule.1.2.s1")
+        self.outcome("aa.step.1.background.2.s2", outcome="merged", target="bb.rule.1.2.s1", why="w")
         self.assertPasses()
-        self.outcome("aa.step.1.background.1.s2", outcome="merged", target="bb.rule.1.2.s1")
+        self.outcome("aa.step.1.background.1.s2", outcome="merged", target="bb.rule.1.2.s1", why="w")
         self.assertFails("not the same text or the same rule")
 
     def test_comma_cut_clauses_need_commas_on_both_sides(self):
@@ -451,8 +458,58 @@ class FromTheBuildReview(CheckCase):
                 self.assertFails(words)
 
     def test_a_draft_rule_must_be_a_local_rule(self):
-        self.outcome("aa.step.1.background.2.s2", outcome="held for a project", target="drafts/project/WORKFLOW.md#rule.bench")
-        self.assertFails("draft rule drafts/project/WORKFLOW.md#rule.bench does not exist")
+        self.outcome("aa.step.1.background.2.s2", outcome="held for a project", target="drafts/one/WORKFLOW.md#rule.bench")
+        self.assertFails("draft rule drafts/one/WORKFLOW.md#rule.bench does not exist")
+
+
+class TheGuardOf3n(CheckCase):
+    """#3's 3n: what the step commits' reviews found no check for."""
+
+    def test_a_draft_names_every_setting_and_adapter(self):
+        self.assertPasses()
+        lever = "- Lever ([setting.lever](../../WORKFLOW.md#setting.lever)): the left one.\n"
+        cases = [
+            ("removed", DRAFT.replace(lever, "")),
+            ("under another heading", DRAFT.replace(lever, "").replace("## 1. Start\n", "## 1. Start\n\n" + lever)),
+            ("named without a link", DRAFT.replace(lever, "- Lever (`setting.lever`): the left one.\n")),
+            ("a link to a longer key", DRAFT.replace(lever, lever.replace("setting.lever", "setting.leverx"))),
+        ]
+        for name, text in cases:
+            with self.subTest(name):
+                self.repos.write("drafts/one/WORKFLOW.md", text)
+                self.repos.stage(".")
+                self.assertFails('drafts/one/WORKFLOW.md: its "Settings" names no line for setting.lever')
+        self.repos.write("drafts/one/WORKFLOW.md", DRAFT.replace("## Settings\n", "## Values\n"))
+        self.repos.stage(".")
+        out = self.assertFails('drafts/one/WORKFLOW.md: has no "Settings" section')
+        self.assertNotIn("names no line", out)
+
+    def test_a_cross_source_merge_of_other_text_needs_a_why(self):
+        self.outcome("bb.rule.1.2.s1", outcome="kept", target="rule.other")
+        self.repos.write("WORKFLOW.md", CORE.replace("Something else entirely.", "The card is kept."))
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.2.s1.c1", outcome="merged", target="bb.rule.1.2.s1")
+        self.assertFails("of the other source, whose text differs, with no why")
+        self.outcome("aa.rule.1.2.s1.c1", outcome="merged", target="bb.rule.1.2.s1", why="the same, said shorter")
+        self.assertPasses()
+
+    def test_a_draft_rule_is_its_own_sources(self):
+        self.outcome("bb.step.1.background.1.s2", outcome="held for a project",
+                     target="drafts/one/WORKFLOW.md#localrule.1.bench")
+        self.assertFails("is not in drafts/two/WORKFLOW.md, its own source's draft")
+        self.repos.new_ledgers()
+        self.outcome("bb.rule.1.2.s1", outcome="made general", target="rule.gauge", why="w",
+                     detail="drafts/one/WORKFLOW.md#localrule.1.bench")
+        self.assertFails("is not in drafts/two/WORKFLOW.md, its own source's draft")
+
+    def test_a_held_piece_left_in_a_core_rule(self):
+        self.outcome("aa.rule.1.1.s1", outcome="held for a project", target="drafts/one/WORKFLOW.md#localrule.1.bench")
+        self.assertFails("held for a project, but core rule rule.drybench still holds its text")
+        self.repos.write("WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened.").replace(
+            "\n## Settings and adapters", "\n### Where these come from\n\n- **Bench.** The lid is opened on a dry bench.\n"
+            "\n## Settings and adapters"))
+        self.repos.stage(".")
+        self.assertPasses()
 
 
 class KindsCountsReadingsRelease(CheckCase):
@@ -621,13 +678,13 @@ class KindsCountsReadingsRelease(CheckCase):
     def test_held_and_merged_readings_follow_their_targets(self):
         self.all_read()
         held, kept, merged = "aa.step.1.background.2.s2", "aa.rule.1.1.s1", "bb.rule.1.1.s1"
-        self.outcome(held, outcome="held for a project", target="drafts/project/WORKFLOW.md#localrule.1.bench", answer=None)
+        self.outcome(held, outcome="held for a project", target="drafts/one/WORKFLOW.md#localrule.1.bench", answer=None)
         self.outcome(kept, outcome="kept", target="rule.drybench", answer=None)
         self.outcome(merged, outcome="merged", target=kept, answer=None)
         self.assertEqual(self.repos.check("--read", held, merged)[0], 0)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
-        self.repos.write("drafts/project/WORKFLOW.md", DRAFT.replace("gave both.**", "gave both.**").replace(
+        self.repos.write("drafts/one/WORKFLOW.md", DRAFT.replace("gave both.**", "gave both.**").replace(
             "**localrule.1.bench:** One afternoon gave both.", "**localrule.1.bench:** One afternoon gave both, and more."))
         self.outcome(kept, outcome="reworded", why="w")
         out = self.assertFails(f"{held} (aa.line.13): not read", "--staged", "--release")
