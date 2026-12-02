@@ -4,7 +4,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 ## Settings
 
-- Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `tests/run` on each of the five Neovims the README names, which the loop summary called the suite on all five Neovims.
+- Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `tests/run` on each of the five Neovims the README names, the oldest supported (0.10.0) among them, which the loop summary called the suite on all five Neovims; judged by its exit code (`AGENTS.md`).
 - Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): localpr, the owner typing `/localpr:review`, as the loop summary names it; agent-review.nvim since its commit 11c, as its step 8 says.
 - Labels ([setting.labels](../../WORKFLOW.md#setting.labels)): the types `bug`, `enhancement` and `code-refactor`, and an area; `next` for the next release's work and `backlog` for the shortlist for the weeks after; `investigate` and `low-priority` for an issue that does not reproduce.
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): the supported Neovim versions, and both agents - Claude Code and Codex.
@@ -12,6 +12,8 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 - Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
+- Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now ([rule.commitonyes](../../WORKFLOW.md#rule.commitonyes)). After the release, the version is bumped where a user can see the change or a bug is fixed.
+- Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `work/trees/`.
 
 ## The loop
 
@@ -54,6 +56,12 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - **[localrule.6.checkkeys](#localrule.6.checkkeys): keys by name.** agent-review.nvim's rule 5.17 named the keys a check presses. The core names the files and whatever else a check uses.
 
 ## 6. Prepare the commit
+
+- <a id="localrule.7.windowsmodes"></a>**localrule.7.windowsmodes:** The Windows drive shows every file as executable: a tree cut for a commit ([rule.cuttrees](../../WORKFLOW.md#rule.cuttrees)) takes each file's mode from the base commit.
+
+### Where these come from
+
+- **[localrule.7.windowsmodes](#localrule.7.windowsmodes): file modes.** agent-review.nvim's rule 6.15 said how its trees take each file's mode, as the drive its repository is on shows every file as executable. The core's rule of cutting trees is the rest.
 
 ## 7. Build review
 

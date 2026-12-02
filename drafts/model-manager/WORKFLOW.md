@@ -4,7 +4,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 ## Settings
 
-- Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `python tests/run.py --all`, which the loop summary called `--all`.
+- Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `python tests/run.py --all`, which the loop summary called `--all`; its result read from its last line.
 - Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): agent-review.nvim; the owner types `/agent-review:review`.
 - Labels ([setting.labels](../../WORKFLOW.md#setting.labels)): the types `bug`, `enhancement` and `code-refactor`, and an area; `next` for the next release's work and `backlog` for the shortlist for the weeks after; `investigate` and `low-priority` for an issue that does not reproduce.
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): both WebUIs; a plan's costs name the other WebUI.
@@ -12,6 +12,8 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 - Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
+- Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): the version bumped where a user can see the change or a bug is fixed, in the files its `AGENTS.md`'s "Versions" names.
+- Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `tests/work/`.
 
 ## The loop
 

@@ -319,22 +319,73 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 ## 6. Prepare the commit
 
-- <a id="rule.testrun"></a>**rule.testrun:** Written in a later commit of #3.
-- <a id="rule.version"></a>**rule.version:** Written in a later commit of #3.
-- <a id="rule.message"></a>**rule.message:** Written in a later commit of #3.
-- <a id="rule.sizeatask"></a>**rule.sizeatask:** Written in a later commit of #3.
-- <a id="rule.moveapart"></a>**rule.moveapart:** Written in a later commit of #3.
-- <a id="rule.stagebypath"></a>**rule.stagebypath:** Written in a later commit of #3.
-- <a id="rule.identity"></a>**rule.identity:** Written in a later commit of #3.
-- <a id="rule.noattribution"></a>**rule.noattribution:** Written in a later commit of #3.
-- <a id="rule.onlyforme"></a>**rule.onlyforme:** Written in a later commit of #3.
-- <a id="rule.temporary"></a>**rule.temporary:** Written in a later commit of #3.
-- <a id="rule.quotewhole"></a>**rule.quotewhole:** Written in a later commit of #3.
-- <a id="rule.messagepublic"></a>**rule.messagepublic:** Written in a later commit of #3.
-- <a id="rule.nostash"></a>**rule.nostash:** Written in a later commit of #3.
-- <a id="rule.breaks"></a>**rule.breaks:** Written in a later commit of #3.
-- <a id="rule.cuttrees"></a>**rule.cuttrees:** Written in a later commit of #3.
-- <a id="rule.treesfolder"></a>**rule.treesfolder:** Written in a later commit of #3.
+- <a id="rule.testrun"></a>**rule.testrun:** The full test run ([adapter.testrun](#adapter.testrun)) passed, in its own call, its result read before the commit as the adapter says, never chained to it.
+- <a id="rule.version"></a>**rule.version:** Each commit's version is set as the project's versioning rule ([setting.versioning](#setting.versioning)) says.
+- <a id="rule.message"></a>**rule.message:** The message says what was wrong and what it now does, its numbers read from the staged diff: every number in it - a size, a count of what changed - is printed by a command in the same turn, before it is written. It and the changelog line state only what was seen happen, not what was read in the code, and a count of what a review found is its reports' count.
+- <a id="rule.sizeatask"></a>**rule.sizeatask:** The size read from `git diff --cached --shortstat` at the ask; over about 600 lines, the ask says so and why.
+- <a id="rule.moveapart"></a>**rule.moveapart:** A move or rename that changes nothing is a commit of its own.
+- <a id="rule.stagebypath"></a>**rule.stagebypath:** Staged by naming its paths, never `git add -A`; `git status -s` read before the ask.
+- <a id="rule.identity"></a>**rule.identity:** Committed only as the project's own identity, set repo-locally - the global one is someone else's; the hooks that refuse any other are never bypassed.
+- <a id="rule.noattribution"></a>**rule.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
+- <a id="rule.onlyforme"></a>**rule.onlyforme:** A change the owner wants in their own copy alone is never committed: copied aside, stripped, the full test run done, committed, copied back.
+- <a id="rule.temporary"></a>**rule.temporary:** Temporary code - timer lines, a measuring prototype - comes out of the working tree too, not only out of what is staged.
+- <a id="rule.quotewhole"></a>**rule.quotewhole:** Text put to the owner for a yes - a commit message, a comment, a changelog line - is quoted whole in the asking message, never handed over as a file or a tab alone.
+- <a id="rule.messagepublic"></a>**rule.messagepublic:** The message and the changelog line follow [rule.publictext](#rule.publictext). An issue an outside user opened is named "refs #N", not "Fixes #N", and the ask says so.
+- <a id="rule.nostash"></a>**rule.nostash:** Files are never set aside or dropped with git commands that discard or set them aside (`stash`, `checkout -- <path>`, `reset --hard`): they are copied with `cp` into the work folder ([setting.workfolder](#setting.workfolder)) and removed by name.
+- <a id="rule.breaks"></a>**rule.breaks:** Break the finished code on purpose before a commit is asked for, one change at a time, and see a test fail for each. A break no test notices gets a test, or is named in the ask. Run it on a copy whose commands cannot reach the real repository, and only on a suite that passes: with one test failing, every break reads as caught. The script that runs them starts with the unbroken code, and stops if that fails. A break in code that only one supported version uses ([setting.platforms](#setting.platforms)) is run on that version too.
+- <a id="rule.cuttrees"></a>**rule.cuttrees:** A group of parts reviewed together is cut into commits from trees. Each part's state is built in a copy and the full test run done on it; its tree is written with a temporary index (`GIT_INDEX_FILE`), and each is committed with `git read-tree <tree>` and `git commit`, so the hooks run. A part's tree can also be made from the finished code, by a script that takes the later parts out; its full test run passing shows the cut is whole.
+- <a id="rule.treesfolder"></a>**rule.treesfolder:** Those trees, and the break scripts, go in the work folder ([setting.workfolder](#setting.workfolder)), which is git-ignored, not in the scratchpad.
+
+### Where these come from
+
+*Backs [rule.testrun](#rule.testrun), [rule.version](#rule.version), [rule.message](#rule.message), [rule.commitonyes](#rule.commitonyes).*
+
+- **A commit is prepared at each logical checkpoint, and made only on the owner's yes.** Prepared means `--all` passed, in its own call ("Testing"); the version bumped if a user can see the change ("Versions"); and a message that says what was wrong, its numbers read from the staged diff ("Conventions"). Then ask. Never commit without asking.
+
+*Backs [rule.identity](#rule.identity).*
+
+- **Commit only as the project's own identity**, set repo-locally. A global git identity on the same machine belongs to someone else; local `pre-commit` and `pre-push` hooks refuse any other author or committer. Never bypass them.
+
+*Backs [rule.noattribution](#rule.noattribution).*
+
+- **No attribution in a commit, a tag or a pull request**, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with". They went into 409 of 417 commits unasked, and removing them meant rewriting the whole history and recreating the repository (2026-10-08).
+
+*Backs [rule.stagebypath](#rule.stagebypath).*
+
+- **A commit is staged by naming its paths, never `git add -A`.** A `.codex/config.toml` this session had not made appeared in the folder while #435's second commit was being built; `git add -A` staged it, and it was still staged when the build reviewer began. `git status -s`, read before the ask, showed it (2026-11-24).
+
+*Backs [rule.onlyforme](#rule.onlyforme).*
+
+- **A change the owner wants in their own copy alone is never committed.** It lives in the working tree, and a commit is made around it: copy the files aside, strip the hunks, run `--all`, commit, copy them back.
+
+*Backs [rule.asplanned](#rule.asplanned), [rule.message](#rule.message).*
+
+- A commit message says what was wrong and what it now does, with the numbers that justify it - counted from the diff, not remembered: two messages in the 0.44 round said 219 lines for 147 and 27 handlers for 28, and had to be amended. Stage, read `git diff --cached --shortstat`, then write the number: in the 0.48 round three more were amended - +603 for +753, +519 for +512, and "26 new checks" added up from memory. And a message - or a changelog line - states only what was seen: "wrapped line after line" was never looked at, and was taken out; 0.65.0's changelog first said the old Send made Generate "inpaint with a canvas out of sight", read in the code, never seen, until a side agent caught it before the commit. So is a count of what a review found: 0.74.0's message first said two reviews "found eight faults", each fixed; their reports said six (five fixed, one kept) and four. Amended before the push, the issue's comment corrected by a follow-up. So does a plan posted on its issue: its checks are said as planned. #427's comment ended "Verified in a running WebUI by opening the settings window from each tab's ⚙ after a restart" before the build began; a side agent flagged it, and a second comment reported the check once the owner had run it (2026-11-21).
+
+*Backs [rule.testrun](#rule.testrun).*
+
+- **Read the run's result before committing.** A commit chained after the run with `;` went in over "1 failed", and which suite could not be recovered. The runner now names failing suites in its last line and keeps their output in `tests/work/last_failures.log`.
+
+*From the agent's notes, brought here on 2026-11-26:*
+
+- **[rule.temporary](#rule.temporary): temporary code leaves the working tree.** Answering the 0.67.0 commit question (sd-webui-forge-model-manager#302, 2026-10-20), the owner approved all of it, on condition that the temporary code was taken out first. Step 3 had been staged clean with its `# TIMER #302` lines put back in the working tree for later measuring. Before the ask, a search for the marker returns nothing and `git diff` shows no unstaged change left; a later measurement puts its own temporary code in and takes it out after.
+
+- **[rule.quotewhole](#rule.quotewhole): text for a yes is shown whole.** On sd-webui-forge-model-manager#323 (2026-10-27) a commit was asked for with its message in a temporary file, and comments "in their tabs"; the owner asked for the text itself in the asking message, with no file to open in its place. The text still goes to a file or a Final tab where the loop needs it; the asking message quotes it whole - a code block for a commit message, a quote for a comment.
+
+- **[rule.messagepublic](#rule.messagepublic): an outside user's issue is named with "refs".** The commit for sd-webui-forge-model-manager#241 and sd-webui-forge-model-manager#364 said "Fixes #241, fixes #364"; the owner had sd-webui-forge-model-manager#364 named with "refs" (2026-10-29). #364 is an outside user's report. Why was not said; likely so the issue stays open until its reply is posted after the release, rather than closing when `main` gets the commit.
+
+*From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
+
+- **[rule.nostash](#rule.nostash): from agent-review.nvim.** There, one `git stash`, run to drop a test file, held the whole staged group, which came back identical only by luck. Here, `git stash push -- <paths>` once wrote conflict markers into 3 files (`BACKGROUND.md`, env.8). The rule names the commands that discard or set files aside, not every `reset`: rewording unpushed commits ends with `git reset --keep <new tip>`, which refuses when the working tree would be overwritten (a side agent's note, 2026-11-26). Files are set aside with `cp` into `tests/work/`.
+
+*Learned on the AGENTS.md split, 2026-11-26:*
+
+- **[rule.message](#rule.message): every number printed first.** The split's last message gave "46,983" for AGENTS.md's size, never read; it was caught before the commit, and HEAD's was 47,186. The same message, committed as fec868b, said "twenty" rule lines and "fourteen smaller facts" got back what they had dropped; counted after, they were 19 and 13, and the message was reworded before any push.
+
+*From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
+
+- **[rule.nostash](#rule.nostash): a stash.** One `git stash`, run to drop a test file, held the whole staged group, which came back identical only by luck. The rule names the commands that discard or set files aside, not every `reset`: `git reset --keep <new tip>` refuses when the working tree would be overwritten.
+- **[rule.treesfolder](#rule.treesfolder): the scratchpad is cleared.** A reboot clears `/tmp`, and on 2026-11-26 took the trees of two parts of commit 8.
 
 ## 7. Build review
 
@@ -384,3 +435,5 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 - <a id="setting.commitsize"></a>**setting.commitsize:** The size a planned commit aims for, tests included, and the size past which the plan says why it cannot be cut further.
 - <a id="setting.repository"></a>**setting.repository:** The GitHub repository issues are filed in and plans posted to, and the account that posts, confirmed before anything is posted.
 - <a id="setting.commands"></a>**setting.commands:** The commands git and gh are run with on this machine, where they are not plain `git` and `gh`.
+- <a id="setting.versioning"></a>**setting.versioning:** The project's versioning rule: the files that hold the version, when a commit raises it and when it does not, its form before and after a release, and which versions are tagged.
+- <a id="setting.workfolder"></a>**setting.workfolder:** The folder inside the repository, git-ignored, that files set aside go in, with the trees and break scripts of a commit.

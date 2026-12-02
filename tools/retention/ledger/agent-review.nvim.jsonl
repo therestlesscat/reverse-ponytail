@@ -339,7 +339,7 @@
 {"id":"ar.rule.5.6.s2","hash":"452b67e64e42a891","kinds":["term"],"outcome":"merged","target":"mm.rule.5.6.s2","detail":null,"why":null,"answer":null,"read":"f6d01fdbcb8d8b30"}
 {"id":"ar.rule.5.6.s3","hash":"566f514c01f38861","kinds":[],"outcome":"merged","target":"mm.rule.5.6.s3","detail":null,"why":null,"answer":null,"read":"4304c95e6419bb70"}
 {"id":"ar.rule.5.7.s1.c1","hash":"2de9dbc5945e5a44","kinds":[],"outcome":"reworded","target":"rule.onecommit","detail":null,"why":"rule numbers replaced by their keys, linked","answer":null,"read":"aa6cd47b167f083a"}
-{"id":"ar.rule.5.7.s1.c2","hash":"8375c27d5e3d43ad","kinds":[],"outcome":"reworded","target":"rule.onecommit","detail":null,"why":"the suite on all five Neovims is agent-review.nvim's full test run; the core names the rule of the full test run by key","answer":null,"read":"f08ff80c34b23830"}
+{"id":"ar.rule.5.7.s1.c2","hash":"8375c27d5e3d43ad","kinds":[],"outcome":"made general","target":"rule.onecommit","detail":"adapter.testrun","why":"agent-review.nvim's suite on its five Neovims is its full test run; the core says the full test run, whose adapter each draft names","answer":null,"read":null}
 {"id":"ar.rule.5.7.s1.c3","hash":"7102150cae624123","kinds":[],"outcome":"merged","target":"mm.rule.5.7.s1.c3","detail":null,"why":null,"answer":null,"read":"7f87aef61d9ce53e"}
 {"id":"ar.rule.5.7.s1.c4","hash":"44d4ea04f3900666","kinds":[],"outcome":"merged","target":"mm.rule.5.7.s1.c4","detail":null,"why":null,"answer":null,"read":"cce36ef622ccd05e"}
 {"id":"ar.rule.5.8.s1.c1","hash":"d2586ca6aad5281b","kinds":[],"outcome":"merged","target":"mm.rule.5.8.s1.c1","detail":null,"why":null,"answer":null,"read":"ca662690fd0f102a"}
@@ -399,79 +399,79 @@
 {"id":"ar.step.5.background.1.s1","hash":"1d3b427a7d61accf","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#5. Post, then build / Where these come from","detail":null,"why":"rule numbers replaced by their keys, linked","answer":null,"read":null}
 {"id":"ar.step.5.background.1.s2","hash":"c6918fcfe7b86e42","kinds":[],"outcome":"kept","target":"WORKFLOW.md#5. Post, then build / Where these come from","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.step.5.background.1.s3","hash":"9ec0d5cbeb4fbff2","kinds":["owner"],"outcome":"converted","target":"WORKFLOW.md#5. Post, then build / Where these come from","detail":null,"why":"the owner's words written as a statement of what they established (issue1.decision.13)","answer":null,"read":null}
-{"id":"ar.step.6.heading.1","hash":"85bd6c6d503b8f44","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.1.s1.c1","hash":"8e34e25c2c9a1212","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.1.s1.c2","hash":"6bf9ad55b57171ea","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.1.s1.c3","hash":"30f68e700a0da33d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.1.s1.c4","hash":"4e09acb6693191b5","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.2.s1.c1","hash":"fd82392e81adb430","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.2.s1.c2","hash":"604162ac8f428ec0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.2.s1.c3","hash":"7662e0752f7c2477","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.2.s2","hash":"c62d80b2274d7105","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.3.s1.c1","hash":"4a45d0c35a7834bc","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.3.s1.c2","hash":"b2e4484beaf0f82d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.3.s1.c3","hash":"09318e46d28229c6","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.3.s2.c1","hash":"eda04e837dc4a8a2","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.3.s2.c2","hash":"85906c90b65e9e1d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.3.s2.c3","hash":"0339c913eee22aad","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.4.s1.c1","hash":"a6e8bba972d03809","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.4.s1.c2","hash":"6b4e7b39e33e418d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.5.s1","hash":"c25c81da6cb7d92a","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.6.s1.c1","hash":"91e9ea6fc0b03570","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.6.s1.c2","hash":"4958c0f2a6008629","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.6.s1.c3","hash":"515e506ce4ae8085","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.7.s1.c1","hash":"70f7c7f2b2f52988","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.7.s1.c2","hash":"0712fe38e46dd086","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.7.s1.c3","hash":"4b886b52634e4f86","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.8.s1.c1","hash":"fe7839004499a3ae","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.8.s1.c2","hash":"bdc24606f379595d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.8.s1.c3","hash":"7298b12c06529272","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.8.s1.c4","hash":"023778c63cfff5f8","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.8.s1.c5","hash":"fd3f1a1940593023","kinds":["source"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.9.s1.c1","hash":"5fd55fd68ab6bad9","kinds":["owner"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.9.s1.c2","hash":"d5c65855125e86b8","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.9.s1.c3","hash":"d6eed5bcf9bc6978","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.9.s1.c4","hash":"547f428530932037","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.9.s1.c5","hash":"53d2422ba455f6d1","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.10.s1.c1","hash":"8975ff679a4a5e30","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.10.s1.c2","hash":"e861c5121f5d1193","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.11.s1.c1","hash":"e80ec68b7aa4f4ac","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.11.s1.c2","hash":"0bf37399f6742cbf","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.12.s1","hash":"6056fd4880e66fa0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.12.s2.c1","hash":"2fbb197361891cd4","kinds":["term"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.12.s2.c2","hash":"1499a51215a75a8e","kinds":["term"],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.12.s2.c3","hash":"bcc004bbd8c808f6","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.13.s1.c1","hash":"08d24cc99d87cec9","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.13.s1.c2","hash":"1bc225ebca2df3cc","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.13.s1.c3","hash":"4f1761572a79dd2b","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s1.c1","hash":"4ae875b05eed6213","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s1.c2","hash":"7e5ca679484b0d5e","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s1.c3","hash":"2462dfd96c59fdd3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s2.c1","hash":"9b47ecce5d3c274b","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s2.c2","hash":"500aa79fee793ec3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s3.c1","hash":"87de8e1e1ac0de55","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s3.c2","hash":"cc214b6b8ab8c3cc","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s4.c1","hash":"9486eda78b2b1aa0","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s4.c2","hash":"da238531ab24b4af","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.14.s5","hash":"71422c7b270e48a5","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s1","hash":"e2c47a0e360e7af2","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s2.c1","hash":"c722f6f0dbb58625","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s2.c2","hash":"2e2a4bc129529358","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s2.c3","hash":"e30f4b81c361269d","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s3","hash":"71ef601234428813","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s4.c1","hash":"881b5d7fb9968a9b","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s4.c2","hash":"436ce274869351a3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.15.s4.c3","hash":"57539c1cb934e2b9","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.16.s1.c1","hash":"95b1127be6714bc7","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.16.s1.c2","hash":"2e52aff3437fecea","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.16.s1.c3","hash":"9cf482ffcb699296","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.6.16.s1.c4","hash":"b855abe92a970ae3","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.6.heading.2","hash":"642dff85e29e6816","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.6.background.1.s1","hash":"96115f3d1bf470e6","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.6.background.1.s2","hash":"d979b4f96de6d885","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.6.background.1.s3","hash":"52cddeff409c5028","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.6.background.2.s1","hash":"cc10a591a1785dc8","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.step.6.background.2.s2","hash":"03b4bb012731eb72","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.6.heading.1","hash":"85bd6c6d503b8f44","kinds":[],"outcome":"merged","target":"mm.step.6.heading.1","detail":null,"why":null,"answer":null,"read":"871a174c38216fe8"}
+{"id":"ar.rule.6.1.s1.c1","hash":"8e34e25c2c9a1212","kinds":[],"outcome":"made general","target":"rule.testrun","detail":"adapter.testrun","why":"`tests/run`, 0.10.0 and the README's Neovims are agent-review.nvim's full test run; the core names adapter.testrun, which each draft's settings name","answer":null,"read":"ec8d2ea54a264d0b"}
+{"id":"ar.rule.6.1.s1.c2","hash":"6bf9ad55b57171ea","kinds":[],"outcome":"merged","target":"mm.rule.6.1.s1.c2","detail":null,"why":null,"answer":null,"read":"07f2da4e7fa3f59f"}
+{"id":"ar.rule.6.1.s1.c3","hash":"30f68e700a0da33d","kinds":[],"outcome":"made general","target":"rule.testrun","detail":"adapter.testrun","why":"the exit code is how agent-review.nvim's runner gives its result, as its `AGENTS.md` says; the core reads the result as the adapter says, and the draft's setting names the exit code","answer":null,"read":"05a95647a998a094"}
+{"id":"ar.rule.6.1.s1.c4","hash":"4e09acb6693191b5","kinds":[],"outcome":"merged","target":"mm.rule.6.1.s1.c4","detail":null,"why":"the same: in model-manager's \"it\" is the commit","answer":null,"read":"56c7468346675aa8"}
+{"id":"ar.rule.6.2.s1.c1","hash":"fd82392e81adb430","kinds":[],"outcome":"made general","target":"rule.version","detail":"setting.versioning","why":"agent-review.nvim's versioning rule is its own: the core says each commit's version is set as the project's versioning rule says, and the draft's setting.versioning line holds agent-review.nvim's whole, as the owner decided in 3k","answer":null,"read":null}
+{"id":"ar.rule.6.2.s1.c2","hash":"604162ac8f428ec0","kinds":[],"outcome":"made general","target":"rule.version","detail":"setting.versioning","why":"agent-review.nvim's versioning rule is its own: the core says each commit's version is set as the project's versioning rule says, and the draft's setting.versioning line holds agent-review.nvim's whole, as the owner decided in 3k","answer":null,"read":null}
+{"id":"ar.rule.6.2.s1.c3","hash":"7662e0752f7c2477","kinds":[],"outcome":"made general","target":"rule.version","detail":"setting.versioning","why":"agent-review.nvim's versioning rule is its own: the core says each commit's version is set as the project's versioning rule says, and the draft's setting.versioning line holds agent-review.nvim's whole, as the owner decided in 3k","answer":null,"read":null}
+{"id":"ar.rule.6.2.s2","hash":"c62d80b2274d7105","kinds":[],"outcome":"made general","target":"rule.version","detail":"setting.versioning","why":"agent-review.nvim's versioning rule is its own: the core says each commit's version is set as the project's versioning rule says, and the draft's setting.versioning line holds agent-review.nvim's whole, as the owner decided in 3k","answer":null,"read":null}
+{"id":"ar.rule.6.3.s1.c1","hash":"4a45d0c35a7834bc","kinds":[],"outcome":"merged","target":"mm.rule.6.3.s1.c1","detail":null,"why":null,"answer":null,"read":"4f4e71029fa08753"}
+{"id":"ar.rule.6.3.s1.c2","hash":"b2e4484beaf0f82d","kinds":[],"outcome":"merged","target":"mm.rule.6.3.s1.c2","detail":null,"why":null,"answer":null,"read":"37b1ee23b41d2bc0"}
+{"id":"ar.rule.6.3.s1.c3","hash":"09318e46d28229c6","kinds":[],"outcome":"merged","target":"mm.rule.6.3.s1.c3","detail":null,"why":null,"answer":null,"read":"2597e8b5b936261f"}
+{"id":"ar.rule.6.3.s2.c1","hash":"eda04e837dc4a8a2","kinds":[],"outcome":"merged","target":"mm.rule.6.3.s2.c1","detail":null,"why":null,"answer":null,"read":"ccac15755ceccc3c"}
+{"id":"ar.rule.6.3.s2.c2","hash":"85906c90b65e9e1d","kinds":[],"outcome":"merged","target":"mm.rule.6.3.s2.c2","detail":null,"why":null,"answer":null,"read":"dfe50b3cefcfb4d3"}
+{"id":"ar.rule.6.3.s2.c3","hash":"0339c913eee22aad","kinds":[],"outcome":"merged","target":"mm.rule.6.3.s2.c3","detail":null,"why":null,"answer":null,"read":"108e2c36d46374e1"}
+{"id":"ar.rule.6.4.s1.c1","hash":"a6e8bba972d03809","kinds":[],"outcome":"merged","target":"mm.rule.6.4.s1.c1","detail":null,"why":null,"answer":null,"read":"66fbf079149b61e0"}
+{"id":"ar.rule.6.4.s1.c2","hash":"6b4e7b39e33e418d","kinds":[],"outcome":"merged","target":"mm.rule.6.4.s1.c2","detail":null,"why":null,"answer":null,"read":"bb9ba99120ccef40"}
+{"id":"ar.rule.6.5.s1","hash":"c25c81da6cb7d92a","kinds":[],"outcome":"merged","target":"mm.rule.6.5.s1","detail":null,"why":null,"answer":null,"read":"136006ba726c0664"}
+{"id":"ar.rule.6.6.s1.c1","hash":"91e9ea6fc0b03570","kinds":[],"outcome":"merged","target":"mm.rule.6.6.s1.c1","detail":null,"why":null,"answer":null,"read":"31e0955a8033e7e6"}
+{"id":"ar.rule.6.6.s1.c2","hash":"4958c0f2a6008629","kinds":[],"outcome":"merged","target":"mm.rule.6.6.s1.c2","detail":null,"why":null,"answer":null,"read":"061ba27479f06c10"}
+{"id":"ar.rule.6.6.s1.c3","hash":"515e506ce4ae8085","kinds":[],"outcome":"merged","target":"mm.rule.6.6.s1.c3","detail":null,"why":null,"answer":null,"read":"169d69f757dce0ef"}
+{"id":"ar.rule.6.7.s1.c1","hash":"70f7c7f2b2f52988","kinds":[],"outcome":"merged","target":"mm.rule.6.7.s1.c1","detail":null,"why":null,"answer":null,"read":"fefd940d97dbac6c"}
+{"id":"ar.rule.6.7.s1.c2","hash":"0712fe38e46dd086","kinds":[],"outcome":"merged","target":"mm.rule.6.7.s1.c2","detail":null,"why":null,"answer":null,"read":"b8ef3e8b247471f7"}
+{"id":"ar.rule.6.7.s1.c3","hash":"4b886b52634e4f86","kinds":[],"outcome":"merged","target":"mm.rule.6.7.s1.c3","detail":null,"why":null,"answer":null,"read":"8636af957a7905c8"}
+{"id":"ar.rule.6.8.s1.c1","hash":"fe7839004499a3ae","kinds":[],"outcome":"merged","target":"mm.rule.6.8.s1.c1","detail":null,"why":null,"answer":null,"read":"1f2362d88c0bf5e2"}
+{"id":"ar.rule.6.8.s1.c2","hash":"bdc24606f379595d","kinds":[],"outcome":"merged","target":"mm.rule.6.8.s1.c2","detail":null,"why":null,"answer":null,"read":"2435c26cc4bcf625"}
+{"id":"ar.rule.6.8.s1.c3","hash":"7298b12c06529272","kinds":[],"outcome":"kept","target":"rule.noattribution","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.8.s1.c4","hash":"023778c63cfff5f8","kinds":[],"outcome":"kept","target":"rule.noattribution","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.8.s1.c5","hash":"fd3f1a1940593023","kinds":["source"],"outcome":"kept","target":"rule.noattribution","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.9.s1.c1","hash":"5fd55fd68ab6bad9","kinds":["owner"],"outcome":"merged","target":"mm.rule.6.9.s1.c1","detail":null,"why":null,"answer":null,"read":"ea9f845e1fe76533"}
+{"id":"ar.rule.6.9.s1.c2","hash":"d5c65855125e86b8","kinds":[],"outcome":"merged","target":"mm.rule.6.9.s1.c2","detail":null,"why":null,"answer":null,"read":"887c5e20f72069f6"}
+{"id":"ar.rule.6.9.s1.c3","hash":"d6eed5bcf9bc6978","kinds":[],"outcome":"reworded","target":"rule.onlyforme","detail":null,"why":"agent-review.nvim's suite on its five Neovims is its full test run; the core says the full test run, whose adapter each draft names","answer":null,"read":"bde01fccaf214877"}
+{"id":"ar.rule.6.9.s1.c4","hash":"547f428530932037","kinds":[],"outcome":"merged","target":"mm.rule.6.9.s1.c4","detail":null,"why":null,"answer":null,"read":"8f0fe730a96f8bbd"}
+{"id":"ar.rule.6.9.s1.c5","hash":"53d2422ba455f6d1","kinds":[],"outcome":"merged","target":"mm.rule.6.9.s1.c5","detail":null,"why":null,"answer":null,"read":"f111008c8baca362"}
+{"id":"ar.rule.6.10.s1.c1","hash":"8975ff679a4a5e30","kinds":[],"outcome":"merged","target":"mm.rule.6.10.s1.c1","detail":null,"why":null,"answer":null,"read":"615b66ff5bcc5f7e"}
+{"id":"ar.rule.6.10.s1.c2","hash":"e861c5121f5d1193","kinds":[],"outcome":"merged","target":"mm.rule.6.10.s1.c2","detail":null,"why":null,"answer":null,"read":"987daeaeb3c88971"}
+{"id":"ar.rule.6.11.s1.c1","hash":"e80ec68b7aa4f4ac","kinds":[],"outcome":"merged","target":"mm.rule.6.11.s1.c1","detail":null,"why":null,"answer":null,"read":"51b1bf5472f521dc"}
+{"id":"ar.rule.6.11.s1.c2","hash":"0bf37399f6742cbf","kinds":[],"outcome":"merged","target":"mm.rule.6.11.s1.c2","detail":null,"why":null,"answer":null,"read":"7da15039a967951e"}
+{"id":"ar.rule.6.12.s1","hash":"6056fd4880e66fa0","kinds":[],"outcome":"merged","target":"mm.rule.6.12.s1","detail":null,"why":null,"answer":null,"read":"a14316d5083c64fe"}
+{"id":"ar.rule.6.12.s2.c1","hash":"2fbb197361891cd4","kinds":["term"],"outcome":"merged","target":"mm.rule.6.12.s2.c1","detail":null,"why":null,"answer":null,"read":"a72757b78e1b3084"}
+{"id":"ar.rule.6.12.s2.c2","hash":"1499a51215a75a8e","kinds":["term"],"outcome":"merged","target":"mm.rule.6.12.s2.c2","detail":null,"why":null,"answer":null,"read":"86d6ce05039e63d8"}
+{"id":"ar.rule.6.12.s2.c3","hash":"bcc004bbd8c808f6","kinds":[],"outcome":"merged","target":"mm.rule.6.12.s2.c3","detail":null,"why":null,"answer":null,"read":"c8495fa4be8871c8"}
+{"id":"ar.rule.6.13.s1.c1","hash":"08d24cc99d87cec9","kinds":[],"outcome":"merged","target":"mm.rule.6.13.s1.c1","detail":null,"why":null,"answer":null,"read":"1775636c83c6db57"}
+{"id":"ar.rule.6.13.s1.c2","hash":"1bc225ebca2df3cc","kinds":[],"outcome":"merged","target":"mm.rule.6.13.s1.c2","detail":null,"why":null,"answer":null,"read":"0189d8d42d69b4a6"}
+{"id":"ar.rule.6.13.s1.c3","hash":"4f1761572a79dd2b","kinds":[],"outcome":"made general","target":"rule.nostash","detail":"setting.workfolder","why":"`work/trees/` is agent-review.nvim's work folder; the core names setting.workfolder, which each draft's settings name","answer":null,"read":"71c23274b21abd77"}
+{"id":"ar.rule.6.14.s1.c1","hash":"4ae875b05eed6213","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s1.c2","hash":"7e5ca679484b0d5e","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s1.c3","hash":"2462dfd96c59fdd3","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s2.c1","hash":"9b47ecce5d3c274b","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s2.c2","hash":"500aa79fee793ec3","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s3.c1","hash":"87de8e1e1ac0de55","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s3.c2","hash":"cc214b6b8ab8c3cc","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s4.c1","hash":"9486eda78b2b1aa0","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s4.c2","hash":"da238531ab24b4af","kinds":[],"outcome":"kept","target":"rule.breaks","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.14.s5","hash":"71422c7b270e48a5","kinds":[],"outcome":"made general","target":"rule.breaks","detail":"setting.platforms","why":"the Neovim versions are what agent-review.nvim supports; the core says a supported version, which setting.platforms names","answer":null,"read":"72e4f1b4e4a9cbbd"}
+{"id":"ar.rule.6.15.s1","hash":"e2c47a0e360e7af2","kinds":[],"outcome":"kept","target":"rule.cuttrees","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.15.s2.c1","hash":"c722f6f0dbb58625","kinds":[],"outcome":"made general","target":"rule.cuttrees","detail":"adapter.testrun","why":"agent-review.nvim's suite on its five Neovims is its full test run; the core says the full test run, whose adapter each draft names","answer":null,"read":null}
+{"id":"ar.rule.6.15.s2.c2","hash":"2e2a4bc129529358","kinds":[],"outcome":"kept","target":"rule.cuttrees","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.15.s2.c3","hash":"e30f4b81c361269d","kinds":[],"outcome":"kept","target":"rule.cuttrees","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.15.s3","hash":"71ef601234428813","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.7.windowsmodes","detail":null,"why":"the Windows drive is the machine agent-review.nvim is worked on; the core's rule of cutting trees holds for any project","answer":null,"read":"81aefa2bf67536ac"}
+{"id":"ar.rule.6.15.s4.c1","hash":"881b5d7fb9968a9b","kinds":[],"outcome":"kept","target":"rule.cuttrees","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.15.s4.c2","hash":"436ce274869351a3","kinds":[],"outcome":"kept","target":"rule.cuttrees","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.15.s4.c3","hash":"57539c1cb934e2b9","kinds":[],"outcome":"made general","target":"rule.cuttrees","detail":"adapter.testrun","why":"agent-review.nvim's suite on its five Neovims is its full test run; the core says the full test run, whose adapter each draft names","answer":null,"read":null}
+{"id":"ar.rule.6.16.s1.c1","hash":"95b1127be6714bc7","kinds":[],"outcome":"kept","target":"rule.treesfolder","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.16.s1.c2","hash":"2e52aff3437fecea","kinds":[],"outcome":"kept","target":"rule.treesfolder","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.6.16.s1.c3","hash":"9cf482ffcb699296","kinds":[],"outcome":"made general","target":"rule.treesfolder","detail":"setting.workfolder","why":"`work/trees/` is agent-review.nvim's work folder; the core names setting.workfolder, which each draft's settings name","answer":null,"read":"52f7de723ece2ead"}
+{"id":"ar.rule.6.16.s1.c4","hash":"b855abe92a970ae3","kinds":[],"outcome":"kept","target":"rule.treesfolder","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.6.heading.2","hash":"642dff85e29e6816","kinds":[],"outcome":"merged","target":"mm.step.6.heading.2","detail":null,"why":null,"answer":null,"read":"593ed9be1c613006"}
+{"id":"ar.step.6.background.1.s1","hash":"96115f3d1bf470e6","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#6. Prepare the commit / Where these come from","detail":null,"why":"rule numbers replaced by their keys, linked","answer":null,"read":"32d319d5b1a4acea"}
+{"id":"ar.step.6.background.1.s2","hash":"d979b4f96de6d885","kinds":[],"outcome":"kept","target":"WORKFLOW.md#6. Prepare the commit / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.6.background.1.s3","hash":"52cddeff409c5028","kinds":[],"outcome":"kept","target":"WORKFLOW.md#6. Prepare the commit / Where these come from","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.step.6.background.2.s1","hash":"cc10a591a1785dc8","kinds":[],"outcome":"reworded","target":"WORKFLOW.md#6. Prepare the commit / Where these come from","detail":null,"why":"rule numbers replaced by their keys, linked","answer":null,"read":"32d319d5b1a4acea"}
+{"id":"ar.step.6.background.2.s2","hash":"03b4bb012731eb72","kinds":[],"outcome":"kept","target":"WORKFLOW.md#6. Prepare the commit / Where these come from","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.step.7.heading.1","hash":"b6678fd60e6aa2db","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.7.1.s1.c1","hash":"a421f9edd9d28f1c","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.7.1.s1.c2","hash":"e54d3f5d38a53f38","kinds":[],"outcome":"pending","target":null,"detail":null,"why":null,"answer":null,"read":null}
