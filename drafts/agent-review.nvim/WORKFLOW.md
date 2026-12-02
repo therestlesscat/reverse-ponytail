@@ -5,15 +5,15 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ## Settings
 
 - Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `tests/run` on each of the five Neovims the README names, the oldest supported (0.10.0) among them, which the loop summary called the suite on all five Neovims; judged by its exit code (`AGENTS.md`).
-- Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): localpr, the owner typing `/localpr:review`, as the loop summary names it; agent-review.nvim since its commit 11c, as its step 8 says.
+- Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): localpr, as the loop summary names it: its `--check` is run first and read against `git diff --cached --shortstat`; then the owner is asked to type `/localpr:review`, as the skill cannot be loaded by the agent; each comment gets a reply on the page; a page that stopped without Finish review is no review. Since commit 11c (2026-11-27), agent-review.nvim replaces localpr in this step; the rules stay the same. The agent runs `bin/agent-review start --staged` from the repository, reads its `FILES` count against `git diff --cached --shortstat`, and gives the owner the `OPEN` line with the commit message quoted whole ([rule.quotewhole](../../WORKFLOW.md#rule.quotewhole)); then it waits in the background and answers each batch as the skill says. Finish ends the review ([rule.finishnotyes](../../WORKFLOW.md#rule.finishnotyes)). A review still open from an earlier commit is named by its id and what it reviewed, and the owner is asked whether to replace it (`start --replace`) or continue it: closing its tab does not end it (#9). A commit made before its review is finished leaves that review open: its wait is stopped, and the reply names the review by its id and what it reviewed.
 - Labels ([setting.labels](../../WORKFLOW.md#setting.labels)): the types `bug`, `enhancement` and `code-refactor`, and an area; `next` for the next release's work and `backlog` for the shortlist for the weeks after; `investigate` and `low-priority` for an issue that does not reproduce.
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): the supported Neovim versions, and both agents - Claude Code and Codex.
 - Live check ([adapter.livecheck](../../WORKFLOW.md#adapter.livecheck)): in a running Neovim.
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 - Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
-- Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now ([rule.commitonyes](../../WORKFLOW.md#rule.commitonyes)). After the release, the version is bumped where a user can see the change or a bug is fixed.
-- Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `work/trees/`.
+- Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now ([rule.commitonyes](../../WORKFLOW.md#rule.commitonyes)). After the release, the version is bumped where a user can see the change or a bug is fixed, and a release version is tagged.
+- Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `work/` - trees and break scripts in `work/trees/`, agents' reports in `work/agent-reports/`.
 
 ## The loop
 
@@ -64,6 +64,12 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - **[localrule.7.windowsmodes](#localrule.7.windowsmodes): file modes.** agent-review.nvim's rule 6.15 said how its trees take each file's mode, as the drive its repository is on shows every file as executable. The core's rule of cutting trees is the rest.
 
 ## 7. Build review
+
+- <a id="localrule.8.offlinedeps"></a>**localrule.8.offlinedeps:** A reviewer's copy ([rule.offlinecopy](../../WORKFLOW.md#rule.offlinecopy)) has `deps/` in it. A copy links it (`ln -s <repo>/deps deps`): one that skips `.git` also drops `deps/mini.test/.git`, and `tests/run` then tries to fetch mini.test again, fails, and runs no test.
+
+### Where these come from
+
+- **[localrule.8.offlinedeps](#localrule.8.offlinedeps): `deps/` in a copy.** agent-review.nvim's rule 7.9 named its `deps/` folder and how a copy keeps it. The core's rule of a copy that needs no network is the rest.
 
 ## 8. The owner's review
 

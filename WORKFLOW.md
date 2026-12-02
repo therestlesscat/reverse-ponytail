@@ -30,8 +30,9 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
    as posted.
 8. **The owner's review** - the owner reviews the prepared commit in the
    review tool ([adapter.review](#adapter.review)); every comment answered.
-   *Gate:* the owner's yes. Commit, tag when it carries a version, and back to
-   5 for the next commit.
+   *Gate:* the owner's yes. Commit, tag as the versioning rule
+   ([setting.versioning](#setting.versioning)) says, and back to 5 for the next
+   commit.
 9. **After the last commit** - push only when asked; before `/clear`, the
    session's learnings are proposed.
 
@@ -389,24 +390,64 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 
 ## 7. Build review
 
-- <a id="rule.buildreview"></a>**rule.buildreview:** Written in a later commit of #3.
-- <a id="rule.splitbuild"></a>**rule.splitbuild:** Written in a later commit of #3.
-- <a id="rule.newagent"></a>**rule.newagent:** Written in a later commit of #3.
-- <a id="rule.reviewbreaks"></a>**rule.reviewbreaks:** Written in a later commit of #3.
-- <a id="rule.fixsame"></a>**rule.fixsame:** Written in a later commit of #3.
-- <a id="rule.onebuildreview"></a>**rule.onebuildreview:** Written in a later commit of #3.
-- <a id="rule.waivereview"></a>**rule.waivereview:** Written in a later commit of #3.
-- <a id="rule.namebreaks"></a>**rule.namebreaks:** Written in a later commit of #3.
-- <a id="rule.groupreviews"></a>**rule.groupreviews:** Written in a later commit of #3.
-- <a id="rule.offlinecopy"></a>**rule.offlinecopy:** Written in a later commit of #3.
+- <a id="rule.buildreview"></a>**rule.buildreview:** Once the full test run ([adapter.testrun](#adapter.testrun)) passes, with the commit prepared (step 6), a fresh agent reads the staged diff - version, changelog and message included - against the plan as posted (the Final tab and any later comment on its issue), never the conversation: what the plan calls unchanged, what it names as a check, a rule it keeps. A waived doc's fix is read against the plan as agreed in chat.
+- <a id="rule.splitbuild"></a>**rule.splitbuild:** Two or more reviewers, split by area, by halves or by question (for example "against the plan" and "what it reads and writes"), by [rule.splitagents](#rule.splitagents)'s measure; under it, one, and the ask says why. Each split agent is given what [rule.splitreview](#rule.splitreview) lists. Asked first, with the cost ([rule.agentcost](#rule.agentcost)).
+- <a id="rule.newagent"></a>**rule.newagent:** A new agent for each commit, never one resumed from the commit before.
+- <a id="rule.reviewbreaks"></a>**rule.reviewbreaks:** The reviewer runs breaks in a scratch copy as well as reading.
+- <a id="rule.fixsame"></a>**rule.fixsame:** What it finds is surveyed and fixed in the same commit; the commit is asked for with what it found and what it cost.
+- <a id="rule.onebuildreview"></a>**rule.onebuildreview:** One review round - its one or several agents ([rule.splitbuild](#rule.splitbuild)) - per plan round and per commit (or, grouped, per group: [rule.groupreviews](#rule.groupreviews)). Its fixes are not sent back to a reviewer: what changed after the review, which no agent has read, is named in the ask, and the owner reads it there or in their review (step 8).
+- <a id="rule.waivereview"></a>**rule.waivereview:** The owner may waive the build review of each commit for one fresh review of all of them at the end, which reads each commit against what it changed; its fixes are one more commit, reviewed in step 8 like the rest.
+- <a id="rule.namebreaks"></a>**rule.namebreaks:** An ask names each break by what it does, with the check that caught it. A label defined only in a break script or a reviewer's report (B4, C1) is never cited: neither is shown to the owner, and both sit in the git-ignored work folder ([setting.workfolder](#setting.workfolder)).
+- <a id="rule.groupreviews"></a>**rule.groupreviews:** For a long change, the owner is asked whether to group the reviews: parts built about three at a time, each with its tests and breaks, one build review of the group, the owner's review of the group (step 8), then its commits on one yes, cut from trees ([rule.cuttrees](#rule.cuttrees)).
+- <a id="rule.offlinecopy"></a>**rule.offlinecopy:** A reviewer that runs tests gets a copy with what the full test run needs already in it, so it needs no network.
+
+### Where these come from
+
+*Backs [rule.buildreview](#rule.buildreview), [rule.splitbuild](#rule.splitbuild), [rule.newagent](#rule.newagent), [rule.reviewbreaks](#rule.reviewbreaks), [rule.fixsame](#rule.fixsame).*
+
+- **A build is read against its plan by a fresh agent before the commit.** Once `--all` passes, one agent is handed the plan as posted - the Final tab, and any later comment on its issue - and the staged diff, never the conversation, and reads each against the other: what the plan calls unchanged, what it names as a check, a rule it keeps. What it finds is surveyed and fixed in the same commit, and the commit is asked for with what it found and its cost. A fix whose plan doc the owner waived is read against the plan as agreed in chat (above). Every such fault in this file was caught by a side agent asked for by chance: #259's moved reads, v37's subset check, #269's replaced check, #287's rule changed mid-build (2026-11-02). Two or more read it at once, split by halves or by question (against the plan; what it reads and writes), by "A sub-task goes to two agents or more where that is faster" below - the owner made that split the usual way for build reviews from then on (2026-11-07), when two halves or about 400 lines of diff were the measure. #406's commit 2, split by question, took 140,414 and 138,027 tokens, under 4 minutes each; #408's five took 131,667 to 174,794 tokens, 4 min 36 s to 7 min 7 s. Asked first, with the cost, as any two agents are. Fresh is a new agent for each commit: one resumed from the commit before knows it. sd-webui-forge-model-manager#434's second commit went to the first's reviewer, read into "1 reviewer for both commits"; the owner asked whether each of the two commits should have had a review of its own. A fresh agent then read both together and found that the gain had been told too widely (2026-11-24). The reviewer runs breaks as well as reading, in a scratch copy. Both of #439's first build reviews were reading only ("inspection-only"), and passed a suite whose label could be taken off every checkpoint found by its hash with no check failing. 0.83.1's reviewer, told it could break code, found by a break that its late-answer guard missed one (2026-11-24).
+
+*From the owner, on this file's plan, 2026-11-26:*
+
+- **[rule.buildreview](#rule.buildreview), [rule.splitbuild](#rule.splitbuild): two of this file's plan decisions changed what the bullet above says.** Decision 14: a commit is prepared - version, changelog, message - before its build review, so the reviewer reads them too; the bullet's "once --all passes" fixed no order. Decision 12: a build review splits by [rule.splitagents](#rule.splitagents)'s measure, when one agent would take over about 7 minutes, not at two halves or about 400 lines of diff: of 15 batches run side by side, two short commit reviews waited longer split than one agent would have, 0.7 and 0.9 times (the first bullet under A).
+
+*From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
+
+- **[rule.oneplanreview](#rule.oneplanreview), [rule.onebuildreview](#rule.onebuildreview): one review, and its fixes go to the owner.** agent-review.nvim's AGENTS.md sent a fix made after a build review back through a fresh review, until a round changed no code. The owner judged it excessive, and found that a rule that reads well can still fail when it is used (2026-11-26): there, each change a reviewer suggested was made and sent to a fresh reviewer again, once for about four rounds, as the owner recalled it, until the owner halted it. Of that rule, only its last line was taken, into [rule.onebuildreview](#rule.onebuildreview): the ask names what no agent has read.
+
+*Learned on the AGENTS.md split, 2026-11-26:*
+
+- **[rule.waivereview](#rule.waivereview): one review at the end, by the owner's waiver.** For the split of the root AGENTS.md the owner waived the build review of each commit, for one agent to read every commit together at the end. Nine commits each went through the owner's localpr review with no comments; the end review - one agent, 191,797 tokens, 7 min 5 s - found 19 rule lines to fix and two gaps in the checker, all fixed in one more commit.
+
+*Learned on #402, 2026-11-27:*
+
+- **[rule.namebreaks](#rule.namebreaks): a break is named by what it does.** Commit 1's ask said its guards failed on "B4, B8, B9 and B11 in my runs; B1, B2 and B3 in the reviewer's" - two numberings, one from a break script (`tests/work/i402/breaks1.py`), one from the build review's report - and commit 2's progress lines cited C1 to C13 and G1 to G3. The owner could not tell what the labels Gx and Cn meant, which came up often, and asked where they were defined; nothing they could see defined them. The labels had been defined only in those files. The asks after named each break by what it did - "the Send line counts the stand-in as the image's own checkpoint" - with the check that caught it.
+
+*From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
+
+- **[rule.onebuildreview](#rule.onebuildreview): review after review.** This repository's AGENTS.md sent a fix made after a build review back through a fresh review, until a round changed no code. The owner reported what it did here (2026-11-26): each change a reviewer suggested was made and sent to a fresh reviewer again, once for about four rounds, until the owner halted it. Of that rule, only its last line was kept, in [rule.onebuildreview](#rule.onebuildreview): the ask names what no agent has read.
 
 ## 8. The owner's review
 
-- <a id="rule.ownerreview"></a>**rule.ownerreview:** Written in a later commit of #3.
-- <a id="rule.startreview"></a>**rule.startreview:** Written in a later commit of #3.
-- <a id="rule.replyeach"></a>**rule.replyeach:** Written in a later commit of #3.
-- <a id="rule.finishnotyes"></a>**rule.finishnotyes:** Written in a later commit of #3.
-- <a id="rule.commitonyes"></a>**rule.commitonyes:** Written in a later commit of #3.
+- <a id="rule.ownerreview"></a>**rule.ownerreview:** Once the change is prepared and its build review and any planned live check are done, the owner reviews it uncommitted in their review tool ([adapter.review](#adapter.review)), before the commit.
+- <a id="rule.startreview"></a>**rule.startreview:** The review is started as [adapter.review](#adapter.review) says, and what it shows is read first against `git diff --cached --shortstat`: on a tree already committed it shows 0 files. The review's window or page is never opened for the owner by the agent: one the owner cannot see would take it. The message that asks the owner to start or open the review quotes the proposed commit message whole ([rule.quotewhole](#rule.quotewhole)), so the owner's yes after the review answers both; the yes still has to say they reviewed it. Where the review tool sends comments while it runs, the agent waits for them, in the background, one wait at a time.
+- <a id="rule.replyeach"></a>**rule.replyeach:** Each comment gets a reply, as [adapter.review](#adapter.review) says; a fix goes back through the full test run; the ask names what the review changed.
+- <a id="rule.finishnotyes"></a>**rule.finishnotyes:** A finished review with no comments is not the commit's yes; a review that ended without being finished is no review.
+- <a id="rule.commitonyes"></a>**rule.commitonyes:** Committed only on the owner's yes, and tagged when its version is one the project's versioning rule ([setting.versioning](#setting.versioning)) tags. The next commit goes back to building in step 5; the plan is posted once.
+
+### Where these come from
+
+*Backs [rule.livebefore](#rule.livebefore), [rule.ownerreview](#rule.ownerreview), [rule.startreview](#rule.startreview), [rule.replyeach](#rule.replyeach).*
+
+- **The owner reviews the change in localpr before it is committed.** Once it is prepared - and its build review and any planned live check are done - the `localpr` plugin's review (`/localpr:review`) is opened on the uncommitted change, and the commit is asked for only after the owner finishes it there. Its `--check` is read against `git diff --cached --shortstat` first: on a tree already committed it shows 0 files, as #333's first review did, opened after its commit (2026-11-13). Each comment gets a reply on the page; a fix goes back through `--all`, and the ask names what the review changed.
+
+*From the owner, 2026-11-28:*
+
+- **8 agent-review in place of localpr.** Starting sd-webui-forge-model-manager#361's builds, the owner moved their review from localpr to agent-review.nvim's `/agent-review:review` for every commit from then on (2026-11-28). It was typed for each of 0.87.1 to 0.87.6, six reviews, each finished with no comments and each followed by the ask for the commit's yes. The entries below are localpr's, kept as the history of [rule.startreview](#rule.startreview) and [rule.finishnotyes](#rule.finishnotyes).
+
+*From the agent's notes, brought here on 2026-11-26:*
+
+- **[rule.startreview](#rule.startreview), [rule.finishnotyes](#rule.finishnotyes): the owner types the review; a finished review is not the yes.** On 2026-11-13, after installing the plugin, the owner asked to review each commit in localpr once it was ready and before it was made, the commit to follow only when that review was finished. The first launch (#333) came after the commit, on `--base HEAD~1`, as the tree was already clean. The skill is `disable-model-invocation: true` (2026-11-17): the agent runs `localpr.py . --check`, compares its counts with `git diff --cached --shortstat` (or `HEAD`), and asks the owner to type `/localpr:review`. On #439 (2026-11-24) 0.83.1's page was started unasked; nobody had it open, and it stopped after 5 minutes (21:33 to 21:38); the owner typed `/localpr:review` two minutes later. A finished review with 0 comments is not the commit's yes: asked, the owner then gave it. A page that stops without Finish review is no review; a commit already made is reviewed with `--base HEAD~1`.
 
 ## 9. After the last commit
 
@@ -436,4 +477,4 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 - <a id="setting.repository"></a>**setting.repository:** The GitHub repository issues are filed in and plans posted to, and the account that posts, confirmed before anything is posted.
 - <a id="setting.commands"></a>**setting.commands:** The commands git and gh are run with on this machine, where they are not plain `git` and `gh`.
 - <a id="setting.versioning"></a>**setting.versioning:** The project's versioning rule: the files that hold the version, when a commit raises it and when it does not, its form before and after a release, and which versions are tagged.
-- <a id="setting.workfolder"></a>**setting.workfolder:** The folder inside the repository, git-ignored, that files set aside go in, with the trees and break scripts of a commit.
+- <a id="setting.workfolder"></a>**setting.workfolder:** The folder inside the repository, git-ignored, that files set aside go in, with the trees and break scripts of a commit and the agents' reports.
