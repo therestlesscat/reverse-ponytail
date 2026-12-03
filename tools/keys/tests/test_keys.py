@@ -125,6 +125,12 @@ class Failures(unittest.TestCase):
         self.assertEqual([d.key for d in check.definitions("WORKFLOW.md", text)], ["rule.after"])
         self.assertEqual(check.references("WORKFLOW.md", text), [])
 
+    def test_a_fence_closes_on_a_longer_fence_not_a_shorter_one(self):
+        text = ("```\n`rule.nowhere`\n````\n- <a id=\"rule.after\"></a>**rule.after:** Read.\n"
+                "````\n`rule.nowhere`\n```\n- <a id=\"rule.inside\"></a>**rule.inside:** Still fenced.\n````\n")
+        self.assertEqual([d.key for d in check.definitions("WORKFLOW.md", text)], ["rule.after"])
+        self.assertEqual(check.references("WORKFLOW.md", text), [])
+
     def test_fenced_code_and_other_keys_are_not_read(self):
         self.assertEqual([d.key for d in check.definitions("WORKFLOW.md", CORE)],
                          ["rule.drybench", "rule.gauge", "setting.benchmat"])
