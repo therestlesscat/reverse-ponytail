@@ -1,0 +1,184 @@
+"""24d: the key check on a project, its local workflow against its copy of the core (#24, part 4)."""
+
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+GIT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
+LOCAL, CORE, CHANGES = ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/core/CHANGES.md"
+
+LOCAL_TEXT = """# Local workflow: a project
+
+- <a id="localrule.1.mat"></a>**localrule.1.mat:** Adds to [rule.keys](core/WORKFLOW.md#rule.keys).
+- A typo: [rule.kyes](core/WORKFLOW.md#rule.kyes).
+"""
+CORE_TEXT = "# The loop\n\n- <a id=\"rule.keys\"></a>**rule.keys:** Every rule has a key.\n"
+CHANGES_TEXT = "# Changes\n\n## 0.1.0\n\n- [rule.keys](WORKFLOW.md#rule.keys) is new.\n"
+# The project's own files and an adapter, each defining a key the local workflow may name.
+OWN = {
+    "CHANGES.md": "- <a id=\"rule.own\"></a>**rule.own:** The project's own.\n",
+    "docs/notes.md": "- <a id=\"rule.notes\"></a>**rule.notes:** Notes.\n",
+    ".reverse-ponytail/core/adapters/review-agent-review.md": "- <a id=\"rule.adapter\"></a>**rule.adapter:** An adapter.\n",
+}
+
+
+def clean_env():
+    return {k: v for k, v in os.environ.items() if not k.startswith("GIT_")
+            and k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
+
+
+class Case(unittest.TestCase):
+    """A throwaway plugin's bin folder, and a project beside it holding the three files."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        top = os.path.realpath(self.tmp.name)
+        self.bin = os.path.join(top, "plugin", "bin")
+        os.makedirs(self.bin)
+        for name in ("check-keys", "keycheck.py", "reader.py"):
+            shutil.copy(os.path.join(ROOT, "plugin", "bin", name), self.bin)
+        self.root = os.path.join(top, "project")
+        os.makedirs(self.root)
+        self.git("init", "-q", ".")
+        for path, text in ((LOCAL, LOCAL_TEXT), (CORE, CORE_TEXT), (CHANGES, CHANGES_TEXT), *OWN.items()):
+            self.put(path, text)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def git(self, *args):
+        subprocess.run(["git", "-C", self.root, *GIT, *args], check=True, capture_output=True, timeout=60,
+                       env=clean_env())
+
+    def put(self, path, text):
+        full = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(text)
+
+    def run_check(self, cwd=None):
+        return subprocess.run([sys.executable, os.path.join(self.bin, "check-keys")], cwd=cwd or self.root,
+                              capture_output=True, text=True, timeout=60, env=clean_env())
+
+
+class Project(Case):
+    def test_the_good_link_passes_and_the_typo_is_named_untracked(self):
+        r = self.run_check()
+        self.assertEqual(r.returncode, 1, r.stderr)
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in core/WORKFLOW.md\n")
+        self.assertIn("key check: 3 files, 2 keys, 1 failures", r.stderr)
+
+    def test_the_projects_own_files_and_adapters_define_no_key(self):
+        self.put(LOCAL, LOCAL_TEXT.replace("- A typo: [rule.kyes](core/WORKFLOW.md#rule.kyes).\n",
+                                           "- `rule.own`, `rule.notes` and `rule.adapter`.\n"))
+        r = self.run_check()
+        self.assertEqual(r.stdout.splitlines(), [f"{LOCAL}:4: rule.{k} is not defined in anywhere" for k in ("adapter", "notes", "own")])
+
+    def test_it_passes_once_the_typo_is_fixed_from_a_subfolder(self):
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
+        r = self.run_check(os.path.join(self.root, "docs"))
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+
+    def test_a_key_defined_at_head_and_gone_is_named(self):
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
+        self.git("add", "-A")
+        self.git("commit", "-qm", "setup")
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys").replace(
+            '- <a id="localrule.1.mat"></a>**localrule.1.mat:** Adds', "- Adds"))
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:3: localrule.1.mat, defined before, is no longer defined: retire it in place\n")
+
+    def test_a_byte_that_is_not_utf_8_is_read(self):
+        with open(os.path.join(self.root, LOCAL), "wb") as f:
+            f.write(LOCAL_TEXT.replace("A typo", "A typ\xe9").encode("latin-1"))
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in core/WORKFLOW.md\n", r.stderr)
+
+    def test_a_missing_copy_is_named(self):
+        os.remove(os.path.join(self.root, CORE))
+        r = self.run_check()
+        self.assertEqual(r.returncode, 1)
+        self.assertEqual(r.stdout.splitlines()[0], f"{CORE}: missing: setup writes it")
+        self.assertIn(f"{LOCAL}:3: rule.keys is not defined in core/WORKFLOW.md", r.stdout.splitlines())
+
+    def test_a_key_the_local_workflow_defines_again_is_named_there(self):
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys") + "- <a id=\"rule.keys\"></a>**rule.keys:** Again.\n")
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:5: rule.keys also defined in {CORE} line 3\n")
+
+    def test_a_failure_in_the_copy_is_not_the_projects(self):
+        self.put(CORE, CORE_TEXT + "- An example key: `localrule.4.defaultbranch`.\n")
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+
+    def test_the_plugins_own_core_as_a_projects_copy(self):
+        for name in ("WORKFLOW.md", "CHANGES.md"):
+            shutil.copy(os.path.join(ROOT, "plugin", "core", name), os.path.join(self.root, ".reverse-ponytail", "core"))
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stdout + r.stderr)
+
+
+class CoresOwnRepository(Case):
+    """A repository whose root WORKFLOW.md is the core, as reverse-ponytail's is, and keeps no copy."""
+
+    def setUp(self):
+        super().setUp()
+        for path in (CORE, CHANGES):
+            os.remove(os.path.join(self.root, path))
+        self.put("WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+        self.put("CHANGES.md", CHANGES_TEXT)
+        self.put(LOCAL, LOCAL_TEXT.replace("core/WORKFLOW.md", "../WORKFLOW.md"))
+
+    def test_its_root_files_stand_for_the_copy(self):
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../WORKFLOW.md\n")
+        self.assertIn("key check: 3 files, 2 keys, 1 failures", r.stderr)
+
+    def test_a_root_workflow_with_no_version_line_is_the_projects_own(self):
+        self.put("WORKFLOW.md", CORE_TEXT)
+        r = self.run_check()
+        self.assertEqual(r.stdout.splitlines()[:2], [f"{CORE}: missing: setup writes it", f"{CHANGES}: missing: setup writes it"])
+
+    def test_a_byte_order_mark_on_the_root_core(self):
+        self.put("WORKFLOW.md", "\ufeff<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../WORKFLOW.md\n")
+
+    def test_a_copy_is_read_when_there_is_one(self):
+        self.put(CORE, CORE_TEXT)
+        self.put(CHANGES, CHANGES_TEXT)
+        self.put(LOCAL, LOCAL_TEXT)
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in core/WORKFLOW.md\n")
+
+    def test_this_repository(self):
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "plugin", "bin", "check-keys")], cwd=ROOT,
+                           capture_output=True, text=True, timeout=60, env=clean_env())
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+
+
+class Command(Case):
+    def test_outside_a_git_project_it_exits_2(self):
+        r = self.run_check(self.bin)
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+        self.assertIn("no git project here", r.stderr)
+
+    def test_an_argument_exits_2(self):
+        r = subprocess.run([sys.executable, os.path.join(self.bin, "check-keys"), "--staged"], cwd=self.root,
+                           capture_output=True, text=True, timeout=60, env=clean_env())
+        self.assertEqual(r.returncode, 2)
+
+    def test_it_writes_no_cache_into_the_plugin(self):
+        self.run_check()
+        self.assertFalse(os.path.exists(os.path.join(self.bin, "__pycache__")))
+
+
+if __name__ == "__main__":
+    unittest.main()
