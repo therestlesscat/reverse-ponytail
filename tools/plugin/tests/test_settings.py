@@ -246,5 +246,28 @@ class Command(Case):
         self.assertFalse(os.path.exists(os.path.join(self.plugin, "bin", "__pycache__")))
 
 
+
+class ThisRepository(unittest.TestCase):
+    """24h: reverse-ponytail on its own plugin. The local settings file is this machine's, git-ignored."""
+
+    def test_its_settings_pass_the_check(self):
+        merged, fails = settings.check(ROOT, os.path.join(ROOT, "plugin"))
+        self.assertEqual(fails, [])
+        self.assertEqual(merged["adapters"]["testrun"]["command"], "tools/test")
+        self.assertEqual(merged["adapters"]["plandoc"],
+                         {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}})
+
+    def test_claude_md_imports_the_root_core_the_local_workflow_and_the_settings(self):
+        with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
+            imports = [line[1:].strip() for line in f if line.startswith("@")]
+        self.assertEqual(imports, ["WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C, L])
+        for path in imports[:3]:
+            self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
+
+    def test_git_ignores_the_local_settings_file(self):
+        r = subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", L], timeout=60, env=clean_env())
+        self.assertEqual(r.returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

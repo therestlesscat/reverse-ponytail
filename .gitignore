@@ -2,3 +2,4 @@ work/
 .claude/settings.local.json
 .reverse-ponytail/sources.local.json
 __pycache__/
+.reverse-ponytail/settings.local.json

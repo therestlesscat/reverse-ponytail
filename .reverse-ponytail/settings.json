@@ -1,0 +1,8 @@
+{
+  "gates": "ask",
+  "commands": { "git": ["git"], "gh": ["gh"] },
+  "adapters": {
+    "testrun": { "name": "command", "command": "tools/test", "timeout": 300 },
+    "plandoc": { "claude": { "name": "claude-docs" }, "codex": { "name": "chatgpt-pages" } }
+  }
+}

@@ -56,7 +56,7 @@ Claude Code loads the files by `CLAUDE.md`. Codex reads a long file with one com
 
 - **Trust the hooks.** Codex runs a plugin's hooks only once they are trusted with `/hooks`, and again after an update changes one. Until then a session reads the files `AGENTS.md` names, and loses the core's middle.
 - **Keep the shell's start quiet.** Codex runs a hook through the login shell, `$SHELL -lc` on Linux and macOS. A profile that prints text when the shell starts puts that text before the hook's answer, and Codex then takes the answer as plain text or drops it.
-- **Windows.** The hook has a PowerShell side, run by Windows PowerShell 5.1. It has been tested by running the script itself; Codex on Windows has not run it yet.
+- **Windows.** The hook has a PowerShell side, run by Windows PowerShell 5.1. Codex 0.173.0 on Windows ran it and handed a session the whole core.
 
 ## The owner's review
 
