@@ -1,0 +1,208 @@
+"""24g: setup's first part (#24, part 7), the skill's text read against the plugin it ships in.
+
+Setup itself is an agent following SKILL.md, checked live in both agents; these checks keep its text
+in step with the plugin: what it names is there, the keys of the core it names are defined, and a
+project made as it says passes the settings check and the key check."""
+
+import itertools
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
+PLUGIN = os.path.join(ROOT, "plugin")
+SETUP = os.path.join(PLUGIN, "skills", "setup")
+sys.path.insert(0, os.path.join(PLUGIN, "bin"))
+import keycheck  # noqa: E402
+import settings  # noqa: E402
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+SKILL = read(os.path.join(SETUP, "SKILL.md"))
+CORE_KEYS = {d.key for d in keycheck.definitions("core/WORKFLOW.md", read(os.path.join(PLUGIN, "core", "WORKFLOW.md")))}
+
+
+def front(text):
+    m = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    return dict(line.split(": ", 1) for line in m.group(1).splitlines()) if m else {}
+
+
+def settings_example(claude, codex):
+    block = re.search(r"```json\n(.*?)```", SKILL, re.S).group(1)
+    block = block.replace("<the command>", "make test").replace("<seconds>", "300")
+    block = block.replace("<claude-docs or markdown>", claude).replace("<chatgpt-pages or markdown>", codex)
+    return json.loads(block)
+
+
+class Skill(unittest.TestCase):
+    def test_only_the_owner_starts_it_in_either_agent(self):
+        meta = front(SKILL)
+        self.assertEqual(meta.get("name"), "setup")
+        self.assertEqual(meta.get("disable-model-invocation"), "true")
+        self.assertTrue(meta.get("description"))
+        self.assertEqual(read(os.path.join(SETUP, "agents", "openai.yaml")),
+                         "policy:\n  allow_implicit_invocation: false\n")
+
+    def test_each_file_it_names_in_the_plugin_is_there(self):
+        named = set(re.findall(r"<plugin>/([A-Za-z0-9_./-]+)", SKILL))
+        self.assertTrue(named)
+        for path in sorted(named):
+            self.assertTrue(os.path.exists(os.path.join(PLUGIN, path.rstrip("/"))), path)
+
+    def test_it_offers_each_plan_doc_adapter_the_plugin_carries(self):
+        for kind, name in settings.ADAPTER_KEYS:
+            if kind == "plandoc":
+                self.assertIn(f"`{name}`", SKILL)
+
+    def test_each_core_key_it_names_is_defined_and_it_defines_none(self):
+        refs = keycheck.references("SKILL.md", SKILL)
+        self.assertTrue(refs)
+        self.assertEqual(sorted({r.key for r in refs} - CORE_KEYS), [])
+        self.assertEqual(keycheck.definitions("SKILL.md", SKILL), [])
+
+
+COPY = os.path.join(PLUGIN, "bin", "reverse-ponytail-copy")
+
+
+@unittest.skipUnless(shutil.which("bash"), "bash is not on PATH")
+class Copy(unittest.TestCase):
+    """The command setup copies with in Claude Code, which refuses a cp that names the plugin's folder."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = os.path.realpath(self.tmp.name)
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=env)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def copy(self, src, dest, cwd=None):
+        return subprocess.run(["bash", COPY, src, dest], cwd=cwd or self.root, capture_output=True, text=True,
+                              timeout=60, env={k: v for k, v in os.environ.items() if not k.startswith("GIT_")})
+
+    def files(self):
+        return sorted(os.path.relpath(os.path.join(d, n), self.root) for d, _, ns in os.walk(self.root)
+                      if ".git" not in os.path.relpath(d, self.root).split(os.sep) for n in ns)
+
+    def test_the_skill_names_it_and_the_plugin_carries_it(self):
+        self.assertIn("`reverse-ponytail-copy <file in the plugin> <destination>`", SKILL)
+        self.assertTrue(os.access(COPY, os.X_OK))
+        # The mode git records is what an installed plugin gets; this drive shows every file as executable.
+        mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "plugin/bin/reverse-ponytail-copy"],
+                              capture_output=True, text=True, timeout=60).stdout.split(" ")[0]
+        self.assertEqual(mode, "100755", "plugin/bin/reverse-ponytail-copy is not executable in git")
+
+    def test_it_copies_byte_for_byte_into_a_folder_or_to_a_name(self):
+        for src, dest, at in (("core/WORKFLOW.md", ".reverse-ponytail/core/", ".reverse-ponytail/core/WORKFLOW.md"),
+                              ("templates/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md"),
+                              ("adapters/testrun-command.md", ".reverse-ponytail/core", ".reverse-ponytail/core/testrun-command.md")):
+            r = self.copy(src, dest)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            with open(os.path.join(PLUGIN, src), "rb") as a, open(os.path.join(self.root, at), "rb") as b:
+                self.assertEqual(a.read(), b.read(), src)
+
+    def test_from_a_subfolder_it_copies_from_the_projects_top(self):
+        os.makedirs(os.path.join(self.root, "sub"))
+        r = self.copy("core/CHANGES.md", ".reverse-ponytail/core/", cwd=os.path.join(self.root, "sub"))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.files(), [os.path.join(".reverse-ponytail", "core", "CHANGES.md")])
+
+    def test_a_destination_starting_with_a_dash_is_a_name(self):
+        r = self.copy("core/CHANGES.md", "-x")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(self.files(), ["-x"])
+
+    def test_outside_a_git_project_it_copies_nothing(self):
+        with tempfile.TemporaryDirectory() as away:
+            r = self.copy("core/CHANGES.md", "x", cwd=away)
+            self.assertEqual((r.returncode, r.stderr, os.listdir(away)),
+                             (1, "reverse-ponytail-copy: no git project here\n", []))
+
+    def test_it_never_overwrites(self):
+        self.copy("core/CHANGES.md", "CHANGES.md")
+        with open(os.path.join(self.root, "CHANGES.md"), "w", encoding="utf-8") as f:
+            f.write("the project's own\n")
+        r = self.copy("core/CHANGES.md", "CHANGES.md")
+        self.assertEqual((r.returncode, r.stderr), (1, "reverse-ponytail-copy: CHANGES.md: already there; setup never overwrites\n"))
+        self.assertEqual(read(os.path.join(self.root, "CHANGES.md")), "the project's own\n")
+
+    def test_it_takes_no_path_that_leaves_either_folder(self):
+        for src, dest, what in (("../README.md", "x", "../README.md: not a path inside the plugin's folder"),
+                                ("/etc/hostname", "x", "/etc/hostname: not a path inside the plugin's folder"),
+                                ("core/../../README.md", "x", "core/../../README.md: not a path inside the plugin's folder"),
+                                ("core/WORKFLOW.md", "../x", "../x: not a path inside the project"),
+                                ("core/WORKFLOW.md", "/tmp/x", "/tmp/x: not a path inside the project"),
+                                ("core/nosuch.md", "x", "core/nosuch.md: the plugin holds no such file"),
+                                ("core", "x", "core: the plugin holds no such file")):
+            r = self.copy(src, dest)
+            self.assertEqual((r.returncode, r.stderr), (1, f"reverse-ponytail-copy: {what}\n"), (src, dest))
+        self.assertEqual(self.files(), [])
+
+
+class Project(unittest.TestCase):
+    """A project made as the skill says, for each pair of plan docs, passes both checks."""
+
+    def make(self, tmp, claude, codex):
+        root = os.path.join(tmp, f"{claude}-{codex}")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+        subprocess.run(["git", "init", "-q", root], check=True, timeout=60, env=env)
+        adapters = os.path.join(root, ".reverse-ponytail", "core", "adapters")
+        os.makedirs(adapters)
+        for name in ("WORKFLOW.md", "CHANGES.md"):
+            shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(root, ".reverse-ponytail", "core"))
+        for name in {"testrun-command", f"plandoc-{claude}", f"plandoc-{codex}"}:
+            shutil.copy(os.path.join(PLUGIN, "adapters", name + ".md"), adapters)
+        shutil.copy(os.path.join(PLUGIN, "templates", "WORKFLOW.md"), os.path.join(root, ".reverse-ponytail"))
+        with open(os.path.join(root, ".reverse-ponytail", "settings.json"), "w", encoding="utf-8") as f:
+            json.dump(settings_example(claude, codex), f)
+        return root, env
+
+    def test_the_lines_it_adds_name_files_it_writes(self):
+        claude, agents = re.findall(r"```markdown\n(.*?)```", SKILL, re.S)
+        with tempfile.TemporaryDirectory() as tmp:
+            root, _ = self.make(tmp, "claude-docs", "markdown")
+            local = settings.LOCAL
+            imports = [line.strip()[1:] for line in claude.replace("<name>", "claude-docs").splitlines()
+                       if line.strip().startswith("@")]
+            self.assertEqual(imports[0], ".reverse-ponytail/core/WORKFLOW.md")
+            self.assertIn(settings.COMMITTED, imports)
+            named = set(re.findall(r"`(\.reverse-ponytail/[^`]*)`", agents))
+            self.assertTrue(named)
+            for path in sorted(set(imports) | named):
+                if path != local:
+                    self.assertTrue(os.path.exists(os.path.join(root, path)), path)
+        self.assertIn(f"`.gitignore`: the line `{local}`", SKILL)
+
+    def test_the_cores_own_repository_is_told_as_the_loading_hook_tells_it(self):
+        marker = re.search(r"root `WORKFLOW.md` opens with `([^`]+)`", SKILL).group(1)
+        self.assertTrue(read(os.path.join(PLUGIN, "core", "WORKFLOW.md")).startswith(marker))
+        self.assertIn(f"'^{marker}'", read(os.path.join(PLUGIN, "hooks", "load.sh")))
+
+    def test_each_command_it_runs_by_name_is_the_plugins(self):
+        for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy)\b", SKILL):
+            self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "bin", name)), name)
+        self.assertIn("`check-settings` and `check-keys` by their names", SKILL)
+
+    def test_it_passes_the_settings_check_and_the_key_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for claude, codex in itertools.product(("claude-docs", "markdown"), ("chatgpt-pages", "markdown")):
+                root, env = self.make(tmp, claude, codex)
+                for check in ("check-settings", "check-keys"):
+                    r = subprocess.run([sys.executable, "-B", os.path.join(PLUGIN, "bin", check)], cwd=root,
+                                       capture_output=True, text=True, timeout=60, env=env)
+                    self.assertEqual(r.returncode, 0, f"{claude}, {codex}, {check}: {r.stdout}{r.stderr}")
+
+
+if __name__ == "__main__":
+    unittest.main()
