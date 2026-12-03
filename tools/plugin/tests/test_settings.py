@@ -14,13 +14,12 @@ sys.path.insert(0, os.path.join(ROOT, "plugin", "bin"))
 import settings  # noqa: E402
 
 C, L = settings.COMMITTED, settings.LOCAL
-ADAPTERS = ("testrun-command", "review-agent-review", "plandoc-claude-docs", "plandoc-chatgpt-pages")
+ADAPTERS = ("testrun-command", "plandoc-claude-docs", "plandoc-chatgpt-pages")
 GOOD = {
     "gates": "ask",
     "commands": {"git": ["git"], "gh": ["gh"]},
     "adapters": {
         "testrun": {"name": "command", "command": "tools/test", "timeout": 300},
-        "review": {"name": "agent-review"},
         "plandoc": {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}},
     },
 }
@@ -31,7 +30,7 @@ def clean_env():
 
 
 class Case(unittest.TestCase):
-    """A throwaway plugin carrying four adapters, and a project beside it."""
+    """A throwaway plugin carrying three adapters, and a project beside it."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -73,30 +72,33 @@ class Failures(Case):
         self.put(C, dict(GOOD, gate="ask"))
         self.assertEqual(self.fails(), [f"{C}: gate is not a key the settings know"])
 
+    def test_a_review_adapter_is_not_a_key_the_settings_know(self):
+        self.put(C, dict(GOOD, adapters=dict(GOOD["adapters"], review={"name": "agent-review"})))
+        self.assertEqual(self.fails(), [f"{C}: adapters.review is not a key the settings know"])
+
     def test_an_unknown_key_inside_an_adapter(self):
         bad = json.loads(json.dumps(GOOD))
-        bad["adapters"]["review"]["tol"] = "/x"
+        bad["adapters"]["testrun"]["tol"] = "/x"
         self.put(C, bad)
-        self.assertEqual(self.fails(), [f"{C}: adapters.review.tol is not a key the review adapter agent-review takes"])
+        self.assertEqual(self.fails(), [f"{C}: adapters.testrun.tol is not a key the testrun adapter command takes"])
 
     def test_a_required_key_missing(self):
         bad = json.loads(json.dumps(GOOD))
-        del bad["adapters"]["review"]["name"]
+        del bad["adapters"]["plandoc"]["claude"]["name"]
         del bad["adapters"]["testrun"]["command"]
         del bad["adapters"]["testrun"]["timeout"]
         self.put(C, bad)
         self.assertEqual(sorted(self.fails()), [
-            f"{C}: adapters.review.name is missing, in this file and the local one",
+            f"{C}: adapters.plandoc.claude.name is missing, in this file and the local one",
             f"{C}: adapters.testrun.command is missing, in this file and the local one",
             f"{C}: adapters.testrun.timeout is missing, in this file and the local one",
         ])
 
     def test_an_entry_with_values_and_no_name_is_named_once(self):
         bad = json.loads(json.dumps(GOOD))
-        del bad["adapters"]["review"]["name"]
-        bad["adapters"]["review"]["tool"] = "/x"
+        del bad["adapters"]["testrun"]["name"]
         self.put(C, bad)
-        self.assertEqual(self.fails(), [f"{C}: adapters.review.name is missing, in this file and the local one"])
+        self.assertEqual(self.fails(), [f"{C}: adapters.testrun.name is missing, in this file and the local one"])
 
     def test_a_value_of_the_wrong_kind(self):
         bad = json.loads(json.dumps(GOOD))
@@ -125,18 +127,18 @@ class Failures(Case):
         self.assertEqual(self.fails(), [f'{C}: commands.gh is ["gh", ""], not a list of spellings'])
 
     def test_a_name_that_is_not_an_adapters_name(self):
-        for name in (5, "../review-agent-review", "Agent-Review", ""):
+        for name in (5, "../plandoc-claude-docs", "Claude-Docs", ""):
             bad = json.loads(json.dumps(GOOD))
-            bad["adapters"]["review"]["name"] = name
+            bad["adapters"]["plandoc"]["claude"]["name"] = name
             self.put(C, bad)
-            self.assertEqual(self.fails(), [f"{C}: adapters.review.name is {json.dumps(name)}, not an adapter's name"])
+            self.assertEqual(self.fails(), [f"{C}: adapters.plandoc.claude.name is {json.dumps(name)}, not an adapter's name"])
 
     def test_an_adapter_the_plugin_does_not_carry(self):
         bad = json.loads(json.dumps(GOOD))
-        bad["adapters"]["review"]["name"] = "localpr"
+        bad["adapters"]["plandoc"]["claude"]["name"] = "other-doc"
         self.put(C, bad)
         self.assertEqual(self.fails(), [
-            f'{C}: adapters.review.name is "localpr": the plugin carries no adapters/review-localpr.md'])
+            f'{C}: adapters.plandoc.claude.name is "other-doc": the plugin carries no adapters/plandoc-other-doc.md'])
 
     def test_a_byte_order_mark_is_read_as_the_loading_hook_reads_it(self):
         self.put(C, "\ufeff" + json.dumps(GOOD))
@@ -155,7 +157,7 @@ class Failures(Case):
 
     def test_a_broken_committed_file_beside_a_local_one_is_its_only_failure(self):
         self.put(C, '{"gates": "ask",}')
-        self.put(L, {"adapters": {"review": {"tool": "/x"}}})
+        self.put(L, {"commands": {"gh": ["gh.exe"]}})
         fails = self.fails()
         self.assertEqual(len(fails), 1, fails)
         self.assertTrue(fails[0].startswith(f"{C}: not valid JSON: "), fails)
@@ -186,21 +188,21 @@ class Failures(Case):
 
     def test_a_failure_in_the_local_file_names_the_local_file(self):
         self.put(C, GOOD)
-        self.put(L, {"adapters": {"review": {"name": "nosuch"}}, "commands": {"gh": "gh.exe"}})
+        self.put(L, {"adapters": {"plandoc": {"codex": {"name": "nosuch"}}}, "commands": {"gh": "gh.exe"}})
         self.assertEqual(self.fails(), [
             f'{L}: commands.gh is "gh.exe", not a list of spellings',
-            f'{L}: adapters.review.name is "nosuch": the plugin carries no adapters/review-nosuch.md',
+            f'{L}: adapters.plandoc.codex.name is "nosuch": the plugin carries no adapters/plandoc-nosuch.md',
         ])
 
 
 class Merge(Case):
-    def test_a_local_file_adds_a_spelling_and_the_review_tool(self):
+    def test_a_local_file_adds_a_spelling_and_sets_the_test_runs_time_limit(self):
         self.put(C, GOOD)
-        self.put(L, {"commands": {"git": ["git", "git.exe"]}, "adapters": {"review": {"tool": "/opt/agent-review"}}})
+        self.put(L, {"commands": {"git": ["git", "git.exe"]}, "adapters": {"testrun": {"timeout": 600}}})
         merged, fails = self.check()
         self.assertEqual(fails, [])
         self.assertEqual(merged["commands"], {"git": ["git", "git.exe"], "gh": ["gh"]})
-        self.assertEqual(merged["adapters"]["review"], {"name": "agent-review", "tool": "/opt/agent-review"})
+        self.assertEqual(merged["adapters"]["testrun"], {"name": "command", "command": "tools/test", "timeout": 600})
         self.assertEqual(merged["adapters"]["plandoc"], GOOD["adapters"]["plandoc"])
 
     def test_a_local_value_replaces_and_cannot_remove(self):

@@ -2,7 +2,14 @@
 # later; load.sh is the same hook in bash, and its comment says what the hook hands and when.
 
 $ErrorActionPreference = 'Stop'
-if (-not $env:PLUGIN_ROOT -or $env:PLUGIN_ROOT -ne $env:CLAUDE_PLUGIN_ROOT) { exit 0 }
+function Get-Folder([string]$path) {
+    # The folder a path names, compared as Windows compares paths: slashes either way, no trailing
+    # one, any case.
+    try { return [System.IO.Path]::GetFullPath($path).TrimEnd('\', '/') } catch { return $null }
+}
+if (-not $env:PLUGIN_ROOT -or -not $env:CLAUDE_PLUGIN_ROOT) { exit 0 }
+$folder = Get-Folder $env:PLUGIN_ROOT
+if (-not $folder -or -not [string]::Equals($folder, (Get-Folder $env:CLAUDE_PLUGIN_ROOT), [StringComparison]::OrdinalIgnoreCase)) { exit 0 }
 $utf8 = New-Object System.Text.UTF8Encoding $false
 [Console]::InputEncoding = $utf8
 [Console]::OutputEncoding = $utf8
@@ -82,7 +89,7 @@ foreach ($f in @($committed, $localSet)) {
     $values += , $value
 }
 if (-not $bad -and $core -eq $copy -and $settings.Count -gt 0) {
-    foreach ($pair in @(@('testrun', 'testrun'), @('review', 'review'), @('plandoc', 'plandoc', 'codex'))) {
+    foreach ($pair in @(@('testrun', 'testrun'), @('plandoc', 'plandoc', 'codex'))) {
         $kind = $pair[0]
         $leaf = Get-Merged $values (@('adapters') + $pair[1..($pair.Count - 1)])
         if ($leaf -isnot [System.Management.Automation.PSCustomObject]) { continue }

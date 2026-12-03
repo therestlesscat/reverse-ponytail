@@ -21,17 +21,15 @@ SETUP = "run reverse-ponytail's setup ($reverse-ponytail:setup)"
 CHECK = 'run python3 "/plugin/bin/check-settings" in the project'
 HEAD = "reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
 SETTINGS = {"adapters": {"testrun": {"name": "command", "command": "make test", "timeout": 60},
-                         "review": {"name": "agent-review"},
                          "plandoc": {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}}}}
 FILES = {
     COPY: "# The loop\n\n- <a id=\"rule.keys\"></a>**rule.keys:** Keys.\n",
     ADAPTERS + "testrun-command.md": "Run the test command.\n",
-    ADAPTERS + "review-agent-review.md": "Start the review.\n",
     ADAPTERS + "plandoc-chatgpt-pages.md": "Write the plan in a page.\n",
     ADAPTERS + "plandoc-claude-docs.md": "Write the plan in a doc.\n",
     LOCAL: "# Local workflow\n\nThe code word is HERON-4.\n",
     SET: json.dumps(SETTINGS, indent=2) + "\n",
-    LOCALSET: '{"adapters": {"review": {"tool": "/opt/agent-review"}}}\n',
+    LOCALSET: '{"commands": {"git": ["git", "git.exe"]}}\n',
 }
 
 
@@ -105,13 +103,13 @@ class Bash(unittest.TestCase):
 
     def test_a_project_is_handed_whole_in_order_from_a_subfolder(self):
         self.assertEqual(self.handed(cwd=os.path.join(self.root, "sub")),
-                         text(COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md",
+                         text(COPY, ADAPTERS + "testrun-command.md",
                               ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_a_missing_copy_is_named_and_the_rest_handed(self):
         self.drop(COPY)
         self.assertEqual(self.handed(), text(
-            ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md", ADAPTERS + "plandoc-chatgpt-pages.md",
+            ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md",
             LOCAL, SET, LOCALSET, notes=[f"{COPY}, the copy of the core, is missing: {SETUP}."]))
 
     def test_settings_that_are_not_json_are_named_and_the_core_still_handed(self):
@@ -125,23 +123,23 @@ class Bash(unittest.TestCase):
             COPY, LOCAL, notes=[f"{SET} is not a JSON object, so the settings were not read: {CHECK}."]))
 
     def test_a_missing_adapter_and_local_workflow_are_named(self):
-        self.drop(ADAPTERS + "review-agent-review.md")
+        self.drop(ADAPTERS + "testrun-command.md")
         self.drop(LOCAL)
         self.assertEqual(self.handed(), text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", SET, LOCALSET, notes=[
-                f"{ADAPTERS}review-agent-review.md, the review adapter the settings choose, is missing: {SETUP}.",
+            COPY, ADAPTERS + "plandoc-chatgpt-pages.md", SET, LOCALSET, notes=[
+                f"{ADAPTERS}testrun-command.md, the testrun adapter the settings choose, is missing: {SETUP}.",
                 f"{LOCAL}, the local workflow, is missing: {SETUP}."]))
 
     def test_the_local_settings_choose_over_the_committed_ones(self):
         self.put(LOCALSET, '{"adapters": {"plandoc": {"codex": {"name": "claude-docs"}}}}\n')
         files = dict(FILES, **{LOCALSET: '{"adapters": {"plandoc": {"codex": {"name": "claude-docs"}}}}\n'})
         self.assertEqual(self.handed(), text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md", ADAPTERS + "plandoc-claude-docs.md",
+            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-claude-docs.md",
             LOCAL, SET, LOCALSET, files=files))
 
     def test_an_adapter_name_that_is_a_path_is_not_read(self):
-        self.put(SET, json.dumps({"adapters": {"review": {"name": "../../WORKFLOW"}}}))
-        files = dict(FILES, **{SET: json.dumps({"adapters": {"review": {"name": "../../WORKFLOW"}}})})
+        self.put(SET, json.dumps({"adapters": {"testrun": {"name": "../../WORKFLOW"}}}))
+        files = dict(FILES, **{SET: json.dumps({"adapters": {"testrun": {"name": "../../WORKFLOW"}}})})
         self.assertEqual(self.handed(), text(COPY, LOCAL, SET, LOCALSET, files=files))
 
     def test_no_settings_files_hand_no_adapter(self):
@@ -153,14 +151,14 @@ class Bash(unittest.TestCase):
         self.put(LOCAL, b"\xef\xbb\xbf" + FILES[LOCAL].encode(), raw=True)
         self.put(SET, b"\xef\xbb\xbf" + FILES[SET].encode(), raw=True)
         self.assertEqual(self.handed(), text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md",
+            COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_text_that_is_not_ascii_is_handed_as_it_is(self):
         files = dict(FILES, **{LOCAL: "# Local workflow\n\nThe code word is HÉRON-4 — été.\n"})
         self.put(LOCAL, files[LOCAL])
         self.assertEqual(self.handed(), text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md",
+            COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET, files=files))
 
     def test_without_plugin_root_it_hands_nothing_as_in_claude_code(self):
@@ -169,6 +167,15 @@ class Bash(unittest.TestCase):
     def test_a_plugin_root_that_is_not_this_plugins_hands_nothing(self):
         self.assertIsNone(self.handed(plugin_root="/elsewhere", claude_plugin_root="/plugin"))
 
+    def same_folder_two_ways(self):
+        sub = os.path.join(self.root, "sub")
+        return sub, sub + "/."
+
+    def test_the_plugins_folder_spelled_two_ways_still_hands_the_project(self):
+        plugin_root, claude_plugin_root = self.same_folder_two_ways()
+        self.assertEqual(self.handed(plugin_root=plugin_root, claude_plugin_root=claude_plugin_root), text(
+            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
+
     def test_settings_that_are_empty_null_or_a_list_are_not_read(self):
         for body in ("", "null", "[]"):
             self.put(LOCALSET, body)
@@ -176,19 +183,19 @@ class Bash(unittest.TestCase):
                 f"{LOCALSET} is not a JSON object, so the settings were not read: {CHECK}."]), body)
 
     def test_a_local_entry_that_is_not_an_object_takes_the_adapter_away(self):
-        body = '{"adapters": {"review": null, "plandoc": {"codex": {"name": 5}}, "testrun": "command"}}\n'
+        body = '{"adapters": {"plandoc": {"codex": {"name": 5}}, "testrun": "command"}}\n'
         self.put(LOCALSET, body)
         self.assertEqual(self.handed(), text(COPY, LOCAL, SET, LOCALSET, files=dict(FILES, **{LOCALSET: body})))
 
     def test_keys_are_matched_with_their_case(self):
-        body = json.dumps({"adapters": {"Review": {"name": "agent-review"}, "testrun": {"Name": "command"}}})
+        body = json.dumps({"adapters": {"Plandoc": {"codex": {"name": "chatgpt-pages"}}, "testrun": {"Name": "command"}}})
         self.put(SET, body)
         self.assertEqual(self.handed(), text(COPY, LOCAL, SET, LOCALSET, files=dict(FILES, **{SET: body})))
 
     def test_input_with_no_cwd_reads_the_hooks_own_folder(self):
         r = self.run_hook(here=os.path.join(self.root, "sub"), stdin="{}")
         self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md",
+            COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_a_folder_that_is_no_project_is_handed_nothing(self):
@@ -204,7 +211,7 @@ class Bash(unittest.TestCase):
     def test_a_copy_wins_over_a_root_core(self):
         self.put("WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\nThe root.\n")
         self.assertEqual(self.handed(), text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "review-agent-review.md",
+            COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_a_root_workflow_with_no_version_line_is_no_core(self):
@@ -221,6 +228,10 @@ class PowerShell(Bash):
 
     def temp_dir(self):
         return windows_temp()
+
+    def same_folder_two_ways(self):
+        sub = self.win(os.path.join(self.root, "sub"))
+        return sub, sub.replace("\\", "/").upper() + "/"
 
     def win(self, path):
         return subprocess.run(["wslpath", "-w", path], capture_output=True, text=True, timeout=60).stdout.strip()

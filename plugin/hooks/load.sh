@@ -7,7 +7,8 @@
 # the local workflow and both settings files, each whole, as SessionStart's additionalContext. In
 # Claude Code, which imports the same files from CLAUDE.md, it hands nothing: Codex sets PLUGIN_ROOT
 # for its hooks, to the folder it sets CLAUDE_PLUGIN_ROOT to, and Claude Code sets only
-# CLAUDE_PLUGIN_ROOT, so a PLUGIN_ROOT a user's shell holds for something else does not count.
+# CLAUDE_PLUGIN_ROOT, so a PLUGIN_ROOT a user's shell holds for something else does not count. The
+# two are compared as folders, so one folder spelled two ways still counts as the same.
 # Without jq it steps aside, and Codex falls back to AGENTS.md. A folder with no .reverse-ponytail/
 # is no reverse-ponytail project: nothing is handed there either. A settings file is read only when
 # it is a JSON object, as check-settings requires.
@@ -15,7 +16,7 @@
 # In reverse-ponytail itself, which keeps no copy, the root WORKFLOW.md stands for it when it opens
 # with the core's version line; a copy, where there is one, wins. No adapter is handed there.
 
-[ -n "$PLUGIN_ROOT" ] && [ "$PLUGIN_ROOT" = "$CLAUDE_PLUGIN_ROOT" ] || exit 0
+[ -n "$PLUGIN_ROOT" ] && { [ "$PLUGIN_ROOT" = "$CLAUDE_PLUGIN_ROOT" ] || [ "$PLUGIN_ROOT" -ef "$CLAUDE_PLUGIN_ROOT" ]; } || exit 0
 command -v jq >/dev/null 2>&1 || exit 0
 
 input=$(cat)
@@ -60,7 +61,7 @@ if [ -z "$bad" ] && [ "$core" = "$COPY" ] && [ ${#settings[@]} -gt 0 ]; then
     adapter=.reverse-ponytail/core/adapters/$kind-$name.md
     [ -f "$adapter" ] && files+=("$adapter") || notes+=("$adapter, the $kind adapter the settings choose, is missing: $SETUP.")
   done < <(jq -rs 'reduce .[] as $f ({}; . * $f) | .adapters // {} |
-      [["testrun", .testrun.name?], ["review", .review.name?], ["plandoc", .plandoc.codex.name?]][]
+      [["testrun", .testrun.name?], ["plandoc", .plandoc.codex.name?]][]
       | select(.[1] | type == "string" and test("^[a-z0-9]+(-[a-z0-9]+)*$")) | @tsv' "${settings[@]}" 2>/dev/null)
 fi
 [ -f "$LOCAL" ] && files+=("$LOCAL") || notes+=("$LOCAL, the local workflow, is missing: $SETUP.")

@@ -55,7 +55,6 @@ TABLE = {
     "commands": {"git": spellings, "gh": spellings},
     "adapters": {
         "testrun": Adapter("testrun"),
-        "review": Adapter("review"),
         "plandoc": {"claude": Adapter("plandoc"), "codex": Adapter("plandoc")},
     },
 }
@@ -63,8 +62,6 @@ TABLE = {
 # Each adapter's own keys beside its name, and those of them it needs.
 ADAPTER_KEYS = {
     ("testrun", "command"): {"command": text, "timeout": seconds},
-    ("review", "agent-review"): {"tool": text},
-    ("review", "localpr"): {},
     ("plandoc", "claude-docs"): {},
     ("plandoc", "chatgpt-pages"): {},
     ("plandoc", "markdown"): {},

@@ -1,5 +1,5 @@
 {
   "name": "reverse-ponytail",
-  "version": "0.1.0-dev.34",
+  "version": "0.1.0-dev.35",
   "description": "A human-governed development loop for Claude Code and Codex: plan, review, the owner's round, build, review, the owner's review, commit."
 }

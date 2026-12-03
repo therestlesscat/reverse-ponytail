@@ -23,7 +23,7 @@ CHANGES_TEXT = "# Changes\n\n## 0.1.0\n\n- [rule.keys](WORKFLOW.md#rule.keys) is
 OWN = {
     "CHANGES.md": "- <a id=\"rule.own\"></a>**rule.own:** The project's own.\n",
     "docs/notes.md": "- <a id=\"rule.notes\"></a>**rule.notes:** Notes.\n",
-    ".reverse-ponytail/core/adapters/review-agent-review.md": "- <a id=\"rule.adapter\"></a>**rule.adapter:** An adapter.\n",
+    ".reverse-ponytail/core/adapters/testrun-command.md": "- <a id=\"rule.adapter\"></a>**rule.adapter:** An adapter.\n",
 }
 
 
