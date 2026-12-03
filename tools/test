@@ -2,6 +2,8 @@
 # This repository's full test run: each tool's suite in its own discover, each under its time
 # limit, judged by its exit code. Fails when any suite fails.
 cd "$(dirname "$0")/.." || exit 2
+# No bytecode cache: one under plugin/ would go into a plugin installed from this folder (#24).
+export PYTHONDONTWRITEBYTECODE=1
 status=0
 for tool in retention measure keys plugin; do
   echo "== tools/$tool"

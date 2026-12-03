@@ -29,12 +29,11 @@ def run(args, **extra):
 
 
 def plugin_files():
-    """The plugin's files as the working tree holds them, relative to plugin/."""
-    out = set()
-    for here, _, names in os.walk(os.path.join(ROOT, "plugin")):
-        out |= {os.path.relpath(os.path.join(here, n), os.path.join(ROOT, "plugin")).replace(os.sep, "/")
-                for n in names}
-    return out
+    """The plugin's tracked files, relative to plugin/: an untracked file, such as a bytecode cache,
+    installed from this folder fails the check."""
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z", "plugin"], capture_output=True, text=True,
+                         timeout=60, env=env(), check=True).stdout
+    return {p[len("plugin/"):] for p in out.split("\0") if p}
 
 
 def installed(cache):
