@@ -351,6 +351,18 @@ class FromTheBuildReview(CheckCase):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
         self.assertPasses()
 
+    def test_the_plugins_copy_of_the_core_is_not_a_target(self):
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.assertPasses()
+
+    def test_a_rule_found_only_in_the_plugins_copy_is_found_nowhere(self):
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("rule.drybench", "rule.onlyplugin"))
+        self.repos.stage(".")
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.onlyplugin")
+        self.assertFails("core rule rule.onlyplugin is found in no tracked Markdown file")
+
     def test_an_entry_missing_a_field(self):
         rows = self.repos.rows("one")
         del rows[3]["kinds"]

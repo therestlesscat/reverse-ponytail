@@ -140,7 +140,10 @@ class Targets:
         return self.cache[path]
 
     def markdown(self):
-        return sorted(p for p in self.tree.files() if p.endswith(".md") and not p.startswith("tools/retention/"))
+        # plugin/ holds a generated copy of the core (tools/plugin/build.py): its rules are the root's,
+        # so a rule there is never a target of its own, and a rule only there is found nowhere (#24).
+        return sorted(p for p in self.tree.files()
+                      if p.endswith(".md") and not p.startswith(("tools/retention/", "plugin/")))
 
     def rule(self, key, paths=None):
         """[(path, line)] of each place a rule's anchor is written with this key, and the block of each."""
