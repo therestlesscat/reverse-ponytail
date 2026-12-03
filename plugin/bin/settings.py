@@ -93,7 +93,7 @@ def load(root, path):
     if not os.path.exists(full):
         return None, []
     try:
-        with open(full, encoding="utf-8") as f:
+        with open(full, encoding="utf-8-sig") as f:  # a byte-order mark, as the loading hook takes it
             return json.load(f), []
     except (ValueError, RecursionError) as e:
         return None, [f"{path}: not valid JSON: {e}"]

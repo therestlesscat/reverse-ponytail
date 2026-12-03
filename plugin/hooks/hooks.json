@@ -1,0 +1,19 @@
+{
+  "description": "reverse-ponytail's loading hook (#24): hands a Codex session the project's core, adapters, local workflow and settings, whole, at a session's startup, after /clear and after each compaction, not on a resume or a fork, which restore the session's history; in Claude Code it hands nothing.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "^(startup|clear|compact)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/load.sh\"",
+            "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/load.ps1\"",
+            "timeout": 30,
+            "additionalContextLimit": 0
+          }
+        ]
+      }
+    ]
+  }
+}

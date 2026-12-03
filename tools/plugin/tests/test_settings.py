@@ -138,6 +138,10 @@ class Failures(Case):
         self.assertEqual(self.fails(), [
             f'{C}: adapters.review.name is "localpr": the plugin carries no adapters/review-localpr.md'])
 
+    def test_a_byte_order_mark_is_read_as_the_loading_hook_reads_it(self):
+        self.put(C, "\ufeff" + json.dumps(GOOD))
+        self.assertEqual(self.check(), (GOOD, []))
+
     def test_a_file_that_is_not_json(self):
         self.put(C, '{"gates": "ask",}')
         fails = self.fails()
