@@ -12,6 +12,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 - Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
+- Gates ([setting.gates](../../WORKFLOW.md#setting.gates)): to be written when setup writes this project's guards: `ask`, the default, or `rule-only`.
 - Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): the version bumped where a user can see the change or a bug is fixed, in the files its `AGENTS.md`'s "Versions" names; a commit that carries a version is tagged.
 - Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `tests/work/`, agents' reports included.
 - Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): `dev` and `main`, as `AGENTS.md`'s "Branches" says; when the owner asks for a push to both, both branches are pushed, with every tag, and a release goes to both; the commits to go are listed with `git log origin/dev..dev`.
