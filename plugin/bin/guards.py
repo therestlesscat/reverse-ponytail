@@ -12,6 +12,8 @@ shape, the flag straight after the subcommand, as a `*` before their words would
 message naming them (issue25.question.10).
 """
 
+import json
+import os
 import re
 
 import settings
@@ -166,6 +168,98 @@ def check_claude(root, path, want, gits=(), ghs=()):
             if r not in want[kind] and own(r, gits, ghs):
                 fails.append(f"{path}: permissions.{kind} holds {r}, which the settings no longer call for")
     return fails
+
+
+def dumps(value):
+    return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
+
+
+def plan_claude(root, path, want, gits=(), ghs=()):
+    """(the file's text now or None, its new value, [added], [removed], failure or None) for one of
+    Claude Code's files. Every key and rule of the user's is kept; a rule of ours the settings no
+    longer call for is removed (issue25.question.13)."""
+    full = os.path.join(root, path)
+    value, fails = settings.load(root, path)
+    if fails:
+        return None, None, [], [], fails[0] + "; left as it is"
+    text = open(full, encoding="utf-8-sig").read() if value is not None else None
+    if value is None:
+        value = {}
+    if not isinstance(value, dict) or not isinstance(value.get("permissions", {}), dict):
+        return text, None, [], [], f"{path}: its permissions are not an object; left as it is"
+    new = json.loads(json.dumps(value))
+    perms = new.setdefault("permissions", {})
+    added, removed = [], []
+    for kind in ("ask", "deny"):
+        have = perms.get(kind, [])
+        if not isinstance(have, list):
+            return text, None, [], [], f"{path}: permissions.{kind} is not a list; left as it is"
+        keep = []
+        for r in have:
+            if isinstance(r, str) and r not in want[kind] and own(r, gits, ghs):
+                removed.append(f"permissions.{kind}: {r}")
+            else:
+                keep.append(r)
+        for r in want[kind]:
+            if r not in keep:
+                keep.append(r)
+                added.append(f"permissions.{kind}: {r}")
+        if keep or kind in perms:
+            perms[kind] = keep
+    if not perms and "permissions" not in value:
+        del new["permissions"]
+    return text, new, added, removed, None
+
+
+def plans(root):
+    """{path: plan_claude(...)} of Claude Code's two files, or [failure] when the settings cannot be
+    read."""
+    committed, merged, fails = read_settings(root)
+    if fails:
+        return fails
+    want = expected(committed, merged)
+    return {path: plan_claude(root, path, want[path], commands(merged, "git"), commands(merged, "gh")) for path in (CLAUDE, CLAUDE_LOCAL)}
+
+
+def show(root):
+    """What `write` would change in each file, as lines; nothing is written."""
+    p = plans(root)
+    if isinstance(p, list):
+        return p, True
+    out, bad = [], False
+    for path, (text, new, added, removed, fail) in p.items():
+        if fail:
+            out.append(f"== {path}: {fail}")
+            bad = True
+            continue
+        if not added and not removed:
+            out.append(f"== {path}: unchanged")
+            continue
+        head = "a new file" if text is None else f"{len(added)} added, {len(removed)} removed"
+        if text is not None and text != dumps(json.loads(text)):
+            head += "; written back with two-space indents"
+        out.append(f"== {path}: {head}")
+        out += [f"+ {a}" for a in added] + [f"- {r}" for r in removed]
+    return out, bad
+
+
+def write(root, path):
+    """Writes one of Claude Code's files as `show` said; (message, ok)."""
+    p = plans(root)
+    if isinstance(p, list):
+        return "; ".join(p), False
+    if path not in p:
+        return f"{path}: not a file the guard command writes", False
+    text, new, added, removed, fail = p[path]
+    if fail:
+        return fail, False
+    if not added and not removed:
+        return f"{path}: unchanged", True
+    full = os.path.join(root, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8", newline="\n") as f:
+        f.write(dumps(new))
+    return f"{path}: written, {len(added)} added, {len(removed)} removed", True
 
 
 def check(root):
