@@ -1,0 +1,171 @@
+# reverse-ponytail's guards in Codex (#25): written by its setup from .reverse-ponytail/settings.json
+# and settings.local.json, and written again whole when setup runs again; an edit here is replaced.
+# A line matches a command's first words only; git's own hooks hold what no line can see.
+
+prefix_rule(
+    pattern = ["git", "commit"],
+    decision = "prompt",
+    justification = "a commit waits on the owner's yes (rule.commitonyes)",
+    match = ["git commit -m x"],
+    not_match = ["git log"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "a push only when the owner asks (rule.push)",
+    match = ["git push"],
+    not_match = ["git log"],
+)
+
+prefix_rule(
+    pattern = ["git", "add", ["-A", "--all", "."]],
+    decision = "forbidden",
+    justification = "stage by naming paths (rule.stagebypath)",
+    match = ["git add -A"],
+    not_match = ["git add src"],
+)
+
+prefix_rule(
+    pattern = ["git", "commit", ["-a", "-am", "--all", "--no-verify", "-n", "-nm"]],
+    decision = "forbidden",
+    justification = "stage by path, and never skip git's hooks (rule.stagebypath)",
+    match = ["git commit -a"],
+    not_match = ["git commit -m x"],
+)
+
+prefix_rule(
+    pattern = ["git", "stash"],
+    decision = "forbidden",
+    justification = "set files aside with cp into the work folder (rule.nostash)",
+    match = ["git stash"],
+    not_match = ["git status"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", "--"],
+    decision = "forbidden",
+    justification = "never discard files with git (rule.nostash)",
+    match = ["git checkout -- f"],
+    not_match = ["git checkout dev"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "never discard files with git (rule.nostash)",
+    match = ["git reset --hard"],
+    not_match = ["git reset --keep"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", ["--no-verify", "--force", "-f", "--force-with-lease"]],
+    decision = "forbidden",
+    justification = "never a forced push, never skip git's hooks (rule.push)",
+    match = ["git push --force"],
+    not_match = ["git push origin"],
+)
+
+prefix_rule(
+    pattern = ["gh", "issue", ["create", "comment", "edit", "close", "reopen", "delete", "transfer", "lock", "unlock", "pin", "unpin"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh issue create x"],
+    not_match = ["gh issue view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", ["create", "comment", "edit", "merge", "close", "reopen", "review", "ready"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh pr create x"],
+    not_match = ["gh pr view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "release", ["create", "edit", "delete", "upload"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh release create x"],
+    not_match = ["gh release view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "label", ["create", "edit", "delete", "clone"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh label create x"],
+    not_match = ["gh label view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "repo", ["create", "edit", "delete", "rename", "archive"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh repo create x"],
+    not_match = ["gh repo view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "gist", ["create", "edit", "delete"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh gist create x"],
+    not_match = ["gh gist view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "workflow", ["run"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh workflow run x"],
+    not_match = ["gh workflow list"],
+)
+
+prefix_rule(
+    pattern = ["gh", "run", ["rerun", "cancel"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh run rerun x"],
+    not_match = ["gh run view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "secret", ["set", "delete"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh secret set x"],
+    not_match = ["gh secret view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "variable", ["set", "delete"]],
+    decision = "prompt",
+    justification = "a write to GitHub waits on the owner's yes (rule.posting)",
+    match = ["gh variable set x"],
+    not_match = ["gh variable view"],
+)
+
+prefix_rule(
+    pattern = ["gh", "api"],
+    decision = "prompt",
+    justification = "gh api can write to GitHub; a prefix cannot see its flags (rule.posting)",
+    match = ["gh api repos/o/r"],
+    not_match = ["gh auth status"],
+)
+
+prefix_rule(
+    pattern = ["pkill", "-f"],
+    decision = "forbidden",
+    justification = "stop only a process you started, by its id (rule.timelimit)",
+    match = ["pkill -f x"],
+    not_match = ["pkill x"],
+)
+
+prefix_rule(
+    pattern = ["killall"],
+    decision = "forbidden",
+    justification = "stop only a process you started, by its id (rule.timelimit)",
+    match = ["killall x"],
+    not_match = ["kill 1"],
+)
