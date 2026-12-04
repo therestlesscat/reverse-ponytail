@@ -1,6 +1,6 @@
 ---
 name: setup
-description: Set up reverse-ponytail's loop in this project - the copy of the core, the chosen adapters, the local workflow, the settings and the loading lines. Only when the user asks for it.
+description: Set up reverse-ponytail's loop in this project - the copy of the core, the chosen adapters, the local workflow, the settings, the loading lines and the guards. Only when the user asks for it.
 disable-model-invocation: true
 ---
 
@@ -19,16 +19,18 @@ The owner started this; never start it yourself. It writes files into the projec
 
 List each file of step 4 the project already has, and each it lacks. Offer only what it lacks:
 
-- `.reverse-ponytail/WORKFLOW.md` and the settings files are never rewritten once they exist; the lines setup adds to `.gitignore`, `CLAUDE.md` and `AGENTS.md` are added only where they are missing; a plan-doc import line goes in the reverse-ponytail block of `CLAUDE.md`, after the other adapter lines.
+- `.reverse-ponytail/WORKFLOW.md` is never rewritten once it exists, and a value already in a settings file is never changed: setup only adds a key a settings file lacks, on a yes; the lines setup adds to `.gitignore`, `CLAUDE.md` and `AGENTS.md` are added only where they are missing; a plan-doc import line goes in the reverse-ponytail block of `CLAUDE.md`, after the other adapter lines.
 - A copy of the core whose version is not the plugin's core is left as it is; say so.
 - An adapter the settings name that `.reverse-ponytail/core/adapters/` lacks is offered; one there that the settings no longer name is offered for removal, with the import line that names it.
 
 ## 3. Asked first
 
-Ask these in one message, each with its choices, and wait for the answers. Where `.reverse-ponytail/settings.json` already exists, ask nothing: setup does not rewrite it, and the settings check in step 5 names anything it lacks.
+Ask these in one message, each with its choices, and wait for the answers. Where `.reverse-ponytail/settings.json` already exists, ask only c where it has no `gates`, and only d where neither settings file has `commands`: a value already there is never asked again or changed.
 
 a. The plan doc (`rule.plandoc`): in Claude Code, Claude Docs or a Markdown file in the work folder; in Codex, ChatGPT Pages or a Markdown file.
 b. The full test run (`adapter.testrun`): the command that runs every suite, and its time limit in seconds.
+c. The gate setting (`setting.gates`), each choice in these words: `ask` (the default): a commit, a push or a write to GitHub stops at the agent's own permission prompt. `rule-only`: no prompt; the agent keeps to the core's rules. The commands the core forbids are refused either way.
+d. The git and gh this machine has. List what `command -v git git.exe gh gh.exe` finds in bash, or `Get-Command git, gh -All` in PowerShell, numbered, each with its path. Plain `git` and `gh` are always guarded; ask which others the sessions run, by number, or a path to use in place of one, or none.
 
 Nothing else is asked. The local workflow's other settings stay "to be written" until a step needs one. The owner's review is their own, in whatever tool they like: no tool is asked about.
 
@@ -45,6 +47,7 @@ A copy is made by a command, never retyped. In Claude Code it is `reverse-ponyta
 
    ```json
    {
+     "gates": "<ask or rule-only>",
      "adapters": {
        "testrun": { "name": "command", "command": "<the command>", "timeout": <seconds> },
        "plandoc": { "claude": { "name": "<claude-docs or markdown>" }, "codex": { "name": "<chatgpt-pages or markdown>" } }
@@ -83,12 +86,18 @@ A copy is made by a command, never retyped. In Claude Code it is `reverse-ponyta
    4. `.reverse-ponytail/settings.json`, and `.reverse-ponytail/settings.local.json` if it exists: the values the adapters use.
    ```
 
+8. `.reverse-ponytail/settings.local.json`: the spellings named in d, as `{"commands": {"git": [...], "gh": [...]}}`, each as the sessions run it; where the file exists without `commands`, that key is added. A spelling not named is not written.
+9. The guards, written by the plugin's guard command: in Claude Code `reverse-ponytail-guards`, run by its name; in Codex `python3 "<plugin>/bin/reverse-ponytail-guards"`, and `py -3` in its place on Windows. Run `reverse-ponytail-guards show` and give its output: each file it would write, each rule it would add or remove. Then, each on its own yes, `reverse-ponytail-guards write <file>` for `.claude/settings.json`, `.claude/settings.local.json`, `.codex/rules/reverse-ponytail.rules`, `.codex/rules/reverse-ponytail.local.rules` and `.gitignore`, and `reverse-ponytail-guards write git-hooks` for git's commit-msg and pre-push hooks. Where `show` says the hooks' folder serves more than this project, say why in its words, and add `--shared` only on a yes to installing there. Where Python 3 is not found, no guard is written: say so, and that the agent's keeping the core's rules is then the only guard.
+
 ## 5. The checks
 
-In the project, run the settings check, then the key check: in Claude Code `check-settings` and `check-keys` by their names, as for the copy; in Codex `python3 "<plugin>/bin/check-settings"` and `python3 "<plugin>/bin/check-keys"`, and on Windows, where `python3` is not found, `py -3` in its place. Give each result. In Claude Code on Windows, where they stop because `python3` is not found, run them as `py -3 "<plugin>/bin/check-settings"` and `py -3 "<plugin>/bin/check-keys"`, which asks the owner's approval. Where Python 3 is not found at all, say both checks were skipped for that, and go on.
+In the project, run the settings check, the key check and the guard check: in Claude Code `check-settings`, `check-keys` and `reverse-ponytail-guards check` by their names, as for the copy; in Codex `python3 "<plugin>/bin/check-settings"`, `python3 "<plugin>/bin/check-keys"` and `python3 "<plugin>/bin/reverse-ponytail-guards" check`, and on Windows, where `python3` is not found, `py -3` in its place. Give each result. In Claude Code on Windows, where they stop because `python3` is not found, run them as `py -3 "<plugin>/bin/check-settings"`, `py -3 "<plugin>/bin/check-keys"` and `py -3 "<plugin>/bin/reverse-ponytail-guards" check`, which asks the owner's approval. Where Python 3 is not found at all, say the three checks were skipped for that, and go on.
 
 ## 6. The end
 
 - Name the files written, to be committed as one commit on the owner's yes, staged by their paths (`rule.stagebypath`).
 - In Claude Code: the loop loads from the next session, by `CLAUDE.md`.
 - In Codex: the plugin's loading hook hands a session the whole core only once the plugin's hooks are trusted with `/hooks`, and again after an update changes them; until then a session reads the files `AGENTS.md` names, and a long file read with one command loses its middle.
+- The guards, in Claude Code: the ask and deny rules hold from the session's next command, before the folder is trusted, and an ask rule prompts in auto mode and with every permission bypassed. A session started in a subfolder reads only `.claude/settings.local.json`, which holds the plain rules too; on Windows that file loads only in the folder a session starts in, so sessions there start in the top folder.
+- The guards, in Codex: the rules files load only once the project is trusted, and at Codex's start; a session already running does not see them. A rules file that does not load stops Codex from starting. Where approvals go to Codex's reviewer agent (`approvals_reviewer = "auto_review"`, or the desktop app's "Approve for me"), the reviewer answers the ask gate: it approved commits and a push in a live check. A line matches a command's first words only: an option elsewhere, `git -C` or `git -c` before the subcommand, and a command holding a redirect such as `2>&1`, a variable such as `$VAR`, `$(...)`, `FOO=bar` or a glob pass every line.
+- git's hooks hold from the next commit, in both agents, unless `--no-verify` is used where no rule sees it.

@@ -39,7 +39,7 @@ def front(text):
 
 def settings_example(claude, codex):
     block = re.search(r"```json\n(.*?)```", SKILL, re.S).group(1)
-    block = block.replace("<the command>", "make test").replace("<seconds>", "300")
+    block = block.replace("<the command>", "make test").replace("<seconds>", "300").replace("<ask or rule-only>", "ask")
     block = block.replace("<claude-docs or markdown>", claude).replace("<chatgpt-pages or markdown>", codex)
     return json.loads(block)
 
@@ -190,9 +190,21 @@ class Project(unittest.TestCase):
         self.assertIn(f"'^{marker}'", read(os.path.join(PLUGIN, "hooks", "load.sh")))
 
     def test_each_command_it_runs_by_name_is_the_plugins(self):
-        for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy)\b", SKILL):
+        for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy|reverse-ponytail-guards)\b", SKILL):
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "bin", name)), name)
-        self.assertIn("`check-settings` and `check-keys` by their names", SKILL)
+        self.assertIn("`check-settings`, `check-keys` and `reverse-ponytail-guards check` by their names", SKILL)
+
+    def test_it_asks_the_gate_and_the_spellings_and_writes_every_guard_file(self):
+        sys.path.insert(0, os.path.join(PLUGIN, "bin"))
+        import guards
+        self.assertIn("c. The gate setting (`setting.gates`)", SKILL)
+        self.assertIn("`command -v git git.exe gh gh.exe`", SKILL)
+        for path in (guards.CLAUDE, guards.CLAUDE_LOCAL, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE):
+            self.assertIn(f"`{path}`", SKILL)
+        self.assertIn("`reverse-ponytail-guards write git-hooks`", SKILL)
+        self.assertIn("`--shared` only on a yes", SKILL)
+        self.assertIn("`reverse-ponytail-guards check`", SKILL)
+        self.assertEqual(settings_example("claude-docs", "chatgpt-pages")["gates"], "ask")
 
     def test_it_passes_the_settings_check_and_the_key_check(self):
         with tempfile.TemporaryDirectory() as tmp:
