@@ -242,7 +242,7 @@ class Project(unittest.TestCase):
 
     def test_the_command_checks_the_project_it_runs_in(self):
         self.write_expected()
-        for path in (guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE):
+        for path in (guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE, guards.HOOKS):
             guards.write(self.root, path)
         r = subprocess.run([sys.executable, COMMAND, "check"], cwd=os.path.join(self.root, ".claude"),
                            capture_output=True, text=True, timeout=60, env=clean_env())

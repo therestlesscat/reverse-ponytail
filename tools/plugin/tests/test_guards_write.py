@@ -14,7 +14,7 @@ import guards  # noqa: E402
 
 COMMAND = os.path.join(ROOT, "plugin", "bin", "reverse-ponytail-guards")
 C, L = guards.CLAUDE, guards.CLAUDE_LOCAL
-ALL_FILES = (C, L, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE)
+ALL_FILES = (C, L, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE, guards.HOOKS)
 
 
 def clean_env():

@@ -47,7 +47,7 @@ class Case(unittest.TestCase):
             return f.read()
 
     def write_all(self):
-        for path in (guards.CLAUDE, guards.CLAUDE_LOCAL, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE):
+        for path in (guards.CLAUDE, guards.CLAUDE_LOCAL, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE, guards.HOOKS):
             message, ok = guards.write(self.root, path)
             self.assertTrue(ok, message)
 
@@ -118,7 +118,7 @@ class Text(Case):
 
 class Ignore(Case):
     def test_check_names_a_local_file_git_would_not_ignore(self):
-        for path in (guards.CLAUDE, guards.CLAUDE_LOCAL, guards.CODEX, guards.CODEX_LOCAL):
+        for path in (guards.CLAUDE, guards.CLAUDE_LOCAL, guards.CODEX, guards.CODEX_LOCAL, guards.HOOKS):
             guards.write(self.root, path)
         self.assertEqual(guards.check(self.root), [f"{guards.GITIGNORE}: does not ignore {p}" for p in guards.IGNORED])
 

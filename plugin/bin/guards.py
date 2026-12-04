@@ -313,6 +313,128 @@ def plan_gitignore(root):
     return text, base_text + "".join(p + eol for p in add), add, None
 
 
+HOOKS = "git-hooks"
+HOOK_NAMES = ("commit-msg", "pre-push")
+MARK = "# reverse-ponytail git hook"
+PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def git_out(root, *args):
+    try:
+        r = subprocess.run(["git", "-C", root, *args], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def plugin_version(plugin=PLUGIN):
+    with open(os.path.join(plugin, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
+        return json.load(f)["version"]
+
+
+def version_key(v):
+    """A version's order: a pre-release (0.1.0-dev.43) before its release (0.1.0)."""
+    release, _, pre = (v or "").partition("-")
+    return ([int(x) for x in re.findall(r"\d+", release)], 0 if pre else 1, [int(x) for x in re.findall(r"\d+", pre)])
+
+
+def hooks_folder(root):
+    """(the folder git reads hooks from, why installing there reaches beyond this project or None).
+    Two cases reach beyond it (issue25.question.6): a core.hooksPath set in the user's or the system's
+    config serves every repository on the machine, and a folder whose files git tracks would commit
+    ours for every contributor."""
+    folder = os.path.normpath(os.path.join(root, git_out(root, "rev-parse", "--git-path", "hooks") or ".git/hooks"))
+    scope = (git_out(root, "config", "--show-scope", "--get", "core.hooksPath") or "").split("\t")[0]
+    if not scope:  # git before 2.26 has no --show-scope
+        scope = next((s for s in ("system", "global") if git_out(root, "config", f"--{s}", "--get", "core.hooksPath")),
+                     "")
+    if scope and scope not in ("local", "worktree"):
+        return folder, f"core.hooksPath is set in your {scope} config: its folder serves every repository on this machine"
+    try:
+        rel = os.path.relpath(folder, root)
+    except ValueError:  # another drive, on Windows
+        return folder, None
+    if not rel.startswith("..") and git_out(root, "ls-files", "--", rel):
+        return folder, f"git tracks files in {rel}: hooks installed there are committed for every contributor"
+    return folder, None
+
+
+def plan_hooks(root, plugin=PLUGIN):
+    """{"text", "new", "head", "detail", "fail", "actions", "shared"} for git's two hooks, as part 4's flow
+    says: copy ours where none is; replace ours only when older; leave ours when the same or newer; move
+    another program's hook to name.chained and copy ours, unless name.chained is already there."""
+    folder, shared = hooks_folder(root)
+    version = plugin_version(plugin)
+    actions, detail, fail = [], [], None
+    for name in HOOK_NAMES:
+        with open(os.path.join(plugin, "git-hooks", name), encoding="utf-8") as f:
+            ours = f.read().replace(MARK + "\n", f"{MARK} {version}\n", 1)
+        path = os.path.join(folder, name)
+        if os.path.islink(path) and not os.path.exists(path):
+            fail = f"{HOOKS}: {name} is a link to nothing; left as it is"
+            break
+        if not os.path.exists(path):
+            actions.append(("copy", name, ours))
+            detail.append(f"+ {name}: copied in")
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                there = f.read()
+        except (OSError, ValueError) as e:
+            fail = f"{HOOKS}: {name} could not be read: {e}; left as it is"
+            break
+        lines = there.splitlines()
+        if len(lines) > 1 and lines[1].startswith(MARK):
+            have = lines[1][len(MARK):].strip()
+            if version_key(have) < version_key(version):
+                actions.append(("copy", name, ours))
+                detail.append(f"+ {name}: replaces our {have or 'unversioned'} hook")
+        elif os.path.exists(path + ".chained"):
+            fail = f"{HOOKS}: {name} is another program's and {name}.chained is already there; left as it is"
+            break
+        else:
+            actions.append(("chain", name, ours))
+            detail.append(f"+ {name}: the hook there moves to {name}.chained, and ours runs it after its own check")
+    head = f"in {folder}" + (f"; {shared}; written only with --shared" if shared else "")
+    return {"text": None, "new": actions or None, "head": head, "detail": detail, "fail": fail, "actions": actions,
+            "shared": shared, "folder": folder}
+
+
+def write_hooks(x):
+    os.makedirs(x["folder"], exist_ok=True)
+    for kind, name, ours in x["actions"]:
+        path = os.path.join(x["folder"], name)
+        if kind == "chain":
+            os.rename(path, path + ".chained")
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(ours)
+        os.chmod(path, 0o755)
+
+
+def check_hooks(root, plugin=PLUGIN):
+    folder, shared = hooks_folder(root)
+    version = plugin_version(plugin)
+    fails = []
+    for name in HOOK_NAMES:
+        path = os.path.join(folder, name)
+        if not os.path.exists(path):
+            fails.append(f"{HOOKS}: {name} is not installed in {folder}" + (f" ({shared})" if shared else ""))
+            continue
+        try:
+            with open(path, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except (OSError, ValueError):
+            fails.append(f"{HOOKS}: {name} could not be read")
+            continue
+        if len(lines) < 2 or not lines[1].startswith(MARK):
+            fails.append(f"{HOOKS}: {name} in {folder} is another program's: ours is not installed")
+        elif version_key(lines[1][len(MARK):].strip()) < version_key(version):
+            fails.append(f"{HOOKS}: {name} is an older version of ours: setup replaces it")
+        elif not os.access(path, os.X_OK):
+            fails.append(f"{HOOKS}: {name} is not executable, so git does not run it")
+    return fails
+
+
 def dumps(value):
     return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
 
@@ -388,6 +510,7 @@ def plans(root):
     text, new, added, fail = plan_gitignore(root)
     out[GITIGNORE] = {"text": text, "new": new if added else None, "head": "a new file" if text is None else
                       "lines added", "detail": [f"+ {a}" for a in added], "fail": fail}
+    out[HOOKS] = plan_hooks(root)
     return out
 
 
@@ -409,8 +532,9 @@ def show(root):
     return out, bad
 
 
-def write(root, path):
-    """Writes one guard file as `show` said; (message, ok)."""
+def write(root, path, shared=False):
+    """Writes one guard file as `show` said, or installs git's hooks for `git-hooks`; (message, ok).
+    Hooks go to a folder shared beyond this project only with `shared`, the owner's yes to that."""
     p = plans(root)
     if isinstance(p, list):
         return "; ".join(p), False
@@ -421,6 +545,11 @@ def write(root, path):
         return x["fail"], False
     if x["new"] is None:
         return f"{path}: unchanged", True
+    if path == HOOKS:
+        if x["shared"] and not shared:
+            return f"{HOOKS}: {x['shared']}: not installed; write {HOOKS} --shared installs them there", False
+        write_hooks(x)
+        return f"{HOOKS}: installed {x['head']}", True
     full = os.path.join(root, path)
     os.makedirs(os.path.dirname(full) or root, exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="\n") as f:
@@ -450,4 +579,4 @@ def check(root):
     for p in IGNORED:
         if not ignored(root, p):
             fails.append(f"{GITIGNORE}: does not ignore {p}")
-    return fails
+    return fails + check_hooks(root)
