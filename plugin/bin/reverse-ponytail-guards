@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""The guard command (#25, part 3): the guards setup writes, worked out from the project's settings.
+
+    reverse-ponytail-guards check
+
+Run in the project: its root is the top folder git finds there. `check` says, for each guard file,
+whether it holds what the settings call for, naming each rule missing and each of its own rules the
+settings no longer call for. Exit 1 on a failure, 2 when git finds no project here or the command is
+not one it knows, 0 otherwise. In Claude Code it is run by its name; in Codex as
+`python3 "<plugin>/bin/reverse-ponytail-guards"`, and `py -3` in its place on Windows.
+"""
+
+import os
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True  # the plugin's folder is no place for a cache
+PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(PLUGIN, "bin"))
+import guards  # noqa: E402
+
+
+def top():
+    try:
+        r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as e:
+        print(f"guards: git: {e}", file=sys.stderr)
+        return None
+    if r.returncode:
+        print(f"guards: no git project here: {r.stderr.strip()}", file=sys.stderr)
+        return None
+    return r.stdout.strip()
+
+
+def main(argv):
+    if argv != ["check"]:
+        print((__doc__ or "").strip(), file=sys.stderr)
+        return 2
+    root = top()
+    if root is None:
+        return 2
+    fails = guards.check(root)
+    for line in fails:
+        print(line)
+    print(f"guards check: {len(fails)} failures", file=sys.stderr)
+    return 1 if fails else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
