@@ -14,6 +14,7 @@ import guards  # noqa: E402
 
 COMMAND = os.path.join(ROOT, "plugin", "bin", "reverse-ponytail-guards")
 C, L = guards.CLAUDE, guards.CLAUDE_LOCAL
+ALL_FILES = (C, L, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE)
 
 
 def clean_env():
@@ -54,13 +55,13 @@ class Case(unittest.TestCase):
         self.assertIn(f"== {C}: a new file", r.stdout)
         self.assertIn("+ permissions.deny: Bash(git stash*)", r.stdout)
         self.assertFalse(os.path.exists(os.path.join(self.root, ".claude")))
-        for path in (C, L):
+        for path in ALL_FILES:
             r = self.run_command("write", path)
             self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(guards.check(self.root), [])
         self.assertTrue(self.get(C).endswith("}\n"))
         r = self.run_command("show")
-        self.assertEqual(r.stdout.splitlines(), [f"== {C}: unchanged", f"== {L}: unchanged"])
+        self.assertEqual(r.stdout.splitlines(), [f"== {p}: unchanged" for p in ALL_FILES])
         self.assertEqual(self.run_command("write", C).stdout.strip(), f"{C}: unchanged")
 
     def test_the_users_keys_and_rules_are_kept(self):
@@ -92,7 +93,7 @@ class Case(unittest.TestCase):
         self.assertNotIn("npm", r.stdout)
         self.assertNotIn("docker", r.stdout)
         self.assertEqual(json.loads(self.get(C))["permissions"]["ask"][-1], "Bash(docker push *)")
-        for path in (C, L):
+        for path in ALL_FILES:
             self.run_command("write", path)
         self.assertEqual(json.loads(self.get(C))["permissions"]["ask"], ["Bash(npm publish *)", "Bash(docker push *)"])
         self.assertEqual(json.loads(self.get(L))["permissions"]["ask"], [])
@@ -108,7 +109,7 @@ class Case(unittest.TestCase):
 
     def test_a_named_spellings_ask_rules_go_after_rule_only(self):
         self.put(".reverse-ponytail/settings.local.json", json.dumps({"commands": {"git": ["/opt/y/git2"]}}))
-        for path in (C, L):
+        for path in ALL_FILES:
             self.run_command("write", path)
         self.settings({"gates": "rule-only", "commands": {"git": ["git"], "gh": ["gh"]}})
         self.assertIn("- permissions.ask: Bash(git2 commit *)", self.run_command("show").stdout)

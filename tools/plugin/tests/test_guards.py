@@ -181,7 +181,7 @@ class Project(unittest.TestCase):
         self.assertIn("Bash(gh issue comment *)", want[guards.CLAUDE]["ask"])
         self.assertIn("Bash(gh issue comment *)", want[guards.CLAUDE_LOCAL]["ask"])
         self.assertIn("Bash(gh.exe issue comment *)", want[guards.CLAUDE_LOCAL]["ask"])
-        self.assertEqual(guards.check(self.root), [])
+        self.assertEqual(claude(guards.check(self.root)), [])
 
     def test_a_missing_rule_is_named(self):
         def drop(path, value):
@@ -189,7 +189,7 @@ class Project(unittest.TestCase):
                 value["permissions"]["deny"].remove("Bash(git stash*)")
             return value
         self.write_expected(drop)
-        self.assertEqual(guards.check(self.root), [f"{guards.CLAUDE}: permissions.deny lacks Bash(git stash*)"])
+        self.assertEqual(claude(guards.check(self.root)), [f"{guards.CLAUDE}: permissions.deny lacks Bash(git stash*)"])
 
     def test_after_rule_only_our_ask_rules_are_left_over_and_the_users_are_not(self):
         def mine(path, value):
@@ -198,7 +198,7 @@ class Project(unittest.TestCase):
             return value
         self.write_expected(mine)
         self.put(".reverse-ponytail/settings.json", {"gates": "rule-only", "commands": {"git": ["git"], "gh": ["gh"]}})
-        fails = guards.check(self.root)
+        fails = claude(guards.check(self.root))
         self.assertTrue(fails)
         self.assertTrue(all("which the settings no longer call for" in f for f in fails))
         self.assertFalse(any("npm" in f for f in fails))
@@ -210,7 +210,7 @@ class Project(unittest.TestCase):
         want = self.write_expected()
         self.assertIn("Bash(git commit *)", want[guards.CLAUDE]["ask"])
         self.assertIn("Bash(git commit *)", want[guards.CLAUDE_LOCAL]["ask"])
-        self.assertEqual(guards.check(self.root),
+        self.assertEqual(claude(guards.check(self.root)),
                          [".reverse-ponytail/settings.local.json: gates is read from "
                           ".reverse-ponytail/settings.json only; this one is not used"])
 
@@ -220,28 +220,30 @@ class Project(unittest.TestCase):
         self.put(".reverse-ponytail/settings.local.json", {"commands": {"git": ["/opt/y/git2"]}})
         self.write_expected()
         self.put(".reverse-ponytail/settings.local.json", {})
-        self.assertEqual(guards.check(self.root), [])
+        self.assertEqual(claude(guards.check(self.root)), [])
 
     def test_a_named_spellings_rules_are_ours_to_report(self):
         self.put(".reverse-ponytail/settings.local.json", {"commands": {"git": ["/opt/y/git2"]}})
         self.write_expected()
         self.put(".reverse-ponytail/settings.json", {"gates": "rule-only", "commands": {"git": ["git"], "gh": ["gh"]}})
         self.assertIn(f"{guards.CLAUDE_LOCAL}: permissions.ask holds Bash(git2 commit *), which the settings no "
-                      "longer call for", guards.check(self.root))
+                      "longer call for", claude(guards.check(self.root)))
 
     def test_missing_and_broken_files_are_named(self):
-        self.assertEqual(guards.check(self.root), [f"{guards.CLAUDE}: missing: setup writes it",
+        self.assertEqual(claude(guards.check(self.root)), [f"{guards.CLAUDE}: missing: setup writes it",
                                                    f"{guards.CLAUDE_LOCAL}: missing: setup writes it"])
         self.write_expected()
         self.put(guards.CLAUDE, "{not json")
-        fails = guards.check(self.root)
+        fails = claude(guards.check(self.root))
         self.assertEqual(len(fails), 1)
         self.assertTrue(fails[0].startswith(f"{guards.CLAUDE}: not valid JSON"))
         os.remove(os.path.join(self.root, ".reverse-ponytail/settings.json"))
-        self.assertEqual(guards.check(self.root), [".reverse-ponytail/settings.json: missing: setup writes it"])
+        self.assertEqual(claude(guards.check(self.root)), [".reverse-ponytail/settings.json: missing: setup writes it"])
 
     def test_the_command_checks_the_project_it_runs_in(self):
         self.write_expected()
+        for path in (guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE):
+            guards.write(self.root, path)
         r = subprocess.run([sys.executable, COMMAND, "check"], cwd=os.path.join(self.root, ".claude"),
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)

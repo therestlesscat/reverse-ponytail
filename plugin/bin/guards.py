@@ -15,6 +15,8 @@ message naming them (issue25.question.10).
 import json
 import os
 import re
+import shlex
+import subprocess
 
 import settings
 
@@ -170,6 +172,147 @@ def check_claude(root, path, want, gits=(), ghs=()):
     return fails
 
 
+CODEX = ".codex/rules/reverse-ponytail.rules"
+CODEX_LOCAL = ".codex/rules/reverse-ponytail.local.rules"
+GITIGNORE = ".gitignore"
+IGNORED = (CLAUDE_LOCAL, CODEX_LOCAL)
+CODEX_HEAD = ("# reverse-ponytail's guards in Codex (#25): written by its setup from .reverse-ponytail/settings.json\n"
+              "# and settings.local.json, and written again whole when setup runs again; an edit here is replaced.\n"
+              "# A line matches a command's first words only; git's own hooks hold what no line can see.\n")
+# Codex's lines: (the words after the program, their alternatives as lists; decision; why; an example
+# that must match; one that must not).
+GIT_LINES = (
+    (["commit"], "prompt", "a commit waits on the owner's yes (rule.commitonyes)", ["commit", "-m", "x"], ["log"]),
+    (["push"], "prompt", "a push only when the owner asks (rule.push)", ["push"], ["log"]),
+    (["add", ["-A", "--all", "."]], "forbidden", "stage by naming paths (rule.stagebypath)", ["add", "-A"],
+     ["add", "src"]),
+    (["commit", ["-a", "-am", "--all", "--no-verify", "-n", "-nm"]], "forbidden",
+     "stage by path, and never skip git's hooks (rule.stagebypath)", ["commit", "-a"], ["commit", "-m", "x"]),
+    (["stash"], "forbidden", "set files aside with cp into the work folder (rule.nostash)", ["stash"], ["status"]),
+    (["checkout", "--"], "forbidden", "never discard files with git (rule.nostash)", ["checkout", "--", "f"],
+     ["checkout", "dev"]),
+    (["reset", "--hard"], "forbidden", "never discard files with git (rule.nostash)", ["reset", "--hard"],
+     ["reset", "--keep"]),
+    (["push", ["--no-verify", "--force", "-f", "--force-with-lease"]], "forbidden",
+     "never a forced push, never skip git's hooks (rule.push)", ["push", "--force"], ["push", "origin"]),
+)
+PROCESS_LINES = (
+    (["pkill", "-f"], "forbidden", "stop only a process you started, by its id (rule.timelimit)",
+     ["pkill", "-f", "x"], ["pkill", "x"]),
+    (["killall"], "forbidden", "stop only a process you started, by its id (rule.timelimit)", ["killall", "x"],
+     ["kill", "1"]),
+)
+
+
+def gh_lines():
+    out = [([group, list(subs)], "prompt", "a write to GitHub waits on the owner's yes (rule.posting)",
+            [group, subs[0], "x"], [group, "view" if group != "workflow" else "list"]) for group, subs in GH_WRITES]
+    out.append((["api"], "prompt", "gh api can write to GitHub; a prefix cannot see its flags (rule.posting)",
+                ["api", "repos/o/r"], ["auth", "status"]))
+    return out
+
+
+def spellings(value, program):
+    """`program`'s spellings in `value` as written, plain first."""
+    out = []
+    for s in named(value, program):
+        if s not in out:
+            out.append(s)
+    return out
+
+
+def codex_line(program, words, decision, why, yes, no):
+    pattern = ([program] if program else []) + words
+    head = [program] if program else []
+    return ("prefix_rule(\n"
+            f"    pattern = {json.dumps(pattern)},\n"
+            f"    decision = {json.dumps(decision)},\n"
+            f"    justification = {json.dumps(why)},\n"
+            f"    match = [{json.dumps(shlex.join(head + yes))}],\n"
+            f"    not_match = [{json.dumps(shlex.join(head + no))}],\n"
+            ")\n")
+
+
+def codex_text(gits, ghs, gate, processes=True):
+    """A rules file's text for these spellings of git and gh, under `gate`."""
+    lines = []
+    for s in gits:
+        lines += [codex_line(s, *line) for line in GIT_LINES if gate == "ask" or line[1] == "forbidden"]
+    if gate == "ask":
+        for s in ghs:
+            lines += [codex_line(s, *line) for line in gh_lines()]
+    if processes:
+        lines += [codex_line(None, *line) for line in PROCESS_LINES]
+    return CODEX_HEAD + "".join("\n" + line for line in lines)
+
+
+def codex_expected(committed, merged):
+    """{path: text} of Codex's two files: the committed one for the spellings settings.json names, the
+    local one for those only the local file names (None when there are none)."""
+    gate = gates(committed)
+    gits, ghs = spellings(committed, "git"), spellings(committed, "gh")
+    lgits = [s for s in spellings(merged, "git") if s not in gits]
+    lghs = [s for s in spellings(merged, "gh") if s not in ghs]
+    local = codex_text(lgits, lghs, gate, processes=False) if lgits or lghs else None
+    return {CODEX: codex_text(gits, ghs, gate), CODEX_LOCAL: local}
+
+
+def plan_codex(root, path, want):
+    """(the file's text now or None, its new text or None, failure or None) of one of Codex's files,
+    which are written whole."""
+    full = os.path.join(root, path)
+    text = None
+    if os.path.exists(full):
+        try:
+            with open(full, encoding="utf-8") as f:
+                text = f.read()
+        except (OSError, ValueError) as e:
+            return None, None, f"{path}: could not be read: {e}; left as it is"
+        if not text.startswith(CODEX_HEAD.splitlines()[0]):
+            return text, None, f"{path}: not written by setup; left as it is"
+    if want is None:
+        want = CODEX_HEAD if text is not None else None
+    return text, want, None
+
+
+def ignored(root, path):
+    """Whether a .gitignore of the project's own ignores `path`: what every contributor gets, not the
+    user's own excludes file or .git/info/exclude. Tracked or not, as `--no-index` reads only the
+    patterns."""
+    try:
+        r = subprocess.run(["git", "-C", root, "check-ignore", "-v", "--no-index", path], capture_output=True,
+                           text=True, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return False
+    if r.returncode != 0 or not r.stdout:
+        return False
+    source, _, rest = r.stdout.partition(":")
+    pattern = rest.partition(":")[2].split("\t")[0]
+    return (not os.path.isabs(source) and not source.startswith(".git/") and not pattern.startswith("!")
+            and os.path.basename(source) == ".gitignore")
+
+
+def plan_gitignore(root):
+    """(the file's text now or None, its new text, [lines added], failure or None). The file keeps
+    its line endings."""
+    full = os.path.join(root, GITIGNORE)
+    text = None
+    if os.path.exists(full):
+        try:
+            with open(full, encoding="utf-8", newline="") as f:
+                text = f.read()
+        except (OSError, ValueError) as e:
+            return None, None, [], f"{GITIGNORE}: could not be read: {e}; left as it is"
+    add = [p for p in IGNORED if not ignored(root, p)]
+    if not add:
+        return text, text, [], None
+    eol = "\r\n" if text and "\r\n" in text else "\n"
+    base_text = text or ""
+    if base_text and not base_text.endswith("\n"):
+        base_text += eol
+    return text, base_text + "".join(p + eol for p in add), add, None
+
+
 def dumps(value):
     return json.dumps(value, indent=2, ensure_ascii=False) + "\n"
 
@@ -182,7 +325,10 @@ def plan_claude(root, path, want, gits=(), ghs=()):
     value, fails = settings.load(root, path)
     if fails:
         return None, None, [], [], fails[0] + "; left as it is"
-    text = open(full, encoding="utf-8-sig").read() if value is not None else None
+    text = None
+    if value is not None:
+        with open(full, encoding="utf-8-sig") as f:
+            text = f.read()
     if value is None:
         value = {}
     if not isinstance(value, dict) or not isinstance(value.get("permissions", {}), dict):
@@ -211,55 +357,75 @@ def plan_claude(root, path, want, gits=(), ghs=()):
     return text, new, added, removed, None
 
 
+def rule_patterns(text):
+    """The pattern line of each prefix_rule in a rules file's text."""
+    return [line.strip() for line in (text or "").splitlines() if line.strip().startswith("pattern = ")]
+
+
 def plans(root):
-    """{path: plan_claude(...)} of Claude Code's two files, or [failure] when the settings cannot be
-    read."""
+    """{path: {"text", "new", "head", "detail", "fail"}} of every guard file, `new` None where nothing
+    changes; or [failure] when the settings cannot be read."""
     committed, merged, fails = read_settings(root)
     if fails:
         return fails
+    out = {}
     want = expected(committed, merged)
-    return {path: plan_claude(root, path, want[path], commands(merged, "git"), commands(merged, "gh")) for path in (CLAUDE, CLAUDE_LOCAL)}
+    for path in (CLAUDE, CLAUDE_LOCAL):
+        text, value, added, removed, fail = plan_claude(root, path, want[path], commands(merged, "git"), commands(merged, "gh"))
+        head = "a new file" if text is None else f"{len(added)} added, {len(removed)} removed"
+        if text is not None and not fail and text != dumps(json.loads(text)):
+            head += "; written back with two-space indents"
+        out[path] = {"text": text, "new": dumps(value) if (added or removed) and not fail else None, "head": head,
+                     "detail": [f"+ {a}" for a in added] + [f"- {r}" for r in removed], "fail": fail}
+    for path, want_text in codex_expected(committed, merged).items():
+        text, new, fail = plan_codex(root, path, want_text)
+        if new == text:
+            new = None
+        before, after = rule_patterns(text), rule_patterns(new if new is not None else text)
+        detail = [f"+ {x}" for x in after if x not in before] + [f"- {x}" for x in before if x not in after]
+        head = "a new file" if text is None else "written again whole"
+        out[path] = {"text": text, "new": new, "head": head, "detail": detail, "fail": fail}
+    text, new, added, fail = plan_gitignore(root)
+    out[GITIGNORE] = {"text": text, "new": new if added else None, "head": "a new file" if text is None else
+                      "lines added", "detail": [f"+ {a}" for a in added], "fail": fail}
+    return out
 
 
 def show(root):
-    """What `write` would change in each file, as lines; nothing is written."""
+    """What `write` would change in each file, as lines; nothing is written. (lines, failed)"""
     p = plans(root)
     if isinstance(p, list):
         return p, True
     out, bad = [], False
-    for path, (text, new, added, removed, fail) in p.items():
-        if fail:
-            out.append(f"== {path}: {fail}")
+    for path, x in p.items():
+        if x["fail"]:
+            out.append(f"== {path}: {x['fail']}")
             bad = True
-            continue
-        if not added and not removed:
+        elif x["new"] is None:
             out.append(f"== {path}: unchanged")
-            continue
-        head = "a new file" if text is None else f"{len(added)} added, {len(removed)} removed"
-        if text is not None and text != dumps(json.loads(text)):
-            head += "; written back with two-space indents"
-        out.append(f"== {path}: {head}")
-        out += [f"+ {a}" for a in added] + [f"- {r}" for r in removed]
+        else:
+            out.append(f"== {path}: {x['head']}")
+            out += x["detail"]
     return out, bad
 
 
 def write(root, path):
-    """Writes one of Claude Code's files as `show` said; (message, ok)."""
+    """Writes one guard file as `show` said; (message, ok)."""
     p = plans(root)
     if isinstance(p, list):
         return "; ".join(p), False
     if path not in p:
         return f"{path}: not a file the guard command writes", False
-    text, new, added, removed, fail = p[path]
-    if fail:
-        return fail, False
-    if not added and not removed:
+    x = p[path]
+    if x["fail"]:
+        return x["fail"], False
+    if x["new"] is None:
         return f"{path}: unchanged", True
     full = os.path.join(root, path)
-    os.makedirs(os.path.dirname(full), exist_ok=True)
+    os.makedirs(os.path.dirname(full) or root, exist_ok=True)
     with open(full, "w", encoding="utf-8", newline="\n") as f:
-        f.write(dumps(new))
-    return f"{path}: written, {len(added)} added, {len(removed)} removed", True
+        f.write(x["new"])
+    return f"{path}: written, {x['head']}", True
 
 
 def check(root):
@@ -273,4 +439,15 @@ def check(root):
         fails.append(f"{settings.LOCAL}: gates is read from {settings.COMMITTED} only; this one is not used")
     for path in (CLAUDE, CLAUDE_LOCAL):
         fails += check_claude(root, path, want[path], commands(merged, "git"), commands(merged, "gh"))
+    for path, want_text in codex_expected(committed, merged).items():
+        text, new, fail = plan_codex(root, path, want_text)
+        if fail:
+            fails.append(fail)
+        elif text is None and want_text is not None:
+            fails.append(f"{path}: missing: setup writes it")
+        elif text is not None and text != new:
+            fails.append(f"{path}: differs from what the settings call for: setup writes it again")
+    for p in IGNORED:
+        if not ignored(root, p):
+            fails.append(f"{GITIGNORE}: does not ignore {p}")
     return fails
