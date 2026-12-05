@@ -1,5 +1,5 @@
-# reverse-ponytail's loading hook (#24, part 6), the PowerShell side, for Windows PowerShell 5.1 and
-# later; load.sh is the same hook in bash, and its comment says what the hook hands and when.
+# reverse-ponytail's loading hook (#24, part 6; #26), the PowerShell side, for Windows PowerShell 5.1
+# and later; load.sh is the same hook in bash, and its comment says what the hook does and when.
 
 $ErrorActionPreference = 'Stop'
 function Get-Folder([string]$path) {
@@ -7,9 +7,14 @@ function Get-Folder([string]$path) {
     # one, any case.
     try { return [System.IO.Path]::GetFullPath($path).TrimEnd('\', '/') } catch { return $null }
 }
-if (-not $env:PLUGIN_ROOT -or -not $env:CLAUDE_PLUGIN_ROOT) { exit 0 }
-$folder = Get-Folder $env:PLUGIN_ROOT
-if (-not $folder -or -not [string]::Equals($folder, (Get-Folder $env:CLAUDE_PLUGIN_ROOT), [StringComparison]::OrdinalIgnoreCase)) { exit 0 }
+$codex = $false
+if ($env:PLUGIN_ROOT -and $env:CLAUDE_PLUGIN_ROOT) {
+    $folder = Get-Folder $env:PLUGIN_ROOT
+    if ($folder -and [string]::Equals($folder, (Get-Folder $env:CLAUDE_PLUGIN_ROOT), [StringComparison]::OrdinalIgnoreCase)) {
+        $codex = $true
+    }
+}
+$plugin = Split-Path -Parent $PSScriptRoot
 $utf8 = New-Object System.Text.UTF8Encoding $false
 [Console]::InputEncoding = $utf8
 [Console]::OutputEncoding = $utf8
@@ -32,8 +37,86 @@ $copy = '.reverse-ponytail/core/WORKFLOW.md'
 $local = '.reverse-ponytail/WORKFLOW.md'
 $committed = '.reverse-ponytail/settings.json'
 $localSet = '.reverse-ponytail/settings.local.json'
-$setup = 'run reverse-ponytail''s setup ($reverse-ponytail:setup)'
+if ($codex) { $setup = 'run reverse-ponytail''s setup ($reverse-ponytail:setup)' }
+else { $setup = 'run reverse-ponytail''s setup (/reverse-ponytail:setup)' }
 $check = "run python3 `"$($env:PLUGIN_ROOT)/bin/check-settings`" in the project"
+
+# A newer core replaces the copy (#26, part 1), as load.sh does: each file written beside its old one
+# under a name holding this process's id, then moved over it, WORKFLOW.md last.
+function Get-Version([string]$path) {
+    # The version on a core file's first line, `<!-- reverse-ponytail core 1.2.3 -->`, or $null.
+    $line = $null
+    try {
+        $reader = New-Object System.IO.StreamReader($path, $utf8, $true)
+        try { $line = $reader.ReadLine() } finally { $reader.Close() }
+    } catch { return $null }
+    if ($line -and $line.TrimStart([char]0xFEFF) -cmatch '^<!-- reverse-ponytail core (\d+(?:\.\d+)*) -->$') { return $Matches[1] }
+    return $null
+}
+function Test-Newer([string]$a, [string]$b) {
+    # Whether version $a is newer than version $b, field by field as numbers: 0.10.0 is newer than 0.9.0.
+    $x = $a.Split('.')
+    $y = $b.Split('.')
+    for ($i = 0; $i -lt [Math]::Max($x.Count, $y.Count); $i++) {
+        if ($i -lt $x.Count) { $p = [decimal]$x[$i] } else { $p = 0 }
+        if ($i -lt $y.Count) { $q = [decimal]$y[$i] } else { $q = 0 }
+        if ($p -gt $q) { return $true }
+        if ($p -lt $q) { return $false }
+    }
+    return $false
+}
+function Copy-Over([string]$from, [string]$to) {
+    # Copy $from over $to: written beside it, then moved over it with File.Replace, as Windows
+    # PowerShell 5.1's File.Move cannot move over a file that exists. [NullString]::Value, not $null,
+    # names no backup file: PowerShell hands a .NET string parameter $null as "", which Replace refuses.
+    $tmp = "$to.$PID.tmp"
+    try {
+        [System.IO.File]::Copy($from, $tmp, $true)
+        if ([System.IO.File]::Exists($to)) { [System.IO.File]::Replace($tmp, $to, [NullString]::Value) }
+        else { [System.IO.File]::Move($tmp, $to) }
+        return $true
+    } catch {
+        try { if ([System.IO.File]::Exists($tmp)) { [System.IO.File]::Delete($tmp) } } catch { }
+        return $false
+    }
+}
+$here = (Get-Location).ProviderPath
+$said = New-Object System.Collections.Generic.List[string]
+$pluginCore = Join-Path $plugin 'core\WORKFLOW.md'
+if ((Test-Path -LiteralPath $copy -PathType Leaf) -and (Test-Path -LiteralPath $pluginCore -PathType Leaf)) {
+    $have = Get-Version (Join-Path $here $copy)
+    $carry = Get-Version $pluginCore
+    if (-not $have) {
+        $said.Add("$copy has no version line, so its version cannot be read: $setup.")
+    } elseif ($carry -and (Test-Newer $carry $have)) {
+        $pairs = New-Object System.Collections.Generic.List[object]
+        $pairs.Add(@((Join-Path $plugin 'core\CHANGES.md'), '.reverse-ponytail/core/CHANGES.md'))
+        if (Test-Path -LiteralPath '.reverse-ponytail/core/adapters' -PathType Container) {
+            foreach ($a in (Get-ChildItem -LiteralPath '.reverse-ponytail/core/adapters' -Filter '*.md' -File | Sort-Object Name)) {
+                $from = Join-Path $plugin "adapters\$($a.Name)"
+                if (Test-Path -LiteralPath $from -PathType Leaf) { $pairs.Add(@($from, ".reverse-ponytail/core/adapters/$($a.Name)")) }
+            }
+        }
+        $pairs.Add(@($pluginCore, $copy))
+        $failed = $null
+        foreach ($pair in $pairs) {
+            if (-not (Copy-Over $pair[0] (Join-Path $here $pair[1]))) { $failed = $pair[1]; break }
+        }
+        if ($failed) {
+            $said.Add("the copy of the core was not replaced from $have to ${carry}: $failed could not be written. It is tried again at the next session start.")
+        } else {
+            $said.Add("the copy of the core went from $have to $carry and is uncommitted: commit it on its own, `"core $have to $carry`", on the owner's yes, staged by path.")
+        }
+    } elseif ($carry -and (Test-Newer $have $carry)) {
+        $said.Add("this project's core is $have; this agent's plugin carries ${carry}: update reverse-ponytail in this agent.")
+    }
+}
+
+if (-not $codex) {
+    # Claude Code, which loads the files itself: only what there is to say, as plain text.
+    foreach ($s in $said) { [Console]::Out.Write("reverse-ponytail: $s`n") }
+    exit 0
+}
 
 $core = $copy
 if (-not (Test-Path -LiteralPath $copy -PathType Leaf) -and (Test-Path -LiteralPath 'WORKFLOW.md' -PathType Leaf) -and
@@ -42,6 +125,7 @@ if (-not (Test-Path -LiteralPath $copy -PathType Leaf) -and (Test-Path -LiteralP
 }
 
 $notes = New-Object System.Collections.Generic.List[string]
+foreach ($s in $said) { $notes.Add($s) }
 $files = New-Object System.Collections.Generic.List[string]
 if (Test-Path -LiteralPath $core -PathType Leaf) { $files.Add($core) }
 else { $notes.Add("$copy, the copy of the core, is missing: $setup.") }

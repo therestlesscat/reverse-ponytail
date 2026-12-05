@@ -22,8 +22,10 @@ CHECK = 'run python3 "/plugin/bin/check-settings" in the project'
 HEAD = "reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
 SETTINGS = {"adapters": {"testrun": {"name": "command", "command": "make test", "timeout": 60},
                          "plandoc": {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}}}}
+with open(os.path.join(ROOT, "plugin", "core", "WORKFLOW.md"), encoding="utf-8") as _f:
+    CORE_LINE = _f.readline()  # the plugin's own version line, so the copy is never replaced here (#26)
 FILES = {
-    COPY: "# The loop\n\n- <a id=\"rule.keys\"></a>**rule.keys:** Keys.\n",
+    COPY: CORE_LINE + "\n# The loop\n\n- <a id=\"rule.keys\"></a>**rule.keys:** Keys.\n",
     ADAPTERS + "testrun-command.md": "Run the test command.\n",
     ADAPTERS + "plandoc-chatgpt-pages.md": "Write the plan in a page.\n",
     ADAPTERS + "plandoc-claude-docs.md": "Write the plan in a doc.\n",
@@ -246,6 +248,211 @@ class PowerShell(Bash):
                                self.win(os.path.join(HOOKS, "load.ps1"))],
                               input=self.stdin(self.win(cwd or self.root)) if stdin is None else stdin,
                               capture_output=True, text=True, encoding="utf-8", timeout=120, env=env, cwd=here)
+
+
+class Replace(unittest.TestCase):
+    """#26, part 1: a newer core replaces the copy, in both agents, on the bash side. Each case runs a
+    copy of the hook from a throwaway plugin folder whose core carries the version the case needs."""
+
+    CHANGES = ".reverse-ponytail/core/CHANGES.md"
+    RUN, DOC, GONE = (ADAPTERS + n for n in ("testrun-command.md", "plandoc-claude-docs.md", "gone.md"))
+
+    def temp_dir(self):
+        return None
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(dir=self.temp_dir())
+        base = os.path.realpath(self.tmp.name)
+        self.root, self.plugin = os.path.join(base, "project"), os.path.join(base, "plugin")
+        os.makedirs(os.path.join(self.plugin, "hooks"))
+        for name in ("load.sh", "load.ps1"):
+            shutil.copy(os.path.join(HOOKS, name), os.path.join(self.plugin, "hooks", name))
+        os.makedirs(self.root)
+        subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
+
+    def tearDown(self):
+        self.unblock()
+        self.tmp.cleanup()
+
+    @staticmethod
+    def core(version, body):
+        return (f"<!-- reverse-ponytail core {version} -->\n\n" if version else "") + body
+
+    def write(self, folder, path, body):
+        full = os.path.join(folder, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8", newline="\n") as f:
+            f.write(body)
+
+    def read(self, path):
+        full = os.path.join(self.root, path)
+        if not os.path.exists(full):
+            return None
+        with open(full, encoding="utf-8") as f:
+            return f.read()
+
+    def versions(self, carry, have):
+        """The plugin carries core `carry`; the project's copy is core `have`."""
+        for path, body in (("core/WORKFLOW.md", self.core(carry, "New rules.\n")), ("core/CHANGES.md", "New changes.\n"),
+                           ("adapters/testrun-command.md", "New run.\n"), ("adapters/plandoc-claude-docs.md", "New doc.\n"),
+                           ("adapters/plandoc-markdown.md", "New markdown.\n")):
+            self.write(self.plugin, path, body)
+        for path, body in ((COPY, self.core(have, "Old rules.\n")), (self.CHANGES, "Old changes.\n"), (self.RUN, "Old run.\n"),
+                           (self.DOC, "Old doc.\n"), (self.GONE, "Gone.\n"), (LOCAL, "# Local workflow\n")):
+            self.write(self.root, path, body)
+
+    def old(self):
+        return {COPY: self.read(COPY), self.CHANGES: "Old changes.\n", self.RUN: "Old run.\n", self.DOC: "Old doc.\n",
+                self.GONE: "Gone.\n", ADAPTERS + "plandoc-markdown.md": None}
+
+    def project(self):
+        return {p: self.read(p) for p in self.old()}
+
+    def env(self, codex):
+        env = dict(clean_env(), CLAUDE_PLUGIN_ROOT=self.plugin)
+        if codex:
+            env["PLUGIN_ROOT"] = self.plugin
+        return env
+
+    def run_hook(self, codex=False):
+        return subprocess.run(["bash", os.path.join(self.plugin, "hooks", "load.sh")],
+                              input=json.dumps({"cwd": self.root}), capture_output=True, text=True, timeout=60,
+                              env=self.env(codex))
+
+    def said(self, codex=False):
+        r = self.run_hook(codex)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        if codex:
+            return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
+        return r.stdout.splitlines()
+
+    def block(self, path):
+        """Make `path`'s folder take no new file, so a replacement stops there."""
+        self.blocked = os.path.dirname(os.path.join(self.root, path))
+        os.chmod(self.blocked, 0o555)
+
+    def unblock(self):
+        if getattr(self, "blocked", None):
+            os.chmod(self.blocked, 0o755)
+            self.blocked = None
+
+    def went(self, have, carry):
+        return (f"reverse-ponytail: the copy of the core went from {have} to {carry} and is uncommitted: commit it on its "
+                f"own, \"core {have} to {carry}\", on the owner's yes, staged by path.")
+
+    def test_a_newer_core_replaces_the_copy_and_the_adapters_it_has(self):
+        self.versions("0.2.0", "0.1.0")
+        self.assertEqual(self.said(), [self.went("0.1.0", "0.2.0")])
+        self.assertEqual(self.project(), {COPY: self.core("0.2.0", "New rules.\n"), self.CHANGES: "New changes.\n",
+                                          self.RUN: "New run.\n", self.DOC: "New doc.\n", self.GONE: "Gone.\n",
+                                          ADAPTERS + "plandoc-markdown.md": None})
+        left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
+        self.assertEqual(left, [])
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+    def test_in_codex_the_new_copy_is_handed_after_its_line(self):
+        self.versions("0.2.0", "0.1.0")
+        got = self.said(codex=True)
+        self.assertIn(self.went("0.1.0", "0.2.0"), got)
+        self.assertIn("New rules.", got)
+        self.assertNotIn("Old rules.", got)
+
+    def test_versions_are_compared_as_numbers(self):
+        self.versions("0.10.0", "0.9.0")
+        self.assertEqual(self.said()[0], self.went("0.9.0", "0.10.0"))
+        self.assertEqual(self.read(COPY), self.core("0.10.0", "New rules.\n"))
+
+    def test_an_older_plugin_changes_nothing_and_says_so(self):
+        self.versions("0.9.0", "0.10.0")
+        before = self.project()
+        self.assertEqual(self.said(), ["reverse-ponytail: this project's core is 0.10.0; this agent's plugin carries 0.9.0: "
+                                       "update reverse-ponytail in this agent."])
+        self.assertEqual(self.project(), before)
+
+    def test_the_same_version_says_nothing(self):
+        self.versions("0.2.0", "0.2.0")
+        before = self.project()
+        self.assertEqual(self.said(), [])
+        self.assertEqual(self.project(), before)
+
+    def test_a_copy_with_no_version_line_is_named_and_left(self):
+        self.versions("0.2.0", None)
+        before = self.project()
+        self.assertEqual(self.said(), [f"reverse-ponytail: {COPY} has no version line, so its version cannot be read: "
+                                       "run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+        self.assertEqual(self.project(), before)
+
+    def test_a_write_that_fails_leaves_the_old_version_and_the_next_start_finishes(self):
+        self.versions("0.2.0", "0.1.0")
+        self.block(self.DOC)
+        self.assertEqual(self.said(), [f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: {self.DOC} "
+                                       "could not be written. It is tried again at the next session start."])
+        self.assertEqual(self.read(COPY), self.core("0.1.0", "Old rules.\n"))
+        left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
+        self.assertEqual(left, [])
+        self.unblock()
+        self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
+        self.assertEqual((self.read(COPY), self.read(self.DOC)), (self.core("0.2.0", "New rules.\n"), "New doc.\n"))
+
+    def test_the_cores_own_repository_replaces_nothing(self):
+        self.versions("0.2.0", "0.1.0")
+        os.remove(os.path.join(self.root, COPY))
+        self.write(self.root, "WORKFLOW.md", self.core("0.1.0", "The root.\n"))
+        self.assertEqual(self.said(), [])
+        self.assertEqual(self.read("WORKFLOW.md"), self.core("0.1.0", "The root.\n"))
+
+    def test_without_jq_the_copy_is_still_replaced(self):
+        self.versions("0.2.0", "0.1.0")
+        bin_dir = os.path.join(self.tmp.name, "bin")
+        os.makedirs(bin_dir)
+        for tool in ("bash", "cat", "cp", "dirname", "git", "head", "mv", "rm", "sed"):
+            os.symlink(shutil.which(tool), os.path.join(bin_dir, tool))
+        r = subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
+                           capture_output=True, text=True, timeout=60, cwd=self.root,
+                           env=dict(self.env(codex=True), PATH=bin_dir))
+        self.assertEqual((r.returncode, r.stdout.splitlines()[:1]), (0, [self.went("0.1.0", "0.2.0")]), r.stderr)
+        self.assertEqual(self.read(COPY), self.core("0.2.0", "New rules.\n"))
+
+
+@unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
+class ReplacePowerShell(Replace):
+    """Each case of Replace, on the PowerShell side."""
+
+    def temp_dir(self):
+        return windows_temp()
+
+    def win(self, path):
+        return subprocess.run(["wslpath", "-w", path], capture_output=True, text=True, timeout=60).stdout.strip()
+
+    def env(self, codex):
+        env = dict(clean_env(), CLAUDE_PLUGIN_ROOT=self.win(self.plugin), WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
+        if codex:
+            env["PLUGIN_ROOT"] = self.win(self.plugin)
+        return env
+
+    def run_hook(self, codex=False):
+        return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                               self.win(os.path.join(self.plugin, "hooks", "load.ps1"))],
+                              input=json.dumps({"cwd": self.win(self.root)}), capture_output=True, text=True,
+                              encoding="utf-8", timeout=120, env=self.env(codex), cwd=ROOT)
+
+    def attrib(self, path, on):
+        subprocess.run(["powershell.exe", "-NoProfile", "-Command",
+                        f"(Get-Item -LiteralPath '{self.win(path)}').IsReadOnly = ${'true' if on else 'false'}"],
+                       capture_output=True, timeout=60, check=True)
+
+    def block(self, path):
+        """Make `path` read-only, so moving the new file over it fails."""
+        self.blocked = os.path.join(self.root, path)
+        self.attrib(self.blocked, True)
+
+    def unblock(self):
+        if getattr(self, "blocked", None):
+            self.attrib(self.blocked, False)
+            self.blocked = None
+
+    def test_without_jq_the_copy_is_still_replaced(self):
+        self.skipTest("jq is the bash side's")
 
 
 class Bash_NoJq(unittest.TestCase):
