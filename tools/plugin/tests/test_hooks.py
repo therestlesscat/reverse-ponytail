@@ -1,4 +1,5 @@
-"""24e: the loading hook, in bash and in PowerShell, given a project (#24, part 6).
+"""24e: the loading hook, in bash and in PowerShell, given a project (#24, part 6); #26: the copy's
+replacement (part 1) and the note on which guards hold (part 2).
 
 Each case runs on both sides: bash where it is, and Windows PowerShell where `powershell.exe` and
 `wslpath` are (WSL on Windows), its projects in the Windows temporary folder so Windows' git reads
@@ -33,6 +34,14 @@ FILES = {
     SET: json.dumps(SETTINGS, indent=2) + "\n",
     LOCALSET: '{"commands": {"git": ["git", "git.exe"]}}\n',
 }
+# Every guard in place, so the note is its one line (#26, part 2).
+GUARD_FILES = {".claude/settings.json": "{}\n", ".claude/settings.local.json": "{}\n",
+               ".codex/rules/reverse-ponytail.rules": "# rules\n"}
+GIT_HOOK = "#!/bin/sh\n# reverse-ponytail git hook 0.1.0-dev.50\nexit 0\n"  # its marker line as setup writes it
+GATE = "reverse-ponytail guards: a commit, a push or a write to GitHub waits at your permission prompt for the owner (gates: ask)"
+HOLDS = "; forbidden commands are refused; git's commit-msg and pre-push hooks are in place."
+GUARDS_CC = GATE + HOLDS
+GUARDS_CODEX = GATE + ", unless approvals go to Codex's reviewer agent, which then answers the gate" + HOLDS
 
 
 def clean_env():
@@ -41,7 +50,7 @@ def clean_env():
 
 def text(*paths, notes=(), files=FILES):
     """The text the hook hands: its heading, each note, then each file under its heading line."""
-    out = HEAD + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
+    out = HEAD + f"\n{GUARDS_CODEX}\n" + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
     return out + "".join(f"\n===== {p} =====\n\n{files[p]}" for p in paths)
 
 
@@ -62,8 +71,11 @@ class Bash(unittest.TestCase):
         self.root = os.path.join(os.path.realpath(self.tmp.name), "project")
         os.makedirs(os.path.join(self.root, "sub"))
         subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
-        for path, body in FILES.items():
+        for path, body in dict(FILES, **GUARD_FILES).items():
             self.put(path, body)
+        for name in ("commit-msg", "pre-push"):
+            self.put(".git/hooks/" + name, GIT_HOOK)
+            os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -163,11 +175,13 @@ class Bash(unittest.TestCase):
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET, files=files))
 
-    def test_without_plugin_root_it_hands_nothing_as_in_claude_code(self):
-        self.assertIsNone(self.handed(plugin_root=None, claude_plugin_root="/plugin"))
+    def test_without_plugin_root_it_hands_only_the_note_as_in_claude_code(self):
+        r = self.run_hook(plugin_root=None, claude_plugin_root="/plugin")
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [GUARDS_CC]), r.stderr)
 
-    def test_a_plugin_root_that_is_not_this_plugins_hands_nothing(self):
-        self.assertIsNone(self.handed(plugin_root="/elsewhere", claude_plugin_root="/plugin"))
+    def test_a_plugin_root_that_is_not_this_plugins_hands_only_the_note(self):
+        r = self.run_hook(plugin_root="/elsewhere", claude_plugin_root="/plugin")
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [GUARDS_CC]), r.stderr)
 
     def same_folder_two_ways(self):
         sub = os.path.join(self.root, "sub")
@@ -255,6 +269,7 @@ class Replace(unittest.TestCase):
     copy of the hook from a throwaway plugin folder whose core carries the version the case needs."""
 
     CHANGES = ".reverse-ponytail/core/CHANGES.md"
+    LOG = "# Changes\n\n## 0.2.0\n\nNew in 0.2.0.\n\n## 0.1.0\n\nThe first.\n"
     RUN, DOC, GONE = (ADAPTERS + n for n in ("testrun-command.md", "plandoc-claude-docs.md", "gone.md"))
 
     def temp_dir(self):
@@ -293,13 +308,18 @@ class Replace(unittest.TestCase):
 
     def versions(self, carry, have):
         """The plugin carries core `carry`; the project's copy is core `have`."""
-        for path, body in (("core/WORKFLOW.md", self.core(carry, "New rules.\n")), ("core/CHANGES.md", "New changes.\n"),
+        for path, body in (("core/WORKFLOW.md", self.core(carry, "New rules.\n")), ("core/CHANGES.md", self.LOG),
                            ("adapters/testrun-command.md", "New run.\n"), ("adapters/plandoc-claude-docs.md", "New doc.\n"),
                            ("adapters/plandoc-markdown.md", "New markdown.\n")):
             self.write(self.plugin, path, body)
         for path, body in ((COPY, self.core(have, "Old rules.\n")), (self.CHANGES, "Old changes.\n"), (self.RUN, "Old run.\n"),
                            (self.DOC, "Old doc.\n"), (self.GONE, "Gone.\n"), (LOCAL, "# Local workflow\n")):
             self.write(self.root, path, body)
+        for path, body in GUARD_FILES.items():
+            self.write(self.root, path, body)
+        for name in ("commit-msg", "pre-push"):
+            self.write(self.root, ".git/hooks/" + name, GIT_HOOK)
+            os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
 
     def old(self):
         return {COPY: self.read(COPY), self.CHANGES: "Old changes.\n", self.RUN: "Old run.\n", self.DOC: "Old doc.\n",
@@ -314,17 +334,26 @@ class Replace(unittest.TestCase):
             env["PLUGIN_ROOT"] = self.plugin
         return env
 
-    def run_hook(self, codex=False):
+    def run_hook(self, codex=False, cwd=None, **extra):
         return subprocess.run(["bash", os.path.join(self.plugin, "hooks", "load.sh")],
-                              input=json.dumps({"cwd": self.root}), capture_output=True, text=True, timeout=60,
-                              env=self.env(codex))
+                              input=json.dumps(dict(cwd=cwd or self.root, **extra)), capture_output=True, text=True,
+                              timeout=60, env=self.env(codex))
 
-    def said(self, codex=False):
-        r = self.run_hook(codex)
+    def note(self, codex=False, **kwargs):
+        """Everything the hook says: in Claude Code its lines, in Codex the text it hands."""
+        r = self.run_hook(codex, **kwargs)
         self.assertEqual(r.returncode, 0, r.stderr)
         if codex:
             return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
         return r.stdout.splitlines()
+
+    def said(self, codex=False, **kwargs):
+        """What the hook says past the note's first line, which is the one line of every guard holding."""
+        lines = self.note(codex, **kwargs)
+        if codex:
+            return lines
+        self.assertEqual(lines[:1], [GUARDS_CC])
+        return lines[1:]
 
     def block(self, path):
         """Make `path`'s folder take no new file, so a replacement stops there."""
@@ -342,8 +371,12 @@ class Replace(unittest.TestCase):
 
     def test_a_newer_core_replaces_the_copy_and_the_adapters_it_has(self):
         self.versions("0.2.0", "0.1.0")
-        self.assertEqual(self.said(), [self.went("0.1.0", "0.2.0")])
-        self.assertEqual(self.project(), {COPY: self.core("0.2.0", "New rules.\n"), self.CHANGES: "New changes.\n",
+        self.assertEqual(self.said(), [self.went("0.1.0", "0.2.0"),
+                                       "reverse-ponytail: the changes from 0.1.0 to 0.2.0, from the copy's CHANGES.md:",
+                                       "## 0.2.0", "", "New in 0.2.0.",
+                                       "reverse-ponytail: if the core in your context is still 0.1.0, it was read before the replacement: "
+                                       "before any other work, ask the owner for a /clear, so this session reads core 0.2.0."])
+        self.assertEqual(self.project(), {COPY: self.core("0.2.0", "New rules.\n"), self.CHANGES: self.LOG,
                                           self.RUN: "New run.\n", self.DOC: "New doc.\n", self.GONE: "Gone.\n",
                                           ADAPTERS + "plandoc-markdown.md": None})
         left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
@@ -356,6 +389,8 @@ class Replace(unittest.TestCase):
         self.assertIn(self.went("0.1.0", "0.2.0"), got)
         self.assertIn("New rules.", got)
         self.assertNotIn("Old rules.", got)
+        self.assertNotIn("/clear", got)
+        self.assertIn("New in 0.2.0.", got)
 
     def test_versions_are_compared_as_numbers(self):
         self.versions("0.10.0", "0.9.0")
@@ -405,13 +440,182 @@ class Replace(unittest.TestCase):
         self.versions("0.2.0", "0.1.0")
         bin_dir = os.path.join(self.tmp.name, "bin")
         os.makedirs(bin_dir)
-        for tool in ("bash", "cat", "cp", "dirname", "git", "head", "mv", "rm", "sed"):
+        for tool in ("bash", "cat", "cp", "dirname", "git", "head", "mv", "rm", "sed", "tr", "awk", "wc", "grep"):
             os.symlink(shutil.which(tool), os.path.join(bin_dir, tool))
         r = subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
                            capture_output=True, text=True, timeout=60, cwd=self.root,
                            env=dict(self.env(codex=True), PATH=bin_dir))
-        self.assertEqual((r.returncode, r.stdout.splitlines()[:1]), (0, [self.went("0.1.0", "0.2.0")]), r.stderr)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn(self.went("0.1.0", "0.2.0"), r.stdout.splitlines())
         self.assertEqual(self.read(COPY), self.core("0.2.0", "New rules.\n"))
+
+
+    # The note (#26, part 2).
+
+    def test_the_note_is_one_line_when_every_guard_holds(self):
+        self.versions("0.2.0", "0.2.0")
+        self.assertEqual(self.note(), [GUARDS_CC])
+
+    def test_in_codex_the_note_comes_first_and_names_the_reviewer_agent(self):
+        self.versions("0.2.0", "0.2.0")
+        self.assertTrue(self.note(codex=True).startswith(HEAD + f"\n{GUARDS_CODEX}\n"))
+
+    def test_rule_only_is_read_from_settings_json(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules "
+                                       "(gates: rule-only)" + HOLDS])
+
+    def test_a_gate_mistyped_or_set_in_the_local_file_reads_as_ask(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule only"}\n')
+        self.write(self.root, LOCALSET, '{"gates": "rule-only"}\n')
+        self.assertEqual(self.note(), [GUARDS_CC])
+
+    def test_a_missing_guard_file_is_named(self):
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
+        self.assertEqual(self.note(), [
+            "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
+            "(gates: ask); git's commit-msg and pre-push hooks are in place.",
+            "reverse-ponytail: .claude/settings.local.json, a guard file, is missing: run reverse-ponytail's setup (/reverse-ponytail:setup).",
+            "reverse-ponytail: whether the guard files hold every rule the settings call for is what `reverse-ponytail-guards check` "
+            "says; this note does not run it."])
+
+    def test_gits_hooks_missing_or_another_programs_are_named(self):
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, ".git", "hooks", "pre-push"))
+        self.write(self.root, ".git/hooks/commit-msg", "#!/bin/sh\n# another program's hook\nexit 0\n")
+        self.assertEqual(self.note(), [
+            GATE + "; forbidden commands are refused.",
+            "reverse-ponytail: git's commit-msg hook in .git/hooks is another program's: git no longer refuses an attribution line "
+            "until it is put back: run reverse-ponytail's setup (/reverse-ponytail:setup).",
+            "reverse-ponytail: git's pre-push hook is missing from .git/hooks: git no longer refuses a forced push or an attribution "
+            "line in a pushed commit until it is put back: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+
+    def native(self, path):
+        """`path` as this side's git takes it in its config."""
+        return path
+
+    def test_an_absolute_hooks_path_is_read(self):
+        self.versions("0.2.0", "0.2.0")
+        hooks = os.path.join(self.root, "hk")
+        for name in ("commit-msg", "pre-push"):
+            self.write(self.root, "hk/" + name, GIT_HOOK)
+            os.chmod(os.path.join(hooks, name), 0o755)
+        subprocess.run(["git", "-C", self.root, "config", "core.hooksPath", self.native(hooks)], check=True, timeout=60)
+        self.assertEqual(self.note(), [GUARDS_CC])
+        os.remove(os.path.join(hooks, "pre-push"))
+        self.assertIn("reverse-ponytail: git's pre-push hook is missing from", "\n".join(self.note()))
+
+    def test_files_with_windows_line_endings_are_read(self):
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "core/CHANGES.md", self.LOG.replace("\n", "\r\n"))
+        with open(os.path.join(self.root, COPY), "w", encoding="utf-8", newline="\r\n") as f:
+            f.write(self.core("0.1.0", "Old rules.\n"))
+        said = self.said()
+        self.assertEqual(said[:1], [self.went("0.1.0", "0.2.0")])
+        self.assertIn("New in 0.2.0.", [line.rstrip("\r") for line in said])
+        self.assertNotIn("The first.", "\n".join(said))
+
+    def test_a_project_not_in_git_makes_no_claim_about_gits_hooks(self):
+        self.versions("0.2.0", "0.2.0")
+        shutil.rmtree(os.path.join(self.root, ".git"))
+        self.assertEqual(self.note(), [GATE + "; forbidden commands are refused."])
+
+    def test_a_one_line_hook_is_another_programs(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, ".git/hooks/commit-msg", "exit 0")
+        self.assertEqual(self.note()[1:], [
+            "reverse-ponytail: git's commit-msg hook in .git/hooks is another program's: git no longer refuses an attribution line "
+            "until it is put back: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+
+    def test_a_hook_git_cannot_run_is_named(self):
+        self.versions("0.2.0", "0.2.0")
+        os.chmod(os.path.join(self.root, ".git", "hooks", "pre-push"), 0o644)
+        self.assertEqual(self.note()[1:], [
+            "reverse-ponytail: git's pre-push hook in .git/hooks is not executable, so git does not run it: git no longer refuses a "
+            "forced push or an attribution line in a pushed commit until it is put back: run reverse-ponytail's setup "
+            "(/reverse-ponytail:setup)."])
+
+    def test_a_worktree_finds_its_repositorys_hooks(self):
+        self.versions("0.2.0", "0.2.0")
+        git = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        for args in (["add", "--", ".reverse-ponytail", ".claude", ".codex"], ["commit", "-q", "-m", "x"],
+                     ["worktree", "add", "-q", os.path.join(self.root, "..", "tree")]):
+            subprocess.run(git + args, check=True, timeout=60, env=clean_env(), capture_output=True)
+        self.assertEqual(self.note(cwd=os.path.realpath(os.path.join(self.root, "..", "tree"))), [GUARDS_CC])
+
+    def test_a_session_below_the_top_folder_is_named(self):
+        self.versions("0.2.0", "0.2.0")
+        os.makedirs(os.path.join(self.root, "sub"))
+        self.assertEqual(self.said(cwd=os.path.join(self.root, "sub")), [
+            "reverse-ponytail: this session started below the project's top folder, so only .claude/settings.local.json's rules "
+            "load in it, not .claude/settings.json's (on Windows neither: start sessions in the top folder)."])
+
+    def test_a_missing_copy_is_named_in_claude_code(self):
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, COPY))
+        self.assertEqual(self.said(), [
+            f"reverse-ponytail: {COPY}, the copy of the core, is missing, so this session runs without the core: "
+            "run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+
+    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
+    def test_approvals_off_in_codex_are_named(self):
+        self.versions("0.2.0", "0.2.0")
+        for mode in ("bypassPermissions", "dontAsk"):
+            self.assertIn("reverse-ponytail guards: a commit, a push or a write to GitHub is refused by the rules files' prompt "
+                          "lines, as approvals are off (gates: ask)" + HOLDS, self.note(codex=True, permission_mode=mode))
+            self.assertIn(f"reverse-ponytail: approvals were off at this session's start (permission_mode {mode}): a prompt line "
+                          "refuses a commit, a push or a write to GitHub instead of asking, so the owner runs it.",
+                          self.note(codex=True, permission_mode=mode))
+        self.assertNotIn("approvals were off", self.note(codex=True, permission_mode="default"))
+        self.assertIn(GUARDS_CODEX, self.note(codex=True, permission_mode="default"))
+
+    def test_a_long_changelog_is_cut_with_a_pointer(self):
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "core/CHANGES.md", "# Changes\n\n## 0.2.0\n\n" + "A line of change.\n" * 1000 + "\n## 0.1.0\n")
+        said = "\n".join(self.said())
+        self.assertIn("[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]", said)
+        self.assertLess(len(said), 7000)
+
+    def no_jq(self):
+        bin_dir = os.path.join(self.tmp.name, "nojq")
+        os.makedirs(bin_dir)
+        for tool in ("bash", "cat", "cp", "dirname", "git", "grep", "head", "mv", "rm", "sed", "awk", "wc", "tr"):
+            os.symlink(shutil.which(tool), os.path.join(bin_dir, tool))
+        return bin_dir
+
+    def run_without_jq(self, codex=False):
+        bin_dir = self.no_jq()
+        return subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
+                              capture_output=True, text=True, timeout=60, cwd=self.root, env=dict(self.env(codex), PATH=bin_dir))
+
+    def test_without_jq_codex_is_told_of_a_missing_copy(self):
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, COPY))
+        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing, so this session runs without the core: "
+                      "run reverse-ponytail's setup ($reverse-ponytail:setup).", self.run_without_jq(codex=True).stdout.splitlines())
+
+    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
+        self.assertEqual(self.run_without_jq().stdout.splitlines(), [GUARDS_CC])
+
+    def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
+        self.versions("0.2.0", "0.2.0")
+        link = os.path.join(self.tmp.name, "link")
+        os.symlink(self.root, link)
+        self.assertEqual(self.note(cwd=link), [GUARDS_CC])
+
+    def test_without_jq_the_gate_is_read_by_its_words(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        bin_dir = self.no_jq()
+        r = subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
+                           capture_output=True, text=True, timeout=60, cwd=self.root, env=dict(self.env(False), PATH=bin_dir))
+        self.assertEqual(r.stdout.splitlines(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
+                                                 "core's rules (gates: rule-only)" + HOLDS], r.stderr)
 
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
@@ -430,11 +634,11 @@ class ReplacePowerShell(Replace):
             env["PLUGIN_ROOT"] = self.win(self.plugin)
         return env
 
-    def run_hook(self, codex=False):
+    def run_hook(self, codex=False, cwd=None, **extra):
         return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
                                self.win(os.path.join(self.plugin, "hooks", "load.ps1"))],
-                              input=json.dumps({"cwd": self.win(self.root)}), capture_output=True, text=True,
-                              encoding="utf-8", timeout=120, env=self.env(codex), cwd=ROOT)
+                              input=json.dumps(dict(cwd=self.win(cwd or self.root), **extra)), capture_output=True,
+                              text=True, encoding="utf-8", timeout=120, env=self.env(codex), cwd=ROOT)
 
     def attrib(self, path, on):
         subprocess.run(["powershell.exe", "-NoProfile", "-Command",
@@ -454,13 +658,38 @@ class ReplacePowerShell(Replace):
     def test_without_jq_the_copy_is_still_replaced(self):
         self.skipTest("jq is the bash side's")
 
+    def test_without_jq_the_gate_is_read_by_its_words(self):
+        self.skipTest("jq is the bash side's")
+
+    def test_without_jq_codex_is_told_of_a_missing_copy(self):
+        self.skipTest("jq is the bash side's")
+
+    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
+        self.skipTest("jq is the bash side's")
+
+    def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
+        self.skipTest("a WSL link is no folder to Windows")
+
+    def test_a_worktree_finds_its_repositorys_hooks(self):
+        self.skipTest("a worktree WSL's git makes is no repository to Windows' git; test_an_absolute_hooks_path_is_read "
+                      "reads the same code")
+
+    def native(self, path):
+        return self.win(path).replace("\\", "/")
+
+    def test_a_hook_git_cannot_run_is_named(self):
+        self.skipTest("git for Windows runs a hook whatever its mode")
+
 
 class Bash_NoJq(unittest.TestCase):
-    def test_without_jq_the_bash_side_steps_aside(self):
+    def test_without_jq_codex_is_handed_the_note_and_told_why_no_core(self):
         env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH="/nonexistent")
         r = subprocess.run([shutil.which("bash") or "/bin/bash", os.path.join(HOOKS, "load.sh")], input="{}", capture_output=True,
-                           text=True, timeout=60, env=env)
-        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+                           text=True, timeout=60, env=env, cwd=ROOT)
+        lines = r.stdout.splitlines()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertTrue(lines and lines[0].startswith("reverse-ponytail guards: "), lines)
+        self.assertIn("reverse-ponytail: jq was not found, so the core was not handed: read the files AGENTS.md names.", lines)
 
 
 class Entry(unittest.TestCase):

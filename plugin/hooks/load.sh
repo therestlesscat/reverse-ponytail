@@ -51,7 +51,7 @@ CHECK="run python3 \"$PLUGIN_ROOT/bin/check-settings\" in the project"
 # last, so a replacement stopped part way leaves the old version and is tried again next time.
 version() {
   # The version on a core file's first line, `<!-- reverse-ponytail core 1.2.3 -->`, or nothing.
-  head -c 200 "$1" 2>/dev/null | sed "1s/^$BOM//" | head -n 1 |
+  head -c 200 "$1" 2>/dev/null | sed "1s/^$BOM//" | head -n 1 | tr -d '\r' |
     sed -n 's/^<!-- reverse-ponytail core \([0-9][0-9]*\(\.[0-9][0-9]*\)*\) -->$/\1/p'
 }
 newer() {
@@ -100,16 +100,103 @@ if [ -f "$COPY" ] && [ -n "$PLUGIN" ] && [ -f "$PLUGIN/core/WORKFLOW.md" ]; then
       said+=("the copy of the core was not replaced from $have to $carry: $failed could not be written. It is tried again at the next session start.")
     else
       said+=("the copy of the core went from $have to $carry and is uncommitted: commit it on its own, \"core $have to $carry\", on the owner's yes, staged by path.")
+      # The changelog's text between the two versions: its sections above the copy's version, newest
+      # first, cut to keep the note under Claude Code's 10,000-character cap on a hook's text.
+      log=$(sed "1s/^$BOM//" .reverse-ponytail/core/CHANGES.md 2>/dev/null |
+        awk -v have="$have" '{ sub(/\r$/, "") } /^## / { if ($2 == have) exit; on = 1 } on')
+      if [ -n "$log" ]; then
+        if [ "$(printf '%s' "$log" | wc -c)" -gt 6000 ]; then
+          log="$(printf '%s' "$log" | head -c 6000)
+[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]"
+        fi
+        said+=("the changes from $have to $carry, from the copy's CHANGES.md:
+$log")
+      fi
+      # A session started with its prompt (claude -p) read CLAUDE.md's imports before this hook replaced
+      # the copy; an interactive one reads them with its first prompt, after it.
+      [ -n "$codex" ] || said+=("if the core in your context is still $have, it was read before the replacement: before any other work, ask the owner for a /clear, so this session reads core $carry.")
     fi
   elif [ -n "$carry" ] && newer "$have" "$carry"; then
     said+=("this project's core is $have; this agent's plugin carries $carry: update reverse-ponytail in this agent.")
   fi
 fi
 
+# The note (#26, part 2): which guards hold in this session, in one line when all of them do, and a
+# line for each gap. It reads only what bash can see: files, git's hooks' marker lines, the session's
+# folder and the hook's input; whether a guard file holds every rule is #25's guard check.
+gates=ask
+if [ -f "$COMMITTED" ]; then
+  # Read from settings.json only, and `rule-only` only in those words, as #25's guards.gates reads it.
+  if [ -n "$jq" ]; then
+    [ "$(jq -r 'if type == "object" and .gates == "rule-only" then "rule-only" else "ask" end' "$COMMITTED" 2>/dev/null)" = rule-only ] && gates=rule-only
+  else
+    grep -q '"gates"[[:space:]]*:[[:space:]]*"rule-only"' "$COMMITTED" 2>/dev/null && gates=rule-only
+  fi
+fi
+gaps=()
+if { [ -z "$codex" ] || [ -z "$jq" ]; } && [ ! -f "$COPY" ] && ! { [ -f WORKFLOW.md ] && head -c 64 WORKFLOW.md | sed "1s/^$BOM//" | head -n 1 | grep -q '^<!-- reverse-ponytail core '; }; then
+  # Claude Code skips an import of a missing file with no word (issue24.question.7); Codex is told below.
+  gaps+=("$COPY, the copy of the core, is missing, so this session runs without the core: $SETUP.")
+fi
+guarded=1
+if [ -n "$codex" ]; then guard_files=(.codex/rules/reverse-ponytail.rules); else guard_files=(.claude/settings.json .claude/settings.local.json); fi
+for f in "${guard_files[@]}"; do
+  [ -f "$f" ] && continue
+  gaps+=("$f, a guard file, is missing: $SETUP.")
+  guarded=
+done
+[ -n "$guarded" ] || gaps+=("whether the guard files hold every rule the settings call for is what \`reverse-ponytail-guards check\` says; this note does not run it.")
+hooked=1
+hooks=$(git rev-parse --git-path hooks 2>/dev/null) || hooks=
+[ -n "$hooks" ] || hooked=
+if [ -n "$hooks" ]; then
+  for h in commit-msg pre-push; do
+    if [ "$h" = commit-msg ]; then what="an attribution line"; else what="a forced push or an attribution line in a pushed commit"; fi
+    if [ ! -f "$hooks/$h" ]; then
+      gaps+=("git's $h hook is missing from $hooks: git no longer refuses $what until it is put back: $SETUP.")
+    elif ! case $(sed -n 2p "$hooks/$h" | tr -d '\r') in "# reverse-ponytail git hook" | "# reverse-ponytail git hook "*) true ;; *) false ;; esac; then
+      gaps+=("git's $h hook in $hooks is another program's: git no longer refuses $what until it is put back: $SETUP.")
+    elif [ ! -x "$hooks/$h" ]; then
+      gaps+=("git's $h hook in $hooks is not executable, so git does not run it: git no longer refuses $what until it is put back: $SETUP.")
+    else
+      continue
+    fi
+    hooked=
+  done
+fi
+if [ -z "$codex" ] && [ "$(cd "$cwd" 2>/dev/null && pwd -P)" != "$(pwd -P)" ]; then
+  gaps+=("this session started below the project's top folder, so only .claude/settings.local.json's rules load in it, not .claude/settings.json's (on Windows neither: start sessions in the top folder).")
+fi
+off=
+if [ -n "$codex" ] && [ -n "$jq" ]; then
+  mode=$(printf '%s' "$input" | jq -r '.permission_mode // empty' 2>/dev/null)
+  case $mode in
+    bypassPermissions|dontAsk)
+      off=1
+      gaps+=("approvals were off at this session's start (permission_mode $mode): a prompt line refuses a commit, a push or a write to GitHub instead of asking, so the owner runs it.") ;;
+  esac
+fi
+[ -n "$codex" ] && [ -z "$jq" ] && gaps+=("jq was not found, so the core was not handed: read the files AGENTS.md names.")
+if [ "$gates" = ask ] && [ -n "$guarded" ] && [ -n "$off" ]; then
+  guards="reverse-ponytail guards: a commit, a push or a write to GitHub is refused by the rules files' prompt lines, as approvals are off (gates: ask)"
+elif [ "$gates" = ask ] && [ -n "$guarded" ]; then
+  guards="reverse-ponytail guards: a commit, a push or a write to GitHub waits at your permission prompt for the owner (gates: ask)"
+  [ -n "$codex" ] && guards="$guards, unless approvals go to Codex's reviewer agent, which then answers the gate"
+elif [ "$gates" = ask ]; then
+  # The ask rules live in the guard files: with one missing, nothing asks.
+  guards="reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing (gates: ask)"
+else
+  guards="reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules (gates: rule-only)"
+fi
+[ -n "$guarded" ] && guards="$guards; forbidden commands are refused"
+[ -n "$hooked" ] && guards="$guards; git's commit-msg and pre-push hooks are in place"
+guards="$guards."
+
 if [ -z "$codex" ] || [ -z "$jq" ]; then
-  # Claude Code, which loads the files itself, or no jq to write JSON: only what there is to say, as
-  # plain text, which both agents add to the session.
-  for s in ${said[@]+"${said[@]}"}; do printf 'reverse-ponytail: %s\n' "$s"; done
+  # Claude Code, which loads the files itself, or no jq to write JSON: the note alone, as plain text,
+  # which both agents add to the session.
+  printf '%s\n' "$guards"
+  for s in ${gaps[@]+"${gaps[@]}"} ${said[@]+"${said[@]}"}; do printf 'reverse-ponytail: %s\n' "$s"; done
   exit 0
 fi
 
@@ -118,7 +205,7 @@ if [ ! -f "$COPY" ] && [ -f WORKFLOW.md ] && head -c 64 WORKFLOW.md | sed "1s/^$
   core=WORKFLOW.md
 fi
 
-notes=(${said[@]+"${said[@]}"})
+notes=(${gaps[@]+"${gaps[@]}"} ${said[@]+"${said[@]}"})
 files=()
 [ -f "$core" ] && files+=("$core") || notes+=("$COPY, the copy of the core, is missing: $SETUP.")
 
@@ -148,6 +235,7 @@ fi
 
 {
   printf "reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
+  printf '\n%s\n' "$guards"
   for n in "${notes[@]}"; do printf '\nreverse-ponytail: %s\n' "$n"; done
   for f in "${files[@]}"; do
     printf '\n===== %s =====\n\n' "$f"
