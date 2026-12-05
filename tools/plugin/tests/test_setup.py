@@ -184,6 +184,13 @@ class Project(unittest.TestCase):
                     self.assertTrue(os.path.exists(os.path.join(root, path)), path)
         self.assertIn(f"`.gitignore`: the line `{local}`", SKILL)
 
+    def test_its_end_says_what_the_hook_does_at_each_session_start(self):
+        end = SKILL[SKILL.index("## 6. The end"):]
+        for agent in ("In Claude Code:", "In Codex:"):
+            line = next(l for l in end.splitlines() if l.startswith("- " + agent))
+            self.assertIn("replace", line, agent)
+            self.assertIn("note" if agent == "In Codex:" else "which guards hold", line, agent)
+
     def test_the_cores_own_repository_is_told_as_the_loading_hook_tells_it(self):
         marker = re.search(r"root `WORKFLOW.md` opens with `([^`]+)`", SKILL).group(1)
         self.assertTrue(read(os.path.join(PLUGIN, "core", "WORKFLOW.md")).startswith(marker))

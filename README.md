@@ -29,7 +29,7 @@ Either agent installs the `plugin/` folder only.
 What it needs on the machine:
 
 - Python 3, for the settings check and the key check that setup runs. Without it, setup says the checks were skipped and goes on.
-- jq, for the loading hook in Codex on Linux and macOS. Without it, the hook steps aside and Codex reads the files `AGENTS.md` names.
+- jq, for the loading hook in Codex on Linux and macOS. Without it, the hook still replaces the copy and gives the note below, but hands Codex no files: Codex reads the files `AGENTS.md` names, and is told so. Claude Code needs no jq.
 
 ## Setting up a project
 
@@ -55,9 +55,13 @@ Then it runs the settings check, the key check and the guard check. The files ar
 
 A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands that root file.
 
-## Loading in Codex
+## At a session's start
 
-Claude Code loads the files by `CLAUDE.md`. Codex reads a long file with one command and cuts its middle, so the plugin has a loading hook that hands a Codex session the core, the adapters, the local workflow and the settings whole: at its start, after `/clear` and after each compaction.
+The plugin's loading hook runs at a session's start, after `/clear` and after each compaction, in both agents:
+
+- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told to commit them on their own, "core X to Y". An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
+- **The note.** Each session is told which guards hold in it: one line when all of them do, and a line for each gap, such as a missing copy or guard file, git's hooks missing or another program's, a session started below the project's top folder, or approvals off in Codex.
+- **Loading, in Codex.** Claude Code loads the files by `CLAUDE.md`. Codex reads a long file with one command and cuts its middle, so the hook hands a Codex session the core, the adapters, the local workflow and the settings whole.
 
 - **Trust the hooks.** Codex runs a plugin's hooks only once they are trusted with `/hooks`, and again after an update changes one. Until then a session reads the files `AGENTS.md` names, and loses the core's middle.
 - **Keep the shell's start quiet.** Codex runs a hook through the login shell, `$SHELL -lc` on Linux and macOS. A profile that prints text when the shell starts puts that text before the hook's answer, and Codex then takes the answer as plain text or drops it.
