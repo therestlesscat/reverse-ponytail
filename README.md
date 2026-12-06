@@ -28,7 +28,7 @@ Either agent installs the `plugin/` folder only.
 
 What it needs on the machine:
 
-- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off, and the session's start says so to you and to the session: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, setup's checks are skipped, and setup writes no guard.
+- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, setup's checks are skipped, and setup writes no guard. The session's start says the hooks are off in one line, which both agents hand to the session and Claude Code also shows to you.
 
 ## Setting up a project
 
