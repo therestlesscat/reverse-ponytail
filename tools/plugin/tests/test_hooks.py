@@ -241,7 +241,7 @@ class Bash(unittest.TestCase):
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
 class PowerShell(Bash):
-    """Each case, on the PowerShell side, in Windows PowerShell 5.1."""
+    """Each case, on Windows: load.py through run.ps1, under the Windows Python it finds, in Windows PowerShell 5.1."""
 
     check = 'run powershell -NoProfile -ExecutionPolicy Bypass -File "/plugin/hooks/run.ps1" check-settings in the project'
 
@@ -262,9 +262,23 @@ class PowerShell(Bash):
         if plugin_root or claude_plugin_root:
             env["CLAUDE_PLUGIN_ROOT"] = claude_plugin_root or plugin_root
         return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                               self.win(os.path.join(HOOKS, "load.ps1"))],
+                               self.win(os.path.join(HOOKS, "run.ps1")), "load"],
                               input=self.stdin(self.win(cwd or self.root)) if stdin is None else stdin,
                               capture_output=True, text=True, encoding="utf-8", timeout=120, env=env, cwd=here)
+
+    def raw_command(self):
+        return ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                self.win(os.path.join(HOOKS, "run.ps1")), "load"]
+
+    def where(self, path):
+        return self.win(path)
+
+    def test_it_writes_lf_line_ends(self):
+        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
+        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
+                           timeout=120, env=env, cwd=ROOT)
+        self.assertTrue(r.stdout, r.stderr)
+        self.assertNotIn(b"\r\n", r.stdout)
 
 
 class Replace(unittest.TestCase):
@@ -283,7 +297,7 @@ class Replace(unittest.TestCase):
         base = os.path.realpath(self.tmp.name)
         self.root, self.plugin = os.path.join(base, "project"), os.path.join(base, "plugin")
         os.makedirs(os.path.join(self.plugin, "hooks"))
-        for name in ("load.sh", "load.ps1"):
+        for name in ("load.sh",):
             shutil.copy(os.path.join(HOOKS, name), os.path.join(self.plugin, "hooks", name))
         os.makedirs(self.root)
         subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
@@ -621,9 +635,49 @@ class Replace(unittest.TestCase):
                                                  "core's rules (gates: rule-only)" + HOLDS], r.stderr)
 
 
+LIB = os.path.join(ROOT, "plugin", "lib")
+
+
+def launcher_plugin(case):
+    """The throwaway plugin folder of a Replace case, given the launchers and load.py."""
+    for name in ("run.sh", "run.ps1"):
+        shutil.copy(os.path.join(HOOKS, name), os.path.join(case.plugin, "hooks", name))
+    os.makedirs(os.path.join(case.plugin, "lib"))
+    shutil.copy(os.path.join(LIB, "load.py"), os.path.join(case.plugin, "lib", "load.py"))
+
+
+class JsonRead:
+    """Replace's jq-less cases, rewritten for load.py, which reads the settings as JSON and hands Codex its
+    files on every machine (#17)."""
+
+    def test_without_jq_the_copy_is_still_replaced(self):
+        self.skipTest("retired with jq: load.py has no jq-less path")
+
+    def test_without_jq_codex_is_told_of_a_missing_copy(self):
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, COPY))
+        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
+                      "($reverse-ponytail:setup).", self.note(codex=True))
+
+    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
+        self.assertEqual(self.note(), [GUARDS_CC])
+
+    def test_without_jq_the_gate_is_read_by_its_words(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
+                                       "core's rules (gates: rule-only)" + HOLDS])
+
+
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
-class ReplacePowerShell(Replace):
-    """Each case of Replace, on the PowerShell side."""
+class ReplacePowerShell(JsonRead, Replace):
+    """Each case of Replace, on Windows: load.py through run.ps1, under the Windows Python it finds."""
+
+    def setUp(self):
+        super().setUp()
+        launcher_plugin(self)
 
     def temp_dir(self):
         return windows_temp()
@@ -639,7 +693,7 @@ class ReplacePowerShell(Replace):
 
     def run_hook(self, codex=False, cwd=None, **extra):
         return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                               self.win(os.path.join(self.plugin, "hooks", "load.ps1"))],
+                               self.win(os.path.join(self.plugin, "hooks", "run.ps1")), "load"],
                               input=json.dumps(dict(cwd=self.win(cwd or self.root), **extra)), capture_output=True,
                               text=True, encoding="utf-8", timeout=120, env=self.env(codex), cwd=ROOT)
 
@@ -658,18 +712,6 @@ class ReplacePowerShell(Replace):
             self.attrib(self.blocked, False)
             self.blocked = None
 
-    def test_without_jq_the_copy_is_still_replaced(self):
-        self.skipTest("jq is the bash side's")
-
-    def test_without_jq_the_gate_is_read_by_its_words(self):
-        self.skipTest("jq is the bash side's")
-
-    def test_without_jq_codex_is_told_of_a_missing_copy(self):
-        self.skipTest("jq is the bash side's")
-
-    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
-        self.skipTest("jq is the bash side's")
-
     def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
         self.skipTest("a WSL link is no folder to Windows")
 
@@ -687,7 +729,6 @@ class ReplacePowerShell(Replace):
 # #17: the same cases run against load.py, started by the launcher as hooks.json will start it: run.sh
 # under this machine's Linux Python, run.ps1 under the Windows Python it finds. Each pair must hand the
 # same text until load.sh and load.ps1 are deleted. load.py reads no jq, so its jq-less cases are rewritten.
-LIB = os.path.join(ROOT, "plugin", "lib")
 
 
 class BashPython(Bash):
@@ -728,69 +769,6 @@ class BashPython(Bash):
         self.assertNotIn(b"\r\n", r.stdout)
 
 
-@unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
-class PowerShellPython(PowerShell):
-    """Each case of PowerShell, against load.py through run.ps1, under a Windows Python."""
-
-    def run_hook(self, cwd=None, plugin_root="/plugin", claude_plugin_root=None, here=ROOT, stdin=None):
-        env = dict(clean_env(), WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
-        if plugin_root:
-            env["PLUGIN_ROOT"] = plugin_root
-        if plugin_root or claude_plugin_root:
-            env["CLAUDE_PLUGIN_ROOT"] = claude_plugin_root or plugin_root
-        return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                               self.win(os.path.join(HOOKS, "run.ps1")), "load"],
-                              input=self.stdin(self.win(cwd or self.root)) if stdin is None else stdin,
-                              capture_output=True, text=True, encoding="utf-8", timeout=120, env=env, cwd=here)
-
-    def raw_command(self):
-        return ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                self.win(os.path.join(HOOKS, "run.ps1")), "load"]
-
-    def where(self, path):
-        return self.win(path)
-
-    def test_it_writes_lf_line_ends(self):
-        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
-        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
-                           timeout=120, env=env, cwd=ROOT)
-        self.assertTrue(r.stdout, r.stderr)
-        self.assertNotIn(b"\r\n", r.stdout)
-
-
-def launcher_plugin(case):
-    """The throwaway plugin folder of a Replace case, given the launchers and load.py."""
-    for name in ("run.sh", "run.ps1"):
-        shutil.copy(os.path.join(HOOKS, name), os.path.join(case.plugin, "hooks", name))
-    os.makedirs(os.path.join(case.plugin, "lib"))
-    shutil.copy(os.path.join(LIB, "load.py"), os.path.join(case.plugin, "lib", "load.py"))
-
-
-class JsonRead:
-    """Replace's jq-less cases, rewritten for load.py, which reads the settings as JSON and hands Codex its
-    files on every machine (#17)."""
-
-    def test_without_jq_the_copy_is_still_replaced(self):
-        self.skipTest("retired with jq: load.py has no jq-less path")
-
-    def test_without_jq_codex_is_told_of_a_missing_copy(self):
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, COPY))
-        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
-                      "($reverse-ponytail:setup).", self.note(codex=True))
-
-    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
-        self.assertEqual(self.note(), [GUARDS_CC])
-
-    def test_without_jq_the_gate_is_read_by_its_words(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
-                                       "core's rules (gates: rule-only)" + HOLDS])
-
-
 class ReplacePython(JsonRead, Replace):
     """Each case of Replace, against load.py through run.sh."""
 
@@ -802,21 +780,6 @@ class ReplacePython(JsonRead, Replace):
         return subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
                               input=json.dumps(dict(cwd=cwd or self.root, **extra)), capture_output=True, text=True,
                               timeout=60, env=self.env(codex))
-
-
-@unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
-class ReplacePowerShellPython(JsonRead, ReplacePowerShell):
-    """Each case of ReplacePowerShell, against load.py through run.ps1, under a Windows Python."""
-
-    def setUp(self):
-        super().setUp()
-        launcher_plugin(self)
-
-    def run_hook(self, codex=False, cwd=None, **extra):
-        return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                               self.win(os.path.join(self.plugin, "hooks", "run.ps1")), "load"],
-                              input=json.dumps(dict(cwd=self.win(cwd or self.root), **extra)), capture_output=True,
-                              text=True, encoding="utf-8", timeout=120, env=self.env(codex), cwd=ROOT)
 
 
 class Bash_NoJq(unittest.TestCase):
@@ -950,7 +913,7 @@ class ThisRepositoryPowerShell(ThisRepository):
         win = lambda p: subprocess.run(["wslpath", "-w", p], capture_output=True, text=True, timeout=60).stdout.strip()
         env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
         return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
-                               win(os.path.join(HOOKS, "load.ps1"))], input=json.dumps({"cwd": win(ROOT)}),
+                               win(os.path.join(HOOKS, "run.ps1")), "load"], input=json.dumps({"cwd": win(ROOT)}),
                               capture_output=True, text=True, encoding="utf-8", timeout=120, env=env, cwd=ROOT)
 
 
