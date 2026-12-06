@@ -194,7 +194,7 @@ class Project(unittest.TestCase):
     def test_the_cores_own_repository_is_told_as_the_loading_hook_tells_it(self):
         marker = re.search(r"root `WORKFLOW.md` opens with `([^`]+)`", SKILL).group(1)
         self.assertTrue(read(os.path.join(PLUGIN, "core", "WORKFLOW.md")).startswith(marker))
-        self.assertIn(f"'^{marker}'", read(os.path.join(PLUGIN, "hooks", "load.sh")))
+        self.assertIn(f'"{marker}"', read(os.path.join(PLUGIN, "lib", "load.py")))
 
     def test_each_command_it_runs_by_name_is_the_plugins(self):
         for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy|reverse-ponytail-guards)\b", SKILL):

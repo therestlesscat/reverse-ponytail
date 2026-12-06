@@ -684,6 +684,118 @@ class ReplacePowerShell(Replace):
         self.skipTest("git for Windows runs a hook whatever its mode")
 
 
+# #17: the same cases run against load.py, started by the launcher as hooks.json will start it: run.sh
+# under this machine's Linux Python, run.ps1 under the Windows Python it finds. Each pair must hand the
+# same text until load.sh and load.ps1 are deleted. jq is not read by load.py, so its cases are not run here.
+LIB = os.path.join(ROOT, "plugin", "lib")
+NO_JQ_HERE = "load.py reads no jq"
+
+
+class BashPython(Bash):
+    """Each case of Bash, against load.py through run.sh."""
+
+    def run_hook(self, cwd=None, plugin_root="/plugin", claude_plugin_root=None, here=ROOT, stdin=None):
+        env = clean_env()
+        if plugin_root:
+            env["PLUGIN_ROOT"] = plugin_root
+        if plugin_root or claude_plugin_root:
+            env["CLAUDE_PLUGIN_ROOT"] = claude_plugin_root or plugin_root
+        return subprocess.run(["sh", os.path.join(HOOKS, "run.sh"), "load"],
+                              input=self.stdin(cwd or self.root) if stdin is None else stdin,
+                              capture_output=True, text=True, timeout=60, env=env, cwd=here)
+
+    def raw_command(self):
+        return ["sh", os.path.join(HOOKS, "run.sh"), "load"]
+
+    def where(self, path):
+        return path
+
+    def test_it_writes_lf_line_ends(self):
+        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
+        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
+                           timeout=120, env=env, cwd=ROOT)
+        self.assertTrue(r.stdout, r.stderr)
+        self.assertNotIn(b"\r\n", r.stdout)
+
+
+@unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
+class PowerShellPython(PowerShell):
+    """Each case of PowerShell, against load.py through run.ps1, under a Windows Python."""
+
+    def run_hook(self, cwd=None, plugin_root="/plugin", claude_plugin_root=None, here=ROOT, stdin=None):
+        env = dict(clean_env(), WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
+        if plugin_root:
+            env["PLUGIN_ROOT"] = plugin_root
+        if plugin_root or claude_plugin_root:
+            env["CLAUDE_PLUGIN_ROOT"] = claude_plugin_root or plugin_root
+        return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                               self.win(os.path.join(HOOKS, "run.ps1")), "load"],
+                              input=self.stdin(self.win(cwd or self.root)) if stdin is None else stdin,
+                              capture_output=True, text=True, encoding="utf-8", timeout=120, env=env, cwd=here)
+
+    def raw_command(self):
+        return ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                self.win(os.path.join(HOOKS, "run.ps1")), "load"]
+
+    def where(self, path):
+        return self.win(path)
+
+    def test_it_writes_lf_line_ends(self):
+        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
+        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
+                           timeout=120, env=env, cwd=ROOT)
+        self.assertTrue(r.stdout, r.stderr)
+        self.assertNotIn(b"\r\n", r.stdout)
+
+
+def launcher_plugin(case):
+    """The throwaway plugin folder of a Replace case, given the launchers and load.py."""
+    for name in ("run.sh", "run.ps1"):
+        shutil.copy(os.path.join(HOOKS, name), os.path.join(case.plugin, "hooks", name))
+    os.makedirs(os.path.join(case.plugin, "lib"))
+    shutil.copy(os.path.join(LIB, "load.py"), os.path.join(case.plugin, "lib", "load.py"))
+
+
+class ReplacePython(Replace):
+    """Each case of Replace, against load.py through run.sh."""
+
+    def setUp(self):
+        super().setUp()
+        launcher_plugin(self)
+
+    def run_hook(self, codex=False, cwd=None, **extra):
+        return subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
+                              input=json.dumps(dict(cwd=cwd or self.root, **extra)), capture_output=True, text=True,
+                              timeout=60, env=self.env(codex))
+
+    def test_without_jq_the_copy_is_still_replaced(self):
+        self.skipTest(NO_JQ_HERE)
+
+    def test_without_jq_the_gate_is_read_by_its_words(self):
+        self.skipTest(NO_JQ_HERE)
+
+    def test_without_jq_codex_is_told_of_a_missing_copy(self):
+        self.skipTest(NO_JQ_HERE)
+
+    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
+        self.skipTest(NO_JQ_HERE)
+
+
+@unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
+class ReplacePowerShellPython(ReplacePowerShell):
+    """Each case of ReplacePowerShell, against load.py through run.ps1, under a Windows Python."""
+
+    def setUp(self):
+        super().setUp()
+        launcher_plugin(self)
+
+    def run_hook(self, codex=False, cwd=None, **extra):
+        return subprocess.run(["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File",
+                               self.win(os.path.join(self.plugin, "hooks", "run.ps1")), "load"],
+                              input=json.dumps(dict(cwd=self.win(cwd or self.root), **extra)), capture_output=True,
+                              text=True, encoding="utf-8", timeout=120, env=self.env(codex), cwd=ROOT)
+
+
 class Bash_NoJq(unittest.TestCase):
     def test_without_jq_codex_is_handed_the_note_and_told_why_no_core(self):
         env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH="/nonexistent")
@@ -693,6 +805,87 @@ class Bash_NoJq(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertTrue(lines and lines[0].startswith("reverse-ponytail guards: "), lines)
         self.assertIn("reverse-ponytail: jq was not found, so the core was not handed: read the files AGENTS.md names.", lines)
+
+
+class LoadEdges(ReplacePython):
+    """#17's build review: cases of load.py no check held, each a rule the old hooks kept as well."""
+
+    def handed_codex(self):
+        return self.note(codex=True)
+
+    def test_an_adapter_name_holding_a_path_or_a_newline_is_not_read(self):
+        self.versions("0.2.0", "0.2.0")
+        for name in ("command/../../x", "command\n"):
+            with self.subTest(name=name):
+                self.write(self.root, SET, json.dumps({"adapters": {"testrun": {"name": name}}}) + "\n")
+                got = self.handed_codex()
+                self.assertNotIn("testrun adapter", got)
+                self.assertNotIn("=====" + " .reverse-ponytail/core/adapters/testrun", got)
+
+    def test_in_claude_code_approvals_off_are_not_named(self):
+        self.versions("0.2.0", "0.2.0")
+        self.assertEqual(self.note(permission_mode="bypassPermissions"), [GUARDS_CC])
+
+    def test_a_marker_that_only_starts_like_ours_is_another_programs(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, ".git/hooks/commit-msg", "#!/bin/sh\n# reverse-ponytail git hooks of another kind\nexit 0\n")
+        self.assertIn("git's commit-msg hook in .git/hooks is another program's", "\n".join(self.note()))
+
+    def test_a_marker_with_no_version_and_crlf_is_ours(self):
+        self.versions("0.2.0", "0.2.0")
+        for name in ("commit-msg", "pre-push"):
+            self.write(self.root, ".git/hooks/" + name, "#!/bin/sh\r\n# reverse-ponytail git hook\r\nexit 0\r\n")
+        self.assertEqual(self.note(), [GUARDS_CC])
+
+    def test_the_gate_is_read_in_its_own_case(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "Rule-Only"}\n')
+        self.assertEqual(self.note(), [GUARDS_CC])
+
+    def test_in_claude_code_the_gaps_come_before_what_the_replacement_says(self):
+        self.versions("0.2.0", "0.1.0")
+        os.remove(os.path.join(self.root, ".claude/settings.json"))
+        lines = self.note()
+        gap = next(i for i, l in enumerate(lines) if "a guard file, is missing" in l)
+        went = lines.index(self.went("0.1.0", "0.2.0"))
+        self.assertLess(gap, went)
+
+    def test_a_changelog_with_crlf_is_said_without_its_crs(self):
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "core/CHANGES.md", self.LOG.replace("\n", "\r\n"))
+        # Read as bytes: text mode would turn each CR into a line end.
+        r = subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
+                           input=json.dumps({"cwd": self.root}).encode("utf-8"), capture_output=True, timeout=60,
+                           env=self.env(False))
+        self.assertIn(b"New in 0.2.0.", r.stdout)
+        self.assertNotIn(b"\r", r.stdout)
+
+    def test_a_write_that_fails_leaves_no_temporary_file(self):
+        self.versions("0.2.0", "0.1.0")
+        os.remove(os.path.join(self.root, self.CHANGES))
+        os.makedirs(os.path.join(self.root, self.CHANGES, "in-the-way"))
+        self.assertIn(f"{self.CHANGES} could not be written", "\n".join(self.said()))
+        left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
+        self.assertEqual(left, [])
+
+    def test_a_file_that_cannot_be_read_is_handed_empty(self):
+        self.versions("0.2.0", "0.2.0")
+        path = os.path.join(self.root, LOCAL)
+        os.chmod(path, 0)
+        try:
+            if os.access(path, os.R_OK):
+                self.skipTest("this user reads every file")
+            got = self.handed_codex()
+        finally:
+            os.chmod(path, 0o644)
+        self.assertIn(f"===== {LOCAL} =====\n\n", got)
+        self.assertNotIn("None", got)
+
+    def test_odd_input_fails_open_with_one_line(self):
+        self.versions("0.2.0", "0.2.0")
+        r = self.run_hook(cwd="a\u0000b")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("reverse-ponytail: the loading hook failed", r.stdout)
 
 
 class Entry(unittest.TestCase):
