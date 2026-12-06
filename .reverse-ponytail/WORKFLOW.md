@@ -1,6 +1,6 @@
 # Local workflow: reverse-ponytail
 
-Core: 0.1.0, the root `WORKFLOW.md`. Until #3's last commit the loop was the interim loop ([localrule.2.interimloop](#localrule.2.interimloop)).
+Core: 0.2.0, the root `WORKFLOW.md`. Until #3's last commit the loop was the interim loop ([localrule.2.interimloop](#localrule.2.interimloop)).
 
 ## The loop
 
@@ -139,7 +139,7 @@ Core: 0.1.0, the root `WORKFLOW.md`. Until #3's last commit the loop was the int
 
 - <a id="localrule.3.releasegate"></a>**localrule.3.releasegate:** v1 is released only when `python3 tools/retention/check.py --release` passes: no piece pending, no quote unmarked, no owner's quote found in any tracked file, and every piece that needs a build review's reading read against its target as that target now stands.
 - <a id="localrule.4.defaultbranch"></a>**localrule.4.defaultbranch:** Sets, for the Branches line of the settings, when `main` is pushed: twice, at the first push, holding the repository's first commit alone and made the default branch, and at v1's release, moved to the release commit. Every other push is `dev` to `rc`, as that line says.
-- <a id="localrule.10.learnings"></a>**localrule.10.learnings:** Changes [rule.learnings](../WORKFLOW.md#rule.learnings), as agent-review.nvim's `/learnings` skill is not installed here: its steps are followed from [rule.learnings](../WORKFLOW.md#rule.learnings), with the skill's own check, at `31d0e70` in `.claude/skills/learnings/SKILL.md`, for something learned from another project, proposed for the README's References. The four counts this rule first named, agent-review.nvim's at `31d0e70` - Verified, Required, Adding value, Not a duplicate - are defined in [rule.learnings](../WORKFLOW.md#rule.learnings) itself since core 0.1.0, which also asks how each item passed each.
+- <a id="localrule.10.learnings"></a>**localrule.10.learnings:** Changes [rule.learnings](../WORKFLOW.md#rule.learnings), as agent-review.nvim's `/learnings` skill is not installed here: its steps are followed from [rule.learnings](../WORKFLOW.md#rule.learnings), with the skill's own check, at `31d0e70` in `.claude/skills/learnings/SKILL.md`, for something learned from another project, proposed for the README's References. The four counts this rule first named, agent-review.nvim's at `31d0e70` - Verified, Required, Adding value, Not a duplicate - are defined in [rule.learnings](../WORKFLOW.md#rule.learnings) itself since core 0.1.0, which also asks how each item passed each. Taken over in core 0.2.0: the plugin's learnings skill runs [rule.learnings](../WORKFLOW.md#rule.learnings)'s steps in both agents (#5); kept, as [localrule.11.noremoval](#localrule.11.noremoval) says.
 - <a id="localrule.11.noremoval"></a>**localrule.11.noremoval:** Changes [rule.learnings](../WORKFLOW.md#rule.learnings): nothing recorded is removed. A learnings round may add or correct; an entry another one takes over stays, saying where it moved, and a fact shown wrong is corrected in place, the correction said.
 
 ### Where these come from
