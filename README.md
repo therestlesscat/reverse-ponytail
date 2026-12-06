@@ -28,8 +28,7 @@ Either agent installs the `plugin/` folder only.
 
 What it needs on the machine:
 
-- Python 3, for the settings check and the key check that setup runs. Without it, setup says the checks were skipped and goes on.
-- jq, for the loading hook in Codex on Linux and macOS. Without it, the hook still replaces the copy and gives the note below, but hands Codex no files: Codex reads the files `AGENTS.md` names, and is told so. Claude Code needs no jq.
+- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off, and the session's start says so to you and to the session: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, setup's checks are skipped, and setup writes no guard.
 
 ## Setting up a project
 
@@ -51,7 +50,7 @@ Setup asks which plan doc each agent writes plans in, the command that runs the 
 | `.gitignore` | The two local files above |
 | git's `commit-msg` and `pre-push` hooks | Installed where git reads hooks, not committed; a hook of the project's own is moved to `<name>.chained` and run after ours |
 
-Then it runs the settings check, the key check and the guard check. The files are committed as one commit, like any change; git's hooks are not files of the project. The guards are written by a Python 3 command: where Python is not found, setup writes none and says so.
+Then it runs the settings check, the key check and the guard check. The files are committed as one commit, like any change; git's hooks are not files of the project. The guards are written by a Python command: where Python 3.8 or newer is not found, setup writes none and says so.
 
 A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands that root file.
 
@@ -65,7 +64,7 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 
 - **Trust the hooks.** Codex runs a plugin's hooks only once they are trusted with `/hooks`, and again after an update changes one. Until then a session reads the files `AGENTS.md` names, and loses the core's middle.
 - **Keep the shell's start quiet.** Codex runs a hook through the login shell, `$SHELL -lc` on Linux and macOS. A profile that prints text when the shell starts puts that text before the hook's answer, and Codex then takes the answer as plain text or drops it.
-- **Windows.** The hook has a PowerShell side, run by Windows PowerShell 5.1. Codex 0.173.0 on Windows ran it and handed a session the whole core.
+- **Windows.** Codex on Windows starts the hook through a PowerShell launcher, run by Windows PowerShell 5.1, which finds Python as `py -3`, `python` or `python3`. How Claude Code starts it on Windows is not yet checked.
 
 ## The guards
 

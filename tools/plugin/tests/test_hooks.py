@@ -686,9 +686,8 @@ class ReplacePowerShell(Replace):
 
 # #17: the same cases run against load.py, started by the launcher as hooks.json will start it: run.sh
 # under this machine's Linux Python, run.ps1 under the Windows Python it finds. Each pair must hand the
-# same text until load.sh and load.ps1 are deleted. jq is not read by load.py, so its cases are not run here.
+# same text until load.sh and load.ps1 are deleted. load.py reads no jq, so its jq-less cases are rewritten.
 LIB = os.path.join(ROOT, "plugin", "lib")
-NO_JQ_HERE = "load.py reads no jq"
 
 
 class BashPython(Bash):
@@ -706,6 +705,17 @@ class BashPython(Bash):
 
     def raw_command(self):
         return ["sh", os.path.join(HOOKS, "run.sh"), "load"]
+
+    def test_without_jq_codex_is_handed_its_files(self):
+        tools = os.path.join(self.tmp.name, "nojq")
+        os.makedirs(tools)
+        for tool in ("sh", "python3", "git", "readlink"):
+            os.symlink(shutil.which(tool), os.path.join(tools, tool))
+        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH=tools)
+        r = subprocess.run([os.path.join(tools, "sh"), os.path.join(HOOKS, "run.sh"), "load"], input=self.stdin(self.root),
+                           capture_output=True, text=True, timeout=60, env=env, cwd=ROOT)
+        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], text(
+            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def where(self, path):
         return path
@@ -756,7 +766,32 @@ def launcher_plugin(case):
     shutil.copy(os.path.join(LIB, "load.py"), os.path.join(case.plugin, "lib", "load.py"))
 
 
-class ReplacePython(Replace):
+class JsonRead:
+    """Replace's jq-less cases, rewritten for load.py, which reads the settings as JSON and hands Codex its
+    files on every machine (#17)."""
+
+    def test_without_jq_the_copy_is_still_replaced(self):
+        self.skipTest("retired with jq: load.py has no jq-less path")
+
+    def test_without_jq_codex_is_told_of_a_missing_copy(self):
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, COPY))
+        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
+                      "($reverse-ponytail:setup).", self.note(codex=True))
+
+    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
+        self.assertEqual(self.note(), [GUARDS_CC])
+
+    def test_without_jq_the_gate_is_read_by_its_words(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
+                                       "core's rules (gates: rule-only)" + HOLDS])
+
+
+class ReplacePython(JsonRead, Replace):
     """Each case of Replace, against load.py through run.sh."""
 
     def setUp(self):
@@ -768,21 +803,9 @@ class ReplacePython(Replace):
                               input=json.dumps(dict(cwd=cwd or self.root, **extra)), capture_output=True, text=True,
                               timeout=60, env=self.env(codex))
 
-    def test_without_jq_the_copy_is_still_replaced(self):
-        self.skipTest(NO_JQ_HERE)
-
-    def test_without_jq_the_gate_is_read_by_its_words(self):
-        self.skipTest(NO_JQ_HERE)
-
-    def test_without_jq_codex_is_told_of_a_missing_copy(self):
-        self.skipTest(NO_JQ_HERE)
-
-    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
-        self.skipTest(NO_JQ_HERE)
-
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
-class ReplacePowerShellPython(ReplacePowerShell):
+class ReplacePowerShellPython(JsonRead, ReplacePowerShell):
     """Each case of ReplacePowerShell, against load.py through run.ps1, under a Windows Python."""
 
     def setUp(self):
@@ -889,7 +912,7 @@ class LoadEdges(ReplacePython):
 
 
 class Entry(unittest.TestCase):
-    """The plugin's hooks.json: one SessionStart entry, each side's command naming its script."""
+    """The plugin's hooks.json: one SessionStart entry, each side's command starting the launcher (#17)."""
 
     def test_the_entry(self):
         with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as f:
@@ -900,9 +923,9 @@ class Entry(unittest.TestCase):
         [entry] = group["hooks"]
         self.assertEqual(entry["additionalContextLimit"], 0)
         self.assertEqual(entry["timeout"], 30)
-        self.assertEqual(entry["command"], 'bash "${CLAUDE_PLUGIN_ROOT}/hooks/load.sh"')
+        self.assertEqual(entry["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" load')
         self.assertEqual(entry["commandWindows"],
-                         'powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/hooks/load.ps1"')
+                         'powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/hooks/run.ps1" load')
 
 
 class ThisRepository(unittest.TestCase):
