@@ -244,11 +244,11 @@ class Project(unittest.TestCase):
         self.write_expected()
         for path in (guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE, guards.HOOKS):
             guards.write(self.root, path)
-        r = subprocess.run([sys.executable, COMMAND, "check"], cwd=os.path.join(self.root, ".claude"),
+        r = subprocess.run(["sh", COMMAND, "check"], cwd=os.path.join(self.root, ".claude"),
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("guards check: 0 failures", r.stderr)
-        r = subprocess.run([sys.executable, COMMAND, "nonsense"], cwd=self.root, capture_output=True, text=True,
+        r = subprocess.run(["sh", COMMAND, "nonsense"], cwd=self.root, capture_output=True, text=True,
                            timeout=60, env=clean_env())
         self.assertEqual(r.returncode, 2)
 

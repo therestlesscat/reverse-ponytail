@@ -44,7 +44,8 @@ if [ -n "$codex" ]; then
 else
   SETUP="run reverse-ponytail's setup (/reverse-ponytail:setup)"
 fi
-CHECK="run python3 \"$PLUGIN_ROOT/bin/check-settings\" in the project"
+# The settings check as Codex runs it (#17), for the note only Codex is given.
+CHECK="run sh \"$PLUGIN_ROOT/bin/check-settings\" in the project"
 
 # A newer core replaces the copy (#26, part 1). Each file is written beside its old one under a name
 # holding this process's id, then moved over it; WORKFLOW.md, which holds the version line, goes

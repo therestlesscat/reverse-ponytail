@@ -36,11 +36,12 @@ class Case(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         top = os.path.realpath(self.tmp.name)
         self.plugin = os.path.join(top, "plugin")
-        os.makedirs(os.path.join(self.plugin, "bin"))
-        os.makedirs(os.path.join(self.plugin, "lib"))
+        for folder, names in (("bin", ("check-settings",)), ("lib", ("settings.py", "check-settings.py")),
+                              ("hooks", ("run.sh",))):
+            os.makedirs(os.path.join(self.plugin, folder))
+            for name in names:
+                shutil.copy(os.path.join(ROOT, "plugin", folder, name), os.path.join(self.plugin, folder))
         os.makedirs(os.path.join(self.plugin, "adapters"))
-        shutil.copy(os.path.join(ROOT, "plugin", "bin", "check-settings"), os.path.join(self.plugin, "bin"))
-        shutil.copy(os.path.join(ROOT, "plugin", "lib", "settings.py"), os.path.join(self.plugin, "lib"))
         for name in ADAPTERS:
             with open(os.path.join(self.plugin, "adapters", name + ".md"), "w", encoding="utf-8") as f:
                 f.write("An adapter.\n")
@@ -216,7 +217,7 @@ class Merge(Case):
 
 class Command(Case):
     def run_check(self, cwd):
-        return subprocess.run([sys.executable, "-B", os.path.join(self.plugin, "bin", "check-settings")], cwd=cwd,
+        return subprocess.run(["sh", os.path.join(self.plugin, "bin", "check-settings")], cwd=cwd,
                               capture_output=True, text=True, timeout=60, env=clean_env())
 
     def test_it_prints_the_merged_result(self):
@@ -233,6 +234,11 @@ class Command(Case):
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
         self.assertEqual(r.stdout, f'{C}: gates is "yes", not one of ask, rule-only\n')
 
+    def test_an_argument_reaches_the_program_through_its_entry_point(self):
+        r = subprocess.run(["sh", os.path.join(self.plugin, "bin", "check-settings"), "--bogus"], cwd=self.root,
+                           capture_output=True, text=True, timeout=60, env=clean_env())
+        self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
+
     def test_outside_a_git_project_it_exits_2(self):
         r = self.run_check(self.plugin)
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
@@ -241,11 +247,13 @@ class Command(Case):
     def test_it_writes_no_cache_into_the_plugin(self):
         self.put(C, GOOD)
         env = {k: v for k, v in clean_env().items() if k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
-        r = subprocess.run([sys.executable, os.path.join(self.plugin, "bin", "check-settings")], cwd=self.root,
-                           capture_output=True, text=True, timeout=60, env=env)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        for folder in ("bin", "lib"):
-            self.assertFalse(os.path.exists(os.path.join(self.plugin, folder, "__pycache__")), folder)
+        # The program itself, as the launcher does not start it here, and through its entry point (#17).
+        for command in ([sys.executable, os.path.join(self.plugin, "lib", "check-settings.py")],
+                        ["sh", os.path.join(self.plugin, "bin", "check-settings")]):
+            r = subprocess.run(command, cwd=self.root, capture_output=True, text=True, timeout=60, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            for folder in ("bin", "lib"):
+                self.assertFalse(os.path.exists(os.path.join(self.plugin, folder, "__pycache__")), folder)
 
 
 

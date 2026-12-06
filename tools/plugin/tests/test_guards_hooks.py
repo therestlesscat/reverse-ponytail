@@ -130,7 +130,7 @@ class Install(Case):
 
     def test_shared_is_taken_only_by_write_git_hooks(self):
         for args in (["bogus", "git-hooks", "--shared"], ["show", "git-hooks", "--shared"], ["write", "x", "--shared"]):
-            r = subprocess.run([sys.executable, COMMAND, *args], cwd=self.root, capture_output=True, text=True, timeout=60)
+            r = subprocess.run(["sh", COMMAND, *args], cwd=self.root, capture_output=True, text=True, timeout=60)
             self.assertEqual(r.returncode, 2, args)
 
 
@@ -148,7 +148,7 @@ class HooksPath(Case):
         self.assertFalse(ok)
         self.assertIn("git tracks files in .githooks", message)
         self.assertFalse(os.path.exists(os.path.join(self.root, ".githooks", "pre-push")))
-        r = subprocess.run([sys.executable, COMMAND, "write", guards.HOOKS, "--shared"], cwd=self.root,
+        r = subprocess.run(["sh", COMMAND, "write", guards.HOOKS, "--shared"], cwd=self.root,
                            capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertTrue(os.path.exists(os.path.join(self.root, ".githooks", "pre-push")))

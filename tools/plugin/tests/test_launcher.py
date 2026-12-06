@@ -346,6 +346,17 @@ class Shipped(unittest.TestCase):
                                timeout=60)
             self.assertTrue(r.stdout.strip().endswith("eol: lf"), r.stdout)
 
+    def test_the_entry_points_are_executable_and_keep_lf_endings(self):
+        for name in ("check-settings", "check-keys", "reverse-ponytail-guards"):
+            path = f"plugin/bin/{name}"
+            mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", path], capture_output=True, text=True,
+                                  timeout=60).stdout.split(" ")[0]
+            self.assertEqual(mode, "100755", f"{path} is not executable in git")
+            for p in (path, f"plugin/lib/{name}.py"):
+                r = subprocess.run(["git", "-C", ROOT, "check-attr", "eol", "--", p], capture_output=True, text=True,
+                                   timeout=60)
+                self.assertTrue(r.stdout.strip().endswith("eol: lf"), r.stdout)
+
     def test_run_sh_parses_as_posix_sh(self):
         dash = shutil.which("dash")
         if not dash:

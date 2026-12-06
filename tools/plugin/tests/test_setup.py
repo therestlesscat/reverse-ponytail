@@ -201,6 +201,16 @@ class Project(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "bin", name)), name)
         self.assertIn("`check-settings`, `check-keys` and `reverse-ponytail-guards check` by their names", SKILL)
 
+    def test_it_starts_the_commands_through_the_launcher_in_codex(self):
+        # Codex runs a command's sh entry point, and on Windows run.ps1: never python3 or py -3 (#17).
+        self.assertIn('in Codex `sh "<plugin>/bin/check-settings"`', SKILL)
+        self.assertIn('in Codex `sh "<plugin>/bin/reverse-ponytail-guards"`', SKILL)
+        self.assertEqual(SKILL.count('`powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/hooks/run.ps1"'), 2)
+        for name in ("check-settings", "check-keys", "reverse-ponytail-guards"):
+            for text in (SKILL, read(os.path.join(PLUGIN, "lib", name + ".py"))):
+                self.assertNotIn("python3 ", text)
+                self.assertNotIn("py -3", text)
+
     def test_it_asks_the_gate_and_the_spellings_and_writes_every_guard_file(self):
         sys.path.insert(0, os.path.join(PLUGIN, "lib"))
         import guards
@@ -218,7 +228,7 @@ class Project(unittest.TestCase):
             for claude, codex in itertools.product(("claude-docs", "markdown"), ("chatgpt-pages", "markdown")):
                 root, env = self.make(tmp, claude, codex)
                 for check in ("check-settings", "check-keys"):
-                    r = subprocess.run([sys.executable, "-B", os.path.join(PLUGIN, "bin", check)], cwd=root,
+                    r = subprocess.run(["sh", os.path.join(PLUGIN, "bin", check)], cwd=root,
                                        capture_output=True, text=True, timeout=60, env=env)
                     self.assertEqual(r.returncode, 0, f"{claude}, {codex}, {check}: {r.stdout}{r.stderr}")
 

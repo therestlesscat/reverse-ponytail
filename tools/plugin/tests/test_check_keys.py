@@ -39,12 +39,11 @@ class Case(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         top = os.path.realpath(self.tmp.name)
         self.bin = os.path.join(top, "plugin", "bin")
-        lib = os.path.join(top, "plugin", "lib")
-        os.makedirs(self.bin)
-        os.makedirs(lib)
-        shutil.copy(os.path.join(ROOT, "plugin", "bin", "check-keys"), self.bin)
-        for name in ("keycheck.py", "reader.py"):
-            shutil.copy(os.path.join(ROOT, "plugin", "lib", name), lib)
+        for folder, names in (("bin", ("check-keys",)), ("lib", ("keycheck.py", "reader.py", "check-keys.py")),
+                              ("hooks", ("run.sh",))):
+            os.makedirs(os.path.join(top, "plugin", folder))
+            for name in names:
+                shutil.copy(os.path.join(ROOT, "plugin", folder, name), os.path.join(top, "plugin", folder))
         self.root = os.path.join(top, "project")
         os.makedirs(self.root)
         self.git("init", "-q", ".")
@@ -65,7 +64,7 @@ class Case(unittest.TestCase):
             f.write(text)
 
     def run_check(self, cwd=None):
-        return subprocess.run([sys.executable, os.path.join(self.bin, "check-keys")], cwd=cwd or self.root,
+        return subprocess.run(["sh", os.path.join(self.bin, "check-keys")], cwd=cwd or self.root,
                               capture_output=True, text=True, timeout=60, env=clean_env())
 
 
@@ -162,7 +161,7 @@ class CoresOwnRepository(Case):
         self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in core/WORKFLOW.md\n")
 
     def test_this_repository(self):
-        r = subprocess.run([sys.executable, os.path.join(ROOT, "plugin", "bin", "check-keys")], cwd=ROOT,
+        r = subprocess.run(["sh", os.path.join(ROOT, "plugin", "bin", "check-keys")], cwd=ROOT,
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
@@ -174,7 +173,7 @@ class Command(Case):
         self.assertIn("no git project here", r.stderr)
 
     def test_an_argument_exits_2(self):
-        r = subprocess.run([sys.executable, os.path.join(self.bin, "check-keys"), "--staged"], cwd=self.root,
+        r = subprocess.run(["sh", os.path.join(self.bin, "check-keys"), "--staged"], cwd=self.root,
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual(r.returncode, 2)
 

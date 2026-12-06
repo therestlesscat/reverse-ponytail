@@ -19,7 +19,6 @@ COPY, LOCAL = ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.
 SET, LOCALSET = ".reverse-ponytail/settings.json", ".reverse-ponytail/settings.local.json"
 ADAPTERS = ".reverse-ponytail/core/adapters/"
 SETUP = "run reverse-ponytail's setup ($reverse-ponytail:setup)"
-CHECK = 'run python3 "/plugin/bin/check-settings" in the project'
 HEAD = "reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
 SETTINGS = {"adapters": {"testrun": {"name": "command", "command": "make test", "timeout": 60},
                          "plandoc": {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}}}}
@@ -95,6 +94,8 @@ class Bash(unittest.TestCase):
     def stdin(self, cwd):
         return json.dumps({"session_id": "s", "hook_event_name": "SessionStart", "source": "startup", "cwd": cwd})
 
+    check = 'run sh "/plugin/bin/check-settings" in the project'  # the settings check as Codex runs it (#17)
+
     def run_hook(self, cwd=None, plugin_root="/plugin", claude_plugin_root=None, here=ROOT, stdin=None):
         """The hook run as Codex runs it: PLUGIN_ROOT and CLAUDE_PLUGIN_ROOT both set to the plugin's folder."""
         env = clean_env()
@@ -129,12 +130,12 @@ class Bash(unittest.TestCase):
     def test_settings_that_are_not_json_are_named_and_the_core_still_handed(self):
         self.put(LOCALSET, '{"adapters": ')
         self.assertEqual(self.handed(), text(
-            COPY, LOCAL, notes=[f"{LOCALSET} is not a JSON object, so the settings were not read: {CHECK}."]))
+            COPY, LOCAL, notes=[f"{LOCALSET} is not a JSON object, so the settings were not read: {self.check}."]))
 
     def test_a_broken_committed_file_beside_a_good_local_one_hands_neither(self):
         self.put(SET, '{"adapters": ')
         self.assertEqual(self.handed(), text(
-            COPY, LOCAL, notes=[f"{SET} is not a JSON object, so the settings were not read: {CHECK}."]))
+            COPY, LOCAL, notes=[f"{SET} is not a JSON object, so the settings were not read: {self.check}."]))
 
     def test_a_missing_adapter_and_local_workflow_are_named(self):
         self.drop(ADAPTERS + "testrun-command.md")
@@ -196,7 +197,7 @@ class Bash(unittest.TestCase):
         for body in ("", "null", "[]"):
             self.put(LOCALSET, body)
             self.assertEqual(self.handed(), text(COPY, LOCAL, notes=[
-                f"{LOCALSET} is not a JSON object, so the settings were not read: {CHECK}."]), body)
+                f"{LOCALSET} is not a JSON object, so the settings were not read: {self.check}."]), body)
 
     def test_a_local_entry_that_is_not_an_object_takes_the_adapter_away(self):
         body = '{"adapters": {"plandoc": {"codex": {"name": 5}}, "testrun": "command"}}\n'
@@ -241,6 +242,8 @@ class Bash(unittest.TestCase):
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
 class PowerShell(Bash):
     """Each case, on the PowerShell side, in Windows PowerShell 5.1."""
+
+    check = 'run powershell -NoProfile -ExecutionPolicy Bypass -File "/plugin/hooks/run.ps1" check-settings in the project'
 
     def temp_dir(self):
         return windows_temp()

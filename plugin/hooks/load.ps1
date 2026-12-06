@@ -41,7 +41,8 @@ $committed = '.reverse-ponytail/settings.json'
 $localSet = '.reverse-ponytail/settings.local.json'
 if ($codex) { $setup = 'run reverse-ponytail''s setup ($reverse-ponytail:setup)' }
 else { $setup = 'run reverse-ponytail''s setup (/reverse-ponytail:setup)' }
-$check = "run python3 `"$($env:PLUGIN_ROOT)/bin/check-settings`" in the project"
+# The settings check as Codex runs it on Windows (#17), for the note only Codex is given.
+$check = "run powershell -NoProfile -ExecutionPolicy Bypass -File `"$($env:PLUGIN_ROOT)/hooks/run.ps1`" check-settings in the project"
 
 # A newer core replaces the copy (#26, part 1), as load.sh does: each file written beside its old one
 # under a name holding this process's id, then moved over it, WORKFLOW.md last.

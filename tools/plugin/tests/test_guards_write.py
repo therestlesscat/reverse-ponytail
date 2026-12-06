@@ -46,7 +46,7 @@ class Case(unittest.TestCase):
             return f.read()
 
     def run_command(self, *args):
-        return subprocess.run([sys.executable, COMMAND, *args], cwd=self.root, capture_output=True, text=True,
+        return subprocess.run(["sh", COMMAND, *args], cwd=self.root, capture_output=True, text=True,
                               timeout=60, env=clean_env())
 
     def test_show_writes_nothing_and_write_makes_each_file_check_clean(self):
