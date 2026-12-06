@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PLUGIN = os.path.join(ROOT, "plugin")
 SETUP = os.path.join(PLUGIN, "skills", "setup")
-sys.path.insert(0, os.path.join(PLUGIN, "bin"))
+sys.path.insert(0, os.path.join(PLUGIN, "lib"))
 import keycheck  # noqa: E402
 import settings  # noqa: E402
 
@@ -202,7 +202,7 @@ class Project(unittest.TestCase):
         self.assertIn("`check-settings`, `check-keys` and `reverse-ponytail-guards check` by their names", SKILL)
 
     def test_it_asks_the_gate_and_the_spellings_and_writes_every_guard_file(self):
-        sys.path.insert(0, os.path.join(PLUGIN, "bin"))
+        sys.path.insert(0, os.path.join(PLUGIN, "lib"))
         import guards
         self.assertIn("c. The gate setting (`setting.gates`)", SKILL)
         self.assertIn("`command -v git git.exe gh gh.exe`", SKILL)

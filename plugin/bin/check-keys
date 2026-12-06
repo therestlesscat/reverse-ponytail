@@ -24,7 +24,7 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True  # the plugin's folder is no place for a cache
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
 from keycheck import definitions, failures, identity  # noqa: E402
 from reader import Tree  # noqa: E402
 

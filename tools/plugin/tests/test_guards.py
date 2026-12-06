@@ -10,7 +10,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-sys.path.insert(0, os.path.join(ROOT, "plugin", "bin"))
+sys.path.insert(0, os.path.join(ROOT, "plugin", "lib"))
 import guards  # noqa: E402
 
 COMMAND = os.path.join(ROOT, "plugin", "bin", "reverse-ponytail-guards")
@@ -262,7 +262,7 @@ class Shipped(unittest.TestCase):
         self.assertEqual(mode, "100755", "plugin/bin/reverse-ponytail-guards is not executable in git")
 
     def test_the_plugins_scripts_keep_lf_endings(self):
-        for path in ("plugin/bin/reverse-ponytail-guards", "plugin/bin/guards.py", "plugin/git-hooks/commit-msg"):
+        for path in ("plugin/bin/reverse-ponytail-guards", "plugin/lib/guards.py", "plugin/git-hooks/commit-msg"):
             out = subprocess.run(["git", "-C", ROOT, "check-attr", "eol", "--", path], capture_output=True,
                                  text=True, timeout=60).stdout.strip()
             self.assertEqual(out, f"{path}: eol: lf")

@@ -9,7 +9,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-sys.path.insert(0, os.path.join(ROOT, "plugin", "bin"))
+sys.path.insert(0, os.path.join(ROOT, "plugin", "lib"))
 import guards  # noqa: E402
 
 COMMAND = os.path.join(ROOT, "plugin", "bin", "reverse-ponytail-guards")

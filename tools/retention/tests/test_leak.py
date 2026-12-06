@@ -260,9 +260,9 @@ class Hooks(LeakCase):
         os.makedirs(os.path.join(root, "tools", "retention"), exist_ok=True)
         for name in ("check.py", "pre-commit", "commit-msg", "pre-push"):
             shutil.copy(os.path.join(TOOLS, name), os.path.join(root, "tools", "retention", name))
-        # The reader the check imports, from the plugin's bin folder (#24).
-        os.makedirs(os.path.join(root, "plugin", "bin"))
-        shutil.copy(os.path.join(TOOLS, "..", "..", "plugin", "bin", "reader.py"), os.path.join(root, "plugin", "bin"))
+        # The reader the check imports, from the plugin's lib folder (#24, #17).
+        os.makedirs(os.path.join(root, "plugin", "lib"))
+        shutil.copy(os.path.join(TOOLS, "..", "..", "plugin", "lib", "reader.py"), os.path.join(root, "plugin", "lib"))
         with open(os.path.join(TOOLS, "split.py"), encoding="utf-8") as f:
             text = f.read()
         with open(os.path.join(root, "tools", "retention", "split.py"), "w", encoding="utf-8") as f:

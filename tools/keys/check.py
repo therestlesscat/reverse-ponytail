@@ -3,7 +3,7 @@
     python3 tools/keys/check.py [--staged | --commit <sha>]
 
 It reads the core's files, as the working tree, the index or a commit holds them, through the
-reader in plugin/bin/: WORKFLOW.md, WORKFLOW-BACKGROUND.md, CHANGES.md, docs/*.md,
+reader in plugin/lib/: WORKFLOW.md, WORKFLOW-BACKGROUND.md, CHANGES.md, docs/*.md,
 drafts/*/WORKFLOW.md and .reverse-ponytail/WORKFLOW.md - nothing under tools/ - and skips fenced
 code, where example keys are written, and a fence may be indented. It fails, naming the file and
 line, when:
@@ -37,7 +37,7 @@ import split  # noqa: E402
 
 # The reader and the key check's functions (#24); no bytecode cache in the plugin's folder.
 sys.dont_write_bytecode = True
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "plugin", "bin"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(HERE)), "plugin", "lib"))
 from reader import Tree  # noqa: E402
 from keycheck import (  # noqa: E402, F401
     PREFIX, DEFINITION, ANCHOR, LINK, SPAN, KEY, FENCE, FORM, GLOBAL, URL,

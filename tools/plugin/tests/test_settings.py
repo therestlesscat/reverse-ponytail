@@ -10,7 +10,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-sys.path.insert(0, os.path.join(ROOT, "plugin", "bin"))
+sys.path.insert(0, os.path.join(ROOT, "plugin", "lib"))
 import settings  # noqa: E402
 
 C, L = settings.COMMITTED, settings.LOCAL
@@ -37,9 +37,10 @@ class Case(unittest.TestCase):
         top = os.path.realpath(self.tmp.name)
         self.plugin = os.path.join(top, "plugin")
         os.makedirs(os.path.join(self.plugin, "bin"))
+        os.makedirs(os.path.join(self.plugin, "lib"))
         os.makedirs(os.path.join(self.plugin, "adapters"))
-        for name in ("settings.py", "check-settings"):
-            shutil.copy(os.path.join(ROOT, "plugin", "bin", name), os.path.join(self.plugin, "bin"))
+        shutil.copy(os.path.join(ROOT, "plugin", "bin", "check-settings"), os.path.join(self.plugin, "bin"))
+        shutil.copy(os.path.join(ROOT, "plugin", "lib", "settings.py"), os.path.join(self.plugin, "lib"))
         for name in ADAPTERS:
             with open(os.path.join(self.plugin, "adapters", name + ".md"), "w", encoding="utf-8") as f:
                 f.write("An adapter.\n")
@@ -243,7 +244,8 @@ class Command(Case):
         r = subprocess.run([sys.executable, os.path.join(self.plugin, "bin", "check-settings")], cwd=self.root,
                            capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertFalse(os.path.exists(os.path.join(self.plugin, "bin", "__pycache__")))
+        for folder in ("bin", "lib"):
+            self.assertFalse(os.path.exists(os.path.join(self.plugin, folder, "__pycache__")), folder)
 
 
 

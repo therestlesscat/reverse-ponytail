@@ -1,5 +1,6 @@
-# The plugin's commands, hooks and git hooks run under a POSIX shell or Python on every system: a Windows
+# The plugin's commands, programs, hooks and git hooks run under a POSIX shell or Python on every system: a Windows
 # checkout must not give them CRLF line endings, which break `#!/bin/sh` (#25).
 plugin/bin/* text eol=lf
 plugin/git-hooks/* text eol=lf
 plugin/hooks/* text eol=lf
+plugin/lib/* text eol=lf

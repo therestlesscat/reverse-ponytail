@@ -39,9 +39,12 @@ class Case(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         top = os.path.realpath(self.tmp.name)
         self.bin = os.path.join(top, "plugin", "bin")
+        lib = os.path.join(top, "plugin", "lib")
         os.makedirs(self.bin)
-        for name in ("check-keys", "keycheck.py", "reader.py"):
-            shutil.copy(os.path.join(ROOT, "plugin", "bin", name), self.bin)
+        os.makedirs(lib)
+        shutil.copy(os.path.join(ROOT, "plugin", "bin", "check-keys"), self.bin)
+        for name in ("keycheck.py", "reader.py"):
+            shutil.copy(os.path.join(ROOT, "plugin", "lib", name), lib)
         self.root = os.path.join(top, "project")
         os.makedirs(self.root)
         self.git("init", "-q", ".")

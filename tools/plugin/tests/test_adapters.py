@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 PLUGIN = os.path.join(ROOT, "plugin")
-sys.path.insert(0, os.path.join(PLUGIN, "bin"))
+sys.path.insert(0, os.path.join(PLUGIN, "lib"))
 import keycheck  # noqa: E402
 import settings  # noqa: E402
 

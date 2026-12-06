@@ -9,7 +9,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-sys.path.insert(0, os.path.join(ROOT, "plugin", "bin"))
+sys.path.insert(0, os.path.join(ROOT, "plugin", "lib"))
 import reader  # noqa: E402
 
 
@@ -32,14 +32,14 @@ class NoCache(unittest.TestCase):
         env = {k: v for k, v in os.environ.items()
                if not k.startswith("GIT_") and k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
         with tempfile.TemporaryDirectory() as tmp:
-            for path in ("plugin/bin/reader.py", "plugin/bin/keycheck.py", "tools/retention/check.py",
+            for path in ("plugin/lib/reader.py", "plugin/lib/keycheck.py", "tools/retention/check.py",
                          "tools/retention/split.py", "tools/keys/check.py"):
                 os.makedirs(os.path.join(tmp, os.path.dirname(path)), exist_ok=True)
                 shutil.copy(os.path.join(ROOT, path), os.path.join(tmp, path))
             for script in ("tools/retention/check.py", "tools/keys/check.py"):
                 subprocess.run([sys.executable, os.path.join(tmp, script), "--nosuchoption"], cwd=tmp,
                                capture_output=True, timeout=60, env=env)
-            self.assertFalse(os.path.exists(os.path.join(tmp, "plugin", "bin", "__pycache__")))
+            self.assertFalse(os.path.exists(os.path.join(tmp, "plugin", "lib", "__pycache__")))
 
 
 if __name__ == "__main__":
