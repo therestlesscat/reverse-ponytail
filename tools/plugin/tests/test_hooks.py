@@ -1,9 +1,9 @@
-"""24e: the loading hook, in bash and in PowerShell, given a project (#24, part 6); #26: the copy's
-replacement (part 1) and the note on which guards hold (part 2).
+"""24e: the loading hook, given a project (#24, part 6); #26: the copy's replacement (part 1) and the
+note on which guards hold (part 2); #17: the hook in Python, lib/load.py, started by the launcher.
 
-Each case runs on both sides: bash where it is, and Windows PowerShell where `powershell.exe` and
-`wslpath` are (WSL on Windows), its projects in the Windows temporary folder so Windows' git reads
-them. Both sides must hand the same text."""
+Each case runs on both systems: through run.sh under this machine's Python, and through run.ps1 under
+the Windows Python it finds where `powershell.exe` and `wslpath` are (WSL on Windows), its projects in
+the Windows temporary folder so Windows' git reads them. Both must hand the same text."""
 
 import json
 import os
@@ -15,6 +15,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 HOOKS = os.path.join(ROOT, "plugin", "hooks")
+LIB = os.path.join(ROOT, "plugin", "lib")
 COPY, LOCAL = ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md"
 SET, LOCALSET = ".reverse-ponytail/settings.json", ".reverse-ponytail/settings.local.json"
 ADAPTERS = ".reverse-ponytail/core/adapters/"
@@ -103,7 +104,7 @@ class Bash(unittest.TestCase):
             env["PLUGIN_ROOT"] = plugin_root
         if plugin_root or claude_plugin_root:
             env["CLAUDE_PLUGIN_ROOT"] = claude_plugin_root or plugin_root
-        return subprocess.run(["bash", os.path.join(HOOKS, "load.sh")],
+        return subprocess.run(["sh", os.path.join(HOOKS, "run.sh"), "load"],
                               input=self.stdin(cwd or self.root) if stdin is None else stdin,
                               capture_output=True, text=True, timeout=60, env=env, cwd=here)
 
@@ -238,6 +239,32 @@ class Bash(unittest.TestCase):
         self.assertNotIn("The project's own", got)
         self.assertIn(f"{COPY}, the copy of the core, is missing", got)
 
+    def raw_command(self):
+        return ["sh", os.path.join(HOOKS, "run.sh"), "load"]
+
+    def test_without_jq_codex_is_handed_its_files(self):
+        if type(self) is not Bash:
+            self.skipTest("the Linux side's")
+        tools = os.path.join(self.tmp.name, "nojq")
+        os.makedirs(tools)
+        for tool in ("sh", "python3", "git", "readlink"):
+            os.symlink(shutil.which(tool), os.path.join(tools, tool))
+        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH=tools)
+        r = subprocess.run([os.path.join(tools, "sh"), os.path.join(HOOKS, "run.sh"), "load"], input=self.stdin(self.root),
+                           capture_output=True, text=True, timeout=60, env=env, cwd=ROOT)
+        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], text(
+            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
+
+    def where(self, path):
+        return path
+
+    def test_it_writes_lf_line_ends(self):
+        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
+        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
+                           timeout=120, env=env, cwd=ROOT)
+        self.assertTrue(r.stdout, r.stderr)
+        self.assertNotIn(b"\r\n", r.stdout)
+
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
 class PowerShell(Bash):
@@ -273,12 +300,6 @@ class PowerShell(Bash):
     def where(self, path):
         return self.win(path)
 
-    def test_it_writes_lf_line_ends(self):
-        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
-        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
-                           timeout=120, env=env, cwd=ROOT)
-        self.assertTrue(r.stdout, r.stderr)
-        self.assertNotIn(b"\r\n", r.stdout)
 
 
 class Replace(unittest.TestCase):
@@ -297,8 +318,10 @@ class Replace(unittest.TestCase):
         base = os.path.realpath(self.tmp.name)
         self.root, self.plugin = os.path.join(base, "project"), os.path.join(base, "plugin")
         os.makedirs(os.path.join(self.plugin, "hooks"))
-        for name in ("load.sh",):
+        for name in ("run.sh", "run.ps1"):
             shutil.copy(os.path.join(HOOKS, name), os.path.join(self.plugin, "hooks", name))
+        os.makedirs(os.path.join(self.plugin, "lib"))
+        shutil.copy(os.path.join(LIB, "load.py"), os.path.join(self.plugin, "lib", "load.py"))
         os.makedirs(self.root)
         subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
 
@@ -352,7 +375,7 @@ class Replace(unittest.TestCase):
         return env
 
     def run_hook(self, codex=False, cwd=None, **extra):
-        return subprocess.run(["bash", os.path.join(self.plugin, "hooks", "load.sh")],
+        return subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
                               input=json.dumps(dict(cwd=cwd or self.root, **extra)), capture_output=True, text=True,
                               timeout=60, env=self.env(codex))
 
@@ -399,7 +422,6 @@ class Replace(unittest.TestCase):
         left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
         self.assertEqual(left, [])
 
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_in_codex_the_new_copy_is_handed_after_its_line(self):
         self.versions("0.2.0", "0.1.0")
         got = self.said(codex=True)
@@ -452,20 +474,6 @@ class Replace(unittest.TestCase):
         self.write(self.root, "WORKFLOW.md", self.core("0.1.0", "The root.\n"))
         self.assertEqual(self.said(), [])
         self.assertEqual(self.read("WORKFLOW.md"), self.core("0.1.0", "The root.\n"))
-
-    def test_without_jq_the_copy_is_still_replaced(self):
-        self.versions("0.2.0", "0.1.0")
-        bin_dir = os.path.join(self.tmp.name, "bin")
-        os.makedirs(bin_dir)
-        for tool in ("bash", "cat", "cp", "dirname", "git", "head", "mv", "rm", "sed", "tr", "awk", "wc", "grep"):
-            os.symlink(shutil.which(tool), os.path.join(bin_dir, tool))
-        r = subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
-                           capture_output=True, text=True, timeout=60, cwd=self.root,
-                           env=dict(self.env(codex=True), PATH=bin_dir))
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(self.went("0.1.0", "0.2.0"), r.stdout.splitlines())
-        self.assertEqual(self.read(COPY), self.core("0.2.0", "New rules.\n"))
-
 
     # The note (#26, part 2).
 
@@ -577,7 +585,6 @@ class Replace(unittest.TestCase):
             f"reverse-ponytail: {COPY}, the copy of the core, is missing, so this session runs without the core: "
             "run reverse-ponytail's setup (/reverse-ponytail:setup)."])
 
-    @unittest.skipUnless(shutil.which("jq"), "jq is not installed")
     def test_approvals_off_in_codex_are_named(self):
         self.versions("0.2.0", "0.2.0")
         for mode in ("bypassPermissions", "dontAsk"):
@@ -596,28 +603,16 @@ class Replace(unittest.TestCase):
         self.assertIn("[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]", said)
         self.assertLess(len(said), 7000)
 
-    def no_jq(self):
-        bin_dir = os.path.join(self.tmp.name, "nojq")
-        os.makedirs(bin_dir)
-        for tool in ("bash", "cat", "cp", "dirname", "git", "grep", "head", "mv", "rm", "sed", "awk", "wc", "tr"):
-            os.symlink(shutil.which(tool), os.path.join(bin_dir, tool))
-        return bin_dir
-
-    def run_without_jq(self, codex=False):
-        bin_dir = self.no_jq()
-        return subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
-                              capture_output=True, text=True, timeout=60, cwd=self.root, env=dict(self.env(codex), PATH=bin_dir))
-
-    def test_without_jq_codex_is_told_of_a_missing_copy(self):
+    def test_codex_is_told_of_a_missing_copy(self):
         self.versions("0.2.0", "0.2.0")
         os.remove(os.path.join(self.root, COPY))
-        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing, so this session runs without the core: "
-                      "run reverse-ponytail's setup ($reverse-ponytail:setup).", self.run_without_jq(codex=True).stdout.splitlines())
+        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
+                      "($reverse-ponytail:setup).", self.note(codex=True))
 
-    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
+    def test_only_the_gates_own_words_read_as_rule_only(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
-        self.assertEqual(self.run_without_jq().stdout.splitlines(), [GUARDS_CC])
+        self.assertEqual(self.note(), [GUARDS_CC])
 
     def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
         self.versions("0.2.0", "0.2.0")
@@ -625,46 +620,7 @@ class Replace(unittest.TestCase):
         os.symlink(self.root, link)
         self.assertEqual(self.note(cwd=link), [GUARDS_CC])
 
-    def test_without_jq_the_gate_is_read_by_its_words(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        bin_dir = self.no_jq()
-        r = subprocess.run([os.path.join(bin_dir, "bash"), os.path.join(self.plugin, "hooks", "load.sh")], input="{}",
-                           capture_output=True, text=True, timeout=60, cwd=self.root, env=dict(self.env(False), PATH=bin_dir))
-        self.assertEqual(r.stdout.splitlines(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
-                                                 "core's rules (gates: rule-only)" + HOLDS], r.stderr)
-
-
-LIB = os.path.join(ROOT, "plugin", "lib")
-
-
-def launcher_plugin(case):
-    """The throwaway plugin folder of a Replace case, given the launchers and load.py."""
-    for name in ("run.sh", "run.ps1"):
-        shutil.copy(os.path.join(HOOKS, name), os.path.join(case.plugin, "hooks", name))
-    os.makedirs(os.path.join(case.plugin, "lib"))
-    shutil.copy(os.path.join(LIB, "load.py"), os.path.join(case.plugin, "lib", "load.py"))
-
-
-class JsonRead:
-    """Replace's jq-less cases, rewritten for load.py, which reads the settings as JSON and hands Codex its
-    files on every machine (#17)."""
-
-    def test_without_jq_the_copy_is_still_replaced(self):
-        self.skipTest("retired with jq: load.py has no jq-less path")
-
-    def test_without_jq_codex_is_told_of_a_missing_copy(self):
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, COPY))
-        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
-                      "($reverse-ponytail:setup).", self.note(codex=True))
-
-    def test_without_jq_only_the_gates_own_words_read_as_rule_only(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
-        self.assertEqual(self.note(), [GUARDS_CC])
-
-    def test_without_jq_the_gate_is_read_by_its_words(self):
+    def test_the_gate_is_read_by_its_words(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "rule-only"}\n')
         self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
@@ -672,12 +628,8 @@ class JsonRead:
 
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
-class ReplacePowerShell(JsonRead, Replace):
+class ReplacePowerShell(Replace):
     """Each case of Replace, on Windows: load.py through run.ps1, under the Windows Python it finds."""
-
-    def setUp(self):
-        super().setUp()
-        launcher_plugin(self)
 
     def temp_dir(self):
         return windows_temp()
@@ -726,74 +678,8 @@ class ReplacePowerShell(JsonRead, Replace):
         self.skipTest("git for Windows runs a hook whatever its mode")
 
 
-# #17: the same cases run against load.py, started by the launcher as hooks.json will start it: run.sh
-# under this machine's Linux Python, run.ps1 under the Windows Python it finds. Each pair must hand the
-# same text until load.sh and load.ps1 are deleted. load.py reads no jq, so its jq-less cases are rewritten.
 
-
-class BashPython(Bash):
-    """Each case of Bash, against load.py through run.sh."""
-
-    def run_hook(self, cwd=None, plugin_root="/plugin", claude_plugin_root=None, here=ROOT, stdin=None):
-        env = clean_env()
-        if plugin_root:
-            env["PLUGIN_ROOT"] = plugin_root
-        if plugin_root or claude_plugin_root:
-            env["CLAUDE_PLUGIN_ROOT"] = claude_plugin_root or plugin_root
-        return subprocess.run(["sh", os.path.join(HOOKS, "run.sh"), "load"],
-                              input=self.stdin(cwd or self.root) if stdin is None else stdin,
-                              capture_output=True, text=True, timeout=60, env=env, cwd=here)
-
-    def raw_command(self):
-        return ["sh", os.path.join(HOOKS, "run.sh"), "load"]
-
-    def test_without_jq_codex_is_handed_its_files(self):
-        tools = os.path.join(self.tmp.name, "nojq")
-        os.makedirs(tools)
-        for tool in ("sh", "python3", "git", "readlink"):
-            os.symlink(shutil.which(tool), os.path.join(tools, tool))
-        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH=tools)
-        r = subprocess.run([os.path.join(tools, "sh"), os.path.join(HOOKS, "run.sh"), "load"], input=self.stdin(self.root),
-                           capture_output=True, text=True, timeout=60, env=env, cwd=ROOT)
-        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], text(
-            COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
-
-    def where(self, path):
-        return path
-
-    def test_it_writes_lf_line_ends(self):
-        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", WSLENV="PLUGIN_ROOT:CLAUDE_PLUGIN_ROOT")
-        r = subprocess.run(self.raw_command(), input=self.stdin(self.where(self.root)).encode("utf-8"), capture_output=True,
-                           timeout=120, env=env, cwd=ROOT)
-        self.assertTrue(r.stdout, r.stderr)
-        self.assertNotIn(b"\r\n", r.stdout)
-
-
-class ReplacePython(JsonRead, Replace):
-    """Each case of Replace, against load.py through run.sh."""
-
-    def setUp(self):
-        super().setUp()
-        launcher_plugin(self)
-
-    def run_hook(self, codex=False, cwd=None, **extra):
-        return subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
-                              input=json.dumps(dict(cwd=cwd or self.root, **extra)), capture_output=True, text=True,
-                              timeout=60, env=self.env(codex))
-
-
-class Bash_NoJq(unittest.TestCase):
-    def test_without_jq_codex_is_handed_the_note_and_told_why_no_core(self):
-        env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH="/nonexistent")
-        r = subprocess.run([shutil.which("bash") or "/bin/bash", os.path.join(HOOKS, "load.sh")], input="{}", capture_output=True,
-                           text=True, timeout=60, env=env, cwd=ROOT)
-        lines = r.stdout.splitlines()
-        self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertTrue(lines and lines[0].startswith("reverse-ponytail guards: "), lines)
-        self.assertIn("reverse-ponytail: jq was not found, so the core was not handed: read the files AGENTS.md names.", lines)
-
-
-class LoadEdges(ReplacePython):
+class LoadEdges(Replace):
     """#17's build review: cases of load.py no check held, each a rule the old hooks kept as well."""
 
     def handed_codex(self):
@@ -893,7 +779,7 @@ class Entry(unittest.TestCase):
 
 class ThisRepository(unittest.TestCase):
     def run_hook(self):
-        return subprocess.run(["bash", os.path.join(HOOKS, "load.sh")], input=json.dumps({"cwd": ROOT}),
+        return subprocess.run(["sh", os.path.join(HOOKS, "run.sh"), "load"], input=json.dumps({"cwd": ROOT}),
                               capture_output=True, text=True, timeout=60,
                               env=dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin"))
 
