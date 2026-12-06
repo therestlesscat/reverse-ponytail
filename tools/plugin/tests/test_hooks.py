@@ -761,12 +761,13 @@ class LoadEdges(Replace):
 
 
 class Entry(unittest.TestCase):
-    """The plugin's hooks.json: one SessionStart entry, each side's command starting the launcher (#17)."""
+    """The plugin's hooks.json: one SessionStart entry, each side's command starting the launcher (#17), and
+    the command guard's PreToolUse entry (#29)."""
 
     def test_the_entry(self):
         with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as f:
             hooks = json.load(f)["hooks"]
-        self.assertEqual(list(hooks), ["SessionStart"])
+        self.assertEqual(list(hooks), ["SessionStart", "PreToolUse"])
         [group] = hooks["SessionStart"]
         self.assertEqual(group["matcher"], "^(startup|clear|compact)$")
         [entry] = group["hooks"]
@@ -775,6 +776,17 @@ class Entry(unittest.TestCase):
         self.assertEqual(entry["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" load')
         self.assertEqual(entry["commandWindows"],
                          'powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/hooks/run.ps1" load')
+
+    def test_the_guards_entry(self):
+        with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as f:
+            [group] = json.load(f)["hooks"]["PreToolUse"]
+        # Claude Code's Bash and Monitor tools, and Codex's shell tool, which Codex names Bash.
+        self.assertEqual(group["matcher"], "^(Bash|Monitor)$")
+        [entry] = group["hooks"]
+        self.assertEqual(entry["timeout"], 10)
+        self.assertEqual(entry["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" guard')
+        # On Windows the guard steps aside until #28 (issue29.question.6).
+        self.assertEqual(entry["commandWindows"], "cmd /c exit 0")
 
 
 class ThisRepository(unittest.TestCase):

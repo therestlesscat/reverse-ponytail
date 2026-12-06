@@ -1,5 +1,5 @@
 {
-  "description": "reverse-ponytail's loading hook (#24, #26, #17): at a session's startup, after /clear and after each compaction, not on a resume or a fork, which restore the session's history, the launcher (run.sh, or run.ps1 on Windows) finds Python 3.8 or newer and runs lib/load.py, which replaces the project's copy of the core when the plugin carries a newer one, in both agents, and says so; in Codex it then hands the project's core, adapters, local workflow and settings, whole; in Claude Code, which imports them from CLAUDE.md, it hands only what it has to say. Without Python the launcher says the hooks are off.",
+  "description": "reverse-ponytail's loading hook (#24, #26, #17): at a session's startup, after /clear and after each compaction, not on a resume or a fork, which restore the session's history, the launcher (run.sh, or run.ps1 on Windows) finds Python 3.8 or newer and runs lib/load.py, which replaces the project's copy of the core when the plugin carries a newer one, in both agents, and says so; in Codex it then hands the project's core, adapters, local workflow and settings, whole; in Claude Code, which imports them from CLAUDE.md, it hands only what it has to say. Without Python the launcher says the hooks are off. Before each shell command the agent runs, through Claude Code's Bash and Monitor tools and Codex's shell tool, the command guard (#29), lib/guard.py through the same launcher, refuses a forbidden git command wherever it sits, and steps aside on Windows until #28 and without Python.",
   "hooks": {
     "SessionStart": [
       {
@@ -11,6 +11,19 @@
             "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/run.ps1\" load",
             "timeout": 30,
             "additionalContextLimit": 0
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Bash|Monitor)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" guard",
+            "commandWindows": "cmd /c exit 0",
+            "timeout": 10
           }
         ]
       }

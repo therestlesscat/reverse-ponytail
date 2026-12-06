@@ -8,10 +8,22 @@ and the wrappers and assignments before a program. What it does not see, by desi
 (issue29.question.3): a program built at run time (`$G stash`), text piped into a shell, a script file
 run or sourced, the shell's own functions and aliases, what `xargs` reads from its input, git run from
 another language, and input written into a running session.
+
+The judgement (Parts 2 and 3): a forbidden command is refused wherever it sits, under either setting of
+`gates`, from #25's lists in guards.py, read by meaning; git's hooks pointed elsewhere and a git alias
+defined inside the command are refused too. It runs as a PreToolUse hook through the launcher; exit 2
+with the reason on stderr refuses the command, and a fault of its own lets the command pass with one
+line saying so (issue29.question.4). On Windows it steps aside until #28 (issue29.question.6).
 """
 
+import json
 import os
 import re
+import shlex
+import subprocess
+import sys
+
+import guards
 
 # The separators between simple commands. A bracket separates too: `(git stash)` holds `git stash`.
 OPS = ("&&", "||", ";;", "|&", ";", "|", "&", "\n", "(", ")")
@@ -36,6 +48,31 @@ STRIPPED = {"timeout", "time", "nice", "nohup", "stdbuf", "command", "builtin", 
 ASSIGNMENT = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*=")
 HEREDOC = re.compile(r"<<-?\s*\\?(['\"]?)([^\s'\";&|<>\\]+)\1")
 REDIRECT = re.compile(r"\d*(&>>?|>>?|<>?|>\|)(&\d+-?|&-)?")
+# git's options before its subcommand that take the next word as their value.
+GIT_VALUE_OPTS = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env", "--super-prefix",
+                  "--exec-path", "--list-cmds", "--attr-source"}
+# A commit option that takes a value: a short one takes the rest of its word, or else the next word.
+COMMIT_VALUE_SHORTS = set("mFCct")
+# A commit option whose value is optional: only ever the rest of its word, `-S<keyid>`, `-uno`.
+COMMIT_OPTIONAL_SHORTS = set("Su")
+# git config's options that take the next word as their value.
+CONFIG_VALUE_OPTS = {"-f", "--file", "--blob", "--type", "--default", "--comment", "--value"}
+COMMIT_VALUE_LONG = {"--message", "--file", "--author", "--date", "--template", "--reuse-message", "--reedit-message",
+                     "--fixup", "--squash", "--trailer", "--cleanup"}
+SYNONYMS = {"stage": "add"}
+# Pathspecs that name the whole tree, as `.` does in `git add .`.
+WHOLE_TREE = {"./": ".", ":/": "."}
+# git's own subcommands: any other word after git may be an alias, which is looked up.
+KNOWN_GIT = set("""add am apply archive bisect blame branch bundle cat-file check-ignore checkout cherry-pick
+citool clean clone commit config describe diff difftool fetch format-patch fsck gc grep gui help init log
+ls-files ls-remote ls-tree merge merge-base mv notes pull push range-diff rebase reflog remote repack replace
+reset restore rev-list rev-parse revert rm shortlog show show-ref sparse-checkout stage stash status submodule
+switch tag worktree write-tree read-tree commit-tree update-index hash-object for-each-ref symbolic-ref""".split())
+HOOKSPATH = re.compile(r"(?i)^core\.hookspath(=|$)")
+ENV_HOOKSPATH = re.compile(r"(?i)^GIT_CONFIG_(KEY_\d+|PARAMETERS)=.*core\.hookspath")
+ENV_ALIAS = re.compile(r"(?i)^GIT_CONFIG_(KEY_\d+|PARAMETERS)=.*alias\.")
+HOOKS_AWAY = "git's hooks are never pointed elsewhere (rule.identity)"
+ALIAS_HERE = "a git alias is not defined inside a command: run git's own commands"
 
 
 class Script:
@@ -278,3 +315,207 @@ def unwrap(words):
             continue
         return words[i:], before, hidden
     return None, before, hidden
+
+
+class Guard:
+    """The judgement of one command: `check` gives the reason to refuse it, or None."""
+
+    def __init__(self, gits, cwd):
+        self.gits, self.cwd = gits, cwd
+        self.git_bases = {guards.base(g) for g in gits} | {"git", "git.exe"}
+        # Each forbidden line of #25's GIT_LINES: (subcommand, its options as a list or None, why). A line
+        # whose second word is one option holds it as a string; it is matched whole, not as text.
+        self.forbidden = [(w[0], (w[1] if isinstance(w[1], list) else [w[1]]) if len(w) > 1 else None, why)
+                          for w, decision, why, _, _ in guards.GIT_LINES if decision == "forbidden"]
+
+    def check(self, text, depth=0):
+        if depth > 8:
+            return None  # nested past this, the command is not read, and passes (issue29.question.3)
+        s = scan(text)
+        for inner, _ in s.inner:
+            r = self.check(inner, depth + 1)
+            if r:
+                return r
+        for seg in s.segments:
+            words = unwrap(seg)[0]
+            # git's config set through its environment: in the assignments and wrappers before the program,
+            # or in what `export` sets for the commands after it; not in a program's own words, such as a
+            # commit message that names them.
+            env = seg[:len(seg) - len(words)] if words else seg
+            if words and os.path.basename(words[0]) in ("export", "declare", "typeset", "readonly"):
+                env = env + words[1:]
+            if any(ENV_HOOKSPATH.match(w) for w in env):
+                return HOOKS_AWAY
+            if any(ENV_ALIAS.match(w) for w in env):
+                return ALIAS_HERE
+            if not words:
+                continue
+            r = self.program(words, depth)
+            if r:
+                return r
+        return None
+
+    def program(self, words, depth):
+        """The reason to refuse one program and its words, or None."""
+        b = os.path.basename(words[0])
+        if b in SHELLS:
+            k = next((j for j, w in enumerate(words) if j and re.match(r"^-[a-z]*c[a-z]*$", w)), None)
+            if k is not None and k + 1 < len(words) and words[k + 1] == "--":
+                k += 1  # `bash -c -- 'script'`
+            return self.check(words[k + 1], depth + 1) if k is not None and k + 1 < len(words) else None
+        if b == "eval":
+            return self.check(" ".join(words[1:]), depth + 1)
+        for line, _, why, _, _ in guards.PROCESS_LINES:
+            if b == line[0] and all(x in process_flags(words[1:]) for x in line[1:]):
+                return f"`{' '.join(line)}` is forbidden: {why}"
+        if b in self.git_bases or words[0] in self.gits:
+            return self.git(words, depth)
+        return None
+
+    def git(self, words, depth):
+        i = 1
+        while i < len(words) and words[i].startswith("-"):
+            w, key = words[i], None
+            if w in ("-c", "--config-env") and i + 1 < len(words):
+                key = words[i + 1]
+                i += 2
+            elif w.startswith("--config-env="):
+                key = w.split("=", 1)[1]
+                i += 1
+            elif w.startswith("-c") and len(w) > 2:
+                key = w[2:]
+                i += 1
+            else:
+                i += 2 if w in GIT_VALUE_OPTS else 1
+            if key and HOOKSPATH.match(key):
+                return HOOKS_AWAY
+            if key and key.lower().startswith("alias."):
+                return ALIAS_HERE
+        if i >= len(words):
+            return None
+        sub, args = SYNONYMS.get(words[i], words[i]), words[i + 1:]
+        if sub not in KNOWN_GIT and depth < 4:
+            alias = self.alias(sub)
+            if alias:
+                if alias.startswith("!"):
+                    return self.check(alias[1:] + " " + shlex.join(args), depth + 1)
+                return self.git([words[0]] + shlex.split(alias) + args, depth + 1)
+        if sub == "config":
+            pos, j = [], 0
+            while j < len(args):
+                if args[j] in CONFIG_VALUE_OPTS:
+                    j += 2  # the option and its value
+                    continue
+                if not args[j].startswith("-"):
+                    pos.append(args[j])
+                j += 1
+            unset = pos[:1] == ["unset"] or any(a in ("--unset", "--unset-all") for a in args)
+            pos = pos[1:] if pos[:1] in (["set"], ["unset"]) else pos
+            if pos and HOOKSPATH.match(pos[0]) and (len(pos) > 1 or unset):
+                return HOOKS_AWAY
+        flags = git_flags(sub, args)
+        for fsub, alts, why in self.forbidden:
+            if sub != fsub:
+                continue
+            if alts is None:
+                return f"`git {sub}` is forbidden: {why}"
+            for a in flags:
+                # A long flag git takes by a prefix of it, `--forc`, counts as the flag.
+                if a in alts or (a.startswith("--") and len(a) > 3 and any(x.startswith(a) for x in alts
+                                                                           if x.startswith("--"))):
+                    return f"`git {sub} {a}` is forbidden: {why}"
+        if sub == "push" and any(a.startswith("+") for a in args):
+            return "`git push +<ref>` is a forced push, forbidden (rule.push)"
+        return None
+
+    def alias(self, sub):
+        """What `git <sub>` runs, when git's config holds an alias by that name, or None."""
+        try:
+            r = subprocess.run(["git", "-C", self.cwd, "config", "--get", f"alias.{sub}"], capture_output=True,
+                               text=True, timeout=5)
+        except (OSError, subprocess.TimeoutExpired):
+            return None
+        return r.stdout.strip() if r.returncode == 0 else None
+
+
+def git_flags(sub, args):
+    """The flags and words after a git subcommand, by meaning: short flags in one word split (`-am` is
+    `-a` and `-m`), the value of a commit flag that takes one skipped, `--name=value` read as `--name`, a
+    pathspec of the whole tree read as `.`; after `--`, the words as they stand."""
+    out, i = [], 0
+    while i < len(args):
+        a = args[i]
+        if a == "--":
+            return out + [WHOLE_TREE.get(x, x) for x in args[i:]]
+        if a.startswith("--"):
+            out.append(a.split("=", 1)[0])
+            if sub == "commit" and a in COMMIT_VALUE_LONG:
+                i += 1
+        elif a.startswith("-") and len(a) > 1:
+            for k, ch in enumerate(a[1:]):
+                out.append("-" + ch)
+                if sub == "commit" and ch in COMMIT_OPTIONAL_SHORTS:
+                    break
+                if sub == "commit" and ch in COMMIT_VALUE_SHORTS:
+                    if k == len(a) - 2:
+                        i += 1
+                    break
+        else:
+            out.append(WHOLE_TREE.get(a, a))
+        i += 1
+    return out
+
+
+def process_flags(args):
+    """pkill's and killall's flags: short ones split (`-fe` is `-f` and `-e`), `--full` read as `-f`."""
+    out = []
+    for a in args:
+        if a == "--":
+            break
+        if a == "--full":
+            out.append("-f")
+        elif a.startswith("-") and not a.startswith("--"):
+            out += ["-" + ch for ch in a[1:]]
+    return out
+
+
+def project(cwd):
+    """The project the command runs in: the folder holding .reverse-ponytail/settings.json, from `cwd`
+    upward, stopping at the first folder that holds .git, as the session's repository is the project, as
+    for the loading hook. None where there is none."""
+    d = os.path.abspath(cwd)
+    while True:
+        if os.path.isfile(os.path.join(d, guards.settings.COMMITTED)):
+            return d
+        up = os.path.dirname(d)
+        if up == d or os.path.exists(os.path.join(d, ".git")):
+            return None
+        d = up
+
+
+def main():
+    if os.name == "nt":  # off on Windows until #28 (issue29.question.6)
+        return 0
+    try:
+        data = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+        command = (data.get("tool_input") or {}).get("command")
+        cwd = data.get("cwd") or os.getcwd()
+        if not isinstance(command, str) or not isinstance(cwd, str):
+            return 0
+        root = project(cwd)
+        if root is None:
+            return 0
+        _, merged, fails = guards.read_settings(root)
+        reason = Guard(guards.spellings({} if fails else merged, "git"), cwd).check(command)
+    except Exception as e:  # a fault of the guard's own never blocks work (issue29.question.4)
+        sys.stderr.write(f"reverse-ponytail: the command guard failed ({e.__class__.__name__}); the command was not "
+                         "checked\n")
+        return 0
+    if reason:
+        sys.stderr.write(f"reverse-ponytail: refused. {reason}\n")
+        return 2
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
