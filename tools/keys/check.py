@@ -18,7 +18,11 @@ line, when:
     4. a key defined in the tree compared with - HEAD, or a commit's first parent - is no longer
        defined: a rule is retired in place, so its key is never used again;
     5. a key's form is wrong: lower-case parts joined by dots, its name with no dots or hyphens;
-    6. a local rule's number is used twice in one file.
+    6. a local rule's number is used twice in one file;
+    7. CHANGES.md breaks its line form (#5): under a version after 0.1.0, a line that starts with
+       Added, Changed, Retired or Background, bare or as a bullet, has no rule., setting. or adapter.
+       key as its first link, or the version has no such line at all. Only such lines are read: a
+       paragraph above them stays free text. The session-start update check reads these lines.
 
 Keys of the sources (mm., ar.) and of issues (issue1.decision.15) are not checked: they are defined
 elsewhere. A definition is read by its own pattern, not split.py's, as split.py reads a rule only
@@ -59,6 +63,49 @@ def files(tree):
     return out
 
 
+CHANGELOG = "CHANGES.md"
+HEADING = re.compile(r"^## ([0-9]+(?:\.[0-9]+)*)\b")
+CHANGE = re.compile(r"^(?:- )?(Added|Changed|Retired|Background)\b")
+FIRST_LINK = re.compile(r"^(?:- )?(?:Added|Changed|Retired|Background) \[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\([^)]*#\1\)")
+
+
+def version_tuple(v):
+    """A version's numbers, padded to three, so 0.1 and 0.1.0 are one version."""
+    parts = [int(x) for x in v.split(".")]
+    return tuple(parts + [0] * (3 - len(parts)))
+
+
+def changelog_failures(text):
+    """[(line, what)] where CHANGES.md breaks its line form, for the versions after 0.1.0 (#5)."""
+    out, version, start, lines_seen, fenced = [], None, 0, 0, False
+
+    def close():
+        if version and lines_seen == 0:
+            out.append((start, f"version {version} has no Added, Changed, Retired or Background line"))
+
+    for n, line in enumerate(text.split("\n"), 1):
+        line = line.rstrip("\r")
+        if FENCE.match(line):
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        m = HEADING.match(line)
+        if m or line.startswith("## "):
+            close()
+            version, start, lines_seen = None, n, 0
+            if m and version_tuple(m.group(1)) > (0, 1, 0):
+                version = m.group(1)
+            continue
+        if version and CHANGE.match(line):
+            lines_seen += 1
+            if not FIRST_LINK.match(line):
+                out.append((n, f"a {CHANGE.match(line).group(1)} line under {version} has no rule., setting. or "
+                               "adapter. key as its first link, written [key](WORKFLOW.md#key)"))
+    close()
+    return out
+
+
 def keys_in(tree):
     """{identity: Definition} of every key `tree`'s files define; {} with no tree."""
     if tree is None:
@@ -84,6 +131,8 @@ def main(argv, root=split.ROOT):
         return 2
     texts = files(tree)
     found = failures(texts, keys_in(tree.base()))
+    if CHANGELOG in texts:
+        found += [(CHANGELOG, n, what) for n, what in changelog_failures(texts[CHANGELOG])]
     for path, line, what in found:
         print(f"{path}:{line}: {what}")
     keys = sum(len(definitions(p, t)) for p, t in texts.items())

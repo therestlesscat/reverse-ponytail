@@ -6,7 +6,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `0f29450` | 1030 | 693 | 157 | 56 | 92 | 27 | 5 | 0 | 0 |
+| model-manager's WORKFLOW.md | `0f29450` | 1030 | 691 | 159 | 56 | 92 | 27 | 5 | 0 | 0 |
 | agent-review.nvim's WORKFLOW.md | `2d729df` | 623 | 138 | 39 | 53 | 3 | 387 | 3 | 0 | 0 |
 
 ## The core
@@ -180,8 +180,10 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Its heading | `mm.step.9`: heading; `ar.step.9`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.push](../WORKFLOW.md#rule.push) | `mm.rule.9.1`; `ar.rule.9.1` | 4 | 2 | 5 | 0 | 2 |
 | [rule.release](../WORKFLOW.md#rule.release) | `mm.rule.9.2`; `ar.rule.9.2` | 2 | 1 | 2 | 0 | 1 |
-| [rule.learnings](../WORKFLOW.md#rule.learnings) | `mm.rule.9.3`; `ar.rule.9.3` | 20 | 15 | 5 | 0 | 3 |
+| [rule.learnings](../WORKFLOW.md#rule.learnings) | `mm.rule.9.3`; `ar.rule.9.3` | 18 | 17 | 5 | 0 | 3 |
 | [rule.loopchange](../WORKFLOW.md#rule.loopchange) | `mm.rule.9.4`; `ar.rule.9.4` | 1 | 2 | 0 | 0 | 1 |
+| [rule.proposecore](../WORKFLOW.md#rule.proposecore) | No source piece | 0 | 0 | 0 | 0 | 0 |
+| [rule.coreupdate](../WORKFLOW.md#rule.coreupdate) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | Where these come from | `mm.step.9`: heading, paragraphs, backgrounds | 8 | 9 | 0 | 4 | 0 |
 
 ### A. Agents in the loop

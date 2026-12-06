@@ -1,5 +1,7 @@
 # Local workflow: agent-review.nvim
 
+Core: 0.1.0, the core this draft was written against.
+
 A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what the core took out of the project's WORKFLOW.md as the project's own (#3).
 
 ## Settings

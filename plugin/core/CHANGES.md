@@ -1,6 +1,14 @@
 # Changes
 
-## 0.1.0 (unreleased)
+From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, or to wording that changes no rule: it lists nothing.
+
+## 0.2.0
+
+- Changed [rule.learnings](WORKFLOW.md#rule.learnings): a lesson any project would need is also proposed for the core, and the plugin's learnings skill runs the steps in both agents. From reverse-ponytail#5.
+- Added [rule.proposecore](WORKFLOW.md#rule.proposecore): how a lesson is proposed for the core. From reverse-ponytail#5.
+- Added [rule.coreupdate](WORKFLOW.md#rule.coreupdate): what the owner is asked after a newer core. From reverse-ponytail#5.
+
+## 0.1.0
 
 The first core, combined under #3 from model-manager's WORKFLOW.md at `0f29450` and agent-review.nvim's at `2d729df`. Every rule, setting and adapter is new. Each step's rules are followed by the backgrounds they were learned from. What each project keeps for itself is in its draft local workflow, under `drafts/`. Where each piece of the two sources went is in [docs/sources.md](docs/sources.md).
 

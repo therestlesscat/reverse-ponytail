@@ -198,5 +198,88 @@ class Modes(unittest.TestCase):
         self.assertEqual(named, ["CHANGES.md", "WORKFLOW-BACKGROUND.md", "docs/x.md", "drafts/p/WORKFLOW.md"])
 
 
+    def test_a_changelog_line_out_of_its_form_fails_the_commit(self):
+        self.write("CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed the gauge's wording.\n")
+        self.git("add", ".")
+        code, out = self.run_check("--staged")
+        self.assertEqual(code, 1)
+        self.assertIn("CHANGES.md:5: a Changed line under 0.2.0 has no rule., setting. or adapter. key", out)
+
+
+CHANGES = """# Changes
+
+From 0.2.0 on, each line names its key first; this paragraph names [rule.gauge](WORKFLOW.md#rule.gauge) freely.
+
+## 0.3.0
+
+- Retired [rule.gauge](WORKFLOW.md#rule.gauge): read once now, as [rule.drybench](WORKFLOW.md#rule.drybench) says. From reverse-ponytail#9.
+- Background [rule.drybench](WORKFLOW.md#rule.drybench): a case added. From reverse-ponytail#9.
+
+## 0.2.0
+
+Added [setting.benchmat](WORKFLOW.md#setting.benchmat): the mat. From reverse-ponytail#5.
+
+```markdown
+- Changed the example in a fence is not read.
+```
+
+## 0.1.0 (unreleased)
+
+Every rule is new. Changed nothing; Added [rule.gauge](WORKFLOW.md#rule.gauge) and the rest.
+"""
+
+
+class Changelog(unittest.TestCase):
+    """5a: CHANGES.md's line form, which the session-start update check reads (#5, part 1)."""
+
+    def broken(self, old, new):
+        self.assertIn(old, CHANGES)
+        return check.changelog_failures(CHANGES.replace(old, new, 1))
+
+    def test_a_changelog_in_its_form_passes(self):
+        self.assertEqual(check.changelog_failures(CHANGES), [])
+
+    def test_this_repositorys_changelog_passes(self):
+        with open(os.path.join(split.ROOT, "CHANGES.md"), encoding="utf-8") as f:
+            self.assertEqual(check.changelog_failures(f.read()), [])
+
+    def test_a_line_with_no_key_fails_naming_its_line(self):
+        got = self.broken("Background [rule.drybench](WORKFLOW.md#rule.drybench): a case", "Background: a case")
+        self.assertEqual(got, [(8, "a Background line under 0.3.0 has no rule., setting. or adapter. key as its first link, "
+                                   "written [key](WORKFLOW.md#key)")])
+
+    def test_a_key_named_after_the_first_words_is_not_the_lines_key(self):
+        got = self.broken("- Retired [rule.gauge](WORKFLOW.md#rule.gauge): read", "- Retired the old way, [rule.gauge](WORKFLOW.md#rule.gauge): read")
+        self.assertEqual([n for n, _ in got], [7])
+
+    def test_a_link_whose_text_and_anchor_differ_fails(self):
+        got = self.broken("[setting.benchmat](WORKFLOW.md#setting.benchmat): the mat", "[setting.benchmat](WORKFLOW.md#setting.mat): the mat")
+        self.assertEqual([n for n, _ in got], [12])
+
+    def test_a_key_that_names_no_rule_setting_or_adapter_fails(self):
+        got = self.broken("- Background [rule.drybench](WORKFLOW.md#rule.drybench)", "- Background [localrule.1.mat](WORKFLOW.md#localrule.1.mat)")
+        self.assertEqual([n for n, _ in got], [8])
+
+    def test_a_newer_version_with_no_line_fails(self):
+        got = self.broken("Added [setting.benchmat](WORKFLOW.md#setting.benchmat): the mat. From reverse-ponytail#5.", "The mat was added.")
+        self.assertEqual(got, [(10, "version 0.2.0 has no Added, Changed, Retired or Background line")])
+
+    def test_a_heading_that_is_no_version_ends_the_version_above(self):
+        got = check.changelog_failures(CHANGES.replace("```markdown", "## Notes\n\nChanged nothing.\n\n```markdown"))
+        self.assertEqual(got, [])
+        got = check.changelog_failures("# Changes\n\n## 0.2.0\n\n## Notes\n\n- Changed the wording.\n")
+        self.assertEqual(got, [(3, "version 0.2.0 has no Added, Changed, Retired or Background line")])
+
+    def test_version_0_1_0_and_its_short_spelling_are_free_text(self):
+        self.assertEqual(check.changelog_failures(CHANGES.replace("## 0.1.0 (unreleased)", "## 0.1")), [])
+        self.assertEqual(check.changelog_failures("# Changes\n\n## 0.1.0\n\nChanged everything.\n"), [])
+
+    def test_windows_line_endings_read_the_same(self):
+        self.assertEqual(check.changelog_failures(CHANGES.replace("\n", "\r\n")), [])
+        got = check.changelog_failures(CHANGES.replace("Background [rule.drybench](WORKFLOW.md#rule.drybench): a case",
+                                                        "Background: a case").replace("\n", "\r\n"))
+        self.assertEqual([n for n, _ in got], [8])
+
+
 if __name__ == "__main__":
     unittest.main()
