@@ -2,7 +2,8 @@
 or hooks/run.ps1 on Windows) at a session's startup, after /clear and after each compaction.
 
 It first replaces the project's copy of the core when this plugin carries a newer core (#26, part 1), in
-both agents, and says so. Then, in Codex only, it hands the session the copy, the adapters the settings
+both agents, and says so; then it lists the local rules a core newer than the local workflow's `Core:` line
+may have made stale, read from the changelog (#5, part 3). Then, in Codex only, it hands the session the copy, the adapters the settings
 choose for Codex, the local workflow and both settings files, each whole, as SessionStart's
 additionalContext. Claude Code imports the same files from CLAUDE.md, before this hook runs, so there it
 hands only what it has to say, as plain text. Codex sets PLUGIN_ROOT for its hooks, to the folder it sets
@@ -31,6 +32,17 @@ LOCALSET = ".reverse-ponytail/settings.local.json"
 CHANGES = ".reverse-ponytail/core/CHANGES.md"
 VERSION = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
+# The update check (#5): the local workflow's `Core:` line, a changelog line it reads, a key and its left edge.
+HEADER = re.compile(r"^Core: ([0-9]+(?:\.[0-9]+)*)\b")
+SECTION = re.compile(r"^## ([0-9]+(?:\.[0-9]+)*)\b")
+CHANGE = re.compile(r"^(?:- )?(Added|Changed|Retired) ")
+KEY = re.compile(r"(?<![\w.])((?:rule|setting|adapter)\.[a-z0-9]+(?:\.[a-z0-9]+)*)")
+ISSUE = re.compile(r"reverse-ponytail#([0-9]+)\b")
+PROPOSED = re.compile(r"Proposed for core: reverse-ponytail#([0-9]+)\b")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+RULE = re.compile(r'^- <a id="(localrule\.[a-z0-9.]+)"></a>\*\*[^*]*\*\*\s*(.*)$')
+LINK = re.compile(r"\[([^\]]*)\]\(")
+CAP = 9500  # what the note may hold: Claude Code keeps 10,000 characters of a hook's text
 WINDOWS = os.name == "nt"
 
 
@@ -172,6 +184,123 @@ def replace_copy(codex, setup):
     if carry and newer(have, carry):
         return [f"this project's core is {have}; this agent's plugin carries {carry}: update reverse-ponytail in this agent."]
     return []
+
+
+def changed_keys(changelog, header, core):
+    """{key: [(verb, version)]} and {issue: version} of the changelog's Added, Changed and Retired lines in its
+    sections newer than `header` and not newer than `core`; Background lines are not read."""
+    keys, issues, at, fenced = {}, {}, None, False
+    for line in changelog.split("\n"):
+        line = line.rstrip("\r")
+        if FENCE.match(line):  # an example in a fence is not a change, as the key check reads it
+            fenced = not fenced
+            continue
+        if fenced:
+            continue
+        if line.startswith("## "):
+            m = SECTION.match(line)
+            at = m.group(1) if m and newer(m.group(1), header) and not newer(m.group(1), core) else None
+            continue
+        m = CHANGE.match(line) if at else None
+        if not m:
+            continue
+        key = KEY.search(line, m.end())
+        if key:
+            keys.setdefault(key.group(1), []).append((m.group(1).lower(), at))
+        for n in ISSUE.findall(line):
+            issues.setdefault(n, at)
+    return keys, issues
+
+
+def local_items(local):
+    """[(name, text)] of the local workflow's rules that are not retired, each up to the next item, heading or
+    blank line not followed by an indented one, and of its Settings lines, named by their first link."""
+    items, current, settings = [], None, False
+    lines = [line.rstrip("\r") for line in local.split("\n")]
+    for i, line in enumerate(lines):
+        if not line.strip():
+            following = lines[i + 1] if i + 1 < len(lines) else ""
+            if not following.startswith((" ", "\t")):
+                current = None
+            continue
+        if line.startswith("#"):
+            settings = line.strip() == "## Settings"
+            current = None
+            continue
+        if line.startswith("- "):
+            current = None
+            m = RULE.match(line)
+            if m and not m.group(2).startswith("Retired"):
+                current = [m.group(1), line]
+            elif settings:
+                first = LINK.search(line)
+                current = ["the Settings line for " + (first.group(1) if first else line[2:40]), line]
+            if current:
+                items.append(current)
+        elif current is not None and line.strip():
+            current[1] += "\n" + line
+    return [(name, body) for name, body in items]
+
+
+def update_check(room):
+    """The local rules a core newer than the local workflow's `Core:` line may have made stale (#5, part 3),
+    as lines for the note, cut to `room` characters with one line saying how many more there are."""
+    core = COPY if os.path.isfile(COPY) or not root_core() else "WORKFLOW.md"
+    log = CHANGES if core == COPY else "CHANGES.md"
+    have = version(core)
+    local = text(LOCAL)
+    if not have or local is None:
+        return []
+    header = None
+    for line in local.split("\n")[:20]:
+        m = HEADER.match(line.rstrip("\r"))
+        if m:
+            header = m.group(1)
+            break
+    if header is None:
+        return [f"{LOCAL} has no `Core:` line in its first 20 lines, so the rules a newer core may have made stale "
+                f"cannot be listed: once its rules are checked against core {have}, add the line `Core: {have}` "
+                "under its title, on the owner's yes."]
+    if not newer(have, header):
+        return []
+    changelog = text(log)
+    if changelog is None:
+        return [f"{log}, the core's changelog, is missing, so the local rules core {have} may have made stale since "
+                f"{header} cannot be listed."]
+    keys, issues = changed_keys(changelog, header, have)
+    found = []
+    for name, body in local_items(local):
+        parts = []
+        named = [k for k in dict.fromkeys(m.group(1) for m in KEY.finditer(body)) if k in keys]
+        for k in named:
+            at = {}
+            for verb, v in keys[k]:
+                at.setdefault(verb, []).append(v)
+            parts.append(k + ", " + " and ".join(f"{verb} in {' and '.join(vs)}" for verb, vs in at.items()))
+        if named:
+            parts = ["names " + "; ".join(parts)]
+        for n in dict.fromkeys(PROPOSED.findall(body)):
+            if n in issues:
+                parts.append(f"was proposed as reverse-ponytail#{n}, which {issues[n]} took in")
+        if parts:
+            found.append(f"- {name} " + "; and ".join(parts) + ".")
+    head = (f"this project's local workflow was last checked against core {header}, and the core is {have}. ")
+    if not found:
+        return [head + f"No local rule names what changed: raise its `Core:` line to {have} on the owner's yes "
+                "(rule.coreupdate)."]
+    head += ("Before any other work, put each local rule below to the owner as remove, keep or reword, with the "
+             f"changelog line that named it (rule.coreupdate); then raise its `Core:` line to {have} on the owner's yes.")
+    lines, used = [], len(head) + 20
+    for i, line in enumerate(found):
+        more = len(found) - i - 1
+        tail = (f"\n- and {len(found) - i} more local rules name keys this core touched; the changelog's lines newer "
+                f"than {header} name them.")
+        if used + len(line) + 1 + (len(tail) if more else 0) > room:
+            lines.append(tail.lstrip("\n"))
+            break
+        lines.append(line)
+        used += len(line) + 1
+    return [head + "\n" + "\n".join(lines)]
 
 
 def note(codex, cwd, hook_input, setup):
@@ -334,6 +463,9 @@ def run():
         check = f"run sh \"{root_env}/bin/check-settings\" in the project"
     said = replace_copy(codex, setup)
     guards, gaps = note(codex, cwd, hook_input, setup)
+    # What the note already holds, as Claude Code is given it: the update check takes what room is left.
+    used = len(guards) + 1 + sum(len("reverse-ponytail: ") + len(s) + 1 for s in gaps + said)
+    said += update_check(CAP - used)
     if not codex:
         # Claude Code, which loads the files itself: the note alone, as plain text.
         out = guards + "\n" + "".join(f"reverse-ponytail: {s}\n" for s in gaps + said)

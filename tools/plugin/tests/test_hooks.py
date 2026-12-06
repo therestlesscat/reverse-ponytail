@@ -30,7 +30,8 @@ FILES = {
     ADAPTERS + "testrun-command.md": "Run the test command.\n",
     ADAPTERS + "plandoc-chatgpt-pages.md": "Write the plan in a page.\n",
     ADAPTERS + "plandoc-claude-docs.md": "Write the plan in a doc.\n",
-    LOCAL: "# Local workflow\n\nThe code word is HERON-4.\n",
+    # Its `Core:` line names the plugin's core, so the update check (#5) has nothing to say here.
+    LOCAL: f"# Local workflow\n\nCore: {CORE_LINE.split()[3]}, the copy beside this file.\n\nThe code word is HERON-4.\n",
     SET: json.dumps(SETTINGS, indent=2) + "\n",
     LOCALSET: '{"commands": {"git": ["git", "git.exe"]}}\n',
 }
@@ -195,7 +196,7 @@ class Bash(unittest.TestCase):
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_text_that_is_not_ascii_is_handed_as_it_is(self):
-        files = dict(FILES, **{LOCAL: "# Local workflow\n\nThe code word is HÉRON-4 — été.\n"})
+        files = dict(FILES, **{LOCAL: FILES[LOCAL].replace("HERON-4", "HÉRON-4 — été")})
         self.put(LOCAL, files[LOCAL])
         self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md",
@@ -381,12 +382,16 @@ class Replace(unittest.TestCase):
 
     def versions(self, carry, have):
         """The plugin carries core `carry`; the project's copy is core `have`."""
+        ending = max((v for v in (carry, have) if v), key=lambda v: [int(n) for n in v.split(".")])
         for path, body in (("core/WORKFLOW.md", self.core(carry, "New rules.\n")), ("core/CHANGES.md", self.LOG),
                            ("adapters/testrun-command.md", "New run.\n"), ("adapters/plandoc-claude-docs.md", "New doc.\n"),
                            ("adapters/plandoc-markdown.md", "New markdown.\n")):
             self.write(self.plugin, path, body)
         for path, body in ((COPY, self.core(have, "Old rules.\n")), (self.CHANGES, "Old changes.\n"), (self.RUN, "Old run.\n"),
-                           (self.DOC, "Old doc.\n"), (self.GONE, "Gone.\n"), (LOCAL, "# Local workflow\n")):
+                           (self.DOC, "Old doc.\n"), (self.GONE, "Gone.\n"),
+                           # the `Core:` line names the core the case ends with, the newer of the two, so the
+                           # update check (#5) is quiet
+                           (LOCAL, f"# Local workflow\n\nCore: {ending}, the copy.\n")):
             self.write(self.root, path, body)
         for path, body in GUARD_FILES.items():
             self.write(self.root, path, body)
@@ -824,6 +829,253 @@ class LoadEdges(Replace):
         r = self.run_hook(cwd="a\u0000b")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("reverse-ponytail: the loading hook failed", r.stdout)
+
+
+class UpdateCheck(unittest.TestCase):
+    """#5, part 3: at a session's start, the local rules a core newer than the local workflow's `Core:` line
+    may have made stale, read from the changelog's Added, Changed and Retired lines. Each case runs the hook
+    from a throwaway plugin folder, as Replace does, in Claude Code unless it says Codex."""
+
+    LOG = ("# Changes\n\nFrom 0.2.0 on, lines name their key first; rule.wording is free text here.\n\n"
+           "## 0.2.0\n\n"
+           "- Changed [rule.learnings](WORKFLOW.md#rule.learnings): proposed for the core too, as rule.push says. From reverse-ponytail#5.\n"
+           "- Added [rule.wise](WORKFLOW.md#rule.wise): a lesson a project proposed. From reverse-ponytail#12.\n"
+           "- Changed [adapter.testrun](WORKFLOW.md#adapter.testrun): its timeout. From reverse-ponytail#5.\n"
+           "- Background [rule.release](WORKFLOW.md#rule.release): a case. From reverse-ponytail#5.\n\n"
+           "## 0.1.0\n\nEvery rule is new: rule.push, rule.release, rule.learnings.\n")
+    RULES = ('- <a id="localrule.4.oneline"></a>**localrule.4.oneline:** Changes [rule.learnings](core/WORKFLOW.md#rule.learnings): one line.\n'
+             '- <a id="localrule.5.pushed"></a>**localrule.5.pushed:** Changes `rule.push`: pushed at night.\n'
+             '- <a id="localrule.6.old"></a>**localrule.6.old:** Retired in core 0.1.0: it read `rule.learnings`.\n'
+             '- <a id="localrule.7.wise"></a>**localrule.7.wise:** A lesson any project needs. Proposed for core: reverse-ponytail#12.\n'
+             '- <a id="localrule.8.tail"></a>**localrule.8.tail:** As `ar.rule.9.3` and `xrule.learnings` say.\n'
+             '- <a id="localrule.9.release"></a>**localrule.9.release:** Changes `rule.release`: released monthly.\n'
+             '- <a id="localrule.10.notyet"></a>**localrule.10.notyet:** A lesson. Proposed for core: reverse-ponytail#99.\n'
+             '- <a id="localrule.11.cited"></a>**localrule.11.cited:** As reverse-ponytail#12 decided, and `rule.learningsmore` says.\n'
+             '\nA paragraph after the list, naming rule.learnings.\n')
+    SETTINGS = ("- Full test run ([adapter.testrun](core/WORKFLOW.md#adapter.testrun)): `make test`.\n"
+                "- Labels ([setting.labels](core/WORKFLOW.md#setting.labels)): bug, and the rest.\n")
+    BACKGROUND = "- **[localrule.4.oneline](#localrule.4.oneline): one line.** It once said rule.learnings twice.\n"
+    HEAD = ("reverse-ponytail: this project's local workflow was last checked against core {h}, and the core is {c}. "
+            "Before any other work, put each local rule below to the owner as remove, keep or reword, with the changelog "
+            "line that named it (rule.coreupdate); then raise its `Core:` line to {c} on the owner's yes.")
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        base = os.path.realpath(self.tmp.name)
+        self.root, self.plugin = os.path.join(base, "project"), os.path.join(base, "plugin")
+        for d in ("hooks", "lib"):
+            os.makedirs(os.path.join(self.plugin, d))
+        shutil.copy(os.path.join(HOOKS, "run.sh"), os.path.join(self.plugin, "hooks", "run.sh"))
+        shutil.copy(os.path.join(LIB, "load.py"), os.path.join(self.plugin, "lib", "load.py"))
+        os.makedirs(self.root)
+        subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
+        for path, body in GUARD_FILES.items():
+            self.write(self.root, path, body)
+        for name in ("commit-msg", "pre-push"):
+            self.write(self.root, ".git/hooks/" + name, GIT_HOOK)
+            os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def write(self, folder, path, body):
+        full = os.path.join(folder, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w", encoding="utf-8", newline="") as f:
+            f.write(body)
+
+    def project(self, core="0.2.0", header="0.1.0", log=None, rules=None, settings=None, carry=None, crlf=False):
+        """The copy is core `core`, the plugin's core `carry` (the copy's by default); the local workflow's
+        `Core:` line says `header`, none when it is None."""
+        log = self.LOG if log is None else log
+        local = ("# Local workflow\n\n" + (f"Core: {header}, the copy beside this file.\n\n" if header else "")
+                 + "## Settings\n\n" + (self.SETTINGS if settings is None else settings)
+                 + "\n## 1. Take the issue\n\n" + (self.RULES if rules is None else rules)
+                 + "\n### Where these come from\n\n" + self.BACKGROUND)
+        eol = (lambda s: s.replace("\n", "\r\n")) if crlf else (lambda s: s)
+        self.write(self.plugin, "core/WORKFLOW.md", f"<!-- reverse-ponytail core {carry or core} -->\n\nRules.\n")
+        self.write(self.plugin, "core/CHANGES.md", eol(log))
+        self.write(self.root, COPY, eol(f"<!-- reverse-ponytail core {core} -->\n\nRules.\n"))
+        self.write(self.root, ".reverse-ponytail/core/CHANGES.md", eol(log))
+        self.write(self.root, LOCAL, eol(local))
+
+    def run_hook(self, codex=False):
+        env = dict(clean_env(), CLAUDE_PLUGIN_ROOT=self.plugin)
+        if codex:
+            env["PLUGIN_ROOT"] = self.plugin
+        r = subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
+                           input=json.dumps({"cwd": self.root}), capture_output=True, text=True, timeout=60, env=env)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if codex else r.stdout
+
+    def listed(self, codex=False):
+        """The update check's lines: its first line, and each line of the list under it."""
+        out = self.run_hook(codex).split("\n")
+        start = [i for i, line in enumerate(out) if "local workflow was last checked" in line
+                 or "has no `Core:` line" in line]
+        if not start:
+            return []
+        lines = [out[start[0]]]
+        for line in out[start[0] + 1:]:
+            if not line.startswith("- "):
+                break
+            lines.append(line)
+        return lines
+
+    def test_a_rule_naming_a_changed_key_is_listed_with_its_version_in_both_agents(self):
+        self.project()
+        want = [self.HEAD.format(h="0.1.0", c="0.2.0"),
+                "- the Settings line for adapter.testrun names adapter.testrun, changed in 0.2.0.",
+                "- localrule.4.oneline names rule.learnings, changed in 0.2.0.",
+                "- localrule.7.wise was proposed as reverse-ponytail#12, which 0.2.0 took in."]
+        self.assertEqual(self.listed(), want)
+        self.assertEqual(self.listed(codex=True), want)
+
+    def test_what_is_not_read_lists_nothing(self):
+        # rule.push, named in the 0.2.0 line's words, in the section's paragraph and in 0.1.0; a retired rule;
+        # ar.rule.9.3 and xrule.learnings, which only end in a key; a background; a rule naming only what a
+        # Background line names; one proposed in an issue no newer core took in; one citing a taken-in issue
+        # with no mark, and a longer key a changed one begins (rule.learningsmore), followed by a paragraph
+        # after the list that names a changed key; a Settings line whose key nothing changed.
+        self.project()
+        got = "\n".join(self.listed())
+        for name in ("localrule.5.pushed", "localrule.6.old", "localrule.8.tail", "localrule.9.release",
+                     "localrule.10.notyet", "localrule.11.cited", "setting.labels", "rule.release"):
+            self.assertNotIn(name, got)
+
+    def test_a_line_changing_a_key_that_ends_another_names_only_its_own(self):
+        self.project(log="# Changes\n\n## 0.2.0\n\n- Changed [rule.9.3](WORKFLOW.md#rule.9.3): x. From reverse-ponytail#5.\n")
+        self.assertEqual(self.listed()[1:], [])
+        self.assertIn("No local rule names what changed", self.listed()[0])
+
+    def test_each_version_between_header_and_core_is_read_and_a_rule_gets_one_line(self):
+        log = self.LOG.replace("## 0.2.0", "## 0.3.0\n\n- Retired [rule.push](WORKFLOW.md#rule.push): gone. From "
+                               "reverse-ponytail#20.\n- Changed [rule.learnings](WORKFLOW.md#rule.learnings): again. From "
+                               "reverse-ponytail#21.\n\n## 0.2.0", 1)
+        rules = self.RULES.replace("Changes `rule.push`: pushed", "Changes `rule.push` and [rule.learnings](x#rule.learnings): pushed")
+        self.project(core="0.3.0", log=log, rules=rules)
+        got = self.listed()
+        self.assertEqual(got[0], self.HEAD.format(h="0.1.0", c="0.3.0"))
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.3.0 and 0.2.0.", got)
+        self.assertIn("- localrule.5.pushed names rule.push, retired in 0.3.0; rule.learnings, changed in 0.3.0 and 0.2.0.", got)
+        self.project(core="0.3.0", header="0.2.0", log=log, rules=rules)
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.3.0.", self.listed())
+
+    def test_a_section_newer_than_the_core_is_not_read(self):
+        self.project(log=self.LOG.replace("## 0.2.0", "## 0.4.0\n\n- Changed [rule.push](WORKFLOW.md#rule.push): x. From "
+                                                       "reverse-ponytail#30.\n\n## 0.2.0", 1))
+        self.assertNotIn("localrule.5.pushed", "\n".join(self.listed()))
+
+    def test_the_header_and_the_core_the_same_say_nothing(self):
+        self.project(header="0.2.0")
+        self.assertEqual(self.listed(), [])
+        self.assertEqual(self.run_hook().splitlines(), [GUARDS_CC])
+
+    def test_a_header_spelled_short_is_the_same_version(self):
+        self.project(header="0.2")
+        self.assertEqual(self.listed(), [])
+        # 0.1 is 0.1.0: its section, which here changes rule.push, is not newer than the header.
+        log = self.LOG.replace("Every rule is new: rule.push, rule.release, rule.learnings.",
+                               "- Changed [rule.push](WORKFLOW.md#rule.push): x. From reverse-ponytail#3.")
+        self.project(header="0.1", log=log)
+        got = self.listed()
+        self.assertEqual(got[0], self.HEAD.format(h="0.1", c="0.2.0"))
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", got)
+        self.assertNotIn("localrule.5.pushed", "\n".join(got))
+
+    def test_a_core_line_past_the_first_20_lines_is_not_read(self):
+        self.project(header=None)
+        path = os.path.join(self.root, LOCAL)
+        with open(path, encoding="utf-8") as f:
+            body = f.read()
+        self.write(self.root, LOCAL, body.replace("## Settings", "\n" * 20 + "Core: 0.1.0, too far down.\n\n## Settings", 1))
+        self.assertIn("has no `Core:` line in its first 20 lines", self.listed()[0])
+
+    def test_a_missing_changelog_says_the_check_cannot_run(self):
+        self.project()
+        os.remove(os.path.join(self.root, ".reverse-ponytail/core/CHANGES.md"))
+        self.assertIn(".reverse-ponytail/core/CHANGES.md, the core's changelog, is missing, so the local rules core 0.2.0 "
+                      "may have made stale since 0.1.0 cannot be listed.", self.run_hook())
+
+    def test_a_fenced_example_in_the_changelog_is_not_a_change(self):
+        self.project(log=self.LOG.replace("- Background", "```markdown\n- Changed [rule.push](WORKFLOW.md#rule.push): an "
+                                                         "example.\n```\n- Background", 1))
+        self.assertNotIn("localrule.5.pushed", "\n".join(self.listed()))
+
+    def test_a_header_newer_than_the_core_says_nothing(self):
+        self.project(header="0.3.0")
+        self.assertEqual(self.listed(), [])
+
+    def test_no_core_line_says_the_check_cannot_run(self):
+        self.project(header=None)
+        self.assertEqual(self.listed(), [f"reverse-ponytail: {LOCAL} has no `Core:` line in its first 20 lines, so the "
+                                         "rules a newer core may have made stale cannot be listed: once its rules are "
+                                         "checked against core 0.2.0, add the line `Core: 0.2.0` under its title, on "
+                                         "the owner's yes."])
+
+    def test_nothing_matching_says_to_raise_the_header(self):
+        self.project(rules="", settings="")
+        self.assertEqual(self.listed(), ["reverse-ponytail: this project's local workflow was last checked against core "
+                                         "0.1.0, and the core is 0.2.0. No local rule names what changed: raise its "
+                                         "`Core:` line to 0.2.0 on the owner's yes (rule.coreupdate)."])
+
+    def test_windows_line_endings_list_the_same(self):
+        self.project()
+        want = self.listed()
+        self.project(crlf=True)
+        self.assertEqual([line.rstrip("\r") for line in self.listed()], want)
+
+    def long_matches(self):
+        """25 local rules, each naming the 20 long keys a 0.2.0 changed: each rule's line holds about 1,800
+        characters, far past the note's room together. (changelog, rules)"""
+        keys = [f"rule.{'k' * 60}{n}" for n in range(20)]
+        log = self.LOG.replace("- Background", "".join(f"- Changed [{k}](WORKFLOW.md#{k}): x. From reverse-ponytail#5.\n"
+                                                       for k in keys) + "- Background", 1)
+        rules = "".join(f'- <a id="localrule.{n}.many"></a>**localrule.{n}.many:** Changes '
+                        + ", ".join(f"`{k}`" for k in keys) + ".\n" for n in range(100, 125))
+        return log, rules
+
+    def test_many_matches_are_cut_by_the_room_left_with_one_line_last(self):
+        log, rules = self.long_matches()
+        self.project(log=log, rules=rules, settings="")
+        out = self.run_hook()
+        self.assertLess(len(out), 10000)
+        got = self.listed()
+        self.assertGreater(len(got), 3)
+        self.assertEqual(got[-1], f"- and {25 - (len(got) - 2)} more local rules name keys this core touched; the "
+                                  "changelog's lines newer than 0.1.0 name them.")
+        self.assertEqual(got[1], "- localrule.100.many names " + "; ".join(f"rule.{'k' * 60}{n}, changed in 0.2.0"
+                                                                         for n in range(20)) + ".")
+
+    def test_at_a_start_that_replaces_the_copy_every_gap_and_a_long_changelog_stay_under_the_cap(self):
+        # Every gap the note can hold in Claude Code: guard files and git's hooks missing; a long changelog.
+        for path in (".claude/settings.json", ".claude/settings.local.json", ".git/hooks/commit-msg", ".git/hooks/pre-push"):
+            os.remove(os.path.join(self.root, path))
+        log, rules = self.long_matches()
+        log = log.replace("- Background", "A line of change.\n" * 400 + "- Background", 1)
+        self.project(core="0.1.0", carry="0.2.0", log=log, rules=rules, settings="")
+        out = self.run_hook()
+        self.assertLess(len(out), 10000)
+        self.assertIn("[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]", out)
+        self.assertIn("git's commit-msg hook is missing", out)
+        self.assertTrue(self.listed()[-1].startswith("- and "), self.listed()[-1])
+
+    def test_after_a_replacement_its_lines_come_first_unchanged(self):
+        self.project(core="0.1.0", carry="0.2.0")
+        out = self.run_hook().split("\n")
+        self.assertEqual(out[1], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted: '
+                                 'commit it on its own, "core 0.1.0 to 0.2.0", on the owner\'s yes, staged by path.')
+        at = out.index(self.HEAD.format(h="0.1.0", c="0.2.0"))
+        self.assertIn("ask the owner for a /clear", out[at - 1])
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", out[at:])
+
+    def test_the_cores_own_repository_reads_its_root_files(self):
+        self.project()
+        os.remove(os.path.join(self.root, COPY))
+        os.remove(os.path.join(self.root, ".reverse-ponytail/core/CHANGES.md"))
+        self.write(self.root, "WORKFLOW.md", "<!-- reverse-ponytail core 0.2.0 -->\n\nThe root.\n")
+        self.write(self.root, "CHANGES.md", self.LOG)
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", self.listed())
 
 
 class Entry(unittest.TestCase):
