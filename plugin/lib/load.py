@@ -175,7 +175,7 @@ def replace_copy(codex, setup):
 
 
 def note(codex, cwd, hook_input, setup):
-    """The note (#26, part 2): which guards hold in this session, in one line when all of them do, and
+    """The note (#26, part 2; #29): which guards hold in this session, in one line when all of them do, and
     a line for each gap. It reads files, git's hooks' marker lines, the session's folder and the hook's
     input; whether a guard file holds every rule is #25's guard check. (guards line, [gaps])"""
     settings = json_object(COMMITTED) if os.path.isfile(COMMITTED) else None
@@ -236,6 +236,14 @@ def note(codex, cwd, hook_input, setup):
         guards += "; forbidden commands are refused"
     if hooked:
         guards += "; git's commit-msg and pre-push hooks are in place"
+    # The command guard (#29) acts where settings.json is found, under either gate, and steps aside on
+    # Windows until #28 (issue29.question.6); without Python this hook does not run at all.
+    if os.path.isfile(COMMITTED) and not WINDOWS:
+        guards += "; the command guard refuses forbidden commands in any form"
+        if gates == "ask":
+            guards += ", and gated ones in a form the rules cannot see"
+    elif os.path.isfile(COMMITTED):
+        gaps.append("the command guard is off on Windows until #28.")
     return guards + ".", gaps
 
 

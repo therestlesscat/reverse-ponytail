@@ -42,15 +42,25 @@ GATE = "reverse-ponytail guards: a commit, a push or a write to GitHub waits at 
 HOLDS = "; forbidden commands are refused; git's commit-msg and pre-push hooks are in place."
 GUARDS_CC = GATE + HOLDS
 GUARDS_CODEX = GATE + ", unless approvals go to Codex's reviewer agent, which then answers the gate" + HOLDS
+# What the note says of the command guard (#29) where settings.json is found: off Windows, a part of its one
+# line by the gate; on Windows, a gap line.
+GUARD_ASK = "; the command guard refuses forbidden commands in any form, and gated ones in a form the rules cannot see"
+GUARD_RULE_ONLY = "; the command guard refuses forbidden commands in any form"
+GUARD_OFF = "the command guard is off on Windows until #28."
+
+
+def with_guard(line, part):
+    """The note's one line with the command guard's part before its full stop."""
+    return line[:-1] + part + "."
 
 
 def clean_env():
     return {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PLUGIN_", "CLAUDE"))}
 
 
-def text(*paths, notes=(), files=FILES):
+def text(*paths, notes=(), files=FILES, guard=""):
     """The text the hook hands: its heading, each note, then each file under its heading line."""
-    out = HEAD + f"\n{GUARDS_CODEX}\n" + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
+    out = HEAD + f"\n{with_guard(GUARDS_CODEX, guard)}\n" + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
     return out + "".join(f"\n===== {p} =====\n\n{files[p]}" for p in paths)
 
 
@@ -65,6 +75,19 @@ def windows_temp():
 
 class Bash(unittest.TestCase):
     """Each case, on the bash side."""
+
+    windows = False
+
+    def text(self, *paths, notes=(), files=FILES):
+        """The text the hook hands here: settings.json is in every project of these cases, so the note names
+        the command guard, or on Windows says it is off."""
+        if self.windows:
+            return text(*paths, notes=[GUARD_OFF] + list(notes), files=files)
+        return text(*paths, notes=notes, files=files, guard=GUARD_ASK)
+
+    def cc_note(self):
+        """The note Claude Code is given in these cases' project, where settings.json says `gates: ask`."""
+        return [GUARDS_CC, "reverse-ponytail: " + GUARD_OFF] if self.windows else [with_guard(GUARDS_CC, GUARD_ASK)]
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=self.temp_dir())
@@ -119,29 +142,29 @@ class Bash(unittest.TestCase):
 
     def test_a_project_is_handed_whole_in_order_from_a_subfolder(self):
         self.assertEqual(self.handed(cwd=os.path.join(self.root, "sub")),
-                         text(COPY, ADAPTERS + "testrun-command.md",
+                         self.text(COPY, ADAPTERS + "testrun-command.md",
                               ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_a_missing_copy_is_named_and_the_rest_handed(self):
         self.drop(COPY)
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md",
             LOCAL, SET, LOCALSET, notes=[f"{COPY}, the copy of the core, is missing: {SETUP}."]))
 
     def test_settings_that_are_not_json_are_named_and_the_core_still_handed(self):
         self.put(LOCALSET, '{"adapters": ')
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, LOCAL, notes=[f"{LOCALSET} is not a JSON object, so the settings were not read: {self.check}."]))
 
     def test_a_broken_committed_file_beside_a_good_local_one_hands_neither(self):
         self.put(SET, '{"adapters": ')
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, LOCAL, notes=[f"{SET} is not a JSON object, so the settings were not read: {self.check}."]))
 
     def test_a_missing_adapter_and_local_workflow_are_named(self):
         self.drop(ADAPTERS + "testrun-command.md")
         self.drop(LOCAL)
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "plandoc-chatgpt-pages.md", SET, LOCALSET, notes=[
                 f"{ADAPTERS}testrun-command.md, the testrun adapter the settings choose, is missing: {SETUP}.",
                 f"{LOCAL}, the local workflow, is missing: {SETUP}."]))
@@ -149,41 +172,42 @@ class Bash(unittest.TestCase):
     def test_the_local_settings_choose_over_the_committed_ones(self):
         self.put(LOCALSET, '{"adapters": {"plandoc": {"codex": {"name": "claude-docs"}}}}\n')
         files = dict(FILES, **{LOCALSET: '{"adapters": {"plandoc": {"codex": {"name": "claude-docs"}}}}\n'})
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-claude-docs.md",
             LOCAL, SET, LOCALSET, files=files))
 
     def test_an_adapter_name_that_is_a_path_is_not_read(self):
         self.put(SET, json.dumps({"adapters": {"testrun": {"name": "../../WORKFLOW"}}}))
         files = dict(FILES, **{SET: json.dumps({"adapters": {"testrun": {"name": "../../WORKFLOW"}}})})
-        self.assertEqual(self.handed(), text(COPY, LOCAL, SET, LOCALSET, files=files))
+        self.assertEqual(self.handed(), self.text(COPY, LOCAL, SET, LOCALSET, files=files))
 
     def test_no_settings_files_hand_no_adapter(self):
         self.drop(SET)
         self.drop(LOCALSET)
+        # With no settings.json the command guard does not act, and the note does not name it.
         self.assertEqual(self.handed(), text(COPY, LOCAL))
 
     def test_a_byte_order_mark_is_not_handed(self):
         self.put(LOCAL, b"\xef\xbb\xbf" + FILES[LOCAL].encode(), raw=True)
         self.put(SET, b"\xef\xbb\xbf" + FILES[SET].encode(), raw=True)
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_text_that_is_not_ascii_is_handed_as_it_is(self):
         files = dict(FILES, **{LOCAL: "# Local workflow\n\nThe code word is HÉRON-4 — été.\n"})
         self.put(LOCAL, files[LOCAL])
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET, files=files))
 
     def test_without_plugin_root_it_hands_only_the_note_as_in_claude_code(self):
         r = self.run_hook(plugin_root=None, claude_plugin_root="/plugin")
-        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [GUARDS_CC]), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, self.cc_note()), r.stderr)
 
     def test_a_plugin_root_that_is_not_this_plugins_hands_only_the_note(self):
         r = self.run_hook(plugin_root="/elsewhere", claude_plugin_root="/plugin")
-        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, [GUARDS_CC]), r.stderr)
+        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, self.cc_note()), r.stderr)
 
     def same_folder_two_ways(self):
         sub = os.path.join(self.root, "sub")
@@ -191,28 +215,28 @@ class Bash(unittest.TestCase):
 
     def test_the_plugins_folder_spelled_two_ways_still_hands_the_project(self):
         plugin_root, claude_plugin_root = self.same_folder_two_ways()
-        self.assertEqual(self.handed(plugin_root=plugin_root, claude_plugin_root=claude_plugin_root), text(
+        self.assertEqual(self.handed(plugin_root=plugin_root, claude_plugin_root=claude_plugin_root), self.text(
             COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_settings_that_are_empty_null_or_a_list_are_not_read(self):
         for body in ("", "null", "[]"):
             self.put(LOCALSET, body)
-            self.assertEqual(self.handed(), text(COPY, LOCAL, notes=[
+            self.assertEqual(self.handed(), self.text(COPY, LOCAL, notes=[
                 f"{LOCALSET} is not a JSON object, so the settings were not read: {self.check}."]), body)
 
     def test_a_local_entry_that_is_not_an_object_takes_the_adapter_away(self):
         body = '{"adapters": {"plandoc": {"codex": {"name": 5}}, "testrun": "command"}}\n'
         self.put(LOCALSET, body)
-        self.assertEqual(self.handed(), text(COPY, LOCAL, SET, LOCALSET, files=dict(FILES, **{LOCALSET: body})))
+        self.assertEqual(self.handed(), self.text(COPY, LOCAL, SET, LOCALSET, files=dict(FILES, **{LOCALSET: body})))
 
     def test_keys_are_matched_with_their_case(self):
         body = json.dumps({"adapters": {"Plandoc": {"codex": {"name": "chatgpt-pages"}}, "testrun": {"Name": "command"}}})
         self.put(SET, body)
-        self.assertEqual(self.handed(), text(COPY, LOCAL, SET, LOCALSET, files=dict(FILES, **{SET: body})))
+        self.assertEqual(self.handed(), self.text(COPY, LOCAL, SET, LOCALSET, files=dict(FILES, **{SET: body})))
 
     def test_input_with_no_cwd_reads_the_hooks_own_folder(self):
         r = self.run_hook(here=os.path.join(self.root, "sub"), stdin="{}")
-        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], text(
+        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], self.text(
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
@@ -224,11 +248,11 @@ class Bash(unittest.TestCase):
         core = "<!-- reverse-ponytail core 0.1.0 -->\n\n" + FILES[COPY]
         self.put("WORKFLOW.md", core)
         self.drop(COPY)
-        self.assertEqual(self.handed(), text("WORKFLOW.md", LOCAL, SET, LOCALSET, files=dict(FILES, **{"WORKFLOW.md": core})))
+        self.assertEqual(self.handed(), self.text("WORKFLOW.md", LOCAL, SET, LOCALSET, files=dict(FILES, **{"WORKFLOW.md": core})))
 
     def test_a_copy_wins_over_a_root_core(self):
         self.put("WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\nThe root.\n")
-        self.assertEqual(self.handed(), text(
+        self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
@@ -252,7 +276,7 @@ class Bash(unittest.TestCase):
         env = dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin", PATH=tools)
         r = subprocess.run([os.path.join(tools, "sh"), os.path.join(HOOKS, "run.sh"), "load"], input=self.stdin(self.root),
                            capture_output=True, text=True, timeout=60, env=env, cwd=ROOT)
-        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], text(
+        self.assertEqual(json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"], self.text(
             COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def where(self, path):
@@ -269,6 +293,8 @@ class Bash(unittest.TestCase):
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
 class PowerShell(Bash):
     """Each case, on Windows: load.py through run.ps1, under the Windows Python it finds, in Windows PowerShell 5.1."""
+
+    windows = True
 
     check = 'run powershell -NoProfile -ExecutionPolicy Bypass -File "/plugin/hooks/run.ps1" check-settings in the project'
 
@@ -310,8 +336,15 @@ class Replace(unittest.TestCase):
     LOG = "# Changes\n\n## 0.2.0\n\nNew in 0.2.0.\n\n## 0.1.0\n\nThe first.\n"
     RUN, DOC, GONE = (ADAPTERS + n for n in ("testrun-command.md", "plandoc-claude-docs.md", "gone.md"))
 
+    windows = False
+
     def temp_dir(self):
         return None
+
+    def guarded(self, line, part):
+        """The note where settings.json is found: the command guard's part in its one line, or on Windows a
+        gap line saying it is off (#29)."""
+        return [line, "reverse-ponytail: " + GUARD_OFF] if self.windows else [with_guard(line, part)]
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=self.temp_dir())
@@ -481,6 +514,37 @@ class Replace(unittest.TestCase):
         self.versions("0.2.0", "0.2.0")
         self.assertEqual(self.note(), [GUARDS_CC])
 
+    # The command guard in the note (#29, Part 4).
+
+    def test_the_command_guard_is_named_where_settings_json_is_found(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "ask"}\n')
+        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
+        handed = self.note(codex=True)
+        if self.windows:
+            self.assertTrue(handed.startswith(HEAD + f"\n{GUARDS_CODEX}\n\nreverse-ponytail: {GUARD_OFF}\n"), handed[:600])
+        else:
+            self.assertTrue(handed.startswith(HEAD + f"\n{with_guard(GUARDS_CODEX, GUARD_ASK)}\n"), handed[:600])
+
+    def test_the_command_guard_under_rule_only(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        line = "\n".join(self.note())
+        self.assertIn(GUARD_OFF if self.windows else GUARD_RULE_ONLY + ".", line)
+        self.assertNotIn("and gated ones", line)
+
+    def test_settings_json_that_fails_to_read_still_names_the_guard_by_ask(self):
+        # The guard reads such settings as `ask`, as guards.py does, and acts.
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "rule-only",\n')
+        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
+
+    def test_without_settings_json_the_command_guard_is_not_named(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, LOCALSET, '{"gates": "ask"}\n')
+        note = "\n".join(self.note())
+        self.assertNotIn("command guard", note)
+
     def test_in_codex_the_note_comes_first_and_names_the_reviewer_agent(self):
         self.versions("0.2.0", "0.2.0")
         self.assertTrue(self.note(codex=True).startswith(HEAD + f"\n{GUARDS_CODEX}\n"))
@@ -488,14 +552,14 @@ class Replace(unittest.TestCase):
     def test_rule_only_is_read_from_settings_json(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules "
-                                       "(gates: rule-only)" + HOLDS])
+        self.assertEqual(self.note(), self.guarded("reverse-ponytail guards: a commit, a push or a write to GitHub rests "
+                                                   "on the core's rules (gates: rule-only)" + HOLDS, GUARD_RULE_ONLY))
 
     def test_a_gate_mistyped_or_set_in_the_local_file_reads_as_ask(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "rule only"}\n')
         self.write(self.root, LOCALSET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), [GUARDS_CC])
+        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
 
     def test_a_missing_guard_file_is_named(self):
         self.versions("0.2.0", "0.2.0")
@@ -612,7 +676,7 @@ class Replace(unittest.TestCase):
     def test_only_the_gates_own_words_read_as_rule_only(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
-        self.assertEqual(self.note(), [GUARDS_CC])
+        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
 
     def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
         self.versions("0.2.0", "0.2.0")
@@ -623,13 +687,15 @@ class Replace(unittest.TestCase):
     def test_the_gate_is_read_by_its_words(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), ["reverse-ponytail guards: a commit, a push or a write to GitHub rests on the "
-                                       "core's rules (gates: rule-only)" + HOLDS])
+        self.assertEqual(self.note(), self.guarded("reverse-ponytail guards: a commit, a push or a write to GitHub rests "
+                                                   "on the core's rules (gates: rule-only)" + HOLDS, GUARD_RULE_ONLY))
 
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
 class ReplacePowerShell(Replace):
     """Each case of Replace, on Windows: load.py through run.ps1, under the Windows Python it finds."""
+
+    windows = True
 
     def temp_dir(self):
         return windows_temp()
@@ -712,7 +778,7 @@ class LoadEdges(Replace):
     def test_the_gate_is_read_in_its_own_case(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, SET, '{"gates": "Rule-Only"}\n')
-        self.assertEqual(self.note(), [GUARDS_CC])
+        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
 
     def test_in_claude_code_the_gaps_come_before_what_the_replacement_says(self):
         self.versions("0.2.0", "0.1.0")
