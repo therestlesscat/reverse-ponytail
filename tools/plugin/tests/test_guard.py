@@ -1,4 +1,4 @@
-"""29b: the command guard's judgement of forbidden commands and its hook (#29, Parts 2 and 3)."""
+"""29b and 29c: the command guard's judgement and its hook (#29, Parts 2 and 3)."""
 
 import json
 import os
@@ -19,6 +19,7 @@ import guards  # noqa: E402
 
 CLAUDE_CODE = "claude-code"
 CODEX = "codex"
+HEREDOC_COMMIT = "git commit -m \"$(cat <<'EOF'\nSubject\n\nBody\nEOF\n)\""
 
 
 def clean_env(agent=CLAUDE_CODE):
@@ -58,21 +59,27 @@ class Judgement(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.dir = project()
-        cls.guard = guard.Guard(["git"], cls.dir)
+        cls.guard = cls.make()
+
+    @classmethod
+    def make(cls, agent=CLAUDE_CODE, gate="ask", gits=("git",), ghs=("gh",)):
+        return guard.Guard(list(gits), list(ghs), gate, cls.dir, agent == CODEX)
 
     @classmethod
     def tearDownClass(cls):
         shutil.rmtree(cls.dir, ignore_errors=True)
 
-    def refused(self, *commands):
-        for c in commands:
-            with self.subTest(c):
-                self.assertIsNotNone(self.guard.check(c), c)
+    def refused(self, *commands, guards_=None):
+        for g in guards_ or (self.guard, self.make(CODEX)):
+            for c in commands:
+                with self.subTest(c, codex=g.codex):
+                    self.assertIsNotNone(g.check(c), c)
 
-    def passed(self, *commands):
-        for c in commands:
-            with self.subTest(c):
-                self.assertIsNone(self.guard.check(c), c)
+    def passed(self, *commands, guards_=None):
+        for g in guards_ or (self.guard, self.make(CODEX)):
+            for c in commands:
+                with self.subTest(c, codex=g.codex):
+                    self.assertIsNone(g.check(c), c)
 
     def test_a_forbidden_command_in_every_form(self):
         self.refused('bash -c "git stash"', "sh -lc 'git stash'", 'eval "git stash"', "eval git stash",
@@ -136,9 +143,90 @@ class Judgement(unittest.TestCase):
                     "git push origin main", "gh issue view 3", "git commit -uno -m x", "git config get core.hooksPath",
                     "git config --type path --get core.hooksPath")
 
-    def test_gated_commands_pass_this_judgement(self):
-        # Gated commands are judged in 29c; here only forbidden ones are refused.
-        self.passed("git commit -m x", 'bash -c "git commit -m x"', "git push", "git ci -m x")
+    def test_a_gated_command_neither_agents_rules_see(self):
+        self.refused('bash -c "git commit -m x"', "sh -c 'git push'", 'eval "git commit -m x"', "exec git commit -m x",
+                     "sudo -u me git push", "env FOO=1 git push", "xargs -0 git commit -m x", "watch -n 1 git push",
+                     "setsid git push", "ionice -c 3 git commit -m x", "flock /tmp/l git push",
+                     "gh issue --repo o/r comment 1 -b x", "gh -R o/r issue comment 1 -b x", "git ci -m x",
+                     "bash <<'EOF'\ngit push\nEOF", 'bash -c "gh api -X POST repos/o/r/issues"', "bash -c 'echo $(git commit -m x)'",
+                     "git ship", "gh -R o/r api -X POST x", 'bash -c "gh api -XPOST x"')
+
+    def test_a_field_written_onto_its_flag(self):
+        # Claude Code's rules need a space after -f and -F; Codex's line holds every gh api.
+        for c in ("gh api repos/o/r/issues -ftitle=x", "gh api repos/o/r/issues -Ftitle=x"):
+            self.refused(c, guards_=[self.guard])
+            self.passed(c, guards_=[self.make(CODEX)])
+        self.passed("gh api repos/o/r/issues -f title=x", "gh api -XPOST repos/o/r/issues")
+
+    def test_a_gated_command_only_claude_codes_rules_see(self):
+        commands = ("timeout 120 git commit -m x", "git -C sub commit -m x", "git commit -m x 2>&1",
+                    'git push origin "$B"', "FOO=bar git commit -m x", "if true; then git commit -m x; fi",
+                    "echo $(git commit -m x)", HEREDOC_COMMIT,
+                    "gh pr create --title t --body \"$(cat <<'X'\nbody\nX\n)\"",
+                    "cat > work/msg.txt <<'X'\nmsg\nX\ngit commit -F work/msg.txt", "git commit -m x # done",
+                    "/usr/bin/git commit -m x", "git add src/*.py && git commit -m x", "nice -n 5 git push",
+                    "xargs git push")
+        self.passed(*commands, guards_=[self.guard])
+        self.refused(*commands, guards_=[self.make(CODEX)])
+
+    def test_the_plain_gated_forms_pass_to_the_rules(self):
+        self.passed("git commit -m x", "git push", "git push origin dev:rc", "git add a && git commit -m x",
+                    "gh issue comment 1 --repo o/r -b x", "gh api -X POST repos/o/r/issues", "gh api repos/o/r",
+                    "gh issue view 3", 'bash -c "gh issue view 3"', 'bash -c "gh api repos/o/r"')
+
+    def test_the_gated_forms_under_rule_only(self):
+        for agent in (CLAUDE_CODE, CODEX):
+            g = self.make(agent, "rule-only")
+            for c in ('bash -c "git commit -m x"', "gh -R o/r issue comment 1 -b x", "git commit -m x 2>&1",
+                      'bash -c "gh api -X POST x"'):
+                with self.subTest(c, agent=agent):
+                    self.assertIsNone(g.check(c))
+            self.assertIsNotNone(g.check('bash -c "git stash"'))
+
+    def test_the_form_to_run(self):
+        self.assertEqual(self.guard.check('bash -c "git commit -m x"'),
+                         "a commit waits on the owner's yes (rule.commitonyes), and in this form the agent's "
+                         "permission rules cannot see it. Run it on its own: git commit -m x")
+        self.assertEqual(self.make(CODEX).check("/usr/bin/git commit -m x"),
+                         "a commit waits on the owner's yes (rule.commitonyes), and in this form the agent's "
+                         "permission rules cannot see it. Run it on its own, as plain words straight after the "
+                         "program, with no redirect or glob in the same command: git commit -m x")
+        self.assertEqual(self.guard.check("gh -R o/r issue comment 1 -b 'a b'"),
+                         "a write to GitHub waits on the owner's yes (rule.posting), and in this form the agent's "
+                         "permission rules cannot see it. Run it on its own: gh issue comment -R o/r 1 -b 'a b'")
+        # The group and subcommand are taken out by their places, not by their words.
+        self.assertTrue(self.guard.check("gh issue --repo o/r comment 1 -b comment").endswith(
+            ": gh issue comment --repo o/r 1 -b comment"))
+        self.assertTrue(self.guard.check("gh -R o/r api -X POST repos/o/r/issues").endswith(
+            ": gh api -R o/r -X POST repos/o/r/issues"))
+
+    def test_the_form_to_run_names_no_value_it_cannot_write_out(self):
+        commit = "; a long message goes in a file, `git commit -F <file>`"
+        for c, hint in ((HEREDOC_COMMIT, commit), ('git push origin "$B"', ""), ('git commit -m "$MSG" 2>&1', commit),
+                        ("git commit -F - <<'EOF'\nSubject\nEOF", commit), ('git commit -F - <<< "Subject"', commit),
+                        ("git commit -F - < work/msg.txt", commit),
+                        ("gh issue comment 1 --body-file - <<'EOF'\nSubject\nEOF",
+                         "; a long body goes in a file, `--body-file <file>`")):
+            r = self.make(CODEX).check(c)
+            with self.subTest(c):
+                self.assertTrue(r.endswith("then its arguments with every value written out, no $(...), no variable "
+                                           "and no here-document" + hint), r)
+                self.assertNotIn("$B", r)
+                self.assertNotIn("Subject", r)
+
+    def test_the_form_to_run_uses_a_spelling_the_settings_name(self):
+        g = self.make(CODEX, gits=("git", "/opt/tools/mygit"))
+        self.assertTrue(g.check("/opt/tools/mygit commit -m x 2>&1").endswith(": /opt/tools/mygit commit -m x"))
+        self.assertTrue(self.make(CODEX).check("/usr/bin/git push 2>&1").endswith(": git push"))
+
+    def test_the_form_to_run_is_not_itself_refused(self):
+        for agent, c in ((CLAUDE_CODE, 'bash -c "git commit -m x"'), (CODEX, "/usr/bin/git commit -m x"),
+                         (CODEX, "git commit -m x 2>&1"), (CLAUDE_CODE, "gh -R o/r issue comment 1 -b x"),
+                         (CODEX, "git -C sub push origin dev")):
+            g = self.make(agent)
+            form = g.check(c).split(": ")[-1]
+            with self.subTest(c, agent=agent):
+                self.assertIsNone(g.check(form), form)
 
     def test_the_limits(self):
         # What the reader does not see passes (issue29.question.3).
@@ -151,12 +239,15 @@ class Judgement(unittest.TestCase):
             if decision == "forbidden":
                 self.refused("git " + shlex.join(yes), 'bash -c "git %s"' % shlex.join(yes))
                 self.passed("git " + shlex.join(no))
+            else:
+                self.passed("git " + shlex.join(yes), "git " + shlex.join(no))
+                self.refused('bash -c "git %s"' % shlex.join(yes))
         for _, _, _, yes, no in guards.PROCESS_LINES:
             self.refused(shlex.join(yes))
             self.passed(shlex.join(no))
 
     def test_a_spelling_the_settings_name(self):
-        g = guard.Guard(["git", "/opt/tools/mygit"], self.dir)
+        g = self.make(gits=("git", "/opt/tools/mygit"))
         self.assertIsNotNone(g.check("mygit stash"))
         self.assertIsNotNone(g.check("/opt/tools/mygit add -A"))
         self.assertIsNotNone(g.check("git.exe stash"))
@@ -190,6 +281,29 @@ class Hook(unittest.TestCase):
         r = hook("git status", self.dir)
         self.assertEqual((r.returncode, r.stdout, r.stderr), (0, "", ""))
 
+    def test_a_gated_command_in_both_agents(self):
+        for agent in (CLAUDE_CODE, CODEX):
+            r = hook('bash -c "git commit -m x"', self.dir, agent)
+            self.assertEqual(r.returncode, 2, agent)
+            self.assertIn("Run it on its own", r.stderr)
+
+    def test_each_agent_is_told_apart(self):
+        # A form only Claude Code's rules see: it passes as Claude Code, and is refused as Codex.
+        self.assertEqual(hook("git commit -m x 2>&1", self.dir, CLAUDE_CODE).returncode, 0)
+        r = hook("git commit -m x 2>&1", self.dir, CODEX)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("as plain words straight after the program", r.stderr)
+
+    def test_under_rule_only_a_gated_command_passes(self):
+        with open(os.path.join(self.dir, ".reverse-ponytail", "settings.json"), "w", encoding="utf-8") as f:
+            f.write('{"gates": "rule-only"}')
+        self.assertEqual(hook('bash -c "git commit -m x"', self.dir).returncode, 0)
+
+    def test_a_gates_in_the_local_file_is_not_read(self):
+        with open(os.path.join(self.dir, ".reverse-ponytail", "settings.local.json"), "w", encoding="utf-8") as f:
+            f.write('{"gates": "rule-only"}')
+        self.assertEqual(hook('bash -c "git commit -m x"', self.dir).returncode, 2)
+
     def test_from_a_subfolder(self):
         sub = os.path.join(self.dir, "src", "deep")
         os.makedirs(sub)
@@ -200,11 +314,11 @@ class Hook(unittest.TestCase):
             f.write('{"gates": "rule-only"}')
         self.assertEqual(hook('bash -c "git stash"', self.dir).returncode, 2)
 
-    def test_settings_that_fail_to_read_still_refuse(self):
+    def test_settings_that_fail_to_read_are_read_as_ask(self):
         with open(os.path.join(self.dir, ".reverse-ponytail", "settings.json"), "w", encoding="utf-8") as f:
-            f.write("{not json")
-        r = hook("git stash", self.dir)
-        self.assertEqual(r.returncode, 2, r.stderr)
+            f.write('{"gates": "rule-only",')
+        self.assertEqual(hook("git stash", self.dir).returncode, 2)
+        self.assertEqual(hook('bash -c "git commit -m x"', self.dir).returncode, 2)
 
     def test_a_spelling_from_the_settings(self):
         with open(os.path.join(self.dir, ".reverse-ponytail", "settings.local.json"), "w", encoding="utf-8") as f:
@@ -252,6 +366,30 @@ class Hook(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(copy, "lib", "__pycache__")))
         finally:
             shutil.rmtree(copy, ignore_errors=True)
+
+
+class WhichAgent(unittest.TestCase):
+    """Codex sets PLUGIN_ROOT to the folder it sets CLAUDE_PLUGIN_ROOT to; Claude Code sets only the second."""
+
+    def agent(self, **env):
+        old = {k: os.environ.pop(k, None) for k in ("PLUGIN_ROOT", "CLAUDE_PLUGIN_ROOT")}
+        try:
+            os.environ.update(env)
+            return guard.is_codex()
+        finally:
+            for k, v in old.items():
+                os.environ.pop(k, None)
+                if v is not None:
+                    os.environ[k] = v
+
+    def test_codex(self):
+        self.assertTrue(self.agent(PLUGIN_ROOT=PLUGIN, CLAUDE_PLUGIN_ROOT=PLUGIN))
+        self.assertTrue(self.agent(PLUGIN_ROOT=PLUGIN + "/hooks/..", CLAUDE_PLUGIN_ROOT=PLUGIN))
+
+    def test_claude_code(self):
+        self.assertFalse(self.agent(CLAUDE_PLUGIN_ROOT=PLUGIN))
+        self.assertFalse(self.agent(PLUGIN_ROOT="/elsewhere", CLAUDE_PLUGIN_ROOT=PLUGIN))
+        self.assertFalse(self.agent())
 
 
 if __name__ == "__main__":

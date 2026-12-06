@@ -11,7 +11,9 @@ another language, and input written into a running session.
 
 The judgement (Parts 2 and 3): a forbidden command is refused wherever it sits, under either setting of
 `gates`, from #25's lists in guards.py, read by meaning; git's hooks pointed elsewhere and a git alias
-defined inside the command are refused too. It runs as a PreToolUse hook through the launcher; exit 2
+defined inside the command are refused too. Under `gates: ask` a gated command - a commit, a push, a
+write to GitHub - is refused only in a form the agent's own permission rules cannot see, with the form
+to run (issue26.question.2); what each agent's rules see is its own (issue29.question.2). It runs as a PreToolUse hook through the launcher; exit 2
 with the reason on stderr refuses the command, and a fault of its own lets the command pass with one
 line saying so (issue29.question.4). On Windows it steps aside until #28 (issue29.question.6).
 """
@@ -73,6 +75,10 @@ ENV_HOOKSPATH = re.compile(r"(?i)^GIT_CONFIG_(KEY_\d+|PARAMETERS)=.*core\.hooksp
 ENV_ALIAS = re.compile(r"(?i)^GIT_CONFIG_(KEY_\d+|PARAMETERS)=.*alias\.")
 HOOKS_AWAY = "git's hooks are never pointed elsewhere (rule.identity)"
 ALIAS_HERE = "a git alias is not defined inside a command: run git's own commands"
+# gh's options before its group that take the next word as their value.
+GH_VALUE_OPTS = {"-R", "--repo", "--hostname"}
+# gh api's flags that write, as Claude Code's ask rules have them (guards.GH_API).
+GH_API_WRITES = ("-X", "--method", "-f", "-F", "--field", "--raw-field", "--input")
 
 
 class Script:
@@ -318,26 +324,38 @@ def unwrap(words):
 
 
 class Guard:
-    """The judgement of one command: `check` gives the reason to refuse it, or None."""
+    """The judgement of one command: `check` gives the reason to refuse it, or None.
 
-    def __init__(self, gits, cwd):
-        self.gits, self.cwd = gits, cwd
+    gits, ghs: the spellings the settings name; gate: `ask` or `rule-only`; cwd: where the command runs;
+    codex: whether the agent is Codex, whose rules see a plain script only. Claude Code's rules also see
+    inside a substitution, a subshell and a control-flow body, past assignments and past the wrappers it
+    strips (its permissions documentation); not inside a shell's script, behind another wrapper, nor a gh
+    option before its subcommand.
+    """
+
+    def __init__(self, gits, ghs, gate, cwd, codex):
+        self.gits, self.ghs, self.gate, self.cwd, self.codex = gits, ghs, gate, cwd, codex
+        self.spelled = set(gits) | set(ghs)
         self.git_bases = {guards.base(g) for g in gits} | {"git", "git.exe"}
+        self.gh_bases = {guards.base(g) for g in ghs} | {"gh", "gh.exe"}
+        self.gated = {w[0]: why for w, decision, why, _, _ in guards.GIT_LINES if decision == "prompt"}
         # Each forbidden line of #25's GIT_LINES: (subcommand, its options as a list or None, why). A line
         # whose second word is one option holds it as a string; it is matched whole, not as text.
         self.forbidden = [(w[0], (w[1] if isinstance(w[1], list) else [w[1]]) if len(w) > 1 else None, why)
                           for w, decision, why, _, _ in guards.GIT_LINES if decision == "forbidden"]
 
-    def check(self, text, depth=0):
+    def check(self, text, how="top", depth=0):
+        """`how` is how the text was reached: "top", "sub" (command output used as words) or "shell" (a
+        script a shell or eval runs, which neither agent's rules read)."""
         if depth > 8:
             return None  # nested past this, the command is not read, and passes (issue29.question.3)
         s = scan(text)
-        for inner, _ in s.inner:
-            r = self.check(inner, depth + 1)
+        for inner, kind in s.inner:
+            r = self.check(inner, "shell" if how == "shell" else kind, depth + 1)
             if r:
                 return r
-        for seg in s.segments:
-            words = unwrap(seg)[0]
+        for k, seg in enumerate(s.segments):
+            words, before, hidden = unwrap(seg)
             # git's config set through its environment: in the assignments and wrappers before the program,
             # or in what `export` sets for the commands after it; not in a program's own words, such as a
             # commit message that names them.
@@ -350,32 +368,41 @@ class Guard:
                 return ALIAS_HERE
             if not words:
                 continue
-            r = self.program(words, depth)
+            if self.codex:
+                seen = how == "top" and s.plain and not before and words[0] in self.spelled
+            else:
+                seen = how != "shell" and not hidden
+            r = self.program(words, depth, seen, k in s.fed)
             if r:
                 return r
         return None
 
-    def program(self, words, depth):
-        """The reason to refuse one program and its words, or None."""
+    def program(self, words, depth, seen, fed=False):
+        """The reason to refuse one program and its words, or None. `seen`: whether the agent's rules see
+        this program as it stands; `fed`: whether its input is a here-document or a redirect, which the
+        form to run cannot carry."""
         b = os.path.basename(words[0])
         if b in SHELLS:
             k = next((j for j, w in enumerate(words) if j and re.match(r"^-[a-z]*c[a-z]*$", w)), None)
             if k is not None and k + 1 < len(words) and words[k + 1] == "--":
                 k += 1  # `bash -c -- 'script'`
-            return self.check(words[k + 1], depth + 1) if k is not None and k + 1 < len(words) else None
+            return self.check(words[k + 1], "shell", depth + 1) if k is not None and k + 1 < len(words) else None
         if b == "eval":
-            return self.check(" ".join(words[1:]), depth + 1)
+            return self.check(" ".join(words[1:]), "shell", depth + 1)
         for line, _, why, _, _ in guards.PROCESS_LINES:
             if b == line[0] and all(x in process_flags(words[1:]) for x in line[1:]):
                 return f"`{' '.join(line)}` is forbidden: {why}"
         if b in self.git_bases or words[0] in self.gits:
-            return self.git(words, depth)
+            return self.git(words, depth, seen, fed)
+        if b in self.gh_bases or words[0] in self.ghs:
+            return self.gh(words, seen, fed)
         return None
 
-    def git(self, words, depth):
-        i = 1
+    def git(self, words, depth, seen, fed=False):
+        i, opts = 1, False
         while i < len(words) and words[i].startswith("-"):
             w, key = words[i], None
+            opts = True
             if w in ("-c", "--config-env") and i + 1 < len(words):
                 key = words[i + 1]
                 i += 2
@@ -397,9 +424,10 @@ class Guard:
         if sub not in KNOWN_GIT and depth < 4:
             alias = self.alias(sub)
             if alias:
+                # Neither agent's rules see what an alias runs.
                 if alias.startswith("!"):
-                    return self.check(alias[1:] + " " + shlex.join(args), depth + 1)
-                return self.git([words[0]] + shlex.split(alias) + args, depth + 1)
+                    return self.check(alias[1:] + " " + shlex.join(args), "shell", depth + 1)
+                return self.git([words[0]] + shlex.split(alias) + args, depth + 1, False, fed)
         if sub == "config":
             pos, j = [], 0
             while j < len(args):
@@ -426,7 +454,58 @@ class Guard:
                     return f"`git {sub} {a}` is forbidden: {why}"
         if sub == "push" and any(a.startswith("+") for a in args):
             return "`git push +<ref>` is a forced push, forbidden (rule.push)"
+        # Codex's rules match the subcommand straight after the program, so git's options before it hide it.
+        if sub in self.gated and self.gate == "ask" and not (seen and not (self.codex and opts)):
+            return self.unseen(words[0], sub, args, self.gated[sub], fed)
         return None
+
+    def gh(self, words, seen, fed=False):
+        """A gh command that writes to GitHub, in a form the rules cannot see: the reason, or None."""
+        i, pos, at = 1, [], []
+        while i < len(words) and len(pos) < 2:
+            w = words[i]
+            if w.startswith("-"):
+                i += 2 if w in GH_VALUE_OPTS else 1
+                continue
+            pos.append(w)
+            at.append(i)
+            i += 1
+        if not pos or self.gate != "ask":
+            return None
+        k = 1 if pos[0] == "api" else 2
+        moved = at[:k] != [1, 2][:k]  # an option before the subcommand, which neither agent's rules see past
+        # The words but the group and its subcommand, taken out by their places: a value that is the same
+        # word stays.
+        rest = [w for j, w in enumerate(words) if j and j not in at[:k]]
+        if pos[0] == "api":
+            writes = any(a.split("=", 1)[0] in GH_API_WRITES or re.match(r"^-[XfF].", a) for a in rest)
+            # Claude Code's rules `*-f *` and `*-F *` need a space after the flag, so `-ftitle=x` passes them;
+            # Codex's line holds every gh api.
+            attached = not self.codex and any(re.match(r"^-[fF].", a) for a in rest)
+            if writes and not (seen and not moved and not attached):
+                return self.unseen(words[0], "api", rest, "gh api can write to GitHub (rule.posting)", fed)
+            return None
+        if len(pos) == 2 and pos[1] in dict(guards.GH_WRITES).get(pos[0], ()) and not (seen and not moved):
+            return self.unseen(words[0], f"{pos[0]} {pos[1]}", rest,
+                               "a write to GitHub waits on the owner's yes (rule.posting)", fed)
+        return None
+
+    def unseen(self, program, sub, args, why, fed=False):
+        """The refusal of a gated command the rules cannot see, with the form to run: the settings'
+        spelling of the program, and, where the command held a substitution or a variable, or was fed a
+        here-document or a redirect, no value the guard cannot write out."""
+        base = guards.base(program)
+        spelled = next((s for s in (self.gits + self.ghs) if guards.base(s) == base), program)
+        head = f"{why}, and in this form the agent's permission rules cannot see it. Run it on its own"
+        if self.codex:
+            head += ", as plain words straight after the program, with no redirect or glob in the same command"
+        if fed or any("$" in a for a in args):
+            hint = {"commit": "; a long message goes in a file, `git commit -F <file>`",
+                    "api": "; a body goes in a file, `--input <file>`"}.get(
+                        sub, "; a long body goes in a file, `--body-file <file>`" if " " in sub else "")
+            return (f"{head}: {spelled} {sub}, then its arguments with every value written out, no $(...), no "
+                    "variable and no here-document" + hint)
+        return f"{head}: {shlex.join([spelled] + sub.split() + args)}"
 
     def alias(self, sub):
         """What `git <sub>` runs, when git's config holds an alias by that name, or None."""
@@ -493,6 +572,21 @@ def project(cwd):
         d = up
 
 
+def folder(path):
+    """A folder as this system compares it, as load.py's folder() does."""
+    try:
+        return os.path.normcase(os.path.realpath(path))
+    except (OSError, ValueError):
+        return None
+
+
+def is_codex():
+    """Codex sets PLUGIN_ROOT to the folder it sets CLAUDE_PLUGIN_ROOT to; Claude Code sets only the
+    second. The same comparison as load.py's is_codex(), in a copy of its own."""
+    a, b = os.environ.get("PLUGIN_ROOT"), os.environ.get("CLAUDE_PLUGIN_ROOT")
+    return bool(a and b and (a == b or folder(a) == folder(b)))
+
+
 def main():
     if os.name == "nt":  # off on Windows until #28 (issue29.question.6)
         return 0
@@ -505,8 +599,11 @@ def main():
         root = project(cwd)
         if root is None:
             return 0
-        _, merged, fails = guards.read_settings(root)
-        reason = Guard(guards.spellings({} if fails else merged, "git"), cwd).check(command)
+        committed, merged, fails = guards.read_settings(root)
+        if fails:  # settings that fail to read are read as `ask`, with plain git and gh, as guards.py does
+            committed = merged = {}
+        reason = Guard(guards.spellings(merged, "git"), guards.spellings(merged, "gh"), guards.gates(committed), cwd,
+                       is_codex()).check(command)
     except Exception as e:  # a fault of the guard's own never blocks work (issue29.question.4)
         sys.stderr.write(f"reverse-ponytail: the command guard failed ({e.__class__.__name__}); the command was not "
                          "checked\n")
