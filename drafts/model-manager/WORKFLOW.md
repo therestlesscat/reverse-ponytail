@@ -17,7 +17,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - Gates ([setting.gates](../../WORKFLOW.md#setting.gates)): to be written when setup writes this project's guards: `ask`, the default, or `rule-only`.
 - Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): the version bumped where a user can see the change or a bug is fixed, in the files its `AGENTS.md`'s "Versions" names; a commit that carries a version is tagged.
 - Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `tests/work/`, agents' reports included.
-- Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): `dev` and `main`, as `AGENTS.md`'s "Branches" says; when the owner asks for a push to both, both branches are pushed, with every tag, and a release goes to both; the commits to go are listed with `git log origin/dev..dev`.
+- Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): `dev` and `main`, as `AGENTS.md`'s "Branches" says; an outside pull request's base is changed to `rc`; when the owner asks for a push to both, both branches are pushed, with every tag, and a release goes to both; the commits to go are listed with `git log origin/dev..dev`.
 
 ## The loop
 

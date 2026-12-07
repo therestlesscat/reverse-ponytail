@@ -918,6 +918,24 @@ class ChangedUpstream(CheckCase):
         self.repos.stage(".")
         self.assertPasses("--staged")
 
+    def test_a_line_changed_upstream_whose_piece_is_back_at_its_key_may_go(self):
+        # A comma cut put back makes the old piece again at its own key: its line comes back from changed
+        # upstream with the decision it held, and the `@pin` line goes.
+        self.pin, self.old = self.old_pin()
+        piece = {p.key: p for p in split.pieces("aa", split.parse(open(os.path.join(self.clone(), "WORKFLOW.md"), encoding="utf-8").read()))}["aa.rule.1.1.s1"]
+        key = self.upstream(id=f"aa.rule.1.1.s1@{self.pin}", hash=piece.hash, kinds=[],
+                            was={"pin": self.pin, "outcome": "kept", "file": "WORKFLOW.md"}, why=None)
+        self.repos.map()
+        self.repos.commit()
+        rows = [r for r in self.repos.rows("one") if r.get("id") != key]
+        self.repos.save("one", rows)
+        self.repos.map()
+        self.repos.stage(".")
+        self.assertFails("changed upstream in HEAD and gone", "--staged")  # still pending at its key
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.repos.map()
+        self.assertPasses("--staged")
+
     def test_a_cut_line_changed_upstream_is_read_back_with_its_cuts(self):
         from tests.repos import SOURCE_ONE
         clone = self.clone()

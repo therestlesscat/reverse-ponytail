@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1155 | 666 | 142 | 51 | 92 | 0 | 5 | 0 | 199 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 724 | 138 | 37 | 52 | 3 | 373 | 3 | 0 | 118 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1155 | 672 | 165 | 53 | 94 | 0 | 5 | 0 | 166 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 735 | 152 | 44 | 52 | 3 | 380 | 3 | 0 | 101 |
 
 ## The core
 
@@ -15,25 +15,27 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
-| The opening | `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 4 | 5 | 2 | 0 | 6 |
+| The opening | `mm.bg`; `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 4 | 11 | 2 | 0 | 6 |
 | The loop | `mm.loop`; `mm.step.0`: heading; `ar.loop`; `ar.step.0`: heading | 10 | 0 | 5 | 0 | 11 |
-| The backgrounds' opening | No source piece | 0 | 0 | 0 | 0 | 0 |
+| The backgrounds' opening | `mm.bg` | 1 | 12 | 0 | 0 | 0 |
 
 ### 1. Take the issue
 
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.1`: heading; `ar.step.1`: heading | 1 | 0 | 0 | 0 | 1 |
-| [rule.issuefirst](../WORKFLOW.md#rule.issuefirst) | `mm.rule.1.1`; `ar.rule.1.1` | 2 | 0 | 0 | 0 | 2 |
-| [rule.searchfirst](../WORKFLOW.md#rule.searchfirst) | `mm.rule.1.2`; `ar.rule.1.2` | 4 | 0 | 0 | 0 | 1 |
+| [rule.issuefirst](../WORKFLOW.md#rule.issuefirst) | `mm.rule.1.1`; `ar.rule.1.1` | 3 | 1 | 0 | 0 | 2 |
+| [rule.searchfirst](../WORKFLOW.md#rule.searchfirst) | `mm.rule.1.2`; `ar.rule.1.2` | 4 | 1 | 0 | 0 | 3 |
 | [rule.related](../WORKFLOW.md#rule.related) | `mm.rule.1.3`; `ar.rule.1.3` | 5 | 0 | 0 | 0 | 5 |
 | [rule.oneatatime](../WORKFLOW.md#rule.oneatatime) | `mm.rule.1.4`; `ar.rule.1.4` | 3 | 0 | 0 | 0 | 3 |
-| [rule.midtask](../WORKFLOW.md#rule.midtask) | `mm.rule.1.5`; `ar.rule.1.5` | 7 | 0 | 0 | 0 | 7 |
+| [rule.midtask](../WORKFLOW.md#rule.midtask) | `mm.rule.1.5`; `ar.rule.1.5` | 8 | 0 | 0 | 0 | 7 |
 | [rule.labels](../WORKFLOW.md#rule.labels) | `mm.rule.1.6`; `ar.rule.1.6` | 3 | 0 | 2 | 0 | 4 |
 | [rule.issuetext](../WORKFLOW.md#rule.issuetext) | `mm.rule.1.7`; `ar.rule.1.7` | 11 | 2 | 0 | 0 | 11 |
 | [rule.noreproduce](../WORKFLOW.md#rule.noreproduce) | `mm.rule.1.8`; `ar.rule.1.8` | 4 | 0 | 2 | 0 | 4 |
+| [rule.outsidepr](../WORKFLOW.md#rule.outsidepr) | `mm.rule.1.9` | 1 | 0 | 2 | 0 | 0 |
 | [rule.onereading](../WORKFLOW.md#rule.onereading) | `ar.rule.1.9` | 2 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg` | 23 | 8 | 0 | 6 | 0 |
+| [rule.shortpath](../WORKFLOW.md#rule.shortpath) | `ar.rule.1.10` | 5 | 2 | 0 | 0 | 0 |
+| Where these come from | `mm.bg`; `ar.step.1`: backgrounds | 28 | 12 | 0 | 8 | 0 |
 
 ### 2. Write the plan
 
@@ -60,7 +62,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.commitsize](../WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 10 | 3 | 2 | 0 | 11 |
 | [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `ar.rule.2.19` | 1 | 0 | 0 | 0 | 0 |
 | [rule.newroottab](../WORKFLOW.md#rule.newroottab) | `mm.rule.2.20`; `ar.rule.2.20` | 2 | 0 | 0 | 0 | 2 |
-| [rule.waiveddoc](../WORKFLOW.md#rule.waiveddoc) | `mm.rule.2.21`; `ar.rule.2.21` | 7 | 0 | 0 | 0 | 2 |
+| [rule.waiveddoc](../WORKFLOW.md#rule.waiveddoc) | `mm.rule.2.21`; `ar.rule.2.21` | 7 | 1 | 0 | 0 | 5 |
 | [rule.livecheck](../WORKFLOW.md#rule.livecheck) | `mm.rule.2.22`; `ar.rule.2.22` | 6 | 1 | 3 | 0 | 4 |
 | [rule.foldcost](../WORKFLOW.md#rule.foldcost) | `mm.rule.2.23`; `ar.rule.2.23` | 4 | 1 | 0 | 0 | 5 |
 | [rule.tracereadings](../WORKFLOW.md#rule.tracereadings) | `mm.rule.2.24`; `ar.rule.2.24` | 4 | 0 | 0 | 0 | 4 |
@@ -73,7 +75,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.3`: heading; `ar.step.3`: heading | 1 | 0 | 0 | 0 | 1 |
-| [rule.planreview](../WORKFLOW.md#rule.planreview) | `mm.rule.3.1`; `ar.rule.3.1` | 3 | 1 | 0 | 0 | 1 |
+| [rule.planreview](../WORKFLOW.md#rule.planreview) | `mm.rule.3.1`; `ar.rule.3.1` | 4 | 3 | 0 | 0 | 2 |
 | [rule.splitreview](../WORKFLOW.md#rule.splitreview) | `mm.rule.3.2`; `ar.rule.3.2` | 5 | 2 | 0 | 0 | 7 |
 | [rule.surveyfindings](../WORKFLOW.md#rule.surveyfindings) | `mm.rule.3.3`; `ar.rule.3.3` | 3 | 0 | 0 | 0 | 3 |
 | [rule.newlyallows](../WORKFLOW.md#rule.newlyallows) | `mm.rule.3.4`; `ar.rule.3.4` | 3 | 0 | 0 | 0 | 3 |
@@ -81,7 +83,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.conditions](../WORKFLOW.md#rule.conditions) | `mm.rule.3.6`; `ar.rule.3.6` | 2 | 0 | 0 | 0 | 2 |
 | [rule.oneplanreview](../WORKFLOW.md#rule.oneplanreview) | `mm.rule.3.7`; `ar.rule.3.7` | 1 | 1 | 0 | 0 | 2 |
 | [rule.sortfindings](../WORKFLOW.md#rule.sortfindings) | `ar.rule.3.8` | 7 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.3`: backgrounds | 18 | 6 | 0 | 5 | 0 |
+| [rule.reviewbuilds](../WORKFLOW.md#rule.reviewbuilds) | `ar.rule.3.9` | 2 | 0 | 0 | 0 | 0 |
+| Where these come from | `mm.bg`; `ar.step.3`: backgrounds | 21 | 7 | 0 | 5 | 0 |
 
 ### 4. The owner's round
 
@@ -216,7 +219,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [setting.gates](../WORKFLOW.md#setting.gates) | 0 | No source piece |
 | [setting.versioning](../WORKFLOW.md#setting.versioning) | 8 | `mm.loop`; `mm.rule.6.2`; `mm.rule.8.5`; `ar.rule.6.2`; `ar.rule.8.5` |
 | [setting.workfolder](../WORKFLOW.md#setting.workfolder) | 6 | `mm.rule.6.13`; `mm.rule.7.8`; `mm.rule.a.4`; `ar.rule.6.13`; `ar.rule.6.16`; `ar.rule.a.4` |
-| [setting.branches](../WORKFLOW.md#setting.branches) | 6 | `mm.rule.9.1`; `mm.rule.9.2`; `ar.rule.9.1` |
+| [setting.branches](../WORKFLOW.md#setting.branches) | 8 | `mm.rule.1.9`; `mm.rule.9.1`; `mm.rule.9.2`; `ar.rule.9.1` |
 
 ## The drafts
 
@@ -250,7 +253,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 ## Not taken
 
-None dropped. Still pending: 317.
+None dropped. Still pending: 267.
 
 ## Changed upstream
 
@@ -258,17 +261,9 @@ A line the source no longer holds, kept with the decision it held at the pin it 
 
 | Piece | Pin | Outcome there | Target |
 | --- | --- | --- | --- |
-| `ar.rule.1.2.s1.c1@2d729df` | `2d729df` | merged | mm.rule.1.2.s1.c1 |
 | `ar.rule.1.2.s1.c2@2d729df` | `2d729df` | merged | mm.rule.1.2.s1.c2 |
-| `ar.rule.1.2.s1.c3@2d729df` | `2d729df` | merged | mm.rule.1.2.s1.c3 |
-| `ar.rule.2.21.s2.c1@2d729df` | `2d729df` | merged | mm.rule.2.21.s2.c1 |
 | `ar.rule.2.21.s2.c2@2d729df` | `2d729df` | merged | mm.rule.2.21.s2.c2 |
-| `ar.rule.2.21.s2.c3@2d729df` | `2d729df` | merged | mm.rule.2.21.s2.c3 |
-| `ar.rule.2.21.s2.c4@2d729df` | `2d729df` | merged | mm.rule.2.21.s2.c4 |
 | `ar.rule.3.1.s1.c1@2d729df` | `2d729df` | merged | mm.rule.3.1.s1.c1 |
-| `ar.rule.3.1.s1.c2@2d729df` | `2d729df` | kept | rule.planreview |
-| `ar.rule.3.1.s1.c3@2d729df` | `2d729df` | reworded | rule.planreview |
-| `ar.rule.3.1.s1.c4@2d729df` | `2d729df` | merged | mm.rule.3.1.s1.c3 |
 | `ar.rule.5.11.s2.c1@2d729df` | `2d729df` | merged | mm.rule.5.11.s2.c1 |
 | `ar.rule.5.11.s2.c2@2d729df` | `2d729df` | merged | mm.rule.5.11.s2.c2 |
 | `ar.rule.5.14.s1@2d729df` | `2d729df` | made general | rule.livebefore |
@@ -368,6 +363,7 @@ A line the source no longer holds, kept with the decision it held at the pin it 
 | mm.rule.9.3.s1.c1@0f29450 | `ar.rule.9.3` | 0 | 0 | 0 | 0 | 1 |
 | mm.rule.9.4.s1.c2@0f29450 | `ar.rule.9.4` | 0 | 0 | 0 | 0 | 1 |
 | mm.step.0.paragraph.2.s2@0f29450 | `ar.step.0`: paragraphs | 0 | 0 | 0 | 0 | 1 |
+| mm.step.1.heading.2@0f29450 | `ar.step.1`: heading | 0 | 0 | 0 | 0 | 1 |
 | mm.step.2.heading.2@0f29450 | `ar.step.2`: heading | 0 | 0 | 0 | 0 | 1 |
 | mm.step.3.heading.2@0f29450 | `ar.step.3`: heading | 0 | 0 | 0 | 0 | 1 |
 | mm.step.5.heading.2@0f29450 | `ar.step.5`: heading | 0 | 0 | 0 | 0 | 1 |

@@ -2,6 +2,8 @@
 
 *The backgrounds.* Under each step's "Where these come from", the bullets before the first note naming another origin are as they stood in sd-webui-forge-model-manager's root `AGENTS.md` until 2026-11-26, with rule numbers written as keys and the owner's words as statements. "This file" in one is that file. A section named in quotes with no file is one of its sections; "How to work here", "Asking, and changing", "Commits, pushes and issues", "Getting it right", "Conventions" and "Proving a change" are where these bullets stood there. An issue number with no repository's name, in a background from model-manager, is sd-webui-forge-model-manager's.
 
+*The layout.* Before core 0.2.1 these were `WORKFLOW.md`'s "Where these come from" sections, one after each step's rules; they moved here word for word but for their links. Each step of `WORKFLOW.md` has a section here, under its heading, whose anchor the pointers at the end of its rules name. In it, the oldest bullets stand under an italic "*Backs*" line naming the rules they back; later ones open with the keys of the rules they back, under a note naming where they came from. A rule's cases are found from its pointer, then by its key in that section: a key names one rule, so a search for it finds no other. A new case goes at the end of the group from where it came in its step's section, or, where the section has no such group, at its end under a note naming where it came from; it names every rule it backs, and each rule it backs ends with a pointer to that section. A rule with no case yet has no pointer, and gets one with its first case. In a background from model-manager's `BACKGROUND.md`, "this file" is model-manager's `WORKFLOW.md`, "here" in a note is that file and in a bullet that repository, and a rule's number is written as its key.
+
 <a id="background.takeissue"></a>
 
 ## 1. Take the issue
@@ -31,6 +33,16 @@
 *From the owner, on the plan of model-manager's WORKFLOW.md, 2026-11-26:*
 
 - **[rule.issuefirst](WORKFLOW.md#rule.issuefirst): repo maintenance needs no issue.** Asked to file an issue for moving model-manager's loop out of its AGENTS.md, the owner ruled it repo maintenance, which needs no issue (2026-11-26).
+
+*From model-manager's `BACKGROUND.md`, where these were learned from 2026-12-03 on:*
+
+- **[rule.issuefirst](WORKFLOW.md#rule.issuefirst): a follow-up goes on its issue.** After #444's 0.92.4, asked to restyle the toolbar's Group by and Filters, the agent searched the issues to file one; the owner ruled it a style change, which goes as a comment on the issue being worked on, with no new issue (2026-12-03). It became 0.92.5, its plan and its result two comments on #444.
+
+- **[rule.outsidepr](WORKFLOW.md#rule.outsidepr): an outside pull request goes in as theirs.** PR #469 fixed #468 (Esc reaching the WebUI's own handler) and was opened against `main`, the default branch, 89 commits behind local dev; it conflicted with dev's #444 work in one file, two hunks. The first proposal rebuilt it on dev through the whole loop as the owner's commit. The owner answered that this made the owner do the whole process: the aim is to take the contributor's change in the fairest way when it solves the issue, the owner's naming rules do not apply to a pull request, and the owner cannot take the name on the contributor's commit. The pull request was to be merged into `rc`, local dev then updated from `rc`, and the small fixes it needed added there by the project, as the conflict was not the contributor's doing. It merged into `rc` with no conflict and the 16 Esc suites passed there; it came into dev as 4fa804b, the conflict resolved and `group_place_test` fixed, and 0.92.6 followed as 57fb281 (2026-12-04).
+
+*From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
+
+- **[rule.shortpath](WORKFLOW.md#rule.shortpath): the short path.** On 2026-12-06, after #30's 45-line test change had gone through a plan doc, a plan review and two rounds, the owner asked that a change of a few lines go without a plan doc or a plan review, the agent asking first.
 
 <a id="background.writeplan"></a>
 
@@ -148,6 +160,8 @@
 *From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
 
 - **[rule.sortfindings](WORKFLOW.md#rule.sortfindings): sorting findings.** On 2026-11-26, commit 9's plan took in every finding of two plan reviews, and grew from 4 parts and about 1,070 lines to 5 parts, about 1,430 lines and 28 checks, mostly for rare cases; the owner had it trimmed back.
+
+- **[rule.reviewbuilds](WORKFLOW.md#rule.reviewbuilds): a prototype in the plan review.** On 2026-12-03 and 04, every plan review built its change in a scratch copy. #28's probe found the panel opening 40 columns wide under `winwidth=40`; #29's found that a finish that throws left the review held in that Neovim, its lock kept, until it quit. #28's runs of 14 test files with the new value as the default found only test helpers that find windows by position.
 
 <a id="background.ownersround"></a>
 

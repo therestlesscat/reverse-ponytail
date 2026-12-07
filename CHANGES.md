@@ -2,6 +2,22 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, or to wording that changes no rule: it lists nothing. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.4.0
+
+The changes two source workflows made to steps 1 and 3 since the core was written from them, ported: from sd-webui-forge-model-manager, a follow-up on the issue just built and an outside pull request taken in as the contributor's; from agent-review.nvim, the search of "Refs #N", an ask checked against the code before it is filed, the short path for a change of a few lines, and a plan review that builds the change. The opening says the plan doc's two forms hold in `WORKFLOW-BACKGROUND.md` too, and `WORKFLOW-BACKGROUND.md` opens with how it is laid out and where a new case goes.
+
+- Added [rule.outsidepr](WORKFLOW.md#rule.outsidepr): an outside pull request that fixes its issue is merged as the contributor's on the owner's yes, on the branch the branches setting names, its plan in chat, and what the local branch needs on top is the project's own. From reverse-ponytail#33.
+- Added [rule.shortpath](WORKFLOW.md#rule.shortpath): a change of very low complexity may take the short path, the plan in chat with no plan doc and no plan review, on the owner's yes. From reverse-ponytail#33.
+- Added [rule.reviewbuilds](WORKFLOW.md#rule.reviewbuilds): a plan review builds the change in a scratch copy and tries the plan's cases there. From reverse-ponytail#33.
+- Changed [rule.issuefirst](WORKFLOW.md#rule.issuefirst): a change asked for on top of the feature just built is a follow-up on that issue, with no new issue. From reverse-ponytail#33.
+- Changed [rule.searchfirst](WORKFLOW.md#rule.searchfirst): the history's "Refs #N" is searched as well as its "Fixes #N". From reverse-ponytail#33.
+- Changed [rule.midtask](WORKFLOW.md#rule.midtask): an ask that names what the code already has is checked against the code first, and its reading asked when it reads as done. From reverse-ponytail#33.
+- Changed [rule.waiveddoc](WORKFLOW.md#rule.waiveddoc): the short path also waives the fresh review. From reverse-ponytail#33.
+- Changed [rule.planreview](WORKFLOW.md#rule.planreview): none is asked on the short path. From reverse-ponytail#33.
+- Changed [setting.branches](WORKFLOW.md#setting.branches): it names the branch an outside pull request's base is changed to. From reverse-ponytail#33.
+- Background [rule.issuefirst](WORKFLOW.md#rule.issuefirst), `rule.outsidepr`, `rule.shortpath`: new cases in step 1, Take the issue. From reverse-ponytail#33.
+- Background [rule.reviewbuilds](WORKFLOW.md#rule.reviewbuilds): a new case in step 3, Plan review. From reverse-ponytail#33.
+
 ## 0.3.0
 
 Each rule learned from a case now ends with a pointer, `Background: [step N](WORKFLOW-BACKGROUND.md#background.<step>).`, to every step section that holds its backgrounds; the eleven rules with no background have none, and the five "(background: step N)" notes became pointers. The opening says no session loads the backgrounds file, and asks for a rule's background to be read before acting on a case its words leave open, or asking the owner about one.

@@ -336,6 +336,10 @@ class Check:
             if was.get("outcome") == split.UPSTREAM:
                 e = staged.get(bid)
                 fresh = e is not None and bool(e.get("answer")) and e.get("answer") != was.get("answer")
+                back = staged.get(bid.rsplit("@", 1)[0])
+                if e is None and back is not None and back["hash"] == was["hash"] and back["outcome"] == (was.get("was") or {}).get("outcome") \
+                        and all(back.get(f) == was.get(f) for f in ("target", "detail", "kinds")):
+                    continue  # its piece is back at its own key, as a comma cut put back makes it, with the decision it held
                 if e is None:
                     self.fail(key, bid, "changed upstream in HEAD and gone: its decision, and the owner quotes "
                                         "the leak check looks for by it, would leave with it")
