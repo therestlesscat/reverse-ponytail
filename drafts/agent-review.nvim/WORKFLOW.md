@@ -61,6 +61,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 ## 6. Prepare the commit
 
+- <a id="localrule.9.changelog"></a>**localrule.9.changelog:** A commit that raises the version adds its line at the top of `CHANGELOG.md`, under its minor version's heading: `- **0.1.0-dev.N** - ` what a user sees now, what it did before where something changed, and its issue (`tests/test_readme.lua` checks that the newest line is the version). One that adds a setting, a key or a highlight group adds it to the README's Configuration: its table, and the whole configuration's block.
 - <a id="localrule.7.windowsmodes"></a>**localrule.7.windowsmodes:** The Windows drive shows every file as executable: a tree cut for a commit ([rule.cuttrees](../../WORKFLOW.md#rule.cuttrees)) takes each file's mode from the base commit.
 
 ### Where these come from

@@ -2,6 +2,26 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, or to wording that changes no rule: it lists nothing. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.6.0
+
+The changes the two source workflows made to steps 4 to 6 since the core was written from them, ported: from sd-webui-forge-model-manager, the `<` an export escapes, a live check run once its last commit is built, the owner's data read before a step says what it shows, claims about checks read against their logs, the closing lines of an issue's commits, a commit put ahead moving the version, and where a message waits for its yes; from agent-review.nvim, a Final read against its decisions, an older problem's three ways, a second comment written first, live checks under the owner's setup and in a fresh process, test runs one at a time, an unpushed message changed with its trees kept, and more ways to break code.
+
+- Added [rule.messagefile](WORKFLOW.md#rule.messagefile): a commit's message and any text quoted for a yes are kept in the work folder until used, never in the scratchpad. From reverse-ponytail#33.
+- Changed [rule.cleanfinal](WORKFLOW.md#rule.cleanfinal): a `<` the export escapes is taken out too, and each line of a Final is read against the Decided list before it is asked for. From reverse-ponytail#33.
+- Changed [rule.samefault](WORKFLOW.md#rule.samefault): an older problem is put to the owner with its three ways. From reverse-ponytail#33.
+- Changed [rule.secondcomment](WORKFLOW.md#rule.secondcomment): a second comment's text is written in its tab when it is offered. From reverse-ponytail#33.
+- Changed [rule.livebefore](WORKFLOW.md#rule.livebefore): a check that depends on the owner's setup is run by the agent under their configuration, and a check of the project's code runs in a process started after the change. From reverse-ponytail#33.
+- Changed [rule.notcovered](WORKFLOW.md#rule.notcovered): a planned live check runs once the last commit it covers is built and staged. From reverse-ponytail#33.
+- Changed [rule.ownercheck](WORKFLOW.md#rule.ownercheck): what a step on the owner's own data will show is read from that data first. From reverse-ponytail#33.
+- Changed [rule.testrun](WORKFLOW.md#rule.testrun): the test runs go one after another, never at once. From reverse-ponytail#33.
+- Changed [rule.version](WORKFLOW.md#rule.version): a commit put ahead of a prepared one moves its version. From reverse-ponytail#33.
+- Changed [rule.message](WORKFLOW.md#rule.message): a claim about the checks is read against the runs' logs. From reverse-ponytail#33.
+- Changed [rule.messagepublic](WORKFLOW.md#rule.messagepublic): every commit for an issue names it, "refs" on all but the last, which says "fixes", and no issue is closed by hand but an outside user's. From reverse-ponytail#33.
+- Changed [rule.nostash](WORKFLOW.md#rule.nostash): how an unpushed commit's message is changed, the trees kept and the hooks run. From reverse-ponytail#33.
+- Changed [rule.breaks](WORKFLOW.md#rule.breaks): a constant is broken both ways, a shared helper at each call site, a break is read from its test's assertion, and how a break script runs. From reverse-ponytail#33.
+- Background [rule.cleanfinal](WORKFLOW.md#rule.cleanfinal), `rule.approvedcheck`, `rule.notcovered`, `rule.ownercheck`, `rule.livebefore`: new cases in step 5, Post, then build. From reverse-ponytail#33.
+- Background [rule.message](WORKFLOW.md#rule.message), `rule.messagepublic`, `rule.version`, `rule.messagefile`, `rule.breaks`: new cases in step 6, Prepare the commit. From reverse-ponytail#33.
+
 ## 0.5.0
 
 The changes the two source workflows made to step 2 since the core was written from them, ported: from sd-webui-forge-model-manager, a cost against an option traced first, the suites searched when something is removed, a fold offered by all it changes and asked about with its cost, scope words asked before a plan, and limits that bound something new; from agent-review.nvim, a question asked while building put as the user meets it, a baseline on untouched code, an open question answered in the first draft, and checks sized to their change.

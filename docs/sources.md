@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1155 | 705 | 187 | 53 | 105 | 0 | 5 | 0 | 100 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 735 | 179 | 51 | 52 | 6 | 380 | 3 | 0 | 64 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1160 | 745 | 206 | 55 | 110 | 0 | 5 | 0 | 39 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 196 | 60 | 57 | 6 | 383 | 5 | 0 | 30 |
 
 ## The core
 
@@ -97,10 +97,10 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.4`: heading; `ar.step.4`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.explicityes](../WORKFLOW.md#rule.explicityes) | `mm.rule.4.1`; `ar.rule.4.1` | 2 | 0 | 0 | 0 | 2 |
-| [rule.readall](../WORKFLOW.md#rule.readall) | `mm.rule.4.2`; `ar.rule.4.2` | 2 | 0 | 0 | 1 | 2 |
+| [rule.readall](../WORKFLOW.md#rule.readall) | `mm.rule.4.2`; `ar.rule.4.2` | 3 | 0 | 0 | 1 | 3 |
 | [rule.editinplace](../WORKFLOW.md#rule.editinplace) | `mm.rule.4.3`; `ar.rule.4.3` | 11 | 2 | 0 | 0 | 7 |
-| [rule.answersnotyes](../WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 1 | 0 | 0 | 0 | 1 |
-| [rule.foundlater](../WORKFLOW.md#rule.foundlater) | `mm.rule.4.5`; `ar.rule.4.5` | 1 | 0 | 0 | 0 | 1 |
+| [rule.answersnotyes](../WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 4 | 0 | 0 | 0 | 4 |
+| [rule.foundlater](../WORKFLOW.md#rule.foundlater) | `mm.rule.4.5`; `ar.rule.4.5` | 3 | 1 | 0 | 0 | 4 |
 | [rule.shortanswers](../WORKFLOW.md#rule.shortanswers) | `mm.rule.4.6`; `ar.rule.4.6` | 11 | 0 | 0 | 0 | 8 |
 | Where these come from | `mm.bg` | 15 | 6 | 0 | 9 | 0 |
 
@@ -110,34 +110,34 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.5`: heading; `ar.step.5`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.finaltab](../WORKFLOW.md#rule.finaltab) | `mm.rule.5.1`; `ar.rule.5.1` | 8 | 1 | 1 | 0 | 7 |
-| [rule.cleanfinal](../WORKFLOW.md#rule.cleanfinal) | `mm.rule.5.2`; `ar.rule.5.2` | 9 | 0 | 0 | 0 | 9 |
+| [rule.cleanfinal](../WORKFLOW.md#rule.cleanfinal) | `mm.rule.5.2`; `ar.rule.5.2` | 16 | 0 | 0 | 0 | 11 |
 | [rule.postfirst](../WORKFLOW.md#rule.postfirst) | `mm.rule.5.3`; `ar.rule.5.3` | 2 | 0 | 0 | 0 | 2 |
 | [rule.publictext](../WORKFLOW.md#rule.publictext) | `mm.rule.5.4`; `ar.rule.5.4` | 14 | 2 | 6 | 0 | 9 |
 | [rule.dependsfirst](../WORKFLOW.md#rule.dependsfirst) | `mm.rule.5.5`; `ar.rule.5.5` | 4 | 0 | 0 | 0 | 4 |
 | [rule.posting](../WORKFLOW.md#rule.posting) | `mm.rule.5.6`; `ar.rule.5.6` | 1 | 0 | 3 | 0 | 2 |
 | [rule.onecommit](../WORKFLOW.md#rule.onecommit) | `mm.rule.5.7`; `ar.rule.5.7` | 2 | 2 | 2 | 0 | 2 |
 | [rule.approvedcheck](../WORKFLOW.md#rule.approvedcheck) | `mm.rule.5.8`; `ar.rule.5.8` | 6 | 0 | 0 | 0 | 2 |
-| [rule.samefault](../WORKFLOW.md#rule.samefault) | `mm.rule.5.9`; `ar.rule.5.9` | 6 | 0 | 0 | 0 | 5 |
+| [rule.samefault](../WORKFLOW.md#rule.samefault) | `mm.rule.5.9`; `ar.rule.5.9` | 8 | 0 | 0 | 0 | 5 |
 | [rule.roundcommits](../WORKFLOW.md#rule.roundcommits) | `mm.rule.5.10`; `ar.rule.5.10` | 2 | 0 | 0 | 0 | 1 |
-| [rule.secondcomment](../WORKFLOW.md#rule.secondcomment) | `mm.rule.5.11`; `ar.rule.5.11` | 4 | 0 | 0 | 0 | 2 |
+| [rule.secondcomment](../WORKFLOW.md#rule.secondcomment) | `mm.rule.5.11`; `ar.rule.5.11` | 4 | 1 | 0 | 0 | 4 |
 | [rule.away](../WORKFLOW.md#rule.away) | `mm.rule.5.12`; `ar.rule.5.12` | 6 | 1 | 1 | 1 | 7 |
 | [rule.agreedfirst](../WORKFLOW.md#rule.agreedfirst) | `mm.rule.5.13`; `ar.rule.5.13` | 3 | 0 | 0 | 0 | 3 |
-| [rule.livebefore](../WORKFLOW.md#rule.livebefore) | `mm.rule.5.14` | 1 | 0 | 0 | 0 | 0 |
-| [rule.notcovered](../WORKFLOW.md#rule.notcovered) | `mm.rule.5.15`; `ar.rule.5.15` | 4 | 0 | 0 | 0 | 4 |
+| [rule.livebefore](../WORKFLOW.md#rule.livebefore) | `mm.rule.5.14`; `ar.rule.5.14` | 1 | 0 | 3 | 0 | 0 |
+| [rule.notcovered](../WORKFLOW.md#rule.notcovered) | `mm.rule.5.15`; `ar.rule.5.15` | 5 | 0 | 0 | 0 | 4 |
 | [rule.factual](../WORKFLOW.md#rule.factual) | `mm.rule.5.16`; `ar.rule.5.16` | 2 | 0 | 0 | 0 | 2 |
-| [rule.ownercheck](../WORKFLOW.md#rule.ownercheck) | `mm.rule.5.17`; `ar.rule.5.17` | 7 | 0 | 2 | 0 | 7 |
+| [rule.ownercheck](../WORKFLOW.md#rule.ownercheck) | `mm.rule.5.17`; `ar.rule.5.17` | 8 | 1 | 2 | 0 | 7 |
 | [rule.asplanned](../WORKFLOW.md#rule.asplanned) | `mm.rule.5.18`; `ar.rule.5.18` | 3 | 0 | 0 | 0 | 3 |
 | [rule.samesession](../WORKFLOW.md#rule.samesession) | `ar.rule.5.19` | 5 | 1 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.5`: backgrounds | 61 | 14 | 1 | 19 | 0 |
+| Where these come from | `mm.bg`; `ar.step.5`: backgrounds | 75 | 23 | 1 | 22 | 0 |
 
 ### 6. Prepare the commit
 
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.6`: heading; `ar.step.6`: heading | 1 | 0 | 0 | 0 | 1 |
-| [rule.testrun](../WORKFLOW.md#rule.testrun) | `mm.rule.6.1`; `ar.rule.6.1` | 2 | 0 | 4 | 0 | 2 |
-| [rule.version](../WORKFLOW.md#rule.version) | `mm.rule.6.2`; `ar.rule.6.2` | 0 | 0 | 5 | 0 | 0 |
-| [rule.message](../WORKFLOW.md#rule.message) | `mm.rule.6.3`; `ar.rule.6.3` | 6 | 0 | 0 | 0 | 6 |
+| [rule.testrun](../WORKFLOW.md#rule.testrun) | `mm.rule.6.1`; `ar.rule.6.1` | 2 | 0 | 5 | 0 | 2 |
+| [rule.version](../WORKFLOW.md#rule.version) | `mm.rule.6.2`; `mm.rule.6.14`; `ar.rule.6.2` | 0 | 0 | 6 | 0 | 0 |
+| [rule.message](../WORKFLOW.md#rule.message) | `mm.rule.6.3`; `ar.rule.6.3` | 7 | 0 | 0 | 0 | 6 |
 | [rule.sizeatask](../WORKFLOW.md#rule.sizeatask) | `mm.rule.6.4`; `ar.rule.6.4` | 2 | 0 | 0 | 0 | 2 |
 | [rule.moveapart](../WORKFLOW.md#rule.moveapart) | `mm.rule.6.5`; `ar.rule.6.5` | 1 | 0 | 0 | 0 | 1 |
 | [rule.stagebypath](../WORKFLOW.md#rule.stagebypath) | `mm.rule.6.6`; `ar.rule.6.6` | 3 | 0 | 0 | 0 | 3 |
@@ -146,12 +146,13 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.onlyforme](../WORKFLOW.md#rule.onlyforme) | `mm.rule.6.9`; `ar.rule.6.9` | 3 | 1 | 1 | 1 | 4 |
 | [rule.temporary](../WORKFLOW.md#rule.temporary) | `mm.rule.6.10`; `ar.rule.6.10` | 2 | 0 | 0 | 0 | 2 |
 | [rule.quotewhole](../WORKFLOW.md#rule.quotewhole) | `mm.rule.6.11`; `ar.rule.6.11` | 2 | 0 | 0 | 0 | 2 |
-| [rule.messagepublic](../WORKFLOW.md#rule.messagepublic) | `mm.rule.6.12`; `ar.rule.6.12` | 3 | 1 | 0 | 0 | 1 |
-| [rule.nostash](../WORKFLOW.md#rule.nostash) | `mm.rule.6.13`; `ar.rule.6.13` | 2 | 0 | 2 | 0 | 2 |
-| [rule.breaks](../WORKFLOW.md#rule.breaks) | `ar.rule.6.14` | 9 | 0 | 1 | 0 | 0 |
+| [rule.messagefile](../WORKFLOW.md#rule.messagefile) | `mm.rule.6.15` | 1 | 0 | 1 | 0 | 0 |
+| [rule.messagepublic](../WORKFLOW.md#rule.messagepublic) | `mm.rule.6.12`; `ar.rule.6.12` | 4 | 4 | 1 | 0 | 2 |
+| [rule.nostash](../WORKFLOW.md#rule.nostash) | `mm.rule.6.13`; `ar.rule.6.13` | 4 | 0 | 2 | 0 | 2 |
+| [rule.breaks](../WORKFLOW.md#rule.breaks) | `ar.rule.6.14` | 12 | 1 | 1 | 0 | 0 |
 | [rule.cuttrees](../WORKFLOW.md#rule.cuttrees) | `ar.rule.6.15` | 5 | 0 | 2 | 0 | 0 |
 | [rule.treesfolder](../WORKFLOW.md#rule.treesfolder) | `ar.rule.6.16` | 3 | 0 | 1 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.6`: backgrounds | 40 | 14 | 0 | 4 | 0 |
+| Where these come from | `mm.bg`; `ar.step.6`: backgrounds | 58 | 26 | 0 | 6 | 0 |
 
 ### 7. Build review
 
@@ -213,18 +214,18 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Setting or adapter | Made general into it | From |
 | --- | --- | --- |
-| [adapter.testrun](../WORKFLOW.md#adapter.testrun) | 13 | `mm.loop`; `mm.rule.5.7`; `mm.rule.6.1`; `mm.rule.6.9`; `mm.rule.7.1`; `mm.rule.8.3`; `ar.loop`; `ar.rule.5.7`; `ar.rule.6.1`; `ar.rule.6.15` |
+| [adapter.testrun](../WORKFLOW.md#adapter.testrun) | 14 | `mm.loop`; `mm.rule.5.7`; `mm.rule.6.1`; `mm.rule.6.9`; `mm.rule.7.1`; `mm.rule.8.3`; `ar.loop`; `ar.rule.5.7`; `ar.rule.6.1`; `ar.rule.6.15` |
 | [adapter.review](../WORKFLOW.md#adapter.review) | 33 | `mm.loop`; `mm.rule.8.1`; `mm.rule.8.2`; `mm.rule.8.3`; `mm.rule.8.4`; `mm.step.8`: heading; `ar.loop`; `ar.rule.5.12`; `ar.rule.7.6`; `ar.rule.7.7`; `ar.rule.7.8`; `ar.rule.8.1`; `ar.rule.8.2`; `ar.rule.8.3`; `ar.rule.8.4`; `ar.rule.8.6`; `ar.step.8`: heading |
-| [adapter.livecheck](../WORKFLOW.md#adapter.livecheck) | 3 | `mm.rule.2.22`; `ar.rule.2.22` |
+| [adapter.livecheck](../WORKFLOW.md#adapter.livecheck) | 6 | `mm.rule.2.22`; `ar.rule.2.22`; `ar.rule.5.14` |
 | [setting.labels](../WORKFLOW.md#setting.labels) | 3 | `mm.rule.1.6`; `mm.rule.1.8` |
 | [setting.platforms](../WORKFLOW.md#setting.platforms) | 6 | `mm.rule.2.3`; `mm.rule.2.10`; `mm.rule.9.2`; `ar.rule.2.3`; `ar.rule.2.10`; `ar.rule.6.14` |
 | [setting.commitsize](../WORKFLOW.md#setting.commitsize) | 2 | `mm.rule.2.18` |
 | [setting.repository](../WORKFLOW.md#setting.repository) | 4 | `mm.bg`; `mm.rule.5.6`; `ar.rule.5.6` |
 | [setting.commands](../WORKFLOW.md#setting.commands) | 0 | No source piece |
 | [setting.gates](../WORKFLOW.md#setting.gates) | 0 | No source piece |
-| [setting.versioning](../WORKFLOW.md#setting.versioning) | 8 | `mm.loop`; `mm.rule.6.2`; `mm.rule.8.5`; `ar.rule.6.2`; `ar.rule.8.5` |
-| [setting.workfolder](../WORKFLOW.md#setting.workfolder) | 6 | `mm.rule.6.13`; `mm.rule.7.8`; `mm.rule.a.4`; `ar.rule.6.13`; `ar.rule.6.16`; `ar.rule.a.4` |
-| [setting.branches](../WORKFLOW.md#setting.branches) | 8 | `mm.rule.1.9`; `mm.rule.9.1`; `mm.rule.9.2`; `ar.rule.9.1` |
+| [setting.versioning](../WORKFLOW.md#setting.versioning) | 9 | `mm.loop`; `mm.rule.6.2`; `mm.rule.6.14`; `mm.rule.8.5`; `ar.rule.6.2`; `ar.rule.8.5` |
+| [setting.workfolder](../WORKFLOW.md#setting.workfolder) | 7 | `mm.rule.6.13`; `mm.rule.6.15`; `mm.rule.7.8`; `mm.rule.a.4`; `ar.rule.6.13`; `ar.rule.6.16`; `ar.rule.a.4` |
+| [setting.branches](../WORKFLOW.md#setting.branches) | 9 | `mm.rule.1.9`; `mm.rule.9.1`; `mm.rule.9.2`; `ar.rule.6.12`; `ar.rule.9.1` |
 
 ## The drafts
 
@@ -240,6 +241,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [localrule.6.checkkeys](../drafts/agent-review.nvim/WORKFLOW.md#localrule.6.checkkeys) | `ar.rule.5.17` | 0 | 0 | 0 | 1 | 0 | 0 |
 | [localrule.7.windowsmodes](../drafts/agent-review.nvim/WORKFLOW.md#localrule.7.windowsmodes) | `ar.rule.6.15` | 1 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.8.offlinedeps](../drafts/agent-review.nvim/WORKFLOW.md#localrule.8.offlinedeps) | `ar.rule.7.9` | 1 | 0 | 0 | 1 | 0 | 0 |
+| [localrule.9.changelog](../drafts/agent-review.nvim/WORKFLOW.md#localrule.9.changelog) | `ar.rule.6.2` | 2 | 0 | 0 | 0 | 0 | 0 |
 
 ### `drafts/model-manager/WORKFLOW.md`
 
@@ -258,7 +260,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 ## Not taken
 
-None dropped. Still pending: 164.
+None dropped. Still pending: 69.
 
 ## Changed upstream
 
@@ -269,7 +271,6 @@ A line the source no longer holds, kept with the decision it held at the pin it 
 | `ar.rule.1.2.s1.c2@2d729df` | `2d729df` | merged | mm.rule.1.2.s1.c2 |
 | `ar.rule.2.21.s2.c2@2d729df` | `2d729df` | merged | mm.rule.2.21.s2.c2 |
 | `ar.rule.3.1.s1.c1@2d729df` | `2d729df` | merged | mm.rule.3.1.s1.c1 |
-| `ar.rule.5.11.s2.c1@2d729df` | `2d729df` | merged | mm.rule.5.11.s2.c1 |
 | `ar.rule.5.11.s2.c2@2d729df` | `2d729df` | merged | mm.rule.5.11.s2.c2 |
 | `ar.rule.5.14.s1@2d729df` | `2d729df` | made general | rule.livebefore |
 | `ar.rule.6.12.s2.c1@2d729df` | `2d729df` | merged | mm.rule.6.12.s2.c1 |
@@ -279,16 +280,9 @@ A line the source no longer holds, kept with the decision it held at the pin it 
 | `mm.rule.2.17.s1@0f29450` | `0f29450` | reworded | rule.removesearch |
 | `mm.rule.2.19.s1@0f29450` | `0f29450` | reworded | rule.checkcanrun |
 | `mm.rule.4.2.s2@0f29450` | `0f29450` | reworded | rule.readall |
-| `mm.rule.4.4.s2.c1@0f29450` | `0f29450` | kept | rule.answersnotyes |
-| `mm.rule.4.4.s2.c2@0f29450` | `0f29450` | kept | rule.answersnotyes |
 | `mm.rule.4.4.s2.c3@0f29450` | `0f29450` | reworded | rule.answersnotyes |
-| `mm.rule.4.5.s2.c1@0f29450` | `0f29450` | kept | rule.foundlater |
-| `mm.rule.4.5.s2.c2@0f29450` | `0f29450` | kept | rule.foundlater |
 | `mm.rule.4.5.s2.c3@0f29450` | `0f29450` | reworded | rule.foundlater |
 | `mm.rule.5.15.s2@0f29450` | `0f29450` | kept | rule.notcovered |
-| `mm.rule.5.2.s3.c1@0f29450` | `0f29450` | kept | rule.cleanfinal |
-| `mm.rule.5.2.s3.c2@0f29450` | `0f29450` | kept | rule.cleanfinal |
-| `mm.rule.5.2.s3.c3@0f29450` | `0f29450` | kept | rule.cleanfinal |
 | `mm.rule.5.2.s3.c4@0f29450` | `0f29450` | kept | rule.cleanfinal |
 | `mm.rule.9.3.s1.c10@0f29450` | `0f29450` | made general | rule.learnings |
 | `mm.rule.9.3.s1.c11@0f29450` | `0f29450` | made general | rule.learnings |
@@ -355,16 +349,7 @@ A line the source no longer holds, kept with the decision it held at the pin it 
 | Target | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | mm.rule.1.1.s2@0f29450 | `ar.rule.1.1` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.2.s2@0f29450 | `ar.rule.4.2` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.4.s2.c1@0f29450 | `ar.rule.4.4` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.4.s2.c2@0f29450 | `ar.rule.4.4` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.4.s2.c3@0f29450 | `ar.rule.4.4` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.5.s2.c1@0f29450 | `ar.rule.4.5` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.5.s2.c2@0f29450 | `ar.rule.4.5` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.4.5.s2.c3@0f29450 | `ar.rule.4.5` | 0 | 0 | 0 | 0 | 1 |
 | mm.rule.5.15.s2@0f29450 | `ar.rule.5.15` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.5.2.s3.c1@0f29450 | `ar.rule.5.2` | 0 | 0 | 0 | 0 | 1 |
-| mm.rule.5.2.s3.c2@0f29450 | `ar.rule.5.2` | 0 | 0 | 0 | 0 | 1 |
 | mm.rule.9.3.s1.c1@0f29450 | `ar.rule.9.3` | 0 | 0 | 0 | 0 | 1 |
 | mm.rule.9.4.s1.c2@0f29450 | `ar.rule.9.4` | 0 | 0 | 0 | 0 | 1 |
 | mm.step.0.paragraph.2.s2@0f29450 | `ar.step.0`: paragraphs | 0 | 0 | 0 | 0 | 1 |

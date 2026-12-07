@@ -262,6 +262,19 @@
 *From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
 
 - **[rule.approvedcheck](WORKFLOW.md#rule.approvedcheck): a reworked check.** On 2026-11-26, two checks of commit 9 were rewritten while building: a timer found by wrapping `vim.uv.new_timer` instead of `vim.uv.walk`, which crashes 0.10.0, and a lock test picking its timer by its repeat. The owner accepted the rewrites, and set the edge: a reworked check needs no question unless it changes what the owner understood the check to show.
+- **[rule.cleanfinal](WORKFLOW.md#rule.cleanfinal): a stale line in a Final.** #12's posted plan kept check 6's "two buttons, Leave open the default" after Decided 2 and 6 chose one dialog with Cancel the default; it was found while building.
+- **[rule.livebefore](WORKFLOW.md#rule.livebefore): a check left to the owner.** #14's plan left how its loading line looks under noice to a manual check in the owner's review. There the owner saw no loader: noice's box cut off the mark at the end of the line. A tmux run under the owner's configuration showed it, and after the fix showed the mark turning.
+- **[rule.livebefore](WORKFLOW.md#rule.livebefore): a Neovim older than the change.** #16's live check was finished three times in the owner's Neovim, a `nvim --embed` started the day before; each `final.md` held the old text. A Neovim the agent started in tmux, which reported `0.1.0-dev.31`, wrote the new one (2026-12-06).
+
+*From model-manager's `BACKGROUND.md`, where these were learned from 2026-11-30 on:*
+
+- **[rule.cleanfinal](WORKFLOW.md#rule.cleanfinal): a `<` escaped by the export.** #130's build notes (2026-12-06): the export wrote `task-\<id>.zip` inside a quoted notice, outside code; the backslash was removed before posting.
+
+- **[rule.approvedcheck](WORKFLOW.md#rule.approvedcheck): a planned check built as another (#437, 2026-11-30).** Commit 2's (0.89.1) plan checked a card under Only with Show pressed while the page streams; the check built pressed Show after the stream had ended. The build review's break - each card marked by the switch as it arrived, not by the search's part - passed it, as did one marking the cards of a `version:` lookup or a draw, whose guard's fixture had no paid version to mark. Rebuilt as planned - the stream held before its card, Show pressed, then released - and the fixture given a paid older version, each failed its break.
+
+- **[rule.notcovered](WORKFLOW.md#rule.notcovered): after the last commit it covers is built.** On #130 (2026-12-06) the owner chose a single live check ahead of commit 4. Its setup on 7880 began with commit 4 not yet built; the owner asked for commit 4 to be built first, then the check. Commit 4 was built and staged, then the check ran.
+
+- **[rule.ownercheck](WORKFLOW.md#rule.ownercheck): an outcome predicted, not read (#460, 2026-12-02).** #460's steps for the owner's check on their own WebUI said a checkpoint's version would read Download after the change; it read Already Owned. The owner reported Already Owned still shown on one checkpoint's version. Its AutoV3 equals the version's listed file - the same weights, another header - and the agreed rule keeps a file id that matches by any kind; the steps had been written without reading which kinds each file matched. The next reply said another file's AutoV1 matched "two other models' files"; read, both were versions of its own model.
 
 <a id="background.preparecommit"></a>
 
@@ -317,6 +330,21 @@
 
 - **[rule.nostash](WORKFLOW.md#rule.nostash): a stash.** One `git stash`, run to drop a test file, held the whole staged group, which came back identical only by luck. The rule names the commands that discard or set files aside, not every `reset`: `git reset --keep <new tip>` refuses when the working tree would be overwritten.
 - **[rule.treesfolder](WORKFLOW.md#rule.treesfolder): the scratchpad is cleared.** A reboot clears `/tmp`, and on 2026-11-26 took the trees of two parts of commit 8.
+- **[rule.breaks](WORKFLOW.md#rule.breaks): a break script cut off.** On 2026-12-05, #3 commit 2's break script, run in the foreground with its output held back, was stopped at 10 minutes: it had printed nothing, and it left a break in the copy's `layout.lua` and a test run with two Neovims going. Commit 3's script stopped on a `UnicodeDecodeError`.
+
+*From model-manager's `BACKGROUND.md`, where these were learned from 2026-11-30 on:*
+
+- **[rule.message](WORKFLOW.md#rule.message): a claim about the checks, read against the logs (#455, 2026-11-30).** 0.88.6's message said each new check and guard "was broken once in a scratch copy … and its check failed", and that five changed checks went "from disabled to enabled". A side agent found, after the commit, that the guard added last - an image with no data in a LoRA's gallery - had never been broken, that the fold's own checks were proven only by failing on the old code, and that two of the five changed otherwise. Rerun, the committed suites on the old code gave 25 FAIL lines, every new check, and the missing break failed its guard. The message was amended before any push (5ca1f58 to 448a203) and the tag moved. Its changelog line had said the old code called the fold's pick "another model's", read in the code; the live check showed "another file of the version", and the line was reworded before the commit.
+
+- **[rule.message](WORKFLOW.md#rule.message): a count of breaks with no log behind it (#458, 2026-12-01).** Commit 3's message (0.91.2) said "each of 4 deliberate breaks of the change fails a check". Its build review found no log of those breaks on disk, where commits 1 and 2 had left theirs. The breaks were run again into `tests/work/i458/breaks_c3.log`, 6 of them, each failing a check, and the message was changed to say 6 before the commit.
+
+- **[rule.message](WORKFLOW.md#rule.message): "the guards passed", not read check by check (#464, 2026-12-05).** The draft message said the guards passed on the code before the change, from a run whose FAIL lines were read but not its guards; two checks the plan called guards (situation 9, and half of 12) had failed there. The build review found it, and the message took its counts from a fresh run of the final suites on the old code: eleven new checks failed, seven passed.
+
+- **[rule.messagepublic](WORKFLOW.md#rule.messagepublic): the owner's issue, "fixes" on its last commit.** #474, which the owner opened, was built in four commits, each saying "refs #474", the last (487be6a, 0.93.2) too: when `main` got them on 2026-12-05, #474 stayed open, while #459's last commit, "fixes #459", closed its issue in the same push. The owner asked why it carried refs; they closed #474 by hand, and a comment named the commit (2026-12-05).
+
+- **[rule.version](WORKFLOW.md#rule.version): a commit put ahead moves the build (#456, 2026-11-30).** 0.88.5 was prepared as build 832, `git rev-list --count HEAD` plus one at the time. A one-line fix of the agents checker (badc59c) was then committed ahead of it, and 0.88.5 went in as the 833rd commit, its `version.json` and changelog line still saying 832; `version_test` passes on any number the two files share. It was found after the commit, and amended to 833 on the owner's yes (0c4be6e), its tag moved, nothing pushed.
+
+- **[rule.messagefile](WORKFLOW.md#rule.messagefile): a message for a yes outlives the session (#168, 2026-12-06).** Commit 8's message (0.96.7) was written to the session's scratchpad and quoted to the owner whole. By the owner's yes the session had restarted and the file was gone: `git commit -F` answered "could not read log file", and the memory note, updated in the same call, already said commit 8 was done. The message was written again, word for word as quoted, under `tests/work/i168/`, and committed (c03afa6).
 
 <a id="background.buildreview"></a>
 
