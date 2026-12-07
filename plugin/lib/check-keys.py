@@ -17,7 +17,9 @@ WORKFLOW.md opens with the core's version line. A copy, where there is one, wins
 
 It checks the local workflow against the copy: of the six failures tools/keys/check.py names in
 reverse-ponytail itself, it reports those in the local workflow, each with its file and line, the
-keys it defined before read from HEAD. The copy's own text is checked in reverse-ponytail, where
+keys it defined before read from HEAD, and in the local workflow's own backgrounds file,
+.reverse-ponytail/WORKFLOW-BACKGROUND.md, read when there is one, where each local rule's pointer must also
+name exactly the sections of that file that back it, as tools/keys/check.py asks of the core's rules. The copy's own text is checked in reverse-ponytail, where
 the keys its examples name are defined. It also names each of the four files that is missing.
 Exit 1 on a failure, 2 when git finds no project here or with any argument, 0 otherwise.
 """
@@ -28,7 +30,7 @@ import sys
 
 sys.dont_write_bytecode = True  # the plugin's folder is no place for a cache
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
-from keycheck import definitions, failures, identity  # noqa: E402
+from keycheck import definitions, failures, identity, pointer_failures  # noqa: E402
 from reader import Tree  # noqa: E402
 
 # The copy first: a key the local workflow defines again is named in the local workflow.
@@ -37,6 +39,8 @@ FILES = (".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/core/WORKFLOW-
 LOCAL = FILES[-1]
 # The core's own repository: its root files, which the local workflow links as ../WORKFLOW.md.
 OWN = ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md", LOCAL)
+# A local workflow may keep its own backgrounds beside it, as reverse-ponytail's does (#27): read when there.
+LOCAL_BACKGROUNDS = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
 MARK = "<!-- reverse-ponytail core "
 
 
@@ -75,8 +79,11 @@ def check(root):
     """([(path, line, what)], the number of files read, the number of keys they define)."""
     names = paths(root)
     texts, missing = files(root, names)
+    texts.update(files(root, (LOCAL_BACKGROUNDS,))[0])
     found = [(path, 0, "missing: setup writes it") for path in missing]
-    found += [f for f in failures(texts, before(root)) if f[0] == LOCAL]
+    found += [f for f in failures(texts, before(root)) if f[0] in (LOCAL, LOCAL_BACKGROUNDS)]
+    # Each local rule's pointer against the local backgrounds file beside it (#27), when there is one.
+    found += [f for f in pointer_failures(texts) if f[0] == LOCAL]
     return found, len(texts), sum(len(definitions(p, t)) for p, t in texts.items())
 
 

@@ -38,8 +38,8 @@ RULE = re.compile(r"^- \*\*(\d+|A)\.(\d+)\*\*(?:\s|$)")
 KEYED_RULE = re.compile(r'^- <a id="((?:rule|localrule|setting|adapter)\.[a-z0-9.]+)"></a>\*\*\1:\*\*(?:\s|$)')
 # A rule's closing pointer to its backgrounds (#27) is layout, as a rule's number is in a source: a
 # target's rule is read without it, so a pointer added to a rule changes none of its pieces.
-POINTER = re.compile(r"\s+Background: \[step (?:\d+|A)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)"
-                     r"(?:, \[step (?:\d+|A)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\))*\.$")
+POINTER = re.compile(r"\s+Background: \[(?:step (?:\d+|A)|the loop)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)"
+                     r"(?:, \[(?:step (?:\d+|A)|the loop)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\))*\.$")
 BULLET = re.compile(r"^- ")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 UNKNOWN = [

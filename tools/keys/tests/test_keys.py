@@ -214,6 +214,44 @@ class Backgrounds(unittest.TestCase):
                 self.assertIn(old, BG_CORE)
                 self.assertIn(want, self.check(BG_CORE.replace(old, new)))
 
+    def test_a_pointer_names_its_steps_in_their_order(self):
+        reversed_ = BG_CORE.replace(
+            "Background: [step 1](WORKFLOW-BACKGROUND.md#background.start), [step 2](WORKFLOW-BACKGROUND.md#background.measure).",
+            "Background: [step 2](WORKFLOW-BACKGROUND.md#background.measure), [step 1](WORKFLOW-BACKGROUND.md#background.start).")
+        self.assertNotEqual(reversed_, BG_CORE)
+        self.assertIn("rule.gauge points at background.measure, background.start, but its backgrounds are in "
+                      "background.start, background.measure", self.check(reversed_))
+
+    def test_a_local_anchor_gone_while_the_cores_of_that_name_stays(self):
+        # Each backgrounds file's anchors are its own: one taken away is named, though the other file keeps its name.
+        local_bg = '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n'
+        before_texts = {"WORKFLOW.md": BG_CORE, "WORKFLOW-BACKGROUND.md": BG, ".reverse-ponytail/WORKFLOW-BACKGROUND.md": local_bg}
+        before = {check.identity(d): d for path, text in before_texts.items() for d in check.definitions(path, text)}
+        after = dict(before_texts, **{".reverse-ponytail/WORKFLOW-BACKGROUND.md": "# Local backgrounds\n\n## 1. Start\n"})
+        self.assertIn((".reverse-ponytail/WORKFLOW-BACKGROUND.md", 3,
+                       "background.start, defined before, is no longer defined: retire it in place"),
+                      check.failures(after, before))
+
+    def test_a_pointers_label_names_its_sections_step(self):
+        wrong = BG_CORE.replace("dry bench. Background: [step 1](WORKFLOW-BACKGROUND.md#background.start)",
+                                "dry bench. Background: [step 3](WORKFLOW-BACKGROUND.md#background.start)")
+        self.assertNotEqual(wrong, BG_CORE)
+        self.assertIn("rule.drybench's pointer calls background.start [step 3], but that section is [step 1]", self.check(wrong))
+
+    def test_a_local_rules_pointer_is_checked_against_the_local_backgrounds(self):
+        local = ('# Local\n\n- <a id="localrule.1.mat"></a>**localrule.1.mat:** A mat. '
+                 'Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop).\n'
+                 '- <a id="localrule.2.card"></a>**localrule.2.card:** A card.\n')
+        local_bg = ('# Local backgrounds\n\n<a id="background.loop"></a>\n\n## The loop\n\n'
+                    '- **[localrule.1.mat](WORKFLOW.md#localrule.1.mat): a mat.** A case.\n'
+                    '- **[localrule.2.card](WORKFLOW.md#localrule.2.card): a card.** Another.\n')
+        texts = {".reverse-ponytail/WORKFLOW.md": local, ".reverse-ponytail/WORKFLOW-BACKGROUND.md": local_bg}
+        self.assertEqual([w for _, _, w in check.pointer_failures(texts)],
+                         ["localrule.2.card has no pointer to its backgrounds: end it with Background: background.loop"])
+        texts[".reverse-ponytail/WORKFLOW.md"] = local.replace("[the loop]", "[step 1]")
+        self.assertIn("localrule.1.mat's pointer calls background.loop [step 1], but that section is [the loop]",
+                      [w for _, _, w in check.pointer_failures(texts)])
+
     def test_a_pointer_to_a_section_that_does_not_exist(self):
         got = self.check(BG_CORE.replace("#background.start).\n- <a id=\"rule.gauge\"", "#background.begin).\n- <a id=\"rule.gauge\""))
         self.assertIn("background.begin is not defined in WORKFLOW-BACKGROUND.md", got)
@@ -241,11 +279,15 @@ class Backgrounds(unittest.TestCase):
     def test_this_repositorys_pointers_hold(self):
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
         texts = {}
-        for p in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md"):
+        for p in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/WORKFLOW-BACKGROUND.md"):
             with open(os.path.join(root, p), encoding="utf-8") as f:
                 texts[p] = f.read()
         self.assertEqual(check.pointer_failures(texts), [])
         self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 101)
+        # 27d: this repository's own local rules point at its own local backgrounds, "The loop" among them.
+        local = texts[".reverse-ponytail/WORKFLOW.md"].split("\n")
+        self.assertEqual(sum(1 for line in local if " Background: [" in line), 38)
+        self.assertTrue(any("[the loop](WORKFLOW-BACKGROUND.md#background.loop)" in line for line in local))
 
 
 class Modes(unittest.TestCase):

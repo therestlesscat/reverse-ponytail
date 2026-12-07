@@ -612,6 +612,16 @@ class KindsCountsReadingsRelease(CheckCase):
         self.repos.stage(".")
         self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
 
+    def test_a_rules_pointer_is_read_as_layout_in_either_form(self):
+        # #27: a step's pointer, a local workflow's "the loop" pointer, and several, are cut from a target's rule.
+        import split
+        for tail in (" Background: [step 2](WORKFLOW-BACKGROUND.md#background.writeplan).",
+                     " Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop).",
+                     " Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop), [step A](WORKFLOW-BACKGROUND.md#background.agents)."):
+            with self.subTest(tail=tail):
+                text = '- <a id="localrule.1.mat"></a>**localrule.1.mat:** A felt mat.' + tail + "\n"
+                self.assertEqual([b.text for b in split.parse(text, target=True)], ["A felt mat."])
+
     def test_a_reading_typed_by_hand(self):
         self.all_read()
         self.outcome("aa.rule.1.1.s1", read="0" * 16)

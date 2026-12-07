@@ -4,7 +4,8 @@
 
 It reads the core's files, as the working tree, the index or a commit holds them, through the
 reader in plugin/lib/: WORKFLOW.md, WORKFLOW-BACKGROUND.md, CHANGES.md, docs/*.md,
-drafts/*/WORKFLOW.md and .reverse-ponytail/WORKFLOW.md - nothing under tools/ - and skips fenced
+drafts/*/WORKFLOW.md, .reverse-ponytail/WORKFLOW.md and .reverse-ponytail/WORKFLOW-BACKGROUND.md -
+nothing under tools/ - and skips fenced
 code, where example keys are written, and a fence may be indented. It fails, naming the file and
 line, when:
 
@@ -55,7 +56,7 @@ from keycheck import (  # noqa: E402, F401
 )
 
 FILES = re.compile(r"^(WORKFLOW\.md|WORKFLOW-BACKGROUND\.md|CHANGES\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
-                   r"|\.reverse-ponytail/WORKFLOW\.md)$")
+                   r"|\.reverse-ponytail/WORKFLOW\.md|\.reverse-ponytail/WORKFLOW-BACKGROUND\.md)$")
 
 
 def files(tree):

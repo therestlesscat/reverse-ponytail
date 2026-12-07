@@ -137,8 +137,9 @@ def failures(texts, before):
 
 # ---- Pointers (#27): a rule ends with a link to the step sections that hold its backgrounds ----------
 
-POINTER = re.compile(r"\s+Background: ((?:\[step [^\]]+\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)(?:, )?)+)\.$")
+POINTER = re.compile(r"\s+Background: ((?:\[[^\]]+\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)(?:, )?)+)\.$")
 POINTED = re.compile(r"\]\(WORKFLOW-BACKGROUND\.md#(background\.[a-z0-9]+)\)")
+LABELLED = re.compile(r"\[([^\]]+)\]\(WORKFLOW-BACKGROUND\.md#(background\.[a-z0-9]+)\)")
 BACKED = re.compile(r"\[((?:rule|localrule)\.[a-z0-9.]+)\]\(WORKFLOW\.md#\1\)")
 TITLE = re.compile(r"^- \*\*(.*?)\*\*")
 
@@ -165,6 +166,21 @@ def backed(text):
     return out
 
 
+def labels(text):
+    """{anchor: the label a pointer gives it}: "step <N>" for a step heading `## <N>. ...`, "the loop" for
+    `## The loop`, read from the heading below each background anchor."""
+    out, waiting = {}, None
+    for _, line in lines(text):
+        b = BG_ANCHOR.match(line)
+        if b:
+            waiting = b.group(1)
+        elif line.startswith("## ") and waiting:
+            m = re.match(r"^## (?:(\d+|A)\. |(The loop)$)", line)
+            out[waiting] = ("step " + m.group(1)) if m and m.group(1) else ("the loop" if m else None)
+            waiting = None
+    return out
+
+
 def pointer_failures(texts):
     """[(path, line, what)] where a rule's pointer and its backgrounds disagree: for each backgrounds
     file in `texts` beside a WORKFLOW.md there, every rule or local rule that file backs ends with a
@@ -175,12 +191,16 @@ def pointer_failures(texts):
         core = posixpath.join(posixpath.dirname(path), "WORKFLOW.md")
         if posixpath.basename(path) != BACKGROUNDS or core not in texts:
             continue
-        backs = backed(bg)
+        backs, named_as = backed(bg), labels(bg)
         for n, line in lines(texts[core]):
             m = DEFINITION.match(line)
             if not m or not m.group(1).startswith(("rule.", "localrule.")):
                 continue
             key, p = m.group(1), POINTER.search(line)
+            for label, anchor in (LABELLED.findall(p.group(1)) if p else []):
+                if anchor in named_as and named_as[anchor] != label:
+                    out.append((core, n, f"{key}'s pointer calls {anchor} [{label}], but that section is "
+                                         f"[{named_as[anchor]}]"))
             named, want = (POINTED.findall(p.group(1)) if p else []), backs.get(key, [])
             if named == want:
                 continue

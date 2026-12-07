@@ -126,6 +126,34 @@ class Project(Case):
         r = self.run_check()
         self.assertEqual(r.stdout, f"{LOCAL}:5: background.finish is not defined in core/WORKFLOW-BACKGROUND.md\n")
 
+    def test_a_local_backgrounds_file_is_read_when_there_is_one(self):
+        # #27: a local workflow may keep its own backgrounds beside it; a pointer there reaches it.
+        local_bg = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys").replace(
+            "**localrule.1.mat:** Adds to [rule.keys](core/WORKFLOW.md#rule.keys).",
+            "**localrule.1.mat:** Adds to [rule.keys](core/WORKFLOW.md#rule.keys). "
+            "Background: [step 1](WORKFLOW-BACKGROUND.md#background.start)."))
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:3: background.start is not defined in WORKFLOW-BACKGROUND.md\n")
+        self.put(local_bg, '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n\n- **[localrule.1.mat](WORKFLOW.md#localrule.1.mat): a mat.** A case, and [nothing](#localrule.9.gone).\n')
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{local_bg}:7: localrule.9.gone is not defined in this file\n")
+
+    def test_a_local_rules_pointer_is_checked_against_the_local_backgrounds(self):
+        # #27: with a local backgrounds file, a local rule it backs ends with a pointer to the sections that back it.
+        local_bg = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
+        self.put(local_bg, '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n\n'
+                           '- **[localrule.1.mat](WORKFLOW.md#localrule.1.mat): a mat.** A case.\n')
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:3: localrule.1.mat has no pointer to its backgrounds: end it with "
+                                   "Background: background.start\n")
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys").replace(
+            "Adds to [rule.keys](core/WORKFLOW.md#rule.keys).",
+            "Adds to [rule.keys](core/WORKFLOW.md#rule.keys). Background: [step 1](WORKFLOW-BACKGROUND.md#background.start)."))
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+
     def test_a_copy_without_its_backgrounds_file_is_named(self):
         os.remove(os.path.join(self.root, BACKGROUNDS))
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
