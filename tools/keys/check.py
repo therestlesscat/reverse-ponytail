@@ -28,7 +28,10 @@ line, when:
        a step heading, or the file defines a rule., setting. or adapter. key;
     9. a rule's pointer, its closing "Background: [step N](WORKFLOW-BACKGROUND.md#background.<step>).",
        does not name exactly the step sections of the backgrounds file beside it whose "*Backs*" lines
-       or bullet titles name the rule, or a rule those sections back has no pointer.
+       or bullet titles name the rule, or a rule those sections back has no pointer;
+   10. a rule, setting or adapter whose line in WORKFLOW.md was added, changed or taken out since the
+       tree compared with is not named, as a link or a code span, in an Added, Changed, Retired or
+       Background line of CHANGES.md under the core's version, or that version is not raised (#33).
 
 Keys of the sources (mm., ar.) and of issues (issue1.decision.15) are not checked: they are defined
 elsewhere. A definition is read by its own pattern, not split.py's, as split.py reads a rule only
@@ -113,6 +116,43 @@ def changelog_failures(text):
     return out
 
 
+RULE_LINE = re.compile(r'^- <a id="((?:rule|setting|adapter)\.[a-z0-9.]+)"></a>.*$', re.M)
+VERSION_LINE = re.compile(r"^<!-- reverse-ponytail core ([0-9.]+) -->")
+NAMED = re.compile(r"\[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\(|`((?:rule|setting|adapter)\.[a-z0-9.]+)`")
+
+
+def unlogged(core, changes, base_core):
+    """[(file, line, what)] (#33): each rule, setting or adapter whose line in the core was added,
+    changed or taken out since `base_core` is named, as a link or a code span, in an Added, Changed,
+    Retired or Background line of CHANGES.md under the core's version, which is raised."""
+    if base_core is None:
+        return []
+    now = {m.group(1): m.group(0) for m in RULE_LINE.finditer(core)}
+    before = {m.group(1): m.group(0) for m in RULE_LINE.finditer(base_core)}
+    touched = sorted(k for k in set(now) | set(before) if now.get(k) != before.get(k))
+    if not touched:
+        return []
+    version = VERSION_LINE.match(core)
+    if version is None or version.group(0) == (VERSION_LINE.match(base_core) or version).group(0):
+        return [("WORKFLOW.md", 1, f"{', '.join(touched)} changed, and the core's version is not raised")]
+    # Under the core's version, or any after the base's: a tree several commits on holds several sections.
+    low = VERSION_LINE.match(base_core)
+    low, high = version_tuple(low.group(1)) if low else (0, 0, 0), version_tuple(version.group(1))
+    named, inside, fenced = set(), False, False
+    for line in (changes or "").split("\n"):
+        if FENCE.match(line):
+            fenced = not fenced
+        if fenced:
+            continue
+        m = HEADING.match(line)
+        if m or line.startswith("## "):
+            inside = bool(m) and low < version_tuple(m.group(1)) <= high
+        elif inside and CHANGE.match(line):
+            named |= {a or b for a, b in NAMED.findall(line)}
+    return [(CHANGELOG, 1, f"{k} changed in the core, and no line under {version.group(1)} names it")
+            for k in touched if k not in named]
+
+
 def keys_in(tree):
     """{identity: Definition} of every key `tree`'s files define; {} with no tree."""
     if tree is None:
@@ -140,6 +180,9 @@ def main(argv, root=split.ROOT):
     found = failures(texts, keys_in(tree.base())) + pointer_failures(texts)
     if CHANGELOG in texts:
         found += [(CHANGELOG, n, what) for n, what in changelog_failures(texts[CHANGELOG])]
+    base = tree.base()
+    if "WORKFLOW.md" in texts and base is not None:
+        found += unlogged(texts["WORKFLOW.md"], texts.get(CHANGELOG), base.read("WORKFLOW.md"))
     for path, line, what in found:
         print(f"{path}:{line}: {what}")
     keys = sum(len(definitions(p, t)) for p, t in texts.items())

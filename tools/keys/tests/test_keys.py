@@ -348,6 +348,18 @@ class Modes(unittest.TestCase):
         self.assertEqual(named, ["CHANGES.md", "WORKFLOW-BACKGROUND.md", "docs/x.md", "drafts/p/WORKFLOW.md"])
 
 
+    def test_a_rule_changed_with_no_changelog_line_fails_the_commit(self):
+        core = "<!-- reverse-ponytail core 0.1.0 -->\n" + CORE
+        self.write("WORKFLOW.md", core)
+        self.git("add", ".")
+        self.git("commit", "-q", "-m", "versioned")
+        self.write("WORKFLOW.md", core.replace("0.1.0", "0.2.0").replace("read twice,", "read three times,"))
+        self.write("CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed [rule.drybench](WORKFLOW.md#rule.drybench): x.\n")
+        self.git("add", ".")
+        code, out = self.run_check("--staged")
+        self.assertEqual(code, 1)
+        self.assertIn("rule.gauge changed in the core, and no line under 0.2.0 names it", out)
+
     def test_a_changelog_line_out_of_its_form_fails_the_commit(self):
         self.write("CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed the gauge's wording.\n")
         self.git("add", ".")
@@ -429,6 +441,49 @@ class Changelog(unittest.TestCase):
         got = check.changelog_failures(CHANGES.replace("Background [rule.drybench](WORKFLOW.md#rule.drybench): a case",
                                                         "Background: a case").replace("\n", "\r\n"))
         self.assertEqual([n for n, _ in got], [8])
+
+
+class Unlogged(unittest.TestCase):
+    """#33: a rule the core changes is named in CHANGES.md under its raised version."""
+
+    BASE = ('<!-- reverse-ponytail core 0.1.0 -->\n# The loop\n\n'
+            '- <a id="rule.one"></a>**rule.one:** One.\n- <a id="rule.two"></a>**rule.two:** Two.\n')
+    NOW = BASE.replace("0.1.0", "0.2.0").replace("**rule.one:** One.", "**rule.one:** One, and more.")
+    LOG = "# Changes\n\n## 0.2.0\n\n- Changed [rule.one](WORKFLOW.md#rule.one): more. From reverse-ponytail#1.\n\n## 0.1.0\n"
+
+    def test_a_changed_rule_its_version_names_passes(self):
+        self.assertEqual(check.unlogged(self.NOW, self.LOG, self.BASE), [])
+
+    def test_a_changed_rule_no_line_names_fails(self):
+        got = check.unlogged(self.NOW.replace("Two.", "Two, too."), self.LOG, self.BASE)
+        self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
+
+    def test_a_rule_named_as_a_code_span_of_a_background_line_passes(self):
+        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.one](WORKFLOW.md#rule.one), `rule.two`: cases.")
+        self.assertEqual(check.unlogged(self.NOW.replace("Two.", "Two, too."), log, self.BASE), [])
+
+    def test_a_rule_named_under_an_older_version_only_fails(self):
+        log = "# Changes\n\n## 0.2.0\n\n- Changed [rule.two](WORKFLOW.md#rule.two): x.\n\n## 0.1.0\n\n- Added [rule.one](WORKFLOW.md#rule.one): x.\n"
+        self.assertEqual(len(check.unlogged(self.NOW, log, self.BASE)), 1)
+
+    def test_an_added_or_retired_rule_counts(self):
+        now = self.NOW.replace("- <a id=\"rule.two\"></a>**rule.two:** Two.\n", "- <a id=\"rule.three\"></a>**rule.three:** Three.\n")
+        got = [w for _, _, w in check.unlogged(now, self.LOG, self.BASE)]
+        self.assertEqual(sorted(got), ["rule.three changed in the core, and no line under 0.2.0 names it",
+                                       "rule.two changed in the core, and no line under 0.2.0 names it"])
+
+    def test_a_tree_several_versions_on_reads_each_newer_section(self):
+        now = self.NOW.replace("0.2.0", "0.3.0").replace("Two.", "Two, too.")
+        log = self.LOG.replace("## 0.2.0", "## 0.3.0\n\n- Changed [rule.two](WORKFLOW.md#rule.two): too.\n\n## 0.2.0")
+        self.assertEqual(check.unlogged(now, log, self.BASE), [])
+
+    def test_a_change_with_the_version_not_raised_fails(self):
+        got = check.unlogged(self.NOW.replace("0.2.0", "0.1.0"), self.LOG, self.BASE)
+        self.assertEqual(got, [("WORKFLOW.md", 1, "rule.one changed, and the core's version is not raised")])
+
+    def test_no_rule_changed_needs_nothing(self):
+        self.assertEqual(check.unlogged(self.BASE.replace("# The loop", "# The loop, read"), None, self.BASE), [])
+        self.assertEqual(check.unlogged(self.NOW, None, None), [])
 
 
 if __name__ == "__main__":
