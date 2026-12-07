@@ -176,7 +176,7 @@ class Outcomes(CheckCase):
             (dict(outcome="made general", target="rule.drybench", why="w"), "made general with no detail"),
             (dict(outcome="made general", target="rule.drybench", why="w", detail="setting.nothing"),
              "detail setting.nothing is not in"),
-            (dict(outcome="changed upstream"), "changed upstream needs a ledger that spans two pins"),
+            (dict(outcome="changed upstream"), "changed upstream, but its source still holds this piece"),
             (dict(outcome="moved"), "unknown outcome"),
         ]
         for fields, words in cases:
@@ -797,3 +797,65 @@ class KindsCountsReadingsRelease(CheckCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChangedUpstream(CheckCase):
+    """33a (#33): a ledger carried to a new pin keeps the lines its source no longer holds, as changed upstream."""
+
+    all_read = KindsCountsReadingsRelease.all_read
+
+    def assertPasses(self, *argv):
+        if "--release" in argv:
+            self.repos.map()
+        CheckCase.assertPasses(self, *argv)
+
+    def upstream(self, **fields):
+        """A line changed upstream added to source one's ledger, from a pin before the ledger's."""
+        rows = self.repos.rows("one")
+        row = dict.fromkeys(split.FIELDS)
+        row.update(id="aa.rule.1.9.s1@0ld", hash="0123456789abcdef", kinds=[], outcome=split.UPSTREAM,
+                   target="rule.drybench", why="the source reworded it", was={"pin": "0ld", "outcome": "reworded"})
+        row.update(fields)
+        rows.append({k: v for k, v in row.items() if v is not None or k in split.FIELDS})
+        self.repos.save("one", rows)
+        self.repos.stage(".")
+        return row["id"]
+
+    def test_a_line_changed_upstream_passes_and_is_listed_in_the_mapping(self):
+        self.upstream()
+        self.assertPasses()
+        self.repos.map()
+        with open(os.path.join(self.repos.root, split.MAPPING), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("## Changed upstream", text)
+        self.assertIn("| `aa.rule.1.9.s1@0ld` | `0ld` | reworded | rule.drybench |", text)
+
+    def test_what_a_line_changed_upstream_needs(self):
+        pin = self.repos.rows("one")[0]["pin"]
+        for fields, words in ((dict(was=None), "changed upstream with no `was` naming the pin"),
+                              (dict(id=f"aa.rule.1.9.s1@{pin}", was={"pin": pin, "outcome": "kept"}), "its pin is the ledger's own"),
+                              (dict(was={"pin": "0ld", "outcome": "pending"}), "which held no decision"),
+                              (dict(target="rule.nowhere"), "rule.nowhere")):
+            with self.subTest(fields=fields):
+                self.repos.new_ledgers()
+                self.repos.stage(".")
+                self.upstream(**fields)
+                self.assertFails(words)
+
+    def test_a_piece_merged_into_a_line_changed_upstream(self):
+        key = self.upstream()
+        self.outcome("bb.rule.1.1.s1", outcome="merged", target=key)
+        self.assertPasses()
+        self.repos.new_ledgers()
+        self.repos.stage(".")
+        key = self.upstream(was={"pin": "0ld", "outcome": "dropped"}, answer="#2", target=None)
+        self.outcome("bb.rule.1.1.s1", outcome="merged", target=key)
+        self.assertFails(f"merged into {key}, changed upstream from no final outcome")
+
+    def test_the_release_asks_its_reading(self):
+        self.all_read()
+        key = self.upstream()
+        self.assertFails(f"{key}: changed upstream and not read against the source's new wording", "--staged", "--release")
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")

@@ -345,3 +345,133 @@ class Ledger(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Carry(unittest.TestCase):
+    """33a (#33): a ledger carried to a new pin keeps every decision whose text it still finds."""
+
+    OLD = """# Steps
+
+## 1. Start
+
+- **1.1** The lid is opened on a dry bench.
+- **1.2** The card is filled in, signed, and filed.
+
+### Where these come from
+
+- **The bench.** A drop reached the gauge once.
+- **The card.** It was lost twice.
+
+## 2. Measure
+
+- **2.1** The reading is written down.
+
+### Where these come from
+
+- **The reading.** It drifted.
+"""
+
+    def ledger(self, text, decisions):
+        """A ledger at pin `old` of `text`'s pieces: each piece pending, or as `decisions` names it."""
+        pcs = split.pieces("aa", split.parse(text))
+        rows = []
+        for p in pcs:
+            row = dict.fromkeys(split.FIELDS)
+            row.update(id=p.key, hash=p.hash, kinds=[], outcome="pending")
+            row.update(decisions.get(p.key, {}))
+            rows.append(row)
+        return {"source": "one", "file": "WORKFLOW.md", "pin": "old", "cuts": {}}, rows
+
+    def carry(self, new, decisions, old=OLD, cuts=None):
+        head, rows = self.ledger(old, decisions)
+        head["cuts"] = cuts or {}
+        return split.carry("aa", head, rows, split.parse(old), split.parse(new),
+                           {"source": "one", "file": "WORKFLOW.md", "pin": "new", "cuts": {}})
+
+    KEPT = {"outcome": "kept", "target": "WORKFLOW.md#1. Start / Where these come from", "read": "r1"}
+
+    def test_a_piece_whose_key_moved_keeps_its_decision_and_reading(self):
+        # A bullet put before it moves "The card." from background 2 to 3; its text, and its step, are the same.
+        new = self.OLD.replace("- **The bench.**", "- **A new case.** Something else.\n- **The bench.**")
+        head, rows, keymap, lost = self.carry(new, {"aa.step.1.background.2.s1": self.KEPT})
+        by = {r["id"]: r for r in rows}
+        self.assertEqual(by["aa.step.1.background.3.s1"]["outcome"], "kept")
+        self.assertEqual(by["aa.step.1.background.3.s1"]["read"], "r1")
+        self.assertEqual(by["aa.step.1.background.1.s1"]["outcome"], "pending")
+        self.assertEqual(keymap["aa.step.1.background.2.s1"], "aa.step.1.background.3.s1")
+        self.assertEqual((head["pin"], lost), ("new", []))
+
+    def test_changed_text_is_pending_and_the_old_line_is_kept_as_changed_upstream(self):
+        new = self.OLD.replace("It was lost twice.", "It was lost three times.")
+        head, rows, keymap, _ = self.carry(new, {"aa.step.1.background.2.s2": dict(self.KEPT, why=None)})
+        by = {r["id"]: r for r in rows}
+        self.assertEqual(by["aa.step.1.background.2.s2"]["outcome"], "pending")
+        up = by["aa.step.1.background.2.s2@old"]
+        self.assertEqual((up["outcome"], up["was"], up["target"]), (split.UPSTREAM, {"pin": "old", "outcome": "kept"}, self.KEPT["target"]))
+        self.assertEqual(keymap["aa.step.1.background.2.s2"], "aa.step.1.background.2.s2@old")
+
+    def test_a_pending_line_the_source_dropped_is_let_go(self):
+        new = self.OLD.replace("- **The reading.** It drifted.\n", "")
+        _, rows, keymap, _ = self.carry(new, {})
+        self.assertFalse([r for r in rows if "@" in r["id"]])
+        self.assertEqual(keymap, {})
+
+    def test_the_same_text_in_two_steps_is_matched_by_step(self):
+        old = self.OLD.replace("- **The reading.** It drifted.", "- **The bench.** A drop reached the gauge once.")
+        new = old.replace("- **The bench.** A drop", "- **New.** Text.\n- **The bench.** A drop", 1)
+        decisions = {"aa.step.1.background.1.s1": self.KEPT,
+                     "aa.step.2.background.1.s1": dict(self.KEPT, target="WORKFLOW.md#2. Measure / Where these come from")}
+        _, rows, _, _ = self.carry(new, decisions, old=old)
+        by = {r["id"]: r for r in rows}
+        self.assertEqual(by["aa.step.1.background.2.s1"]["target"], self.KEPT["target"])
+        self.assertEqual(by["aa.step.2.background.1.s1"]["target"], "WORKFLOW.md#2. Measure / Where these come from")
+
+    def test_one_text_in_one_step_with_two_decisions_is_settled_by_hand(self):
+        old = self.OLD.replace("- **The card.** It was lost twice.", "- **The bench.** A drop reached the gauge once.")
+        new = old.replace("## 1. Start\n\n- **1.1**", "## 1. Start\n\n- **1.0** First.\n- **1.1**")
+        new = new.replace("- **The bench.** A drop", "- **New.** Text.\n- **The bench.** A drop", 1)
+        decisions = {"aa.step.1.background.1.s1": self.KEPT, "aa.step.1.background.2.s1": dict(self.KEPT, target="rule.other")}
+        with self.assertRaisesRegex(split.SplitError, "settled by hand: aa.step.1.background.2.s1, aa.step.1.background.3.s1 fit "):
+            self.carry(new, decisions, old=old)
+        same = {"aa.step.1.background.1.s1": self.KEPT, "aa.step.1.background.2.s1": dict(self.KEPT)}
+        _, rows, _, _ = self.carry(new, same, old=old)
+        self.assertEqual([r["outcome"] for r in rows if r["id"].startswith("aa.step.1.background.") and r["id"].endswith(".s1")], ["pending", "kept", "kept"])
+
+    def test_a_sentences_comma_cuts_follow_it(self):
+        # Rule 1.2 becomes 1.3: its sentence's key moves, and its comma cut goes with it.
+        new = self.OLD.replace("- **1.2** The card", "- **1.2** A new rule.\n- **1.3** The card")
+        cut = len("The card is filled in, ")
+        head, rows, _, lost = self.carry(new, {}, cuts={"aa.rule.1.2.s1": [cut]})
+        self.assertEqual((head["cuts"], lost), ({"aa.rule.1.3.s1": [cut]}, []))
+        self.assertIn("aa.rule.1.3.s1.c2", [r["id"] for r in rows])
+        changed = new.replace("signed, and filed", "signed and kept")
+        head, _, _, lost = self.carry(changed, {}, cuts={"aa.rule.1.2.s1": [cut]})
+        self.assertEqual((head["cuts"], lost), ({}, ["aa.rule.1.2.s1"]))
+
+    def test_a_merged_target_follows_its_key(self):
+        rows = [{"id": "bb.step.1.background.1.s1", "outcome": "merged", "target": "aa.step.1.background.2.s1"},
+                {"id": "bb.rule.1.1.s1", "outcome": "kept", "target": "rule.drybench"}]
+        self.assertEqual(split.rekey(rows, {"aa.step.1.background.2.s1": "aa.step.1.background.3.s1"}), 1)
+        self.assertEqual([r["target"] for r in rows], ["aa.step.1.background.3.s1", "rule.drybench"])
+
+    def test_the_ledger_written_keeps_was_and_compare_skips_lines_changed_upstream(self):
+        new = self.OLD.replace("It was lost twice.", "It was lost three times.")
+        head, rows, _, _ = self.carry(new, {"aa.step.1.background.2.s2": self.KEPT})
+        text = split.ledger_text(dict(head, settings="one", splitter=split.SPLITTER_VERSION), rows)
+        back = split.read_ledger(text)[1]
+        self.assertEqual(back[-1]["was"], {"pin": "old", "outcome": "kept"})
+        pcs = split.pieces("aa", split.parse(new))
+        with mock.patch.dict(split.SOURCES, {"one": {"key": "aa", "file": "WORKFLOW.md", "pin": "new"}}, clear=True):
+            diffs = split.compare(split.header("one"), pcs, text)
+        self.assertEqual(diffs, [])
+
+    def test_a_source_of_several_files_is_read_in_order(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, body in (("A.md", "# A\n\nOne.\n"), ("B.md", "# B\n\nTwo.\n")):
+                with open(os.path.join(tmp, name), "w", encoding="utf-8") as f:
+                    f.write(body)
+            subprocess.run(["git", "-C", tmp, "init", "-q"], check=True, timeout=60, env=split.clean_env())
+            subprocess.run(["git", "-C", tmp, "add", "A.md", "B.md"], check=True, timeout=60, env=split.clean_env())
+            subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c",
+                            "core.hooksPath=/dev/null", "commit", "-qm", "s"], check=True, timeout=60, env=split.clean_env())
+            self.assertEqual(split.read_source(tmp, "HEAD", ["A.md", "B.md"]), "# A\n\nOne.\n\n# B\n\nTwo.\n")

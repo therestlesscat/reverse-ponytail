@@ -392,6 +392,133 @@ def write_ledger(head, pcs, old=None):
     return "\n".join(lines) + "\n"
 
 
+# ---- Carrying a ledger across pins (#33, commit 33a) ------------------------------
+
+UPSTREAM = "changed upstream"
+# The fields that say what became of a piece: two old lines of one text that agree on all of them are
+# the same decision, and either may be carried; two that differ are settled by hand.
+DECISION = ("kinds", "outcome", "target", "detail", "why", "answer")
+
+
+def step_of(key):
+    """The step a piece's key places it in: `aa.rule.2.3.s1`, `aa.step.2.background.4.s1` and
+    `aa.bg.2.3.b1.s1` are step 2; anything else, as the loop's lines, is step 0."""
+    m = re.match(r"^\w+\.(?:rule|step|bg)\.(\w+)\.", key)
+    return m.group(1) if m else "0"
+
+
+def _match(new, old):
+    """{new key: old key} for each new (key, hash) whose hash and step fit one old (key, hash) not taken:
+    first those at the same key, then by hash and step. Several that fit are left out."""
+    out, taken = {}, set()
+    old_at = dict(old)
+    for key, h in new:
+        if old_at.get(key) == h:
+            out[key] = key
+            taken.add(key)
+    by = {}
+    for key, h in old:
+        if key not in taken:
+            by.setdefault((h, step_of(key)), []).append(key)
+    for key, h in new:
+        if key in out:
+            continue
+        fits = [k for k in by.get((h, step_of(key)), []) if k not in taken]
+        if len(fits) == 1:
+            out[key] = fits[0]
+            taken.add(fits[0])
+    return out
+
+
+def carry(source_key, old_head, old_entries, old_blocks, new_blocks, new_head):
+    """The ledger of a source moved to a new pin (#33): (header, entries, key map, cuts lost).
+
+    The old sentences' comma cuts follow their sentences, matched by hash and step, as the cuts are
+    keyed by sentence. Then each new piece takes the old line of its key and hash; else the one old
+    line of its hash in its step; else it is pending. Old lines of one hash in one step that agree on
+    every decision field are the same decision, taken in order; ones that differ stop the carry, to be
+    settled by hand. An old line no piece takes keeps its decision as changed upstream, its key marked
+    with its old pin (`<key>@<pin>`) and `was` naming that pin and its outcome; a pending one is let
+    go, as it held no decision. The key map gives each old key its new one, for the targets that name
+    piece keys (rekey)."""
+    old_cuts = old_head.get("cuts", {})
+    sentences = _match([(k, text_hash(s)) for k, s in rule_sentences(source_key, new_blocks)],
+                       [(k, text_hash(s)) for k, s in rule_sentences(source_key, old_blocks)])
+    back = {o: n for n, o in sentences.items()}
+    cuts = {back[k]: v for k, v in old_cuts.items() if k in back}
+    lost = sorted(k for k in old_cuts if k not in back)
+    new_pcs = pieces(source_key, new_blocks, cuts)
+    live = [e for e in old_entries if e.get("outcome") != UPSTREAM]
+    old_by_id = {e["id"]: e for e in live}
+    taken, keymap, out, unsettled = set(), {}, [], []
+    by = {}
+    for e in live:
+        by.setdefault((e["hash"], step_of(e["id"])), []).append(e)
+    # One text in one step whose old lines hold different decisions: matched by key only where none of
+    # them moved; else no pairing is sure, and it is settled by hand.
+    differing = {g for g, es in by.items() if any(any(e.get(f) != es[0].get(f) for f in DECISION) for e in es[1:])}
+    new_by = {}
+    for p in new_pcs:
+        new_by.setdefault((p.hash, step_of(p.key)), []).append(p.key)
+    for g in differing:
+        if sorted(new_by.get(g, [])) != sorted(e["id"] for e in by[g]):
+            unsettled.append(f"{', '.join(new_by.get(g, [])) or 'no piece'} fit {', '.join(e['id'] for e in by[g])}")
+    exact = {p.key for p in new_pcs if p.key in old_by_id and old_by_id[p.key]["hash"] == p.hash}
+    taken.update(exact)
+    for p in new_pcs:
+        entry = old_by_id[p.key] if p.key in exact else None
+        if entry is None:
+            fits = [e for e in by.get((p.hash, step_of(p.key)), []) if e["id"] not in taken]
+            if (p.hash, step_of(p.key)) in differing:
+                pass  # named above, settled by hand
+            elif fits:
+                entry = fits[0]
+                taken.add(entry["id"])
+                keymap[entry["id"]] = p.key
+        if entry is not None and len(entry.get("kinds") or []) == len(p.quotes):
+            new = {f: entry.get(f) for f in FIELDS}
+            new["id"] = p.key
+        else:
+            new = dict.fromkeys(FIELDS)
+            new.update(id=p.key, hash=p.hash, kinds=["unmarked"] * len(p.quotes), outcome="pending")
+        out.append(new)
+    if unsettled:
+        raise SplitError(0, "pieces whose text fits old lines of different decisions, to be settled by hand: "
+                            + "; ".join(unsettled))
+    pin = old_head["pin"]
+    for e in live:
+        if e["id"] in taken or e.get("outcome") == "pending":
+            continue
+        up = {f: e.get(f) for f in FIELDS}
+        up.update(id=f"{e['id']}@{pin}", outcome=UPSTREAM, was={"pin": pin, "outcome": e.get("outcome")})
+        keymap[e["id"]] = up["id"]
+        out.append(up)
+    out += [e for e in old_entries if e.get("outcome") == UPSTREAM]
+    head = dict(new_head, cuts=cuts)
+    return head, out, keymap, lost
+
+
+def rekey(entries, keymap):
+    """Each target that is a piece key moved by the key map names its new key; the number moved."""
+    moved = 0
+    for e in entries:
+        if e.get("target") in keymap:
+            e["target"] = keymap[e["target"]]
+            moved += 1
+    return moved
+
+
+def ledger_text(head, entries):
+    """A ledger's text: the header, then each entry, its fields in order, and `was` last where it has one."""
+    lines = [json.dumps(head, separators=(",", ":"))]
+    for e in entries:
+        row = {f: e.get(f) for f in FIELDS}
+        if "was" in e:
+            row["was"] = e["was"]
+        lines.append(json.dumps(row, separators=(",", ":")))
+    return "\n".join(lines) + "\n"
+
+
 def read_ledger(text):
     rows = [json.loads(line) for line in text.splitlines() if line.strip()]
     return rows[0], rows[1:]
@@ -409,6 +536,7 @@ def compare(head, pcs, ledger_text):
         if e["id"] in seen:
             diffs.append(f"{e['id']}: an entry written twice")
         seen.add(e["id"])
+    # An entry changed upstream records a piece of an earlier pin (#33): it holds no place in the source's order.
     order = [p.key for p in pcs if p.key in seen]
     listed = [e["id"] for e in entries if e["id"] in set(order)]
     first = next((a for a, b in zip(listed, order) if a != b), None)
@@ -423,7 +551,7 @@ def compare(head, pcs, ledger_text):
             diffs.append(f"{p.key}: hash {e['hash']} in the ledger, {p.hash} in the source")
         elif len(e["kinds"]) != len(p.quotes):
             diffs.append(f"{p.key}: {len(e['kinds'])} quote kinds for {len(p.quotes)} quotes")
-    diffs += [f"{k}: an entry with no piece" for k in by_id]
+    diffs += [f"{k}: an entry with no piece" for k, e in by_id.items() if e.get("outcome") != UPSTREAM]
     return diffs
 
 
@@ -439,6 +567,10 @@ def clean_env():
 
 
 def read_source(clone, pin, file):
+    """The source's text at its pin. A source kept in several files (#33) names them as a list in
+    SOURCES and its ledger's header: their texts are read in that order, a blank line between."""
+    if isinstance(file, (list, tuple)):
+        return "\n\n".join(read_source(clone, pin, f).rstrip("\n") for f in file) + "\n"
     r = subprocess.run(["git", "-C", clone, "show", f"{pin}:{file}"], capture_output=True,
                        text=True, encoding="utf-8", timeout=60, env=clean_env())
     if r.returncode:
@@ -553,6 +685,9 @@ def rows(ledgers, core, backgrounds=""):
     the piece it merged into went. A made-general piece counts under its target and again under its
     detail. A place of the core with no piece still has its row; a target the core does not lay out
     is listed among the others, so no piece goes uncounted."""
+    # A line changed upstream (#33) has no place in the core: it is listed apart, by the pin it was cut at.
+    upstream = sorted((e for es in ledgers.values() for e in es if e.get("outcome") == UPSTREAM), key=lambda e: e["id"])
+    ledgers = {n: [e for e in es if e.get("outcome") != UPSTREAM] for n, es in ledgers.items()}
     by_id = {e["id"]: e for es in ledgers.values() for e in es}
 
     def end(e):
@@ -603,7 +738,7 @@ def rows(ledgers, core, backgrounds=""):
     totals = [(name, SOURCES[name]["pin"], len(es), {o: sum(1 for e in es if e.get("outcome") == o) for o in TOTALS})
               for name, es in ledgers.items()]
     return {"totals": totals, "steps": steps, "settings": sets, "drafts": draft_rows,
-            "dropped": sorted(dropped, key=lambda e: _natural(e["id"])), "other": other}
+            "dropped": sorted(dropped, key=lambda e: _natural(e["id"])), "other": other, "upstream": upstream}
 
 
 def _cell(text):
@@ -654,6 +789,13 @@ def render(table):
         pending = sum(c["pending"] for _, _, _, c in table["totals"])
         out.append(f"None dropped. Still pending: {pending}." if pending
                    else "None: every piece of both sources has a place above.")
+    if table.get("upstream"):
+        out += ["", "## Changed upstream", "",
+                "A line the source no longer holds, kept with the decision it held at the pin it was cut at."]
+        out.append("")
+        out += _table(["Piece", "Pin", "Outcome there", "Target"],
+                      [(f"`{e['id']}`", f"`{(e.get('was') or {}).get('pin')}`", (e.get("was") or {}).get("outcome"),
+                        e.get("target") or "") for e in table["upstream"]])
     if table["other"]:
         out += ["", "## Other targets", ""]
         out += _table(["Target", "From"] + cap, [(l, f, *(c[o] for o in COUNTED)) for l, k, f, c in table["other"]])

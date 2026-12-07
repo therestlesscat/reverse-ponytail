@@ -364,6 +364,15 @@ class Check:
                 json.dumps(fields, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
             if e.get("read") != self.reading[key]:
                 self.unread.add(key)
+        # A line changed upstream is read against the source's new wording (#33): its reading takes its
+        # own fields, the text it came from being the source's at its old pin.
+        for key, (name, e) in getattr(self, "upstream", {}).items():
+            fields = [e.get("hash"), e.get("was"), e.get("outcome"), e.get("target"), e.get("detail"),
+                      e.get("kinds"), e.get("why"), e.get("answer")]
+            self.reading[key] = hashlib.sha256(
+                json.dumps(fields, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
+            if e.get("read") != self.reading[key]:
+                self.unread.add(key)
 
     def block_text(self, target, piece=None):
         """A rule's block, a section's blocks (for a kept piece only the block holding it,
@@ -489,14 +498,23 @@ class Check:
                 self.fail(src, key, "a quote unmarked at the release", line)
             if (e.get("outcome") != "kept" or piece.flags) and key in self.unread:
                 self.fail(src, key, "not read against its target as it stands (check.py --read)", line)
+        for key, (name, e) in getattr(self, "upstream", {}).items():
+            if key in self.unread:
+                self.fail(split.SOURCES[name]["key"], key, "changed upstream and not read against the source's "
+                                                          "new wording (check.py --read)")
 
     # ---- Step 5: each outcome holds ---------------------------------------------
 
     def outcomes(self, loaded):
         index, self.by_key = self.index, {}
+        self.upstream = {}
         for name, (head, entries, pcs, blocks, _, _) in loaded.items():
             src = split.SOURCES[name]["key"]
             by_key = {p.key: p for p in pcs}
+            for e in entries:
+                if e["id"] not in by_key and e.get("outcome") == split.UPSTREAM:
+                    self.upstream[e["id"]] = (name, e)
+                    self.changed_upstream(src, head, e)
             self.by_key.update(by_key)
             by_block = {b.key: b for b in blocks}
             owner = {p.key: by_block[re.sub(r"\.s\d+(\.c\d+)?$", "", p.key)[len(src) + 1:]] for p in pcs}
@@ -508,8 +526,8 @@ class Check:
             outcome, line = e.get("outcome"), piece.line
             if outcome not in OUTCOMES:
                 self.fail(src, key, f"unknown outcome {outcome!r}", line)
-            elif outcome == "changed upstream":
-                self.fail(src, key, "changed upstream needs a ledger that spans two pins (not in #2)", line)
+            elif outcome == split.UPSTREAM:
+                self.fail(src, key, "changed upstream, but its source still holds this piece", line)
             elif outcome == "dropped":
                 if not e.get("answer"):
                     self.fail(src, key, "dropped with no answer naming the owner's yes", line)
@@ -646,8 +664,27 @@ class Check:
             self.fail(None, path, f"differs from what split.py mapping writes, from its line {line}: "
                                   "write it again with split.py mapping")
 
+    def changed_upstream(self, src, head, e):
+        """An old line its source no longer holds (#33): its key marked with the pin it was cut at,
+        an earlier one, and `was` naming that pin and the outcome it held, which is kept."""
+        key, was = e["id"], e.get("was")
+        if not isinstance(was, dict) or not was.get("pin") or not key.endswith("@" + str(was.get("pin"))):
+            self.fail(src, key, "changed upstream with no `was` naming the pin its key is marked with")
+            return
+        if was["pin"] == head.get("pin"):
+            self.fail(src, key, "changed upstream, but its pin is the ledger's own")
+        if was.get("outcome") not in FINAL + ("merged", "held for a project", "dropped"):
+            self.fail(src, key, f"changed upstream from {was.get('outcome')!r}, which held no decision")
+        elif was["outcome"] in FINAL:
+            self.exists(src, key, e.get("target"), None)
+
     def merged(self, src, key, piece, block, e, index):
         target = e.get("target")
+        if target in getattr(self, "upstream", {}):
+            # merged into a line its source no longer holds: it stays the decision it was (#33)
+            if (self.upstream[target][1].get("was") or {}).get("outcome") not in FINAL:
+                self.fail(src, key, f"merged into {target}, changed upstream from no final outcome", piece.line)
+            return
         if target not in index:
             self.fail(src, key, f"merged into {target}, which is no piece of either ledger", piece.line)
             return
