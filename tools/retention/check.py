@@ -630,8 +630,8 @@ class Check:
                     self.fail(source["key"], path, f"its \"{DRAFT_SETTINGS}\" names no line for {k}")
 
     def mapping(self, loaded):
-        """docs/sources.md is what split.py mapping writes from the ledgers and the core as this tree
-        holds them. Not yet added, it is not checked, as a ledger is not; once in HEAD it stays."""
+        """docs/sources.md is what split.py mapping writes from the ledgers, the core and its backgrounds
+        file as this tree holds them. Not yet added, it is not checked, as a ledger is not; once in HEAD it stays."""
         path, base = split.MAPPING, self.tree.base()
         have = self.tree.read(path)
         if have is None:
@@ -639,7 +639,7 @@ class Check:
                 self.fail(None, path, "in HEAD, gone from the tree")
             return
         want = split.render(split.rows({name: v[1] for name, v in loaded.items()},
-                                       self.tree.read(split.CORE) or ""))
+                                       self.tree.read(split.CORE) or "", self.tree.read(split.BACKGROUNDS) or ""))
         if have != want:
             a, b = have.splitlines(), want.splitlines()
             line = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b))) + 1

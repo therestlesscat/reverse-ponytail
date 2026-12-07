@@ -1,4 +1,5 @@
-"""The plugin's copy of the core (#24, part 1): plugin/core/ holds the root's core files, byte for byte.
+"""The plugin's copy of the core (#24, part 1): plugin/core/ holds the root's core files, byte for byte:
+the rules, their backgrounds (#27) and the changelog.
 
     python3 tools/plugin/build.py               write plugin/core/ from the root files
     python3 tools/plugin/build.py --check       the working tree: is plugin/core/ what the script would write
@@ -19,7 +20,7 @@ import os
 import subprocess
 import sys
 
-FILES = ("WORKFLOW.md", "CHANGES.md")
+FILES = ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md")
 COPY = "plugin/core/"
 MANIFEST = "plugin/.claude-plugin/plugin.json"
 ZERO = "0" * 40

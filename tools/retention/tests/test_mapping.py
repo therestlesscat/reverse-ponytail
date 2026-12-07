@@ -123,6 +123,23 @@ class RowsAndRender(unittest.TestCase):
         self.assertEqual([(l, c["kept"]) for l, _, _, c in t["other"]], [("WORKFLOW.md#Nowhere", 1)])
         self.assertIn("## Other targets", split.render(t))
 
+    def test_backgrounds_in_their_own_file_keep_their_steps_rows(self):
+        # #27: a step's "Where these come from" read from the backgrounds file stays under its step,
+        # and that file's opening is a place of its own, not an "Other target".
+        core = CORE.replace(CORE[CORE.index("### Where these come from"):CORE.index("## 2. Measure")], "")
+        backgrounds = ("# Backgrounds\n\nWhere the bullets came from.\n\n## 1. Start\n\n### Where these come from\n\n"
+                       "- **The bench.** A drop.\n")
+        t = split.rows({"one": [e("aa.step.1.background.1.s1", "kept", split.BACKGROUNDS + "#1. Start / Where these come from"),
+                                e("aa.step.1.paragraph.1.s1", "kept", split.BACKGROUNDS + "#")], "two": []},
+                       core, backgrounds)
+        self.assertEqual([(name, [l for l, _, _, _ in lines]) for name, lines in t["steps"]], [
+            ("Before the steps", ["The opening", "The loop", "The backgrounds' opening"]),
+            ("1. Start", ["Its heading", "rule.drybench", "rule.keys", "rule.lonely", "Where these come from"]),
+            ("2. Measure", ["Its heading", "rule.gauge"])])
+        self.assertEqual(self.row(t, "Where these come from")[3]["kept"], 1)
+        self.assertEqual(self.row(t, "The backgrounds' opening")[3]["kept"], 1)
+        self.assertEqual(t["other"], [])
+
     def test_dropped_pieces_are_listed_with_their_why(self):
         self.assertIn("None: every piece of both sources has a place above.", split.render(self.table()))
         text = split.render(self.table([e("aa.rule.2.1.s1", "dropped", why="a | b")]))

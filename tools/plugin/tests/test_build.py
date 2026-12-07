@@ -25,6 +25,7 @@ class Repo:
         self.root = os.path.realpath(self.dir.name)
         self.git("init", "-q", ".")
         self.write("WORKFLOW.md", "# The core\n\n- A rule.\n")
+        self.write("WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case.\n")
         self.write("CHANGES.md", "# Changes\n\n## 0.1.0\n")
         self.write(build.MANIFEST, '{"name": "probe"}\n')
         build.build(self.root)
@@ -79,6 +80,16 @@ class Copy(unittest.TestCase):
         self.repo.write("CHANGES.md", "# Changes\n\n## 0.1.1\n")
         self.assertEqual(self.check(), ["plugin/core/CHANGES.md differs from CHANGES.md: " + build.HINT])
 
+    def test_the_backgrounds_edited_and_the_copy_not_rebuilt(self):
+        # #27: the backgrounds live in a file of their own, carried with the rules.
+        self.repo.write("WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case, changed.\n")
+        self.assertEqual(self.check(), ["plugin/core/WORKFLOW-BACKGROUND.md differs from WORKFLOW-BACKGROUND.md: "
+                                        + build.HINT])
+        build.build(self.repo.root)
+        self.assertEqual(self.check(), [])
+        os.remove(os.path.join(self.repo.root, "plugin/core/WORKFLOW-BACKGROUND.md"))
+        self.assertEqual(self.check(), ["plugin/core/WORKFLOW-BACKGROUND.md is missing: " + build.HINT])
+
     def test_staged_reads_the_index_not_the_working_tree(self):
         self.repo.write("WORKFLOW.md", "# The core\n\n- Staged.\n")
         self.repo.git("add", "WORKFLOW.md")
@@ -103,7 +114,7 @@ class Copy(unittest.TestCase):
         self.repo.write("plugin/core/notes.md", "extra\n")
         self.assertEqual(self.check(), [
             "plugin/core/CHANGES.md is missing: " + build.HINT,
-            "plugin/core/notes.md is not written by the build: plugin/core/ holds only WORKFLOW.md, CHANGES.md",
+            "plugin/core/notes.md is not written by the build: plugin/core/ holds only WORKFLOW.md, WORKFLOW-BACKGROUND.md, CHANGES.md",
         ])
         self.repo.git("add", "-A")
         self.assertEqual(len(self.check("staged")), 2)

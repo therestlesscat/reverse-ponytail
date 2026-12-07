@@ -15,8 +15,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
-| The opening | `mm.step.0`: heading, paragraphs; `mm.step.1`: paragraphs; `mm.step.2`: paragraphs; `mm.step.3`: paragraphs; `mm.step.4`: paragraphs; `mm.step.5`: paragraphs; `mm.step.6`: paragraphs; `mm.step.7`: paragraphs; `mm.step.8`: paragraphs; `mm.step.9`: paragraphs; `mm.step.a`: paragraphs; `ar.step.0`: heading, paragraphs | 6 | 8 | 2 | 0 | 34 |
+| The opening | `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 5 | 6 | 2 | 0 | 7 |
 | The loop | `mm.loop`; `mm.step.0`: heading; `ar.loop`; `ar.step.0`: heading | 10 | 0 | 5 | 0 | 11 |
+| The backgrounds' opening | `mm.step.1`: paragraphs; `mm.step.2`: paragraphs; `mm.step.3`: paragraphs; `mm.step.4`: paragraphs; `mm.step.5`: paragraphs; `mm.step.6`: paragraphs; `mm.step.7`: paragraphs; `mm.step.8`: paragraphs; `mm.step.9`: paragraphs; `mm.step.a`: paragraphs | 1 | 2 | 0 | 0 | 27 |
 
 ### 1. Take the issue
 

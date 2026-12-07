@@ -461,6 +461,7 @@ def load(name, root=ROOT, more_cuts=None):
 
 MAPPING = "docs/sources.md"
 CORE = "WORKFLOW.md"
+BACKGROUNDS = "WORKFLOW-BACKGROUND.md"
 DEFINES = re.compile(r'- <a id="((?:rule|setting|adapter)\.[a-z0-9]+)"></a>\*\*')
 COUNTED = ("kept", "reworded", "made general", "converted", "merged")
 TOTALS = COUNTED + ("held for a project", "dropped", "pending")
@@ -470,10 +471,14 @@ KINDS = ("heading", "paragraph", "background")
 NO_SOURCE = {"rule.keys": "written from #3's comment \"Keys for rules and references\""}
 
 
-def _layout(core):
+def _layout(core, backgrounds=""):
     """The core's places in its order: the groups of the steps, each [(target, label)], and the
-    settings and adapters. A definition counts only at the start of a line, outside fenced code."""
+    settings and adapters. A definition counts only at the start of a line, outside fenced code.
+    Each step's "Where these come from" is read from the backgrounds file (#27), after its rules, and
+    that file's opening is a place before the steps; a section left in the core still counts there."""
     groups = [("Before the steps", [(CORE + "#", "The opening"), (CORE + "#The loop", "The loop")])]
+    if backgrounds:
+        groups[0][1].append((BACKGROUNDS + "#", "The backgrounds' opening"))
     settings, step, fence = [], None, False
     for line in core.splitlines():
         if line.startswith("```"):
@@ -492,6 +497,16 @@ def _layout(core):
                 settings.append(key)
             elif groups[-1][0] == step:
                 groups[-1][1].append((key, key))
+    step, fence, named = None, False, dict(groups)
+    for line in backgrounds.splitlines():
+        if line.startswith("```"):
+            fence = not fence
+        if fence:
+            continue
+        if line.startswith("## "):
+            step = line[3:].strip()
+        elif line.strip() == "### Where these come from" and step in named:
+            named[step].append((f"{BACKGROUNDS}#{step} / Where these come from", "Where these come from"))
     return groups, settings
 
 
@@ -525,8 +540,9 @@ def _from(entries):
                      for p, kinds in sorted(places.items(), key=lambda i: _natural(i[0])))
 
 
-def rows(ledgers, core):
-    """The mapping's rows: `ledgers` maps a source's name to its entries, `core` is the core's text.
+def rows(ledgers, core, backgrounds=""):
+    """The mapping's rows: `ledgers` maps a source's name to its entries, `core` is the core's text
+    and `backgrounds` its backgrounds file's.
     Each piece is counted by its own outcome where its line of descent ends: a merged piece where
     the piece it merged into went. A made-general piece counts under its target and again under its
     detail. A place of the core with no piece still has its row; a target the core does not lay out
@@ -553,7 +569,7 @@ def rows(ledgers, core):
         counts = {o: sum(1 for e in es if e.get("outcome") == o) for o in TOTALS}
         return (label, link, _from(es) or note or "No source piece", counts)
 
-    groups, settings = _layout(core)
+    groups, settings = _layout(core, backgrounds)
     placed = set()
     steps = []
     for name, places in groups:
@@ -639,17 +655,21 @@ def render(table):
 
 
 def mapping(root):
-    """Write docs/sources.md from the ledgers and the core on disk; its path relative to root."""
+    """Write docs/sources.md from the ledgers, the core and its backgrounds on disk; its path relative to root."""
     ledgers = {}
     for name in SOURCES:
         with open(os.path.join(root, LEDGER_DIR, f"{name}.jsonl"), encoding="utf-8") as f:
             ledgers[name] = read_ledger(f.read())[1]
     with open(os.path.join(root, CORE), encoding="utf-8") as f:
         core = f.read()
+    backgrounds = ""
+    if os.path.exists(os.path.join(root, BACKGROUNDS)):
+        with open(os.path.join(root, BACKGROUNDS), encoding="utf-8") as f:
+            backgrounds = f.read()
     path = os.path.join(root, MAPPING)
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
-        f.write(render(rows(ledgers, core)))
+        f.write(render(rows(ledgers, core, backgrounds)))
     return MAPPING
 
 
