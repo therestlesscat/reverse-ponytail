@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1155 | 672 | 165 | 53 | 94 | 0 | 5 | 0 | 166 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 735 | 152 | 44 | 52 | 3 | 380 | 3 | 0 | 101 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1155 | 705 | 187 | 53 | 105 | 0 | 5 | 0 | 100 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 735 | 179 | 51 | 52 | 6 | 380 | 3 | 0 | 64 |
 
 ## The core
 
@@ -51,24 +51,29 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.headings](../WORKFLOW.md#rule.headings) | `mm.rule.2.7`; `ar.rule.2.7` | 9 | 0 | 0 | 0 | 9 |
 | [rule.diagram](../WORKFLOW.md#rule.diagram) | `mm.rule.2.8`; `ar.rule.2.8` | 4 | 0 | 0 | 0 | 4 |
 | [rule.mockup](../WORKFLOW.md#rule.mockup) | `mm.rule.2.9`; `ar.rule.2.9` | 3 | 5 | 1 | 0 | 1 |
-| [rule.forandagainst](../WORKFLOW.md#rule.forandagainst) | `mm.rule.2.10`; `ar.rule.2.10` | 9 | 2 | 2 | 0 | 7 |
-| [rule.questions](../WORKFLOW.md#rule.questions) | `mm.rule.2.11`; `ar.rule.2.11` | 8 | 1 | 0 | 0 | 6 |
+| [rule.forandagainst](../WORKFLOW.md#rule.forandagainst) | `mm.rule.2.10`; `ar.rule.2.10` | 11 | 2 | 2 | 0 | 7 |
+| [rule.questions](../WORKFLOW.md#rule.questions) | `mm.rule.2.11`; `ar.rule.2.11` | 8 | 2 | 0 | 0 | 6 |
 | [rule.removal](../WORKFLOW.md#rule.removal) | `mm.rule.2.12`; `ar.rule.2.12` | 6 | 0 | 0 | 0 | 6 |
 | [rule.scope](../WORKFLOW.md#rule.scope) | `mm.rule.2.13`; `ar.rule.2.13` | 2 | 0 | 0 | 0 | 2 |
 | [rule.ownfinding](../WORKFLOW.md#rule.ownfinding) | `mm.rule.2.14`; `ar.rule.2.14` | 4 | 0 | 0 | 0 | 4 |
 | [rule.unchanged](../WORKFLOW.md#rule.unchanged) | `mm.rule.2.15`; `ar.rule.2.15` | 1 | 1 | 0 | 0 | 0 |
 | [rule.sharedhelper](../WORKFLOW.md#rule.sharedhelper) | `mm.rule.2.16`; `ar.rule.2.16` | 6 | 0 | 0 | 0 | 6 |
-| [rule.removesearch](../WORKFLOW.md#rule.removesearch) | `ar.rule.2.17` | 0 | 2 | 0 | 0 | 0 |
+| [rule.removesearch](../WORKFLOW.md#rule.removesearch) | `mm.rule.2.17`; `ar.rule.2.17` | 0 | 3 | 0 | 0 | 0 |
 | [rule.commitsize](../WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 10 | 3 | 2 | 0 | 11 |
-| [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `ar.rule.2.19` | 1 | 0 | 0 | 0 | 0 |
+| [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `mm.rule.2.19`; `ar.rule.2.19` | 1 | 1 | 0 | 0 | 0 |
 | [rule.newroottab](../WORKFLOW.md#rule.newroottab) | `mm.rule.2.20`; `ar.rule.2.20` | 2 | 0 | 0 | 0 | 2 |
 | [rule.waiveddoc](../WORKFLOW.md#rule.waiveddoc) | `mm.rule.2.21`; `ar.rule.2.21` | 7 | 1 | 0 | 0 | 5 |
 | [rule.livecheck](../WORKFLOW.md#rule.livecheck) | `mm.rule.2.22`; `ar.rule.2.22` | 6 | 1 | 3 | 0 | 4 |
-| [rule.foldcost](../WORKFLOW.md#rule.foldcost) | `mm.rule.2.23`; `ar.rule.2.23` | 4 | 1 | 0 | 0 | 5 |
+| [rule.foldcost](../WORKFLOW.md#rule.foldcost) | `mm.rule.2.23`; `ar.rule.2.23` | 7 | 2 | 0 | 0 | 5 |
 | [rule.tracereadings](../WORKFLOW.md#rule.tracereadings) | `mm.rule.2.24`; `ar.rule.2.24` | 4 | 0 | 0 | 0 | 4 |
 | [rule.wholesuite](../WORKFLOW.md#rule.wholesuite) | `ar.rule.2.25` | 2 | 0 | 0 | 0 | 0 |
+| [rule.scopewords](../WORKFLOW.md#rule.scopewords) | `mm.rule.2.25` | 3 | 1 | 0 | 0 | 0 |
+| [rule.limits](../WORKFLOW.md#rule.limits) | `mm.rule.2.26` | 2 | 1 | 0 | 0 | 0 |
+| [rule.baseline](../WORKFLOW.md#rule.baseline) | `ar.rule.2.26` | 1 | 0 | 0 | 0 | 0 |
+| [rule.openquestions](../WORKFLOW.md#rule.openquestions) | `ar.rule.2.27` | 3 | 0 | 0 | 0 | 0 |
+| [rule.checksize](../WORKFLOW.md#rule.checksize) | `ar.rule.2.28` | 2 | 1 | 0 | 0 | 0 |
 | [rule.keys](../WORKFLOW.md#rule.keys) | written from #3's comment "Keys for rules and references" | 0 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.2`: backgrounds | 103 | 30 | 0 | 31 | 0 |
+| Where these come from | `mm.bg`; `ar.step.2`: backgrounds | 147 | 52 | 0 | 45 | 0 |
 
 ### 3. Plan review
 
@@ -253,7 +258,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 ## Not taken
 
-None dropped. Still pending: 267.
+None dropped. Still pending: 164.
 
 ## Changed upstream
 

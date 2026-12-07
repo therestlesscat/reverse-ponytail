@@ -2,6 +2,21 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, or to wording that changes no rule: it lists nothing. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.5.0
+
+The changes the two source workflows made to step 2 since the core was written from them, ported: from sd-webui-forge-model-manager, a cost against an option traced first, the suites searched when something is removed, a fold offered by all it changes and asked about with its cost, scope words asked before a plan, and limits that bound something new; from agent-review.nvim, a question asked while building put as the user meets it, a baseline on untouched code, an open question answered in the first draft, and checks sized to their change.
+
+- Added [rule.scopewords](WORKFLOW.md#rule.scopewords): a scope word that could cover more than the issue is asked before the plan is drafted, its readings side by side. From reverse-ponytail#33.
+- Added [rule.limits](WORKFLOW.md#rule.limits): a limit a plan puts in names what it bounds that nothing else does, and one put in unasked is a question. From reverse-ponytail#33.
+- Added [rule.baseline](WORKFLOW.md#rule.baseline): a measurement's baseline is taken on an untouched copy of the code. From reverse-ponytail#33.
+- Added [rule.openquestions](WORKFLOW.md#rule.openquestions): an open question the issue lists is answered in the first draft, and a limit the user will see is asked about. From reverse-ponytail#33.
+- Added [rule.checksize](WORKFLOW.md#rule.checksize): a plan's checks are sized to its change. From reverse-ponytail#33.
+- Changed [rule.forandagainst](WORKFLOW.md#rule.forandagainst): a cost given against an option is traced in the code first, and a consequence it leaves for the user is asked. From reverse-ponytail#33.
+- Changed [rule.questions](WORKFLOW.md#rule.questions): a question asked while building leads with what the user does and sees. From reverse-ponytail#33.
+- Changed [rule.removesearch](WORKFLOW.md#rule.removesearch): the suites are searched too, every stand-in and check listed among the changed checks. From reverse-ponytail#33.
+- Changed [rule.foldcost](WORKFLOW.md#rule.foldcost): a fold is offered by all it changes, and a question about one gives its cost, researched first. From reverse-ponytail#33.
+- Background [rule.mockup](WORKFLOW.md#rule.mockup), `rule.forandagainst`, `rule.removesearch`, `rule.foldcost`, `rule.scopewords`, `rule.limits`, `rule.questions`, `rule.baseline`, `rule.openquestions`, `rule.checksize`, `rule.commitsize`: new cases in step 2, Write the plan. From reverse-ponytail#33.
+
 ## 0.4.0
 
 The changes two source workflows made to steps 1 and 3 since the core was written from them, ported: from sd-webui-forge-model-manager, a follow-up on the issue just built and an outside pull request taken in as the contributor's; from agent-review.nvim, the search of "Refs #N", an ask checked against the code before it is filed, the short path for a change of a few lines, and a plan review that builds the change. The opening says the plan doc's two forms hold in `WORKFLOW-BACKGROUND.md` too, and `WORKFLOW-BACKGROUND.md` opens with how it is laid out and where a new case goes.
