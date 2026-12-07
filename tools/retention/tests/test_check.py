@@ -1,9 +1,12 @@
 """0d: the check of outcomes (#2's plan, "Checks" 1 to 11 of the check)."""
 
+import io
+import json
 import os
 import unittest
 from unittest import mock
 
+import check
 import split
 from tests.repos import Repos, git
 
@@ -809,12 +812,37 @@ class ChangedUpstream(CheckCase):
             self.repos.map()
         CheckCase.assertPasses(self, *argv)
 
+    # Source one as it stood at an earlier commit, with a rule 1.9 its pin no longer holds.
+    OLD_RULE = '- **1.9** The helper said "never open the lid while the bench is wet" at the start.\n'
+
+    def old_pin(self):
+        """A commit of source one before the ledger's pin, holding rule 1.9; the clone goes back after it."""
+        from tests.repos import SOURCE_ONE
+        clone = self.clone()
+        path = os.path.join(clone, "WORKFLOW.md")
+        for text, message in ((SOURCE_ONE.replace("\n\n### Where", "\n" + self.OLD_RULE + "\n### Where", 1), "old"),
+                              (SOURCE_ONE, "back")):
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(text)
+            git(clone, "commit", "-q", "-am", message)
+            if message == "old":
+                pin = git(clone, "rev-parse", "--short", "HEAD").strip()
+                old = {p.key: p for p in split.pieces("aa", split.parse(text))}["aa.rule.1.9.s1"]
+        return pin, old
+
+    def clone(self):
+        with open(os.path.join(self.repos.root, split.SETTINGS), encoding="utf-8") as f:
+            return json.load(f)["sources"]["one"]
+
     def upstream(self, **fields):
         """A line changed upstream added to source one's ledger, from a pin before the ledger's."""
+        if not hasattr(self, "pin"):
+            self.pin, self.old = self.old_pin()
         rows = self.repos.rows("one")
         row = dict.fromkeys(split.FIELDS)
-        row.update(id="aa.rule.1.9.s1@0ld", hash="0123456789abcdef", kinds=[], outcome=split.UPSTREAM,
-                   target="rule.drybench", why="the source reworded it", was={"pin": "0ld", "outcome": "reworded"})
+        row.update(id=f"aa.rule.1.9.s1@{self.pin}", hash=self.old.hash, kinds=["source"], outcome=split.UPSTREAM,
+                   target="rule.drybench", why="the source reworded it",
+                   was={"pin": self.pin, "outcome": "reworded", "file": "WORKFLOW.md"})
         row.update(fields)
         rows.append({k: v for k, v in row.items() if v is not None or k in split.FIELDS})
         self.repos.save("one", rows)
@@ -828,14 +856,22 @@ class ChangedUpstream(CheckCase):
         with open(os.path.join(self.repos.root, split.MAPPING), encoding="utf-8") as f:
             text = f.read()
         self.assertIn("## Changed upstream", text)
-        self.assertIn("| `aa.rule.1.9.s1@0ld` | `0ld` | reworded | rule.drybench |", text)
+        self.assertIn(f"| `aa.rule.1.9.s1@{self.pin}` | `{self.pin}` | reworded | rule.drybench |", text)
 
     def test_what_a_line_changed_upstream_needs(self):
         pin = self.repos.rows("one")[0]["pin"]
+        self.pin, self.old = self.old_pin()
+        was = {"pin": self.pin, "outcome": "reworded", "file": "WORKFLOW.md"}
         for fields, words in ((dict(was=None), "changed upstream with no `was` naming the pin"),
-                              (dict(id=f"aa.rule.1.9.s1@{pin}", was={"pin": pin, "outcome": "kept"}), "its pin is the ledger's own"),
-                              (dict(was={"pin": "0ld", "outcome": "pending"}), "which held no decision"),
-                              (dict(target="rule.nowhere"), "rule.nowhere")):
+                              (dict(id=f"aa.rule.1.9.s1@{pin}", was=dict(was, pin=pin)), "its pin is the ledger's own"),
+                              (dict(was=dict(was, outcome="pending")), "which held no decision"),
+                              (dict(target="rule.nowhere"), "rule.nowhere"),
+                              (dict(hash="0123456789abcdef"), "holds no piece aa.rule.1.9.s1 of its hash"),
+                              (dict(was={k: v for k, v in was.items() if k != "file"}), "holds no piece aa.rule.1.9.s1"),
+                              (dict(id="aa.rule.1.8.s1@" + self.pin), "holds no piece aa.rule.1.8.s1"),
+                              (dict(kinds=[]), "0 quote kinds for 1 quotes"),
+                              (dict(id="aa.rule.1.9.s1@other"), "changed upstream with no `was` naming the pin"),
+                              (dict(id="aa.rule.1.9.s1@0000000", was=dict(was, pin="0000000")), "cannot be read at 0000000")):
             with self.subTest(fields=fields):
                 self.repos.new_ledgers()
                 self.repos.stage(".")
@@ -848,9 +884,89 @@ class ChangedUpstream(CheckCase):
         self.assertPasses()
         self.repos.new_ledgers()
         self.repos.stage(".")
-        key = self.upstream(was={"pin": "0ld", "outcome": "dropped"}, answer="#2", target=None)
+        key = self.upstream(was={"pin": self.pin, "outcome": "dropped", "file": "WORKFLOW.md"}, answer="#2", target=None)
         self.outcome("bb.rule.1.1.s1", outcome="merged", target=key)
         self.assertFails(f"merged into {key}, changed upstream from no final outcome")
+
+    def test_an_owner_quote_in_a_line_changed_upstream_is_looked_for(self):
+        # Its sentence is in no source at its pin; the leak check reads it at its old one.
+        self.pin, self.old = self.old_pin()
+        self.upstream(kinds=["owner"], was={"pin": self.pin, "outcome": "dropped", "file": "WORKFLOW.md"},
+                      answer="#2", target=None)
+        self.assertPasses()
+        self.repos.write("WORKFLOW.md", CORE + "\nNever open the lid while the bench is wet.\n")
+        self.repos.stage(".")
+        self.assertFails(f"aa.rule.1.9.s1@{self.pin}: owner quote 1 found in WORKFLOW.md")
+
+    def test_a_line_changed_upstream_in_head_stays_as_it_was(self):
+        key = self.upstream()
+        self.repos.map()
+        self.repos.commit()
+        rows = self.repos.rows("one")
+        for change, words in ((None, "changed upstream in HEAD and gone"),
+                              ({"was": {"pin": self.pin, "outcome": "kept", "file": "WORKFLOW.md"}}, "changed upstream in HEAD and edited"),
+                              ({"kinds": ["owner"], "answer": None}, "changed upstream in HEAD and edited")):
+            with self.subTest(change=change):
+                edited = [dict(r, **change) if r.get("id") == key else r for r in rows if change or r.get("id") != key]
+                self.repos.save("one", edited)
+                self.repos.map()
+                self.repos.stage(".")
+                self.assertFails(words, "--staged")
+        self.repos.save("one", [dict(r, was={"pin": self.pin, "outcome": "kept", "file": "WORKFLOW.md"}, answer="#33")
+                                if r.get("id") == key else r for r in rows])
+        self.repos.map()
+        self.repos.stage(".")
+        self.assertPasses("--staged")
+
+    def test_a_cut_line_changed_upstream_is_read_back_with_its_cuts(self):
+        from tests.repos import SOURCE_ONE
+        clone = self.clone()
+        rule = "- **1.8** The bench is wiped, then dried.\n"
+        text = SOURCE_ONE.replace("\n\n### Where", "\n" + rule + "\n### Where", 1)
+        with open(os.path.join(clone, "WORKFLOW.md"), "w", encoding="utf-8") as f:
+            f.write(text)
+        git(clone, "commit", "-q", "-am", "old")
+        pin = git(clone, "rev-parse", "--short", "HEAD").strip()
+        cuts = {"aa.rule.1.8.s1": ["The bench is wiped, then dried.".index("then")]}
+        piece = {p.key: p for p in split.pieces("aa", split.parse(text), cuts)}["aa.rule.1.8.s1.c2"]
+        with open(os.path.join(clone, "WORKFLOW.md"), "w", encoding="utf-8") as f:
+            f.write(SOURCE_ONE)
+        git(clone, "commit", "-q", "-am", "back")
+        self.pin, self.old = pin, piece
+        self.upstream(id=f"aa.rule.1.8.s1.c2@{pin}", hash=piece.hash, kinds=[],
+                      was={"pin": pin, "outcome": "reworded", "file": "WORKFLOW.md", "cuts": cuts})
+        self.assertPasses()
+
+    def test_the_release_refuses_an_unmarked_quote_of_a_line_changed_upstream(self):
+        self.all_read()
+        key = self.upstream(kinds=["unmarked"])
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.stage(".")
+        self.assertFails(f"{key}: a quote unmarked at the release", "--staged", "--release")
+
+    def test_its_reading_holds_its_was(self):
+        self.all_read()
+        key = self.upstream()
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.set(key, was={"pin": self.pin, "outcome": "kept", "file": "WORKFLOW.md"})
+        self.repos.stage(".")
+        self.assertFails(f"{key}: changed upstream and not read", "--staged", "--release")
+
+    def test_its_reading_holds_its_targets_text_and_the_pin(self):
+        self.all_read()
+        key = self.upstream()
+        self.assertEqual(self.repos.check("--read", key)[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        with open(os.path.join(self.repos.root, "WORKFLOW.md"), encoding="utf-8") as f:
+            core = f.read()
+        self.repos.write("WORKFLOW.md", core.replace("**rule.drybench:** The lid is opened on a dry bench.",
+                                                     "**rule.drybench:** The lid is opened on a dry bench, and wiped."))
+        self.repos.stage(".")
+        self.assertFails(f"{key}: changed upstream and not read", "--staged", "--release")
+        self.repos.write("WORKFLOW.md", core)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
 
     def test_the_release_asks_its_reading(self):
         self.all_read()
@@ -859,3 +975,164 @@ class ChangedUpstream(CheckCase):
         self.assertEqual(self.repos.check("--read", key)[0], 0)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
+
+
+class Repin(CheckCase):
+    """33b (#33): `split.py repin` moves a source's ledger to a new pin, its backgrounds now in a file of their own."""
+
+    RULES = """# Steps one
+
+## 1. Start
+
+- **1.1** The lid is opened on a dry bench. (background: `BACKGROUND.md`, workflow.1.start.1)
+- **1.2** The gauge is read twice; the card is filled in, signed, and filed. (background: `BACKGROUND.md`, workflow.1.start.2)
+
+*Where these come from: `BACKGROUND.md`, workflow.1.start.*
+
+## 2. Measure
+
+- **2.1** The reading is written down. (background: `BACKGROUND.md`, workflow.2.measure.1)
+
+*Where these come from: `BACKGROUND.md`, workflow.2.measure.*
+"""
+    BACKGROUNDS = """# The cases
+
+Not the loop's.
+
+## The loop, from WORKFLOW.md
+
+### workflow.1.start - 1. Start
+
+**workflow.1.start.1**
+
+*Backs 1.1.*
+
+- **1.1 The bench.** A drop reached the gauge once. Its reading drifted.
+- **1.1, 1.2 Both.** One afternoon gave both.
+
+### workflow.2.measure - 2. Measure
+
+**workflow.2.measure.1**
+
+*Backs 1.1.*
+
+- **2.1 Asked.** The helper said "keep the bench dry" twice.
+"""
+
+    def test_a_source_moved_to_its_new_layout_keeps_its_decisions(self):
+        self.outcome("aa.step.1.background.1.s2", outcome="dropped", answer="#33", why="w")
+        self.outcome("bb.step.1.background.1.s1", outcome="merged", target="aa.step.1.background.1.s2")
+        with open(os.path.join(self.repos.root, split.SETTINGS), encoding="utf-8") as f:
+            clone = json.load(f)["sources"]["one"]
+        for name, text in (("WORKFLOW.md", self.RULES), ("BACKGROUND.md", self.BACKGROUNDS)):
+            with open(os.path.join(clone, name), "w", encoding="utf-8") as f:
+                f.write(text)
+        git(clone, "add", "WORKFLOW.md", "BACKGROUND.md")
+        git(clone, "commit", "-q", "-m", "backgrounds apart")
+        new_pin = git(clone, "rev-parse", "HEAD").strip()
+        old_pin = split.SOURCES["one"]["pin"]
+        split.SOURCES["one"] = dict(split.SOURCES["one"], pin=new_pin,
+                                    file=["WORKFLOW.md", "BACKGROUND.md#The loop, from WORKFLOW.md"])
+        out = io.StringIO()
+        self.assertEqual(split.main(["repin", "one"], root=self.repos.root, out=out), 0)
+        self.assertIn(f"one: {old_pin} to {new_pin}:", out.getvalue())
+        rows = self.repos.rows("one")
+        self.assertEqual((rows[0]["pin"], rows[0]["file"]), (new_pin, split.SOURCES["one"]["file"]))
+        by = {r["id"]: r for r in rows[1:]}
+        self.assertEqual(by["aa.bg.1.1.b1.s2"]["outcome"], "dropped")
+        self.assertNotIn("aa.step.1.background.1.s2", by)
+        two = {r["id"]: r for r in self.repos.rows("two")[1:]}
+        self.assertEqual(two["bb.step.1.background.1.s1"]["target"], "aa.bg.1.1.b1.s2")
+        self.assertEqual(split.main(["repin", "one"], root=self.repos.root, out=io.StringIO()), 0)
+
+    def test_at_a_new_pin_heads_lines_are_paired_by_the_carry(self):
+        # A case put in before it moves the owner's quote's line to another key.
+        from tests.repos import SOURCE_ONE
+        quote = next(p.key for p in split.pieces("aa", split.parse(SOURCE_ONE)) if "keep the bench dry" in p.text)
+        self.outcome(quote, outcome="dropped", answer="#2", why="w", kinds=["owner"])
+        self.repos.map()
+        self.repos.commit()
+        clone = self.clone()
+        with open(os.path.join(clone, "WORKFLOW.md"), "w", encoding="utf-8") as f:
+            f.write(SOURCE_ONE.replace("- **2.1 Asked.**", "- **2.1 Before.** A new case.\n- **2.1 Asked.**"))
+        git(clone, "commit", "-q", "-am", "a case put in")
+        split.SOURCES["one"] = dict(split.SOURCES["one"], pin=git(clone, "rev-parse", "HEAD").strip())
+        self.assertEqual(split.main(["repin", "one"], root=self.repos.root, out=io.StringIO()), 0)
+        moved = next(r["id"] for r in self.repos.rows("one")[1:] if r.get("answer") == "#2")
+        self.assertNotEqual(moved, quote)
+        self.repos.map()
+        self.repos.stage(".")
+        self.assertPasses("--staged")
+        for change, words in (({"kinds": ["source"]}, "quote 1 changed from owner to source"),
+                              ({"outcome": "pending", "answer": None, "why": None}, "set back to pending from dropped")):
+            with self.subTest(change=change):
+                rows = self.repos.rows("one")
+                self.repos.save("one", [dict(r, **change) if r.get("id") == moved else r for r in rows])
+                self.repos.map()
+                self.repos.stage(".")
+                self.assertFails(words, "--staged")
+                self.repos.save("one", rows)
+
+    def clone(self):
+        with open(os.path.join(self.repos.root, split.SETTINGS), encoding="utf-8") as f:
+            return json.load(f)["sources"]["one"]
+
+    def test_a_pending_line_let_go_is_not_compared_with_new_text_at_its_key(self):
+        # Its marks were an owner's; the source's new sentence at its key has other quotes, unmarked.
+        from tests.repos import SOURCE_ONE
+        quote = next(p.key for p in split.pieces("aa", split.parse(SOURCE_ONE)) if "keep the bench dry" in p.text)
+        self.outcome(quote, kinds=["owner"])
+        self.repos.map()
+        self.repos.commit()
+        clone = self.clone()
+        with open(os.path.join(clone, "WORKFLOW.md"), "w", encoding="utf-8") as f:
+            f.write(SOURCE_ONE.replace('"keep the bench dry"', '"keep it" and "dry it"'))
+        git(clone, "commit", "-q", "-am", "reworded")
+        split.SOURCES["one"] = dict(split.SOURCES["one"], pin=git(clone, "rev-parse", "HEAD").strip())
+        self.assertEqual(split.main(["repin", "one"], root=self.repos.root, out=io.StringIO()), 0)
+        self.assertEqual([r["kinds"] for r in self.repos.rows("one")[1:] if r["id"] == quote], [["unmarked", "unmarked"]])
+        self.repos.map()
+        self.repos.stage(".")
+        self.assertPasses("--staged")
+
+    def test_a_line_brought_back_to_its_own_key_is_paired_there(self):
+        # The carry sends the line to its `@pin` line, as a lost comma cut does; the ledger has it at its key
+        # again, the same text, as a cut put back makes it.
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.repos.map()
+        self.repos.commit()
+        clone = self.clone()
+        git(clone, "commit", "-q", "--allow-empty", "-m", "a new pin, the text the same")
+        old_pin = split.SOURCES["one"]["pin"]
+        split.SOURCES["one"] = dict(split.SOURCES["one"], pin=git(clone, "rev-parse", "HEAD").strip())
+        self.assertEqual(split.main(["repin", "one"], root=self.repos.root, out=io.StringIO()), 0)
+        self.repos.map()
+        self.repos.stage(".")
+        with mock.patch.object(check.Check, "pin_keymap", return_value={"aa.rule.1.1.s1": f"aa.rule.1.1.s1@{old_pin}"}):
+            self.assertPasses("--staged")
+            self.outcome("aa.rule.1.1.s1", outcome="pending", target=None)
+            self.repos.map()
+            self.assertFails("set back to pending from kept", "--staged")
+
+    def test_a_key_holding_new_text_at_a_new_pin_is_not_set_back(self):
+        self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
+        self.outcome("aa.rule.1.2.s1.c1", outcome="kept", target="rule.gauge")
+        self.repos.map()
+        self.repos.commit()
+        with open(os.path.join(self.repos.root, split.SETTINGS), encoding="utf-8") as f:
+            clone = json.load(f)["sources"]["one"]
+        from tests.repos import SOURCE_ONE
+        with open(os.path.join(clone, "WORKFLOW.md"), "w", encoding="utf-8") as f:
+            f.write(SOURCE_ONE.replace("The lid is opened on a dry bench.", "The lid is opened on a clean bench."))
+        git(clone, "commit", "-q", "-am", "reworded")
+        old_pin = split.SOURCES["one"]["pin"]
+        split.SOURCES["one"] = dict(split.SOURCES["one"], pin=git(clone, "rev-parse", "HEAD").strip())
+        self.assertEqual(split.main(["repin", "one"], root=self.repos.root, out=io.StringIO()), 0)
+        by = {r["id"]: r for r in self.repos.rows("one")[1:]}
+        self.assertEqual(by["aa.rule.1.1.s1"]["outcome"], "pending")
+        self.assertEqual(by[f"aa.rule.1.1.s1@{old_pin}"]["outcome"], split.UPSTREAM)
+        self.repos.map()
+        self.repos.stage(".")
+        self.assertPasses()
+        self.outcome("aa.rule.1.2.s1.c1", outcome="pending")  # the same text set back still fails
+        self.assertFails("set back to pending from")

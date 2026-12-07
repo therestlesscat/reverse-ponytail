@@ -11,6 +11,15 @@ Each block then gets its part of a piece's key, as #2's plan defines it
     rule         rule.<step>.<number>         (A.4 is rule.a.4)
     background   step.<step>.background.<n>
 
+A source whose backgrounds sit in a file of their own (#33) has a second part,
+from the heading BG_START on, read in place of each step's backgrounds: its
+step and entry labels, its "See" lines, a rule's closing pointer to its entry
+and an italic line its step already showed are layout; the rest is keyed by
+entry:
+
+    bullet       bg.<step>.<rule>.b<n>
+    paragraph    bg.<step>.<rule>.p<n>       (the part's own note: bg.0.0.p<n>)
+
 Anything else stops the parser in a source, naming its line. Read as a target,
 the parser skips such blocks instead, and a bullet opening with an anchor and
 its bold key (`- <a id="rule.x"></a>**rule.x:** `) is a rule keyed by that key.
@@ -38,6 +47,15 @@ RULE = re.compile(r"^- \*\*(\d+|A)\.(\d+)\*\*(?:\s|$)")
 KEYED_RULE = re.compile(r'^- <a id="((?:rule|localrule|setting|adapter)\.[a-z0-9.]+)"></a>\*\*\1:\*\*(?:\s|$)')
 # A rule's closing pointer to its backgrounds (#27) is layout, as a rule's number is in a source: a
 # target's rule is read without it, so a pointer added to a rule changes none of its pieces.
+# A source whose backgrounds sit in a file of their own (#33, model-manager since its 698a513): that
+# part of the file starts at this heading, its steps and entries are named by labels, and a rule ends
+# with a pointer to its entry. The labels and pointers are layout, as a rule's number is.
+BG_START = "## The loop, from WORKFLOW.md"
+BG_STEP = re.compile(r"^### workflow\.(\d+|A)\.[a-z]+ - ")
+BG_ENTRY = re.compile(r"^\*\*workflow\.(?:\d+|A)\.[a-z]+\.(\d+)\*\*\s*$")
+BG_SEE = re.compile(r"^See workflow\.")
+STEP_END = re.compile(r"^\*Where these come from: `BACKGROUND\.md`, workflow\.(?:\d+|A)\.[a-z]+\.\*$")
+SOURCE_POINTER = re.compile(r"\s*\(background: `BACKGROUND\.md`, workflow\.(?:\d+|A)\.[a-z]+\.\d+\)$")
 POINTER = re.compile(r"\s+Background: \[(?:step (?:\d+|A)|the loop)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)"
                      r"(?:, \[(?:step (?:\d+|A)|the loop)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\))*\.$")
 BULLET = re.compile(r"^- ")
@@ -74,6 +92,9 @@ def parse(text, target=False):
     step = "0"
     in_loop = False
     cur = None  # [kind, key, parts, starts, line]; kind "skip" is a target's unknown block
+    # The backgrounds part of a source (BG_START on): the entry each block sits under, its counters, and
+    # the italic lines each step has shown, as the regrouping by rule copies an italic line.
+    bg = {"on": False, "entry": "0", "b": 0, "p": 0, "seen": {}}
 
     def count(kind):
         counts[(step, kind)] = counts.get((step, kind), 0) + 1
@@ -102,9 +123,15 @@ def parse(text, target=False):
             text = " ".join(parts)
             if target and kind == "rule":
                 text = POINTER.sub("", text)
+            if not target and kind == "rule":
+                text = SOURCE_POINTER.sub("", text)
             if kind == "paragraph" and _italic(text):
                 kind = "italic"
-            blocks.append(Block(kind, step, key, text, line, tuple(starts)))
+            seen = bg["seen"].setdefault(step, set()) if bg["on"] and kind == "italic" else None
+            if seen is None or text not in seen:
+                if seen is not None:
+                    seen.add(text)
+                blocks.append(Block(kind, step, key, text, line, tuple(starts)))
         cur = None
 
     def stop_or_skip(n, what):
@@ -139,6 +166,38 @@ def parse(text, target=False):
         if raw[0] in " \t" and not (cur and cur[0] == "paragraph" and not raw.startswith(("    ", "\t"))):
             stop_or_skip(n, "indented text outside a bullet or a loop item")
             continue
+        if not target:
+            if raw.rstrip() == BG_START:
+                flush()
+                bg.update(on=True, entry="0", b=0, p=0)
+                step = "0"
+                continue
+            if STEP_END.match(raw.rstrip()):
+                flush()
+                continue
+            if bg["on"]:
+                m = BG_STEP.match(raw)
+                if m:
+                    flush()
+                    step = m.group(1).lower()
+                    bg.update(entry="0", b=0, p=0)
+                    continue
+                m = BG_ENTRY.match(raw)
+                if m:
+                    flush()
+                    bg.update(entry=m.group(1), b=0, p=0)
+                    continue
+                if BG_SEE.match(raw):
+                    flush()
+                    continue
+                if BULLET.match(raw):
+                    bg["b"] += 1
+                    open_block("background", f"bg.{step}.{bg['entry']}.b{bg['b']}", raw[2:].strip(), n)
+                    continue
+                if not (cur and cur[0] == "paragraph") and not HEADING.match(raw) and not _unknown(raw):
+                    bg["p"] += 1
+                    open_block("paragraph", f"bg.{step}.{bg['entry']}.p{bg['p']}", raw.strip(), n)
+                    continue
         what = _unknown(raw)
         if what:
             stop_or_skip(n, what)
@@ -196,8 +255,8 @@ import sys
 
 SPLITTER_VERSION = 1
 SOURCES = {
-    "model-manager": {"key": "mm", "file": "WORKFLOW.md", "pin": "0f29450"},
-    "agent-review.nvim": {"key": "ar", "file": "WORKFLOW.md", "pin": "2d729df"},
+    "model-manager": {"key": "mm", "file": ["WORKFLOW.md", "BACKGROUND.md#The loop, from WORKFLOW.md"], "pin": "fd7fc15"},
+    "agent-review.nvim": {"key": "ar", "file": "WORKFLOW.md", "pin": "c8ca5af"},
 }
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SETTINGS = os.path.join(".reverse-ponytail", "sources.local.json")
@@ -430,6 +489,25 @@ def _match(new, old):
     return out
 
 
+def unmoved_rules(source_key, old_blocks, new_blocks):
+    """The rules whose number holds the same rule at both pins (#33): of the new rules in its step, the one
+    sharing the most sentences with an old rule has that rule's number, and no other shares as many. A rule
+    put in before others moves their numbers, so a number alone does not say which rule it is."""
+    def rules(blocks):
+        out = {}
+        for k, s in rule_sentences(source_key, blocks):
+            out.setdefault(k.rsplit(".s", 1)[0], set()).add(text_hash(s))
+        return out
+    old, new = rules(old_blocks), rules(new_blocks)
+    same = set()
+    for r, hashes in old.items():
+        overlap = {n: len(hashes & h) for n, h in new.items() if step_of(n) == step_of(r)}
+        best = max(overlap.values(), default=0)
+        if best and overlap.get(r) == best and sum(1 for v in overlap.values() if v == best) == 1:
+            same.add(r)
+    return same
+
+
 def carry(source_key, old_head, old_entries, old_blocks, new_blocks, new_head):
     """The ledger of a source moved to a new pin (#33): (header, entries, key map, cuts lost).
 
@@ -438,8 +516,9 @@ def carry(source_key, old_head, old_entries, old_blocks, new_blocks, new_head):
     line of its hash in its step; else it is pending. Old lines of one hash in one step that agree on
     every decision field are the same decision, taken in order; ones that differ stop the carry, to be
     settled by hand. An old line no piece takes keeps its decision as changed upstream, its key marked
-    with its old pin (`<key>@<pin>`) and `was` naming that pin and its outcome; a pending one is let
-    go, as it held no decision. The key map gives each old key its new one, for the targets that name
+    with its old pin (`<key>@<pin>`) and `was` naming that pin, its outcome, the files it was read from
+    and its sentence's comma cuts, so its text can be read back (old_pieces); a pending one is let go,
+    as it held no decision. The key map gives each old key its new one, for the targets that name
     piece keys (rekey)."""
     old_cuts = old_head.get("cuts", {})
     sentences = _match([(k, text_hash(s)) for k, s in rule_sentences(source_key, new_blocks)],
@@ -454,22 +533,36 @@ def carry(source_key, old_head, old_entries, old_blocks, new_blocks, new_head):
     by = {}
     for e in live:
         by.setdefault((e["hash"], step_of(e["id"])), []).append(e)
-    # One text in one step whose old lines hold different decisions: matched by key only where none of
-    # them moved; else no pairing is sure, and it is settled by hand.
+    # One text in one step whose old lines hold different decisions. A rule's key is its rule's number,
+    # so a rule piece at its old key and hash is the same piece, where its rule did not move (unmoved_rules);
+    # any other key is a place, and two lines
+    # of one text can trade places. What is left once the rules are taken is paired only where every
+    # place is unchanged or a single old line remains; else no pairing is sure, and it is settled by hand.
     differing = {g for g, es in by.items() if any(any(e.get(f) != es[0].get(f) for f in DECISION) for e in es[1:])}
     new_by = {}
     for p in new_pcs:
         new_by.setdefault((p.hash, step_of(p.key)), []).append(p.key)
-    for g in differing:
-        if sorted(new_by.get(g, [])) != sorted(e["id"] for e in by[g]):
-            unsettled.append(f"{', '.join(new_by.get(g, [])) or 'no piece'} fit {', '.join(e['id'] for e in by[g])}")
     exact = {p.key for p in new_pcs if p.key in old_by_id and old_by_id[p.key]["hash"] == p.hash}
+    unmoved = unmoved_rules(source_key, old_blocks, new_blocks)
+    trusted = lambda k: k in exact and ".rule." in k and k.split(".s")[0] in unmoved  # noqa: E731
+    unsure = set()
+    for g in differing:
+        olds = [e for e in by[g] if not trusted(e["id"])]
+        news = [k for k in new_by.get(g, []) if not trusted(k)]
+        if sorted(news) == sorted(e["id"] for e in olds):
+            continue  # every place unchanged: each line stays where it was
+        exact -= {e["id"] for e in olds}  # a place's match proves nothing once places moved
+        decisions = {tuple(json.dumps(e.get(f), sort_keys=True) for f in DECISION) for e in olds}
+        # Different decisions, or more new places than old lines: which piece takes which is a guess.
+        if news and (len(decisions) > 1 or (olds and len(news) > len(olds))):
+            unsure.add(g)
+            unsettled.append(f"{', '.join(news)} fit {', '.join(e['id'] for e in olds)}")
     taken.update(exact)
     for p in new_pcs:
         entry = old_by_id[p.key] if p.key in exact else None
         if entry is None:
             fits = [e for e in by.get((p.hash, step_of(p.key)), []) if e["id"] not in taken]
-            if (p.hash, step_of(p.key)) in differing:
+            if (p.hash, step_of(p.key)) in unsure:
                 pass  # named above, settled by hand
             elif fits:
                 entry = fits[0]
@@ -490,12 +583,47 @@ def carry(source_key, old_head, old_entries, old_blocks, new_blocks, new_head):
         if e["id"] in taken or e.get("outcome") == "pending":
             continue
         up = {f: e.get(f) for f in FIELDS}
-        up.update(id=f"{e['id']}@{pin}", outcome=UPSTREAM, was={"pin": pin, "outcome": e.get("outcome")})
+        was = {"pin": pin, "outcome": e.get("outcome"), "file": old_head["file"]}
+        sentence = re.sub(r"\.c\d+$", "", e["id"])
+        if sentence in old_cuts:
+            was["cuts"] = {sentence: old_cuts[sentence]}
+        up.update(id=f"{e['id']}@{pin}", outcome=UPSTREAM, was=was)
         keymap[e["id"]] = up["id"]
         out.append(up)
     out += [e for e in old_entries if e.get("outcome") == UPSTREAM]
     head = dict(new_head, cuts=cuts)
     return head, out, keymap, lost
+
+
+def old_pieces(source_key, clone, entries):
+    """The piece each line changed upstream was cut from (#33), read back from its source at the pin,
+    files and cuts its `was` names: {line id: piece}, or None for a line whose text is not there with
+    its hash, or a message naming the pin that cannot be read. The leak check and the count of its quotes
+    read these, as the source's current text no longer holds them."""
+    groups, found = {}, {}
+    for e in entries:
+        was = e.get("was")
+        if e.get("outcome") != UPSTREAM:
+            continue
+        found[e["id"]] = None
+        if not isinstance(was, dict) or not was.get("pin") or not was.get("file"):
+            continue
+        groups.setdefault((was["pin"], json.dumps(was["file"])), []).append(e)
+    for (pin, file), es in groups.items():
+        cuts = {}
+        for e in es:
+            cuts.update(e["was"].get("cuts") or {})
+        try:
+            pcs = {p.key: p for p in pieces(source_key, parse(read_source(clone, pin, json.loads(file))), cuts)}
+        except SplitError as err:
+            for e in es:
+                found[e["id"]] = f"its source cannot be read at {pin}: {err}"
+            continue
+        for e in es:
+            p = pcs.get(e["id"].rsplit("@", 1)[0])
+            if p is not None and p.hash == e.get("hash"):
+                found[e["id"]] = p
+    return found
 
 
 def rekey(entries, keymap):
@@ -517,6 +645,39 @@ def ledger_text(head, entries):
             row["was"] = e["was"]
         lines.append(json.dumps(row, separators=(",", ":")))
     return "\n".join(lines) + "\n"
+
+
+def repin(name, root=ROOT, out=sys.stdout):
+    """`split.py repin <source>` (#33): the source's ledger moved from the pin and files its header names
+    to those SOURCES names, as carry() moves it, and every target in both ledgers that names a moved key
+    following it. Prints what moved, what is pending, what changed upstream and the comma cuts lost."""
+    with open(os.path.join(root, SETTINGS), encoding="utf-8") as f:
+        clone = json.load(f)["sources"][name]
+    paths = {n: os.path.join(root, LEDGER_DIR, f"{n}.jsonl") for n in SOURCES}
+    ledgers = {}
+    for n, path in paths.items():
+        with open(path, encoding="utf-8") as f:
+            ledgers[n] = read_ledger(f.read())
+    old_head, entries = ledgers[name]
+    src = SOURCES[name]
+    if old_head.get("pin") == src["pin"] and old_head.get("file") == src["file"]:
+        print(f"{name}'s ledger is already at {src['pin']}", file=out)
+        return 0
+    old_blocks = parse(read_source(clone, old_head["pin"], old_head["file"]))
+    new_blocks = parse(read_source(clone, src["pin"], src["file"]))
+    head, rows, keymap, lost = carry(src["key"], old_head, entries, old_blocks, new_blocks, header(name))
+    ledgers[name] = (head, rows)
+    moved = sum(rekey(es, keymap) for _, es in ledgers.values())
+    for n, (h, es) in ledgers.items():
+        with open(paths[n], "w", encoding="utf-8", newline="\n") as f:
+            f.write(ledger_text(h, es))
+    count = lambda o: sum(1 for e in rows if e.get("outcome") == o)
+    print(f"{name}: {old_head['pin']} to {src['pin']}: {len(rows)} lines, "
+          f"{sum(1 for k, v in keymap.items() if not v.endswith('@' + old_head['pin']))} keys moved, "
+          f"{count('pending')} pending, {count(UPSTREAM)} changed upstream, {moved} targets moved", file=out)
+    for k in lost:
+        print(f"comma cut lost: {k}, whose sentence changed", file=out)
+    return 0
 
 
 def read_ledger(text):
@@ -571,6 +732,14 @@ def read_source(clone, pin, file):
     SOURCES and its ledger's header: their texts are read in that order, a blank line between."""
     if isinstance(file, (list, tuple)):
         return "\n\n".join(read_source(clone, pin, f).rstrip("\n") for f in file) + "\n"
+    if "#" in file:
+        # `<file>#<heading>`: the file from its level-2 heading of that text on.
+        name, heading = file.split("#", 1)
+        lines = read_source(clone, pin, name).split("\n")
+        at = next((i for i, line in enumerate(lines) if line.rstrip() == "## " + heading), None)
+        if at is None:
+            raise SplitError(0, f"{name} at {pin} has no heading \"## {heading}\"")
+        return "\n".join(lines[at:])
     r = subprocess.run(["git", "-C", clone, "show", f"{pin}:{file}"], capture_output=True,
                        text=True, encoding="utf-8", timeout=60, env=clean_env())
     if r.returncode:
@@ -888,10 +1057,12 @@ def _command(cmd, args, root, out):
             f.write("\n".join(lines))
         print(f"report written to {REPORT}", file=out)
         return 0
+    if cmd == "repin" and len(args) == 1 and args[0] in SOURCES:
+        return repin(args[0], root, out)
     if cmd == "mapping" and not args:
         print(f"mapping written to {mapping(root)}", file=out)
         return 0
-    print("usage: split.py show <key> | write <source> [--cuts <file>] | compare <source> | report | mapping",
+    print("usage: split.py show <key> | write <source> [--cuts <file>] | compare <source> | repin <source> | report | mapping",
           file=sys.stderr)
     return 2
 

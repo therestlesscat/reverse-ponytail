@@ -371,9 +371,9 @@ class Carry(unittest.TestCase):
 - **The reading.** It drifted.
 """
 
-    def ledger(self, text, decisions):
+    def ledger(self, text, decisions, cuts=None):
         """A ledger at pin `old` of `text`'s pieces: each piece pending, or as `decisions` names it."""
-        pcs = split.pieces("aa", split.parse(text))
+        pcs = split.pieces("aa", split.parse(text), cuts)
         rows = []
         for p in pcs:
             row = dict.fromkeys(split.FIELDS)
@@ -383,7 +383,7 @@ class Carry(unittest.TestCase):
         return {"source": "one", "file": "WORKFLOW.md", "pin": "old", "cuts": {}}, rows
 
     def carry(self, new, decisions, old=OLD, cuts=None):
-        head, rows = self.ledger(old, decisions)
+        head, rows = self.ledger(old, decisions, cuts)
         head["cuts"] = cuts or {}
         return split.carry("aa", head, rows, split.parse(old), split.parse(new),
                            {"source": "one", "file": "WORKFLOW.md", "pin": "new", "cuts": {}})
@@ -407,8 +407,45 @@ class Carry(unittest.TestCase):
         by = {r["id"]: r for r in rows}
         self.assertEqual(by["aa.step.1.background.2.s2"]["outcome"], "pending")
         up = by["aa.step.1.background.2.s2@old"]
-        self.assertEqual((up["outcome"], up["was"], up["target"]), (split.UPSTREAM, {"pin": "old", "outcome": "kept"}, self.KEPT["target"]))
+        self.assertEqual((up["outcome"], up["was"], up["target"]),
+                         (split.UPSTREAM, {"pin": "old", "outcome": "kept", "file": "WORKFLOW.md"}, self.KEPT["target"]))
         self.assertEqual(keymap["aa.step.1.background.2.s2"], "aa.step.1.background.2.s2@old")
+
+    def test_a_line_changed_upstream_keeps_its_sentences_cuts(self):
+        # 2.1 cut at its comma, then reworded: the line of its first part keeps the cut, so its text can be read back.
+        old = self.OLD.replace("The reading is written down.", "The reading is written down, then checked.")
+        new = old.replace("then checked.", "then filed.")
+        cut = {"aa.rule.2.1.s1": [old.split("**2.1** ")[1].index("then")]}
+        _, rows, _, lost = self.carry(new, {"aa.rule.2.1.s1.c1": dict(self.KEPT, target="rule.write")}, old=old, cuts=cut)
+        up = {r["id"]: r for r in rows}["aa.rule.2.1.s1.c1@old"]
+        self.assertEqual(up["was"]["cuts"], cut)
+        self.assertEqual(lost, ["aa.rule.2.1.s1"])
+
+    def test_a_rule_put_in_before_others_is_settled_by_hand(self):
+        # 1.2 moves to 1.3: the new 1.2 shares a sentence with the old one, but is not the same rule.
+        old = "# Steps\n\n## 1. Start\n\n- **1.1** Ask first. The lid is opened.\n- **1.2** Ask first. The card is filed.\n"
+        new = old.replace("- **1.2** Ask first. The card is filed.", "- **1.2** Ask first. A new rule.\n- **1.3** Ask first. The card is filed.")
+        decisions = {"aa.rule.1.1.s1": {"outcome": "merged", "target": "bb.rule.1.1.s1"},
+                     "aa.rule.1.2.s1": {"outcome": "kept", "target": "rule.card"}}
+        with self.assertRaises(split.SplitError):
+            self.carry(new, decisions, old=old)
+        self.assertEqual(split.unmoved_rules("aa", split.parse(old), split.parse(new)), {"aa.rule.1.1"})
+
+    def test_a_second_repin_keeps_the_lines_already_changed_upstream(self):
+        head, rows = self.ledger(self.OLD, {})
+        earlier = dict(dict.fromkeys(split.FIELDS), id="aa.rule.9.9.s1@older", hash="0123456789abcdef", kinds=[],
+                       outcome=split.UPSTREAM, target="rule.drybench", was={"pin": "older", "outcome": "kept", "file": "WORKFLOW.md"})
+        _, out, _, _ = split.carry("aa", head, rows + [earlier], split.parse(self.OLD), split.parse(self.OLD),
+                                   {"source": "one", "file": "WORKFLOW.md", "pin": "new", "cuts": {}})
+        self.assertIn(earlier, out)
+
+    def test_a_text_of_two_decisions_the_source_dropped_needs_no_settling(self):
+        old = self.OLD.replace("- **The card.** It was lost twice.", "- **The card.** It was lost twice.\n- **The tag.** It was lost twice.")
+        new = self.OLD.replace("- **The card.** It was lost twice.\n", "")
+        ids = [p.key for p in split.pieces("aa", split.parse(old)) if p.text == "It was lost twice."]
+        decisions = {ids[0]: self.KEPT, ids[1]: {"outcome": "dropped", "answer": "#2", "why": "w"}}
+        _, rows, _, _ = self.carry(new, decisions, old=old)
+        self.assertEqual(sorted(r["id"] for r in rows if r["outcome"] == split.UPSTREAM), sorted(i + "@old" for i in ids))
 
     def test_a_pending_line_the_source_dropped_is_let_go(self):
         new = self.OLD.replace("- **The reading.** It drifted.\n", "")
@@ -437,6 +474,20 @@ class Carry(unittest.TestCase):
         _, rows, _, _ = self.carry(new, same, old=old)
         self.assertEqual([r["outcome"] for r in rows if r["id"].startswith("aa.step.1.background.") and r["id"].endswith(".s1")], ["pending", "kept", "kept"])
 
+    def test_a_rule_and_its_background_share_a_sentence(self):
+        # The rule's key is its number, so its match is sure; the background's line is the one left.
+        old = self.OLD.replace("- **The card.** It was lost twice.", "- **The card.** It was lost twice. The reading is written down.")
+        old = old.replace("- **2.1** The reading is written down.", "- **2.1** Measured.")
+        old = old.replace("- **1.2** The card is filled in, signed, and filed.", "- **1.2** The card is filled in, signed, and filed. The reading is written down.")
+        new = old.replace("- **The bench.**", "- **New.** Text.\n- **The bench.**")
+        decisions = {"aa.rule.1.2.s2": {"outcome": "kept", "target": "rule.card"},
+                     "aa.step.1.background.2.s3": dict(self.KEPT)}
+        _, rows, keymap, _ = self.carry(new, decisions, old=old)
+        by = {r["id"]: r for r in rows}
+        self.assertEqual(by["aa.rule.1.2.s2"]["target"], "rule.card")
+        self.assertEqual(by["aa.step.1.background.3.s3"]["target"], self.KEPT["target"])
+        self.assertEqual(keymap["aa.step.1.background.2.s3"], "aa.step.1.background.3.s3")
+
     def test_a_sentences_comma_cuts_follow_it(self):
         # Rule 1.2 becomes 1.3: its sentence's key moves, and its comma cut goes with it.
         new = self.OLD.replace("- **1.2** The card", "- **1.2** A new rule.\n- **1.3** The card")
@@ -459,7 +510,7 @@ class Carry(unittest.TestCase):
         head, rows, _, _ = self.carry(new, {"aa.step.1.background.2.s2": self.KEPT})
         text = split.ledger_text(dict(head, settings="one", splitter=split.SPLITTER_VERSION), rows)
         back = split.read_ledger(text)[1]
-        self.assertEqual(back[-1]["was"], {"pin": "old", "outcome": "kept"})
+        self.assertEqual(back[-1]["was"], {"pin": "old", "outcome": "kept", "file": "WORKFLOW.md"})
         pcs = split.pieces("aa", split.parse(new))
         with mock.patch.dict(split.SOURCES, {"one": {"key": "aa", "file": "WORKFLOW.md", "pin": "new"}}, clear=True):
             diffs = split.compare(split.header("one"), pcs, text)
@@ -475,3 +526,77 @@ class Carry(unittest.TestCase):
             subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c",
                             "core.hooksPath=/dev/null", "commit", "-qm", "s"], check=True, timeout=60, env=split.clean_env())
             self.assertEqual(split.read_source(tmp, "HEAD", ["A.md", "B.md"]), "# A\n\nOne.\n\n# B\n\nTwo.\n")
+
+
+class BackgroundsApart(unittest.TestCase):
+    """33b (#33): a source whose backgrounds sit in a file of their own, as model-manager's since its 698a513."""
+
+    RULES = """# Steps
+
+## 1. Start
+
+- **1.1** The lid is opened on a dry bench. (background: `BACKGROUND.md`, workflow.1.start.1)
+- **1.2** The card is filed. (background: `BACKGROUND.md`, workflow.1.start.2)
+
+*Where these come from: `BACKGROUND.md`, workflow.1.start.*
+"""
+    BACKGROUNDS = """## The loop, from WORKFLOW.md
+
+Each rule has an entry here.
+
+### workflow.1.start - 1. Start
+
+**workflow.1.start.1**
+
+*From the notes:*
+
+- **1.1 The bench.** A drop reached the gauge once.
+
+**workflow.1.start.2**
+
+*From the notes:*
+
+- **1.2 The card.** It was lost twice.
+
+See workflow.1.start.1.
+"""
+
+    def blocks(self):
+        return split.parse(self.RULES + "\n" + self.BACKGROUNDS)
+
+    def test_labels_pointers_and_see_lines_are_layout_and_the_rest_is_keyed_by_entry(self):
+        got = [(b.kind, b.step, b.key, b.text) for b in self.blocks()]
+        self.assertIn(("rule", "1", "rule.1.1", "The lid is opened on a dry bench."), got)
+        self.assertEqual([k for _, _, k, _ in got if k.startswith("bg.")],
+                         ["bg.0.0.p1", "bg.1.1.p1", "bg.1.1.b1", "bg.1.2.b1"])
+        text = " ".join(t for _, _, _, t in got)
+        for layout in ("(background:", "Where these come from:", "workflow.1.start", "See workflow"):
+            self.assertNotIn(layout, text)
+
+    def test_an_italic_line_the_step_already_showed_is_layout(self):
+        italics = [b.key for b in self.blocks() if b.kind == "italic"]
+        self.assertEqual(italics, ["bg.1.1.p1"])
+
+    def test_an_italic_line_shown_in_two_steps_is_text_in_each(self):
+        rules = self.RULES + "\n## 2. Measure\n\n- **2.1** The reading is written down. (background: `BACKGROUND.md`, workflow.2.measure.1)\n"
+        backgrounds = self.BACKGROUNDS + "\n### workflow.2.measure - 2. Measure\n\n**workflow.2.measure.1**\n\n*From the notes:*\n\n- **2.1 Asked.** It drifted.\n"
+        italics = [b.key for b in split.parse(rules + "\n" + backgrounds) if b.kind == "italic"]
+        self.assertEqual(italics, ["bg.1.1.p1", "bg.2.1.p1"])
+
+    def test_its_pieces_are_stepped_as_the_old_layouts(self):
+        keys = [p.key for p in split.pieces("aa", self.blocks())]
+        self.assertIn("aa.bg.1.2.b1.s2", keys)
+        self.assertEqual(split.step_of("aa.bg.1.2.b1.s2"), split.step_of("aa.step.1.background.2.s2"))
+
+    def test_a_file_read_from_its_heading_on(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, "B.md"), "w", encoding="utf-8") as f:
+                f.write("# Other\n\nNot read.\n\n" + self.BACKGROUNDS)
+            env = split.clean_env()
+            subprocess.run(["git", "-C", tmp, "init", "-q"], check=True, timeout=60, env=env)
+            subprocess.run(["git", "-C", tmp, "add", "B.md"], check=True, timeout=60, env=env)
+            subprocess.run(["git", "-C", tmp, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c",
+                            "core.hooksPath=/dev/null", "commit", "-qm", "s"], check=True, timeout=60, env=env)
+            self.assertEqual(split.read_source(tmp, "HEAD", "B.md#The loop, from WORKFLOW.md"), self.BACKGROUNDS)
+            with self.assertRaisesRegex(split.SplitError, "has no heading"):
+                split.read_source(tmp, "HEAD", "B.md#Nowhere")

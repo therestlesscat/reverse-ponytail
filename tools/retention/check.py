@@ -154,7 +154,12 @@ class Check:
     def __init__(self, root, tree):
         self.root, self.tree, self.targets = root, tree, Targets(tree, self.fail)
         self.failures, self.listed, self.kept_at, self.index, self.comma = [], [], {}, {}, {}
-        self.patterns, self.reading_list, self.seen = {}, [], set()
+        self.patterns, self.reading_list, self.seen, self.old_pieces = {}, [], set(), {}
+
+    def old_piece(self, key):
+        """The piece a line changed upstream was cut from, where it was read back (split.old_pieces)."""
+        p = self.old_pieces.get(key)
+        return None if isinstance(p, str) else p
 
     def fail(self, src, key, what, line=None):
         where = f" ({src}.line.{line})" if src and line else ""
@@ -186,6 +191,7 @@ class Check:
         clones = self.sources()
         if clones is None:
             return None, 2
+        self.clones = clones
         base = self.tree.base()
         loaded = {}
         for name, src in split.SOURCES.items():
@@ -206,6 +212,7 @@ class Check:
             blocks = split.parse(split.read_source(clones[name], src["pin"], src["file"]))
             pcs = split.pieces(src["key"], blocks, head.get("cuts", {}))
             loaded[name] = (head, entries, pcs, blocks, old, text)
+            self.old_pieces.update(split.old_pieces(src["key"], clones[name], entries))
         return loaded, None
 
     def steps(self, loaded):
@@ -220,13 +227,7 @@ class Check:
                     piece, what = d.split(": ", 1)
                     self.fail(key, piece, what, lines.get(piece))
             if old is not None:
-                before = {e["id"]: e for e in split.read_ledger(old)[1]}
-                for e in entries:
-                    was = before.get(e["id"])
-                    if was and was["outcome"] != "pending" and e["outcome"] == "pending":
-                        self.fail(key, e["id"], f"set back to pending from {was['outcome']}", lines.get(e["id"]))
-                    if was:
-                        self.kinds(key, e, was, lines.get(e["id"]))
+                self.against_head(name, key, head, entries, blocks, old, lines)
         self.outcomes(loaded)
         self.draft_settings()
         self.mapping(loaded)
@@ -322,6 +323,64 @@ class Check:
             print(f"{k}: read {self.reading[k]}")
         return 0
 
+    def against_head(self, name, key, head, entries, blocks, old, lines):
+        """Each line of HEAD's ledger against its line now: a decision not set back to pending, an owner
+        mark not taken off without an answer. At a new pin (#33) a line's key moves, so HEAD's lines are
+        paired by the carry's own key map; a line changed upstream stays, and as it was."""
+        bhead, bentries = split.read_ledger(old)
+        moved = (bhead.get("pin"), bhead.get("file")) != (head.get("pin"), head.get("file"))
+        keymap = self.pin_keymap(name, bhead, bentries, head, blocks, entries) if moved else {}
+        staged = {e["id"]: e for e in entries}
+        for was in bentries:
+            bid = was["id"]
+            if was.get("outcome") == split.UPSTREAM:
+                e = staged.get(bid)
+                fresh = e is not None and bool(e.get("answer")) and e.get("answer") != was.get("answer")
+                if e is None:
+                    self.fail(key, bid, "changed upstream in HEAD and gone: its decision, and the owner quotes "
+                                        "the leak check looks for by it, would leave with it")
+                elif any(e.get(f) != was.get(f) for f in ("hash", "was", "outcome", "target", "detail", "kinds")) and not fresh:
+                    self.fail(key, bid, "changed upstream in HEAD and edited, with no answer naming the owner's yes")
+                continue
+            nid = keymap.get(bid, bid)
+            if nid not in staged and bid in staged and staged[bid]["hash"] == was["hash"]:
+                nid = bid  # brought back to its own key, as a comma cut put back makes the same piece again
+            e = staged.get(nid)
+            if e is None:
+                if moved and was.get("outcome") != "pending":
+                    self.fail(key, bid, f"{was['outcome']} at {bhead.get('pin')}, and no line at "
+                                        f"{head.get('pin')} carries its decision")
+                continue
+            if nid == bid and e["hash"] != was["hash"]:
+                continue  # new text at the key: HEAD's line was carried elsewhere, or let go as pending
+            if was["outcome"] != "pending" and e["outcome"] == "pending":
+                self.fail(key, nid, f"set back to pending from {was['outcome']}", lines.get(nid))
+            self.kinds(key, e, was, lines.get(nid))
+
+    def pin_keymap(self, name, bhead, bentries, head, blocks, entries):
+        """HEAD's keys to their keys at the new pin: the carry's own map. Where the carry stops for lines
+        settled by hand, a line is paired with the one line of its text and step now, or its `@pin` line."""
+        src = split.SOURCES[name]["key"]
+        try:
+            old_blocks = split.parse(split.read_source(self.clones[name], bhead["pin"], bhead["file"]))
+            return split.carry(src, bhead, bentries, old_blocks, blocks, head)[2]
+        except split.SplitError:
+            pass
+        ids = {e["id"] for e in entries}
+        by = {}
+        for e in entries:
+            by.setdefault((e["hash"], split.step_of(e["id"])), []).append(e["id"])
+        keymap = {}
+        for e in bentries:
+            if e.get("outcome") == split.UPSTREAM:
+                continue
+            fits = by.get((e["hash"], split.step_of(e["id"])), [])
+            if f"{e['id']}@{bhead.get('pin')}" in ids:
+                keymap[e["id"]] = f"{e['id']}@{bhead.get('pin')}"
+            elif len(fits) == 1:
+                keymap[e["id"]] = fits[0]
+        return keymap
+
     # ---- Step 6: quote kinds against HEAD ----------------------------------------
 
     def kinds(self, src, e, was, line):
@@ -365,10 +424,13 @@ class Check:
             if e.get("read") != self.reading[key]:
                 self.unread.add(key)
         # A line changed upstream is read against the source's new wording (#33): its reading takes its
-        # own fields, the text it came from being the source's at its old pin.
+        # own fields, the text it came from being the source's at its old pin, its target's text as it
+        # stands, and the pin it was read at, so a later change to either asks it to be read again.
         for key, (name, e) in getattr(self, "upstream", {}).items():
+            target = e.get("target") or ""
+            now = self.index[target][2].text if target in self.index else self.block_text(target) if target else ""
             fields = [e.get("hash"), e.get("was"), e.get("outcome"), e.get("target"), e.get("detail"),
-                      e.get("kinds"), e.get("why"), e.get("answer")]
+                      e.get("kinds"), e.get("why"), e.get("answer"), now, split.SOURCES[name]["pin"]]
             self.reading[key] = hashlib.sha256(
                 json.dumps(fields, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()[:16]
             if e.get("read") != self.reading[key]:
@@ -433,7 +495,8 @@ class Check:
             src = split.SOURCES[name]["key"]
             by_key = {p.key: p for p in pcs}
             for e in entries:
-                p = by_key.get(e["id"])
+                # a line changed upstream is scanned for by its text at its old pin (#33)
+                p = by_key.get(e["id"]) or self.old_piece(e["id"])
                 if p is None:
                     continue
                 kinds = e.get("kinds") or []
@@ -442,7 +505,7 @@ class Check:
                     if kind in ("term", "label"):
                         shared.add(w)
                     elif kind == "owner":
-                        owners.append((src, e, p, n, w))
+                        owners.append((src, e, p if e["id"] in by_key else p._replace(line=None), n, w))
         for src, e, p, n, w in owners:
             if outcomes and e.get("outcome") in ("kept", "reworded", "made general"):
                 self.fail(src, e["id"], f"holds owner quote {n}, so it cannot be {e['outcome']}: "
@@ -499,6 +562,8 @@ class Check:
             if (e.get("outcome") != "kept" or piece.flags) and key in self.unread:
                 self.fail(src, key, "not read against its target as it stands (check.py --read)", line)
         for key, (name, e) in getattr(self, "upstream", {}).items():
+            if "unmarked" in (e.get("kinds") or []):
+                self.fail(split.SOURCES[name]["key"], key, "a quote unmarked at the release")
             if key in self.unread:
                 self.fail(split.SOURCES[name]["key"], key, "changed upstream and not read against the source's "
                                                           "new wording (check.py --read)")
@@ -673,6 +738,15 @@ class Check:
             return
         if was["pin"] == head.get("pin"):
             self.fail(src, key, "changed upstream, but its pin is the ledger's own")
+        old = self.old_pieces.get(key)
+        if isinstance(old, str):
+            self.fail(src, key, f"changed upstream, but {old}")
+        elif old is None:
+            # unread, its owner quotes would escape the leak check
+            self.fail(src, key, f"changed upstream, but its source at {was['pin']} holds no piece {key.rsplit('@', 1)[0]} "
+                                "of its hash in the files and cuts its `was` names")
+        elif len(e.get("kinds") or []) != len(old.quotes):
+            self.fail(src, key, f"{len(e.get('kinds') or [])} quote kinds for {len(old.quotes)} quotes")
         if was.get("outcome") not in FINAL + ("merged", "held for a project", "dropped"):
             self.fail(src, key, f"changed upstream from {was.get('outcome')!r}, which held no decision")
         elif was["outcome"] in FINAL:
