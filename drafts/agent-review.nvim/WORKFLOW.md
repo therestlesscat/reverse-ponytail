@@ -70,13 +70,15 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 ## 7. Build review
 
-- <a id="localrule.8.offlinedeps"></a>**localrule.8.offlinedeps:** A reviewer's copy ([rule.offlinecopy](../../WORKFLOW.md#rule.offlinecopy)) has `deps/` in it. A copy links it (`ln -s <repo>/deps deps`): one that skips `.git` also drops `deps/mini.test/.git`, and `tests/run` then tries to fetch mini.test again, fails, and runs no test.
+- <a id="localrule.8.offlinedeps"></a>**localrule.8.offlinedeps:** A reviewer's copy ([rule.offlinecopy](../../WORKFLOW.md#rule.offlinecopy)) has `deps/` in it. A copy links it (`ln -s <repo>/deps deps`): one that skips `.git` also drops `deps/mini.test/.git`, and `tests/run` then tries to fetch mini.test again, fails, and runs no test. Copies that link one `deps/` run `tests/run` one at a time: each run checks mini.test out (`git -C deps/mini.test checkout`), and a second run at the same moment fails with exit 128 on `deps/mini.test/.git/index.lock` (seen 2026-12-04).
 
 ### Where these come from
 
 - **[localrule.8.offlinedeps](#localrule.8.offlinedeps): `deps/` in a copy.** agent-review.nvim's rule 7.9 named its `deps/` folder and how a copy keeps it. The core's rule of a copy that needs no network is the rest.
 
 ## 8. The owner's review
+
+- <a id="localrule.10.reviewopen"></a>**localrule.10.reviewopen:** A review left open from the last commit: the next `start` closes it when it holds no draft and no unanswered comment and no Neovim has it; otherwise it asks.
 
 ## 9. After the last commit
 

@@ -2,6 +2,22 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, or to wording that changes no rule: it lists nothing. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.7.0
+
+The changes the two source workflows made to steps 7 to 9 and A since the core was written from them, ported: from sd-webui-forge-model-manager, the end review offered for documentation, one part of a change reviewed alone, and the commit's question asked after the review; from agent-review.nvim, how a reviewer's copy is made, a final comment's yes, a refused push, a tmux server started clean, and more measured reviews.
+
+- Added [rule.partreview](WORKFLOW.md#rule.partreview): one part of a prepared change is shown alone from a side worktree, HEAD and the index untouched. From reverse-ponytail#33.
+- Added [rule.yesafter](WORKFLOW.md#rule.yesafter): the commit's question is asked once the review has finished, and a yes before it waits. From reverse-ponytail#33.
+- Changed [rule.waivereview](WORKFLOW.md#rule.waivereview): a plan whose commits change documentation alone offers the single end review as a question. From reverse-ponytail#33.
+- Changed [rule.offlinecopy](WORKFLOW.md#rule.offlinecopy): how a copy of the staged change is made, and why not with `git apply`. From reverse-ponytail#33.
+- Changed [rule.startreview](WORKFLOW.md#rule.startreview): the quoted message makes a yes after the review, in chat or in its final comment, cover a message the owner has read; the commit's question is not asked with the request to review. From reverse-ponytail#33.
+- Changed [rule.finishnotyes](WORKFLOW.md#rule.finishnotyes): a final comment that says to commit is the yes, asked again in chat where Claude Code's check refuses it. From reverse-ponytail#33.
+- Changed [rule.push](WORKFLOW.md#rule.push): a push refused after the owner's yes goes to the owner to run, with no other way looked for. From reverse-ponytail#33.
+- Changed [rule.timelimit](WORKFLOW.md#rule.timelimit): a tmux server an agent starts is started with no configuration and stopped whole. From reverse-ponytail#33.
+- Background [rule.offlinecopy](WORKFLOW.md#rule.offlinecopy), `rule.waivereview`: new cases in step 7, Build review. From reverse-ponytail#33.
+- Background [rule.startreview](WORKFLOW.md#rule.startreview), `rule.partreview`, `rule.yesafter`, `rule.finishnotyes`: new cases in step 8, The owner's review. From reverse-ponytail#33.
+- Background [rule.splitagents](WORKFLOW.md#rule.splitagents), `rule.timelimit`: new cases in step A, Agents in the loop. From reverse-ponytail#33.
+
 ## 0.6.0
 
 The changes the two source workflows made to steps 4 to 6 since the core was written from them, ported: from sd-webui-forge-model-manager, the `<` an export escapes, a live check run once its last commit is built, the owner's data read before a step says what it shows, claims about checks read against their logs, the closing lines of an issue's commits, a commit put ahead moving the version, and where a message waits for its yes; from agent-review.nvim, a Final read against its decisions, an older problem's three ways, a second comment written first, live checks under the owner's setup and in a fresh process, test runs one at a time, an unpushed message changed with its trees kept, and more ways to break code.
