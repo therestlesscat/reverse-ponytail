@@ -73,6 +73,7 @@ Core: 0.7.0, the root `WORKFLOW.md`. This file's backgrounds, the cases its rule
 ## 7. Build review
 
 - <a id="localrule.27.largergroups"></a>**localrule.27.largergroups:** Changes [rule.groupreviews](../WORKFLOW.md#rule.groupreviews): to save tokens, a long change's parts are grouped four or more at a time, as many as the issue's commits allow, each group with one build review and one owner's review, in place of about three. Background: [step 7](WORKFLOW-BACKGROUND.md#background.buildreview).
+- <a id="localrule.39.readingpacket"></a>**localrule.39.readingpacket:** Adds to [localrule.1.retention](#localrule.1.retention): the pieces a build review reads, its reading packet, are taken from the group's trees as they will be committed: every piece whose ledger line the group added or changed and that has no reading. A piece a later fix decides or retargets is read by the agent before the commit ask, or named in it. Background: [step 7](WORKFLOW-BACKGROUND.md#background.buildreview).
 
 ## 9. After the last commit
 

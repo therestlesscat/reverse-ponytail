@@ -163,6 +163,11 @@
 
 - **[rule.scopewords](WORKFLOW.md#rule.scopewords): "all places", 2026-11-01 (#363).** The owner's ask that the change reach every place was read as including the Civitai Browser's search filters (Include NSFW models, its SFW check); the owner had meant the library's NSFW controls, not Civitai's API calls, which offer no such options. When a scope word could span the library and Civitai's search, ask which.
 
+*Learned in reverse-ponytail, from 2026-12-07:*
+
+- **[rule.foundlater](WORKFLOW.md#rule.foundlater): a hole in the leak check, named in passing (reverse-ponytail#33).** While the splitter was taught to keep a ledger line whose sentence its source had reworded or dropped (33a), the agent noted once, in passing, that the leak check looked for an owner's quote only in a source's current text, so a quote in such a line would no longer be searched for. A side agent flagged it; the owner asked for it to be closed before the port, and it was, in 33b: the check reads each such line's old text back at its old pin.
+- **[rule.foldcost](WORKFLOW.md#rule.foldcost): a check recommended as its own issue (reverse-ponytail#33).** A build review noted that nothing checked that every changed rule has a line in `CHANGES.md`. The commit ask recommended filing it as a follow-up issue; the owner asked for it to be built at once, and it became 06dcbb1, +99 -1, each of its 6 breaks caught by a test.
+
 <a id="background.planreview"></a>
 
 ## 3. Plan review
@@ -345,6 +350,10 @@
 - **[rule.version](WORKFLOW.md#rule.version): a commit put ahead moves the build (#456, 2026-11-30).** 0.88.5 was prepared as build 832, `git rev-list --count HEAD` plus one at the time. A one-line fix of the agents checker (badc59c) was then committed ahead of it, and 0.88.5 went in as the 833rd commit, its `version.json` and changelog line still saying 832; `version_test` passes on any number the two files share. It was found after the commit, and amended to 833 on the owner's yes (0c4be6e), its tag moved, nothing pushed.
 
 - **[rule.messagefile](WORKFLOW.md#rule.messagefile): a message for a yes outlives the session (#168, 2026-12-06).** Commit 8's message (0.96.7) was written to the session's scratchpad and quoted to the owner whole. By the owner's yes the session had restarted and the file was gone: `git commit -F` answered "could not read log file", and the memory note, updated in the same call, already said commit 8 was done. The message was written again, word for word as quoted, under `tests/work/i168/`, and committed (c03afa6).
+
+*Learned in reverse-ponytail, from 2026-12-07:*
+
+- **[rule.cuttrees](WORKFLOW.md#rule.cuttrees): the hooks read the working tree, and compare a commit with its parent (reverse-ponytail#33).** 33a to 33h were cut from trees, each tree's full test run passing. The first try at committing them read each tree into the index alone: the hooks ran their checks on the working tree, which held the later parts' files, against 33a's ledgers, and refused it. With each tree's files written into the working tree first, 33a and 33b went in, and 33c was refused by a guard 33b had added, which compares a commit's ledger with its parent's: a ledger line that HEAD marks as changed upstream may not be removed. No full test run had compared a tree with the one before it. The guard was fixed in 33c, and the six trees from 33c on were cut again.
 
 <a id="background.buildreview"></a>
 

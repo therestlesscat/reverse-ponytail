@@ -96,6 +96,7 @@ The cases this repository's local rules were learned from, under the local workf
 ### Where these come from
 
 - **[localrule.27.largergroups](WORKFLOW.md#localrule.27.largergroups): larger groups.** On #25 (2026-12-04), after group 1's four parts, the owner asked to save tokens by running reviews for larger groups. Group 1's build review took 9.1 minutes and 205,417 tokens, group 2's 7.4 minutes and 146,357, each for four commits.
+- **[localrule.39.readingpacket](WORKFLOW.md#localrule.39.readingpacket): pieces missing from the reading packets.** On #33 (2026-12-07) the build review of the port read packets of the pieces each group decided. Its reviewers found 6 pieces missing from the packet of 33c and 33d, and 16 from that of 33e to 33g; after the commits, the release gate listed 15 pieces the port had decided or retargeted with no reading.
 
 <a id="background.afterlastcommit"></a>
 

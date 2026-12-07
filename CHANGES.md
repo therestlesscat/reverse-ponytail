@@ -2,6 +2,15 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, or to wording that changes no rule: it lists nothing. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.8.0
+
+What building reverse-ponytail#27 and #33 taught: committing a group cut from trees, and a hole found in a check.
+
+- Changed [rule.cuttrees](WORKFLOW.md#rule.cuttrees): each tree's files are written into the working tree before its commit, and a file the tree lacks removed, and, before the ask, the commit hooks' checks are run on each tree against the one before it. From reverse-ponytail#33.
+- Changed [rule.foundlater](WORKFLOW.md#rule.foundlater): a hole found in a check the work relies on goes to the owner as a numbered question, never mentioned in passing. From reverse-ponytail#33.
+- Background [rule.foundlater](WORKFLOW.md#rule.foundlater), `rule.foldcost`: new cases in step 2, Write the plan. From reverse-ponytail#33.
+- Background [rule.cuttrees](WORKFLOW.md#rule.cuttrees): its first case, in step 6, Prepare the commit. From reverse-ponytail#33.
+
 ## 0.7.0
 
 The changes the two source workflows made to steps 7 to 9 and A since the core was written from them, ported: from sd-webui-forge-model-manager, the end review offered for documentation, one part of a change reviewed alone, and the commit's question asked after the review; from agent-review.nvim, how a reviewer's copy is made, a final comment's yes, a refused push, a tmux server started clean, and more measured reviews.
