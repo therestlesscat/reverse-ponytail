@@ -3,7 +3,7 @@ one way of loading, in a fresh folder.
 
     python3 tools/measure/run.py <task id>[,<task id>...] <agent> <way> [<repeat>]
 
-<agent> is claude or codex; <way> is A, B, C, R or O (cut.py). Several task ids make one batched run:
+<agent> is claude or codex; <way> is A, B, C, D, R or O (cut.py). Several task ids make one batched run:
 the material is loaded once, each task is answered under its own heading, and each gets a row of its
 own, which names the batch and carries the batch's tokens. The folder is built under the runs folder
 named in .reverse-ponytail/sources.local.json ("measure"), outside any repository, so no CLAUDE.md or
@@ -59,6 +59,8 @@ LOADERS = {
                                   f"{CODEX_PARTS}\n"),
 }
 LOADERS[("claude", "O")] = LOADERS[("claude", "R")]
+LOADERS[("claude", "D")] = LOADERS[("claude", "C")]
+LOADERS[("codex", "D")] = LOADERS[("codex", "C")]
 LOADERS[("codex", "O")] = LOADERS[("codex", "R")]
 CASE = "A case from this project's history that may bear on this:"
 

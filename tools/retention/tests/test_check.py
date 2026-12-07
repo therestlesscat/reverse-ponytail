@@ -596,6 +596,22 @@ class KindsCountsReadingsRelease(CheckCase):
         self.outcome("aa.step.1.heading.1", answer="#2, round 2")
         self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
 
+    def test_a_pointer_added_to_a_rule_keeps_its_reading(self):
+        # #27: a rule's closing pointer to its backgrounds is layout, as a rule's number is in a source.
+        self.all_read()
+        self.outcome("aa.rule.1.1.s1", outcome="reworded", target="rule.drybench", why="w", answer=None)
+        self.assertEqual(self.repos.check("--read", "aa.rule.1.1.s1")[0], 0)
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        pointer = " Background: [step 1](WORKFLOW-BACKGROUND.md#background.start), [step A](WORKFLOW-BACKGROUND.md#background.agents)."
+        self.repos.write("WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry bench." + pointer)
+                                            .replace("signed, and filed.", "signed, and filed." + pointer))
+        self.repos.stage(".")
+        self.assertPasses("--staged", "--release")
+        self.repos.write("WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry, clean bench." + pointer))
+        self.repos.stage(".")
+        self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
+
     def test_a_reading_typed_by_hand(self):
         self.all_read()
         self.outcome("aa.rule.1.1.s1", read="0" * 16)

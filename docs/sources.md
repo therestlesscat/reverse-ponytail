@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `0f29450` | 1030 | 691 | 159 | 56 | 92 | 27 | 5 | 0 | 0 |
-| agent-review.nvim's WORKFLOW.md | `2d729df` | 623 | 138 | 39 | 53 | 3 | 387 | 3 | 0 | 0 |
+| model-manager's WORKFLOW.md | `0f29450` | 1030 | 689 | 161 | 56 | 92 | 27 | 5 | 0 | 0 |
+| agent-review.nvim's WORKFLOW.md | `2d729df` | 623 | 139 | 38 | 53 | 3 | 387 | 3 | 0 | 0 |
 
 ## The core
 
@@ -58,7 +58,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.sharedhelper](../WORKFLOW.md#rule.sharedhelper) | `mm.rule.2.16`; `ar.rule.2.16` | 6 | 0 | 0 | 0 | 6 |
 | [rule.removesearch](../WORKFLOW.md#rule.removesearch) | `mm.rule.2.17`; `ar.rule.2.17` | 0 | 3 | 0 | 0 | 0 |
 | [rule.commitsize](../WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 10 | 3 | 2 | 0 | 11 |
-| [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `mm.rule.2.19`; `ar.rule.2.19` | 0 | 2 | 0 | 0 | 0 |
+| [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `mm.rule.2.19`; `ar.rule.2.19` | 1 | 1 | 0 | 0 | 0 |
 | [rule.newroottab](../WORKFLOW.md#rule.newroottab) | `mm.rule.2.20`; `ar.rule.2.20` | 2 | 0 | 0 | 0 | 2 |
 | [rule.waiveddoc](../WORKFLOW.md#rule.waiveddoc) | `mm.rule.2.21`; `ar.rule.2.21` | 7 | 0 | 0 | 0 | 6 |
 | [rule.livecheck](../WORKFLOW.md#rule.livecheck) | `mm.rule.2.22`; `ar.rule.2.22` | 6 | 1 | 3 | 0 | 4 |
@@ -89,9 +89,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.4`: heading; `ar.step.4`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.explicityes](../WORKFLOW.md#rule.explicityes) | `mm.rule.4.1`; `ar.rule.4.1` | 2 | 0 | 0 | 0 | 2 |
-| [rule.readall](../WORKFLOW.md#rule.readall) | `mm.rule.4.2`; `ar.rule.4.2` | 3 | 0 | 0 | 1 | 3 |
+| [rule.readall](../WORKFLOW.md#rule.readall) | `mm.rule.4.2`; `ar.rule.4.2` | 2 | 1 | 0 | 1 | 3 |
 | [rule.editinplace](../WORKFLOW.md#rule.editinplace) | `mm.rule.4.3`; `ar.rule.4.3` | 11 | 2 | 0 | 0 | 7 |
-| [rule.answersnotyes](../WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 4 | 0 | 0 | 0 | 4 |
+| [rule.answersnotyes](../WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 3 | 1 | 0 | 0 | 4 |
 | [rule.foundlater](../WORKFLOW.md#rule.foundlater) | `mm.rule.4.5`; `ar.rule.4.5` | 3 | 1 | 0 | 0 | 4 |
 | [rule.shortanswers](../WORKFLOW.md#rule.shortanswers) | `mm.rule.4.6`; `ar.rule.4.6` | 11 | 0 | 0 | 0 | 8 |
 | Where these come from | `mm.step.4`: heading, paragraphs, backgrounds | 16 | 6 | 0 | 9 | 0 |

@@ -2,6 +2,8 @@
 
 *The backgrounds.* Under each step's "Where these come from", the bullets before the first note naming another origin are as they stood in sd-webui-forge-model-manager's root `AGENTS.md` until 2026-11-26, with rule numbers written as keys and the owner's words as statements. "This file" in one is that file. A section named in quotes with no file is one of its sections; "How to work here", "Asking, and changing", "Commits, pushes and issues", "Getting it right", "Conventions" and "Proving a change" are where these bullets stood there. An issue number with no repository's name, in a background from model-manager, is sd-webui-forge-model-manager's.
 
+<a id="background.takeissue"></a>
+
 ## 1. Take the issue
 
 ### Where these come from
@@ -29,6 +31,8 @@
 *From the owner, on the plan of model-manager's WORKFLOW.md, 2026-11-26:*
 
 - **[rule.issuefirst](WORKFLOW.md#rule.issuefirst): repo maintenance needs no issue.** Asked to file an issue for moving model-manager's loop out of its AGENTS.md, the owner ruled it repo maintenance, which needs no issue (2026-11-26).
+
+<a id="background.writeplan"></a>
 
 ## 2. Write the plan
 
@@ -119,6 +123,8 @@
 - **[rule.commitsize](WORKFLOW.md#rule.commitsize): commit sizes in agent-review.nvim.** Tests were about 70 % of a part (950 of 1,311 lines in 4d and 4e, 414 of 599 in 6a), and estimates ran low: 420 became 642, 550 became 669, 430 became 599. Commit 7, planned at 550 lines, landed as 4,384 in ten commits; its part 7d became 1,166 against 600 (729 of them tests), and 7f 669 against 350. Commit 9 went the other way: planned at 960 lines, it landed as 734 (475 of them tests), its parts 13, 300, 189 and 232 against 30, 300, 280 and 350. Commit 10, planned at 1,470 lines in four parts (300, 320, 550, 300), landed as 1,674 (365, 328, 668, 313), 1,150 of them tests. Commit 11, planned at about 320, 400 and 520 lines, landed as 308, 214 and 426 (184, 123 and 204 of them tests), with a 35-line license commit after it. Commit 12, planned at about 280 and 480 lines, landed as 322 (all of it tests) and 578 (170 of them tests; the help page 401 against about 380). Issue #5, planned at 170 to 220 lines, landed as 130 (97 of them tests).
 - **[rule.plandoc](WORKFLOW.md#rule.plandoc), [rule.waiveddoc](WORKFLOW.md#rule.waiveddoc): Codex and the plan doc.** Until 2026-11-26 this repository's AGENTS.md sent every plan made in Codex down the waived-doc path, as Codex cannot write Claude Docs. The loop taken from sd-webui-forge-model-manager plans in a ChatGPT Page there, and its rule was kept.
 
+<a id="background.planreview"></a>
+
 ## 3. Plan review
 
 ### Where these come from
@@ -143,6 +149,8 @@
 
 - **[rule.sortfindings](WORKFLOW.md#rule.sortfindings): sorting findings.** On 2026-11-26, commit 9's plan took in every finding of two plan reviews, and grew from 4 parts and about 1,070 lines to 5 parts, about 1,430 lines and 28 checks, mostly for rare cases; the owner had it trimmed back.
 
+<a id="background.ownersround"></a>
+
 ## 4. The owner's round
 
 ### Where these come from
@@ -162,6 +170,8 @@
 - **[rule.answersnotyes](WORKFLOW.md#rule.answersnotyes): answers, then the Final tab, then one ask.** On #279 (2026-10-15) the answered questions were taken as the go-ahead, 0.59.3 built at once, and posting asked only at the commit. The owner asked why posting and building had not been asked for first. For sd-webui-forge-model-manager#223 the same day the order had been right: the owner asked for the comment's doc first, then "start building?" was answered yes. On sd-webui-forge-model-manager#355 (2026-10-27) the comment's text went to a scratch file; the owner asked that the Final always be written in a tab of its own, as on earlier plans. The Final tab holds what is posted, not a round.
 
 - **[rule.shortanswers](WORKFLOW.md#rule.shortanswers): how a short answer reads.** On sd-webui-forge-model-manager#217 (2026-10-16) the owner wrote the letter A on question 4, which had no lettered options; asked which option it meant, the owner replied that every question had been answered. "AR" means as recommended, and on a question with lettered options a letter means that option (#365, 2026-10-29). "ar all" answers every open question as recommended (#427, 2026-11-21). A reply that the answers were in the doc, all as recommended, covered the questions asked in chat in the same message too (sd-webui-forge-model-manager#439, 2026-11-24); to "should I restart it, or will you?" the owner answered with a one-letter "you", read as the agent, said so, and done.
+
+<a id="background.postbuild"></a>
 
 ## 5. Post, then build
 
@@ -210,6 +220,8 @@
 *From agent-review.nvim's WORKFLOW.md, where these were learned: "this repository" in one is agent-review.nvim, and an issue number with no repository's name is agent-review.nvim's.*
 
 - **[rule.approvedcheck](WORKFLOW.md#rule.approvedcheck): a reworked check.** On 2026-11-26, two checks of commit 9 were rewritten while building: a timer found by wrapping `vim.uv.new_timer` instead of `vim.uv.walk`, which crashes 0.10.0, and a lock test picking its timer by its repeat. The owner accepted the rewrites, and set the edge: a reworked check needs no question unless it changes what the owner understood the check to show.
+
+<a id="background.preparecommit"></a>
 
 ## 6. Prepare the commit
 
@@ -264,6 +276,8 @@
 - **[rule.nostash](WORKFLOW.md#rule.nostash): a stash.** One `git stash`, run to drop a test file, held the whole staged group, which came back identical only by luck. The rule names the commands that discard or set files aside, not every `reset`: `git reset --keep <new tip>` refuses when the working tree would be overwritten.
 - **[rule.treesfolder](WORKFLOW.md#rule.treesfolder): the scratchpad is cleared.** A reboot clears `/tmp`, and on 2026-11-26 took the trees of two parts of commit 8.
 
+<a id="background.buildreview"></a>
+
 ## 7. Build review
 
 ### Where these come from
@@ -292,6 +306,8 @@
 
 - **[rule.onebuildreview](WORKFLOW.md#rule.onebuildreview): review after review.** This repository's AGENTS.md sent a fix made after a build review back through a fresh review, until a round changed no code. The owner reported what it did here (2026-11-26): each change a reviewer suggested was made and sent to a fresh reviewer again, once for about four rounds, until the owner halted it. Of that rule, only its last line was kept, in [rule.onebuildreview](WORKFLOW.md#rule.onebuildreview): the ask names what no agent has read.
 
+<a id="background.ownersreview"></a>
+
 ## 8. The owner's review
 
 ### Where these come from
@@ -307,6 +323,8 @@
 *From the agent's notes, brought here on 2026-11-26:*
 
 - **[rule.startreview](WORKFLOW.md#rule.startreview), [rule.finishnotyes](WORKFLOW.md#rule.finishnotyes): the owner types the review; a finished review is not the yes.** On 2026-11-13, after installing the plugin, the owner asked to review each commit in localpr once it was ready and before it was made, the commit to follow only when that review was finished. The first launch (#333) came after the commit, on `--base HEAD~1`, as the tree was already clean. The skill is `disable-model-invocation: true` (2026-11-17): the agent runs `localpr.py . --check`, compares its counts with `git diff --cached --shortstat` (or `HEAD`), and asks the owner to type `/localpr:review`. On #439 (2026-11-24) 0.83.1's page was started unasked; nobody had it open, and it stopped after 5 minutes (21:33 to 21:38); the owner typed `/localpr:review` two minutes later. A finished review with 0 comments is not the commit's yes: asked, the owner then gave it. A page that stops without Finish review is no review; a commit already made is reviewed with `--base HEAD~1`.
+
+<a id="background.afterlastcommit"></a>
 
 ## 9. After the last commit
 
@@ -329,6 +347,8 @@
 *From agent-review.nvim's AGENTS.md, and the owner, 2026-11-26:*
 
 - **[rule.learnings](WORKFLOW.md#rule.learnings): learnings, written out for Codex too.** agent-review.nvim's AGENTS.md makes learnings the loop's last step and spells the procedure out, so Codex, which never sees model-manager's local `/learnings` skill (`.claude/` is git-ignored), can follow it. model-manager's skill has run the same steps since 2026-10-04.
+
+<a id="background.agents"></a>
 
 ## A. Agents in the loop
 

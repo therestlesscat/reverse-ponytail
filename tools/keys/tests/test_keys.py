@@ -141,6 +141,113 @@ class Failures(unittest.TestCase):
 GIT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
 
 
+BG_CORE = """# The loop
+
+## 1. Start
+
+- <a id="rule.drybench"></a>**rule.drybench:** The lid is opened on a dry bench. Background: [step 1](WORKFLOW-BACKGROUND.md#background.start).
+- <a id="rule.gauge"></a>**rule.gauge:** The gauge is read. Background: [step 1](WORKFLOW-BACKGROUND.md#background.start), [step 2](WORKFLOW-BACKGROUND.md#background.measure).
+- <a id="rule.lonely"></a>**rule.lonely:** Nothing backs it.
+
+## 2. Measure
+
+- <a id="rule.card"></a>**rule.card:** The card is signed. Background: [step 2](WORKFLOW-BACKGROUND.md#background.measure).
+"""
+
+BG = """# Backgrounds
+
+Where the bullets came from.
+
+<a id="background.start"></a>
+
+## 1. Start
+
+### Where these come from
+
+*Backs [rule.drybench](WORKFLOW.md#rule.drybench), [rule.gauge](WORKFLOW.md#rule.gauge).*
+
+- **A drop.** The bench was wet.
+
+<a id="background.measure"></a>
+
+## 2. Measure
+
+### Where these come from
+
+- **[rule.card](WORKFLOW.md#rule.card): unsigned cards.** One was lost.
+- **[rule.gauge](WORKFLOW.md#rule.gauge), read once.** It drifted. Not a key: [rule.lonely](#rule.lonely) in the text.
+"""
+
+
+class Backgrounds(unittest.TestCase):
+    """#27: the backgrounds file's anchors, and each rule's pointer to the sections that back it."""
+
+    def check(self, core=BG_CORE, bg=BG):
+        texts = {"WORKFLOW.md": core, "WORKFLOW-BACKGROUND.md": bg}
+        return [w for _, _, w in check.failures(texts, {}) + check.pointer_failures(texts)]
+
+    def test_a_correct_pair_passes(self):
+        self.assertEqual(self.check(BG_CORE, BG.replace(" Not a key: [rule.lonely](#rule.lonely) in the text.", "")), [])
+
+    def test_which_sections_back_a_rule(self):
+        self.assertEqual(check.backed(BG), {"rule.drybench": ["background.start"],
+                                            "rule.gauge": ["background.start", "background.measure"],
+                                            "rule.card": ["background.measure"]})
+
+    def test_a_link_in_a_bullets_text_is_no_backing(self):
+        # rule.lonely is linked in a bullet's text, not its bold title; that link alone fails as a reference.
+        self.assertEqual(self.check(), ["rule.lonely is not defined in this file"])
+
+    def test_a_pointer_missing_wrong_or_where_nothing_backs(self):
+        for name, old, new, want in (
+                ("missing", " Background: [step 2](WORKFLOW-BACKGROUND.md#background.measure).", "",
+                 "rule.card has no pointer to its backgrounds: end it with Background: background.measure"),
+                ("one step short", ", [step 2](WORKFLOW-BACKGROUND.md#background.measure).", ".",
+                 "rule.gauge points at background.start, but its backgrounds are in background.start, background.measure"),
+                ("the wrong step", "dry bench. Background: [step 1](WORKFLOW-BACKGROUND.md#background.start)",
+                 "dry bench. Background: [step 2](WORKFLOW-BACKGROUND.md#background.measure)",
+                 "rule.drybench points at background.measure, but its backgrounds are in background.start"),
+                ("where nothing backs", "Nothing backs it.",
+                 "Nothing backs it. Background: [step 1](WORKFLOW-BACKGROUND.md#background.start).",
+                 "rule.lonely has no background in WORKFLOW-BACKGROUND.md, so no pointer")):
+            with self.subTest(name):
+                self.assertIn(old, BG_CORE)
+                self.assertIn(want, self.check(BG_CORE.replace(old, new)))
+
+    def test_a_pointer_to_a_section_that_does_not_exist(self):
+        got = self.check(BG_CORE.replace("#background.start).\n- <a id=\"rule.gauge\"", "#background.begin).\n- <a id=\"rule.gauge\""))
+        self.assertIn("background.begin is not defined in WORKFLOW-BACKGROUND.md", got)
+
+    def test_an_anchor_not_alone_above_a_step_heading(self):
+        for old, new in (('<a id="background.start"></a>\n\n## 1. Start', '<a id="background.start"></a>\n\nText.\n\n## 1. Start'),
+                         ('<a id="background.start"></a>\n', '- <a id="background.start"></a>**background.start:** x\n'),
+                         ('<a id="background.start"></a>\n', 'See <a id="background.start"></a> here.\n')):
+            with self.subTest(new=new):
+                self.assertIn(old, BG)
+                self.assertTrue(any(w.startswith("anchor background.start is not alone on its line above a step heading")
+                                    for w in self.check(bg=BG.replace(old, new))))
+
+    def test_the_backgrounds_file_defines_no_rule(self):
+        got = self.check(bg=BG + '\n- <a id="rule.stray"></a>**rule.stray:** Here.\n')
+        self.assertIn("rule.stray is defined in a backgrounds file, which defines no rule: a rule is defined in WORKFLOW.md", got)
+
+    def test_a_backgrounds_files_anchors_are_its_own(self):
+        # The same step name in the core's file and a local one is no second definition.
+        texts = {"WORKFLOW.md": BG_CORE, "WORKFLOW-BACKGROUND.md": BG,
+                 ".reverse-ponytail/WORKFLOW.md": "# Local\n",
+                 ".reverse-ponytail/WORKFLOW-BACKGROUND.md": '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n'}
+        self.assertNotIn("background.start", " ".join(w for _, _, w in check.failures(texts, {})))
+
+    def test_this_repositorys_pointers_hold(self):
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        texts = {}
+        for p in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md"):
+            with open(os.path.join(root, p), encoding="utf-8") as f:
+                texts[p] = f.read()
+        self.assertEqual(check.pointer_failures(texts), [])
+        self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 101)
+
+
 class Modes(unittest.TestCase):
     """main on a throwaway repository: what is staged or committed, against HEAD or the parent."""
 

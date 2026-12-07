@@ -5,16 +5,19 @@ import posixpath
 import re
 from collections import namedtuple
 
-PREFIX = r"(?:rule|localrule|setting|adapter)\."
+PREFIX = r"(?:rule|localrule|setting|adapter|background)\."
 # A definition opens a bullet, as split.py's keyed rule does; an anchor of a key anywhere else fails.
 DEFINITION = re.compile(rf'^- <a id="({PREFIX}[^"]*)"></a>(?:\*\*([^*\n]*?):\*\*)?')
 ANCHOR = re.compile(rf'<a id="({PREFIX}[^"]*)"></a>')
+# A step's backgrounds (#27) are named by an anchor alone on its line, the step's heading below it.
+BG_ANCHOR = re.compile(r'^<a id="(background\.[^"]*)"></a>\s*$')
+BACKGROUNDS = "WORKFLOW-BACKGROUND.md"
 # A link to a key: [text](<path>#<key>), the target in angle brackets or not, with an optional title.
 LINK = re.compile(rf'\]\(<?([^)\s#<>]*)#({PREFIX}[^)\s>]*)>?(?:\s+"[^"]*")?\)')
 SPAN = re.compile(r"(`+)(.+?)\1")
 KEY = re.compile(rf"^{PREFIX}[a-z0-9][a-z0-9.-]*$")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")
-FORM = re.compile(r"^(?:(?:rule|setting|adapter)\.[a-z0-9]+|localrule\.(\d+)\.[a-z0-9]+)$")
+FORM = re.compile(r"^(?:(?:rule|setting|adapter|background)\.[a-z0-9]+|localrule\.(\d+)\.[a-z0-9]+)$")
 GLOBAL = ("rule.", "setting.", "adapter.")
 URL = re.compile(r"^[a-z][a-z0-9+.-]*:")
 
@@ -39,15 +42,22 @@ def lines(text):
 
 
 def identity(d):
-    """A key as the check counts it: a local rule's key is its file's own."""
-    return (d.path, d.key) if d.key.startswith("localrule.") else d.key
+    """A key as the check counts it: a local rule's key, and a backgrounds file's anchor, is its file's own."""
+    return (d.path, d.key) if d.key.startswith(("localrule.", "background.")) else d.key
 
 
 def definitions(path, text):
     """Each key `text` defines: its anchor, the bold key beside it (None if there is none), its line.
-    An anchor of a key that does not open a bullet is a definition whose bold key is "(not a bullet)"."""
-    out = []
-    for n, line in lines(text):
+    An anchor of a key that does not open a bullet is a definition whose bold key is "(not a bullet)".
+    A background anchor alone on its line is one whose bold key is "(heading)" when the next line with
+    text is a "## " heading, and "(no heading)" when it is not."""
+    out, numbered = [], list(lines(text))
+    for i, (n, line) in enumerate(numbered):
+        b = BG_ANCHOR.match(line)
+        if b:
+            below = next((later for _, later in numbered[i + 1:] if later.strip()), "")
+            out.append(Definition(b.group(1), "(heading)" if below.startswith("## ") else "(no heading)", path, n))
+            continue
         m = DEFINITION.match(line)
         if m:
             out.append(Definition(m.group(1), m.group(2), path, n))
@@ -87,7 +97,14 @@ def failures(texts, before):
     for path, text in texts.items():
         mine, numbers = {}, {}
         for d in definitions(path, text):
-            if d.bold == "(not a bullet)":
+            if d.key.startswith("background."):
+                if d.bold != "(heading)":
+                    out.append((path, d.line, f"anchor {d.key} is not alone on its line above a step heading: "
+                                              "a background anchor is `<a id=...>` on a line of its own, the heading below it"))
+            elif posixpath.basename(path) == BACKGROUNDS:
+                out.append((path, d.line, f"{d.key} is defined in a backgrounds file, which defines no rule: "
+                                          "a rule is defined in WORKFLOW.md"))
+            elif d.bold == "(not a bullet)":
                 out.append((path, d.line, f"anchor {d.key} does not open a bullet: a definition is `- <a id=...>`"))
             elif d.bold != d.key:
                 out.append((path, d.line, f"anchor {d.key} and bold key {d.bold or '(none)'} differ"))
@@ -115,4 +132,63 @@ def failures(texts, before):
     for ident, d in sorted(before.items(), key=lambda kv: (kv[1].path, kv[1].line)):
         if ident not in seen:
             out.append((d.path, d.line, f"{d.key}, defined before, is no longer defined: retire it in place"))
+    return sorted(out)
+
+
+# ---- Pointers (#27): a rule ends with a link to the step sections that hold its backgrounds ----------
+
+POINTER = re.compile(r"\s+Background: ((?:\[step [^\]]+\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)(?:, )?)+)\.$")
+POINTED = re.compile(r"\]\(WORKFLOW-BACKGROUND\.md#(background\.[a-z0-9]+)\)")
+BACKED = re.compile(r"\[((?:rule|localrule)\.[a-z0-9.]+)\]\(WORKFLOW\.md#\1\)")
+TITLE = re.compile(r"^- \*\*(.*?)\*\*")
+
+
+def backed(text):
+    """{key: [anchor, ...]}: for each rule key, the step sections of a backgrounds file that back it, in
+    the file's order. A section backs a key named in its "*Backs ...*" lines or in a bullet's bold title."""
+    out, anchor, waiting = {}, None, None
+    for _, line in lines(text):
+        b = BG_ANCHOR.match(line)
+        if b:
+            waiting = b.group(1)
+            continue
+        if line.startswith("## "):
+            anchor, waiting = waiting, None
+            continue
+        if anchor is None:
+            continue
+        title = TITLE.match(line)
+        part = line if line.startswith("*Backs ") else (title.group(1) if title else "")
+        for key in BACKED.findall(part):
+            if anchor not in out.setdefault(key, []):
+                out[key].append(anchor)
+    return out
+
+
+def pointer_failures(texts):
+    """[(path, line, what)] where a rule's pointer and its backgrounds disagree: for each backgrounds
+    file in `texts` beside a WORKFLOW.md there, every rule or local rule that file backs ends with a
+    pointer naming exactly the sections that back it, in their order, and a rule it does not back has
+    none."""
+    out = []
+    for path, bg in texts.items():
+        core = posixpath.join(posixpath.dirname(path), "WORKFLOW.md")
+        if posixpath.basename(path) != BACKGROUNDS or core not in texts:
+            continue
+        backs = backed(bg)
+        for n, line in lines(texts[core]):
+            m = DEFINITION.match(line)
+            if not m or not m.group(1).startswith(("rule.", "localrule.")):
+                continue
+            key, p = m.group(1), POINTER.search(line)
+            named, want = (POINTED.findall(p.group(1)) if p else []), backs.get(key, [])
+            if named == want:
+                continue
+            if not want:
+                out.append((core, n, f"{key} has no background in {path}, so no pointer"))
+            elif not named:
+                out.append((core, n, f"{key} has no pointer to its backgrounds: end it with Background: "
+                                     + ", ".join(want)))
+            else:
+                out.append((core, n, f"{key} points at {', '.join(named)}, but its backgrounds are in {', '.join(want)}"))
     return sorted(out)

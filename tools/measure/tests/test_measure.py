@@ -57,6 +57,10 @@ class Material(unittest.TestCase):
         self.assertIn("- **2.1** The card is signed. Background: [2. Measure](WORKFLOW-BACKGROUND.md#2-measure).",
                       ways["C"]["WORKFLOW.md"])
         self.assertEqual(ways["B"][cut.BACKGROUNDS], ways["C"][cut.BACKGROUNDS])
+        # Way D (#27): way C, its note also saying when to read a background.
+        self.assertEqual(ways["D"]["WORKFLOW.md"], ways["C"]["WORKFLOW.md"].replace(cut.NOTE, cut.NOTE + " " + cut.WHEN))
+        self.assertEqual(ways["D"][cut.BACKGROUNDS], ways["C"][cut.BACKGROUNDS])
+        self.assertNotIn(cut.WHEN, ways["C"]["WORKFLOW.md"])
         self.assertEqual(list(ways["R"]), ["WORKFLOW.md"])
         self.assertEqual(ways["O"], ways["R"])
         self.assertNotIn(cut.NOTE, ways["R"]["WORKFLOW.md"])

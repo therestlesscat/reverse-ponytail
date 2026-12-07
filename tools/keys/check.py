@@ -23,6 +23,11 @@ line, when:
        Added, Changed, Retired or Background, bare or as a bullet, has no rule., setting. or adapter.
        key as its first link, or the version has no such line at all. Only such lines are read: a
        paragraph above them stays free text. The session-start update check reads these lines.
+    8. a backgrounds file (#27) breaks its form: a background. anchor is not alone on its line above
+       a step heading, or the file defines a rule., setting. or adapter. key;
+    9. a rule's pointer, its closing "Background: [step N](WORKFLOW-BACKGROUND.md#background.<step>).",
+       does not name exactly the step sections of the backgrounds file beside it whose "*Backs*" lines
+       or bullet titles name the rule, or a rule those sections back has no pointer.
 
 Keys of the sources (mm., ar.) and of issues (issue1.decision.15) are not checked: they are defined
 elsewhere. A definition is read by its own pattern, not split.py's, as split.py reads a rule only
@@ -46,6 +51,7 @@ from reader import Tree  # noqa: E402
 from keycheck import (  # noqa: E402, F401
     PREFIX, DEFINITION, ANCHOR, LINK, SPAN, KEY, FENCE, FORM, GLOBAL, URL,
     Definition, Reference, lines, identity, definitions, references, resolve, failures,
+    backed, pointer_failures,
 )
 
 FILES = re.compile(r"^(WORKFLOW\.md|WORKFLOW-BACKGROUND\.md|CHANGES\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
@@ -130,7 +136,7 @@ def main(argv, root=split.ROOT):
         print("key check: git could not list the index", file=sys.stderr)
         return 2
     texts = files(tree)
-    found = failures(texts, keys_in(tree.base()))
+    found = failures(texts, keys_in(tree.base())) + pointer_failures(texts)
     if CHANGELOG in texts:
         found += [(CHANGELOG, n, what) for n, what in changelog_failures(texts[CHANGELOG])]
     for path, line, what in found:

@@ -36,6 +36,10 @@ HEADING = re.compile(r"^#{1,6} ")
 LOOP_ITEM = re.compile(r"^(\d+)\. ")
 RULE = re.compile(r"^- \*\*(\d+|A)\.(\d+)\*\*(?:\s|$)")
 KEYED_RULE = re.compile(r'^- <a id="((?:rule|localrule|setting|adapter)\.[a-z0-9.]+)"></a>\*\*\1:\*\*(?:\s|$)')
+# A rule's closing pointer to its backgrounds (#27) is layout, as a rule's number is in a source: a
+# target's rule is read without it, so a pointer added to a rule changes none of its pieces.
+POINTER = re.compile(r"\s+Background: \[step (?:\d+|A)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\)"
+                     r"(?:, \[step (?:\d+|A)\]\(WORKFLOW-BACKGROUND\.md#background\.[a-z0-9]+\))*\.$")
 BULLET = re.compile(r"^- ")
 FENCE = re.compile(r"^ {0,3}(`{3,}|~{3,})")
 UNKNOWN = [
@@ -96,6 +100,8 @@ def parse(text, target=False):
         if cur and cur[0] != "skip":
             kind, key, parts, starts, line = cur
             text = " ".join(parts)
+            if target and kind == "rule":
+                text = POINTER.sub("", text)
             if kind == "paragraph" and _italic(text):
                 kind = "italic"
             blocks.append(Block(kind, step, key, text, line, tuple(starts)))

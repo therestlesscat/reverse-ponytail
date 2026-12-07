@@ -4,6 +4,8 @@ rules and its backgrounds, for the three ways of loading the measurement compare
     A  the file whole
     B  the rules, opening with a note naming the backgrounds file; the backgrounds apart
     C  as B, each rule ending with a pointer to its step's backgrounds
+    D  as C, its note also saying when to read a background (#27, issue27.question.1): the sentence
+       the core's opening carries
     R  the rules alone, with no backgrounds anywhere: not a layout, but a check that a background task
        needs its background - one answered right in R by both agents cannot tell the layouts apart
     O  as R, with the task's own background entry quoted in its prompt (run.py): not a layout either,
@@ -27,6 +29,9 @@ WHERE = "### Where these come from"
 RULE = re.compile(r"^- \*\*(\d+|A)\.\d+\*\*")
 NOTE = (f"The backgrounds - the case each rule was learned from - are in `{BACKGROUNDS}`, under the same "
         "step headings. Read a step's backgrounds when a rule's edge is unclear.")
+# Way D's sentence, as the core's opening has it since 0.3.0 (#27).
+WHEN = ("Before acting on a case a rule's words leave open, or asking the owner about one, read that rule's "
+        "background: its cases show where the rule's edge is.")
 
 
 def cut(text):
@@ -77,10 +82,10 @@ def anchor(heading):
     return re.sub(r"[^a-z0-9 -]", "", heading.lower()).replace(" ", "-")
 
 
-def with_note(rules):
-    """The rules with the note after the title, as ways B and C open."""
+def with_note(rules, note=NOTE):
+    """The rules with the note after the title, as ways B to D open."""
     title, rest = rules.split("\n", 1)
-    return f"{title}\n\n{NOTE}\n{rest}"
+    return f"{title}\n\n{note}\n{rest}"
 
 
 def with_pointers(rules):
@@ -103,6 +108,7 @@ def material(text):
         "A": {"WORKFLOW.md": text},
         "B": {"WORKFLOW.md": with_note(rules), BACKGROUNDS: backgrounds},
         "C": {"WORKFLOW.md": with_pointers(with_note(rules)), BACKGROUNDS: backgrounds},
+        "D": {"WORKFLOW.md": with_pointers(with_note(rules, NOTE + " " + WHEN)), BACKGROUNDS: backgrounds},
         "R": {"WORKFLOW.md": rules},
         "O": {"WORKFLOW.md": rules},
     }
