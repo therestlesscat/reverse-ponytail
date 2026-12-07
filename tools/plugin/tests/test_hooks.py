@@ -334,6 +334,7 @@ class Replace(unittest.TestCase):
     copy of the hook from a throwaway plugin folder whose core carries the version the case needs."""
 
     CHANGES = ".reverse-ponytail/core/CHANGES.md"
+    BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
     LOG = "# Changes\n\n## 0.2.0\n\nNew in 0.2.0.\n\n## 0.1.0\n\nThe first.\n"
     RUN, DOC, GONE = (ADAPTERS + n for n in ("testrun-command.md", "plandoc-claude-docs.md", "gone.md"))
 
@@ -384,10 +385,12 @@ class Replace(unittest.TestCase):
         """The plugin carries core `carry`; the project's copy is core `have`."""
         ending = max((v for v in (carry, have) if v), key=lambda v: [int(n) for n in v.split(".")])
         for path, body in (("core/WORKFLOW.md", self.core(carry, "New rules.\n")), ("core/CHANGES.md", self.LOG),
+                           ("core/WORKFLOW-BACKGROUND.md", "New backgrounds.\n"),
                            ("adapters/testrun-command.md", "New run.\n"), ("adapters/plandoc-claude-docs.md", "New doc.\n"),
                            ("adapters/plandoc-markdown.md", "New markdown.\n")):
             self.write(self.plugin, path, body)
-        for path, body in ((COPY, self.core(have, "Old rules.\n")), (self.CHANGES, "Old changes.\n"), (self.RUN, "Old run.\n"),
+        for path, body in ((COPY, self.core(have, "Old rules.\n")), (self.CHANGES, "Old changes.\n"),
+                           (self.BACKGROUNDS, "Old backgrounds.\n"), (self.RUN, "Old run.\n"),
                            (self.DOC, "Old doc.\n"), (self.GONE, "Gone.\n"),
                            # the `Core:` line names the core the case ends with, the newer of the two, so the
                            # update check (#5) is quiet
@@ -400,7 +403,8 @@ class Replace(unittest.TestCase):
             os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
 
     def old(self):
-        return {COPY: self.read(COPY), self.CHANGES: "Old changes.\n", self.RUN: "Old run.\n", self.DOC: "Old doc.\n",
+        return {COPY: self.read(COPY), self.CHANGES: "Old changes.\n", self.BACKGROUNDS: "Old backgrounds.\n",
+                self.RUN: "Old run.\n", self.DOC: "Old doc.\n",
                 self.GONE: "Gone.\n", ADAPTERS + "plandoc-markdown.md": None}
 
     def project(self):
@@ -455,7 +459,7 @@ class Replace(unittest.TestCase):
                                        "reverse-ponytail: if the core in your context is still 0.1.0, it was read before the replacement: "
                                        "before any other work, ask the owner for a /clear, so this session reads core 0.2.0."])
         self.assertEqual(self.project(), {COPY: self.core("0.2.0", "New rules.\n"), self.CHANGES: self.LOG,
-                                          self.RUN: "New run.\n", self.DOC: "New doc.\n", self.GONE: "Gone.\n",
+                                          self.BACKGROUNDS: "New backgrounds.\n", self.RUN: "New run.\n", self.DOC: "New doc.\n", self.GONE: "Gone.\n",
                                           ADAPTERS + "plandoc-markdown.md": None})
         left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
         self.assertEqual(left, [])
@@ -505,6 +509,24 @@ class Replace(unittest.TestCase):
         self.unblock()
         self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
         self.assertEqual((self.read(COPY), self.read(self.DOC)), (self.core("0.2.0", "New rules.\n"), "New doc.\n"))
+
+    def test_a_copy_without_backgrounds_gains_them(self):
+        # #27: a copy made before the backgrounds had a file of their own gets it with the new core.
+        self.versions("0.2.0", "0.1.0")
+        os.remove(os.path.join(self.root, self.BACKGROUNDS))
+        self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
+        self.assertEqual(self.read(self.BACKGROUNDS), "New backgrounds.\n")
+
+    def test_stopped_after_the_backgrounds_the_old_version_stays_and_the_next_start_finishes(self):
+        self.versions("0.2.0", "0.1.0")
+        self.block(self.DOC)
+        self.assertEqual(self.said()[0], f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
+                                         f"{self.DOC} could not be written. It is tried again at the next session start.")
+        self.assertEqual((self.read(self.BACKGROUNDS), self.read(COPY)),
+                         ("New backgrounds.\n", self.core("0.1.0", "Old rules.\n")))
+        self.unblock()
+        self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
+        self.assertEqual(self.read(COPY), self.core("0.2.0", "New rules.\n"))
 
     def test_the_cores_own_repository_replaces_nothing(self):
         self.versions("0.2.0", "0.1.0")

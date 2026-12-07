@@ -85,7 +85,7 @@ class Template(unittest.TestCase):
             env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
             subprocess.run(["git", "init", "-q", tmp], check=True, timeout=60, env=env)
             os.makedirs(os.path.join(tmp, ".reverse-ponytail", "core", "adapters"))
-            for name in ("WORKFLOW.md", "CHANGES.md"):
+            for name in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md"):
                 shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(tmp, ".reverse-ponytail", "core"))
             for file in os.listdir(ADAPTERS):
                 shutil.copy(os.path.join(ADAPTERS, file), os.path.join(tmp, ".reverse-ponytail", "core", "adapters"))

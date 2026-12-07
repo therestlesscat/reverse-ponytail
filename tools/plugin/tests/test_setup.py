@@ -59,6 +59,17 @@ class Skill(unittest.TestCase):
         for path in sorted(named):
             self.assertTrue(os.path.exists(os.path.join(PLUGIN, path.rstrip("/"))), path)
 
+    def test_it_copies_every_core_file_the_plugin_carries_and_names_the_backgrounds(self):
+        # #27: plugin/core/ holds the rules, their backgrounds and the changelog; setup copies each, and the
+        # AGENTS.md block tells a Codex session where the backgrounds are without loading them.
+        carried = sorted(os.listdir(os.path.join(PLUGIN, "core")))
+        self.assertIn("WORKFLOW-BACKGROUND.md", carried)
+        step = next(line for line in SKILL.split("\n") if line.startswith("1. `.reverse-ponytail/core/WORKFLOW.md`"))
+        for name in carried:
+            self.assertIn(f"`.reverse-ponytail/core/{name}`", step)
+        block = SKILL[SKILL.index("7. `AGENTS.md`"):SKILL.index("8. `.reverse-ponytail/settings.local.json`")]
+        self.assertIn("`.reverse-ponytail/core/WORKFLOW-BACKGROUND.md`", block)
+
     def test_it_offers_each_plan_doc_adapter_the_plugin_carries(self):
         for kind, name in settings.ADAPTER_KEYS:
             if kind == "plandoc":
@@ -159,7 +170,7 @@ class Project(unittest.TestCase):
         subprocess.run(["git", "init", "-q", root], check=True, timeout=60, env=env)
         adapters = os.path.join(root, ".reverse-ponytail", "core", "adapters")
         os.makedirs(adapters)
-        for name in ("WORKFLOW.md", "CHANGES.md"):
+        for name in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md"):
             shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(root, ".reverse-ponytail", "core"))
         for name in {"testrun-command", f"plandoc-{claude}", f"plandoc-{codex}"}:
             shutil.copy(os.path.join(PLUGIN, "adapters", name + ".md"), adapters)

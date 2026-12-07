@@ -2,7 +2,7 @@
 
 A plugin for Claude Code and Codex that packages a human-governed development loop: plan, review, the owner's round, build, review, the owner's review, commit.
 
-The loop's rules are the core, `WORKFLOW.md`, with its changelog `CHANGES.md`. A project keeps its own copy of the core, and its own rules and settings in a local workflow beside it; its agents load both at the start of each session.
+The loop's rules are the core, `WORKFLOW.md`, with the cases they were learned from in `WORKFLOW-BACKGROUND.md` and its changelog in `CHANGES.md`. A project keeps its own copy of the core, and its own rules and settings in a local workflow beside it; its agents load both at the start of each session.
 
 This is a development version (`0.1.0-dev`). The repository's default branch holds no plugin until v1, so it is installed from a clone.
 
@@ -38,7 +38,7 @@ Setup asks which plan doc each agent writes plans in, the command that runs the 
 
 | File | What it holds |
 | --- | --- |
-| `.reverse-ponytail/core/` | The copy of the core, `WORKFLOW.md` and `CHANGES.md`, and the adapters chosen: the procedures for the test run and the plan doc |
+| `.reverse-ponytail/core/` | The copy of the core, `WORKFLOW.md`, `WORKFLOW-BACKGROUND.md` and `CHANGES.md`, and the adapters chosen: the procedures for the test run and the plan doc |
 | `.reverse-ponytail/WORKFLOW.md` | The local workflow: the project's own rules, and the values of the core's settings, most of them still to be written |
 | `.reverse-ponytail/settings.json` | The values a tool reads: the gate setting, the adapters chosen, the test run's command and time limit |
 | `.reverse-ponytail/settings.local.json` | This machine's own spellings of git and gh, where there are any |
@@ -58,7 +58,7 @@ A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- rev
 
 The plugin's loading hook runs at a session's start, after `/clear` and after each compaction, in both agents:
 
-- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told to commit them on their own, "core X to Y". An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
+- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told to commit them on their own, "core X to Y". An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
 - **Local rules a newer core touched.** When the core is newer than the version the local workflow's `Core:` line names, the hook reads the changelog's lines between the two and lists the local rules that name a rule, setting or adapter those lines added, changed or retired, or that were proposed for the core in an issue the newer core took in. The session puts each to you as remove, keep or reword, and raises the `Core:` line on your yes; until then every start lists them again.
 - **The note.** Each session is told which guards hold in it: one line when all of them do, the command guard included, and a line for each gap, such as a missing copy or guard file, git's hooks missing or another program's, a session started below the project's top folder, approvals off in Codex, or the command guard off on Windows.
 - **Loading, in Codex.** Claude Code loads the files by `CLAUDE.md`. Codex reads a long file with one command and cuts its middle, so the hook hands a Codex session the core, the adapters, the local workflow and the settings whole.

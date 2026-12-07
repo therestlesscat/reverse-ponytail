@@ -40,7 +40,7 @@ Show each file before it is written: a file setup writes, whole; a file it adds 
 
 A copy is made by a command, never retyped. In Claude Code it is `reverse-ponytail-copy <file in the plugin> <destination>`, run by its name, as the plugin puts its `bin/` on the shell's path: Claude Code refuses a `cp` that names the plugin's folder, as an edit of a sensitive file. The file is named from the plugin's folder (`core/WORKFLOW.md`), the destination from the project's top folder, and a destination that ends in `/` gets the file's own name. In Codex it is the shell's own copy command, from `<plugin>`, never over a file that is there.
 
-1. `.reverse-ponytail/core/WORKFLOW.md` and `.reverse-ponytail/core/CHANGES.md`: copied from `<plugin>/core/`.
+1. `.reverse-ponytail/core/WORKFLOW.md`, `.reverse-ponytail/core/WORKFLOW-BACKGROUND.md` and `.reverse-ponytail/core/CHANGES.md`: copied from `<plugin>/core/`.
 2. `.reverse-ponytail/core/adapters/`: copied from `<plugin>/adapters/`: `testrun-command.md`, and `plandoc-<name>.md` for each agent's plan doc, `<name>` being `claude-docs`, `chatgpt-pages` or `markdown`.
 3. `.reverse-ponytail/WORKFLOW.md`, the project's local workflow: copied from `<plugin>/templates/WORKFLOW.md`.
 4. `.reverse-ponytail/settings.json`, from the answers:
@@ -80,7 +80,7 @@ A copy is made by a command, never retyped. In Claude Code it is `reverse-ponyta
 
    Otherwise, before any task, and again after a compaction, read these whole, in this order:
 
-   1. `.reverse-ponytail/core/WORKFLOW.md`: the core's rules and backgrounds.
+   1. `.reverse-ponytail/core/WORKFLOW.md`: the core's rules. The cases each rule was learned from are in `.reverse-ponytail/core/WORKFLOW-BACKGROUND.md`: read a rule's background there when its edge is unclear, not at the start.
    2. Each file in `.reverse-ponytail/core/adapters/`: the procedures this project chose.
    3. `.reverse-ponytail/WORKFLOW.md`: this project's local workflow.
    4. `.reverse-ponytail/settings.json`, and `.reverse-ponytail/settings.local.json` if it exists: the values the adapters use.

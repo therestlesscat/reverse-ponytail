@@ -6,6 +6,6 @@ If your session-start text already holds the reverse-ponytail core (Codex's plug
 
 Otherwise, before any task, and again after a compaction, read these whole, in this order:
 
-1. `WORKFLOW.md` - the core: the loop's rules, each step's backgrounds under it, and its settings and adapters.
+1. `WORKFLOW.md` - the core: the loop's rules, and its settings and adapters. The cases each rule was learned from are in `WORKFLOW-BACKGROUND.md`, which no session loads: read a rule's background there when its edge is unclear.
 2. `.reverse-ponytail/WORKFLOW.md` - this repository's local workflow: its own rules, and the values of the core's settings and adapters.
 3. `.reverse-ponytail/settings.json`, and `.reverse-ponytail/settings.local.json` if it exists - the values a tool reads.

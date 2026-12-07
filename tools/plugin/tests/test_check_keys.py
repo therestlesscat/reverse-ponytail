@@ -11,6 +11,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 GIT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
 LOCAL, CORE, CHANGES = ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/core/CHANGES.md"
+BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
+BACKGROUNDS_TEXT = "# Backgrounds\n\n<a id=\"background.start\"></a>\n\n## 1. Start\n\n- **[rule.keys](WORKFLOW.md#rule.keys): named.** A case.\n"
 
 LOCAL_TEXT = """# Local workflow: a project
 
@@ -47,7 +49,8 @@ class Case(unittest.TestCase):
         self.root = os.path.join(top, "project")
         os.makedirs(self.root)
         self.git("init", "-q", ".")
-        for path, text in ((LOCAL, LOCAL_TEXT), (CORE, CORE_TEXT), (CHANGES, CHANGES_TEXT), *OWN.items()):
+        for path, text in ((LOCAL, LOCAL_TEXT), (CORE, CORE_TEXT), (BACKGROUNDS, BACKGROUNDS_TEXT), (CHANGES, CHANGES_TEXT),
+                           *OWN.items()):
             self.put(path, text)
 
     def tearDown(self):
@@ -73,7 +76,7 @@ class Project(Case):
         r = self.run_check()
         self.assertEqual(r.returncode, 1, r.stderr)
         self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in core/WORKFLOW.md\n")
-        self.assertIn("key check: 3 files, 2 keys, 1 failures", r.stderr)
+        self.assertIn("key check: 4 files, 3 keys, 1 failures", r.stderr)
 
     def test_the_projects_own_files_and_adapters_define_no_key(self):
         self.put(LOCAL, LOCAL_TEXT.replace("- A typo: [rule.kyes](core/WORKFLOW.md#rule.kyes).\n",
@@ -113,6 +116,22 @@ class Project(Case):
         r = self.run_check()
         self.assertEqual(r.stdout, f"{LOCAL}:5: rule.keys also defined in {CORE} line 3\n")
 
+    def test_a_local_rule_names_a_step_of_the_copys_backgrounds(self):
+        # #27: the copy's backgrounds file is read, so a link to its step anchor reaches it.
+        good = LOCAL_TEXT.replace("kyes", "keys") + "- See [step 1](core/WORKFLOW-BACKGROUND.md#background.start).\n"
+        self.put(LOCAL, good)
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+        self.put(LOCAL, good.replace("#background.start", "#background.finish"))
+        r = self.run_check()
+        self.assertEqual(r.stdout, f"{LOCAL}:5: background.finish is not defined in core/WORKFLOW-BACKGROUND.md\n")
+
+    def test_a_copy_without_its_backgrounds_file_is_named(self):
+        os.remove(os.path.join(self.root, BACKGROUNDS))
+        self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
+        r = self.run_check()
+        self.assertEqual((r.returncode, r.stdout), (1, f"{BACKGROUNDS}: missing: setup writes it\n"), r.stderr)
+
     def test_a_failure_in_the_copy_is_not_the_projects(self):
         self.put(CORE, CORE_TEXT + "- An example key: `localrule.4.defaultbranch`.\n")
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
@@ -120,7 +139,7 @@ class Project(Case):
         self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
     def test_the_plugins_own_core_as_a_projects_copy(self):
-        for name in ("WORKFLOW.md", "CHANGES.md"):
+        for name in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md"):
             shutil.copy(os.path.join(ROOT, "plugin", "core", name), os.path.join(self.root, ".reverse-ponytail", "core"))
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
         r = self.run_check()
@@ -132,21 +151,23 @@ class CoresOwnRepository(Case):
 
     def setUp(self):
         super().setUp()
-        for path in (CORE, CHANGES):
+        for path in (CORE, BACKGROUNDS, CHANGES):
             os.remove(os.path.join(self.root, path))
         self.put("WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+        self.put("WORKFLOW-BACKGROUND.md", BACKGROUNDS_TEXT)
         self.put("CHANGES.md", CHANGES_TEXT)
         self.put(LOCAL, LOCAL_TEXT.replace("core/WORKFLOW.md", "../WORKFLOW.md"))
 
     def test_its_root_files_stand_for_the_copy(self):
         r = self.run_check()
         self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../WORKFLOW.md\n")
-        self.assertIn("key check: 3 files, 2 keys, 1 failures", r.stderr)
+        self.assertIn("key check: 4 files, 3 keys, 1 failures", r.stderr)
 
     def test_a_root_workflow_with_no_version_line_is_the_projects_own(self):
         self.put("WORKFLOW.md", CORE_TEXT)
         r = self.run_check()
-        self.assertEqual(r.stdout.splitlines()[:2], [f"{CORE}: missing: setup writes it", f"{CHANGES}: missing: setup writes it"])
+        self.assertEqual(r.stdout.splitlines()[:3], [f"{CORE}: missing: setup writes it", f"{BACKGROUNDS}: missing: setup writes it",
+                                                     f"{CHANGES}: missing: setup writes it"])
 
     def test_a_byte_order_mark_on_the_root_core(self):
         self.put("WORKFLOW.md", "\ufeff<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
@@ -155,6 +176,7 @@ class CoresOwnRepository(Case):
 
     def test_a_copy_is_read_when_there_is_one(self):
         self.put(CORE, CORE_TEXT)
+        self.put(BACKGROUNDS, BACKGROUNDS_TEXT)
         self.put(CHANGES, CHANGES_TEXT)
         self.put(LOCAL, LOCAL_TEXT)
         r = self.run_check()

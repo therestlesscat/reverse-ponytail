@@ -5,7 +5,8 @@ It first replaces the project's copy of the core when this plugin carries a newe
 both agents, and says so; then it lists the local rules a core newer than the local workflow's `Core:` line
 may have made stale, read from the changelog (#5, part 3). Then, in Codex only, it hands the session the copy, the adapters the settings
 choose for Codex, the local workflow and both settings files, each whole, as SessionStart's
-additionalContext. Claude Code imports the same files from CLAUDE.md, before this hook runs, so there it
+additionalContext. The copy's backgrounds file (#27) is replaced with it and never handed: a session reads
+a rule's background from it when the rule's edge is unclear. Claude Code imports the same files from CLAUDE.md, before this hook runs, so there it
 hands only what it has to say, as plain text. Codex sets PLUGIN_ROOT for its hooks, to the folder it sets
 CLAUDE_PLUGIN_ROOT to, and Claude Code sets only CLAUDE_PLUGIN_ROOT, so a PLUGIN_ROOT a user's shell holds
 for something else does not count; the two are compared as folders. A folder with no .reverse-ponytail/
@@ -30,6 +31,7 @@ LOCAL = ".reverse-ponytail/WORKFLOW.md"
 COMMITTED = ".reverse-ponytail/settings.json"
 LOCALSET = ".reverse-ponytail/settings.local.json"
 CHANGES = ".reverse-ponytail/core/CHANGES.md"
+BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
 VERSION = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # The update check (#5): the local workflow's `Core:` line, a changelog line it reads, a key and its left edge.
@@ -138,7 +140,8 @@ def root_core():
 def replace_copy(codex, setup):
     """Replaces the copy when this plugin carries a newer core (#26, part 1); the lines it has to say.
     WORKFLOW.md, which holds the version line, goes last, so a replacement stopped part way leaves the
-    old version and is tried again next time."""
+    old version and is tried again next time. The backgrounds file (#27) goes with the changelog, and a
+    copy that has none yet gains it."""
     carried = os.path.join(PLUGIN, "core", "WORKFLOW.md")
     if not (os.path.isfile(COPY) and os.path.isfile(carried)):
         return []
@@ -147,6 +150,8 @@ def replace_copy(codex, setup):
         return [f"{COPY} has no version line, so its version cannot be read: {setup}."]
     if carry and newer(carry, have):
         pairs = [(os.path.join(PLUGIN, "core", "CHANGES.md"), CHANGES)]
+        if os.path.isfile(os.path.join(PLUGIN, "core", "WORKFLOW-BACKGROUND.md")):
+            pairs.append((os.path.join(PLUGIN, "core", "WORKFLOW-BACKGROUND.md"), BACKGROUNDS))
         for a in sorted(glob.glob(".reverse-ponytail/core/adapters/*.md")):
             mine = os.path.join(PLUGIN, "adapters", os.path.basename(a))
             if os.path.isfile(a) and os.path.isfile(mine):
