@@ -325,6 +325,14 @@ class Hook(unittest.TestCase):
             f.write('{"commands": {"git": ["/opt/tools/mygit"]}}')
         self.assertEqual(hook("mygit stash", self.dir).returncode, 2)
 
+    def test_commands_that_are_not_an_object_name_no_spelling(self):
+        # Read as plain git and gh: the guard does not fail, so the command is still checked (#32).
+        with open(os.path.join(self.dir, ".reverse-ponytail", "settings.json"), "w", encoding="utf-8") as f:
+            f.write('{"gates": "ask", "commands": "x"}')
+        r = hook('bash -c "git commit -m x"', self.dir)
+        self.assertEqual(r.returncode, 2, r.stderr)
+        self.assertNotIn("the command guard failed", r.stderr)
+
     def test_no_settings_file_lets_everything_pass(self):
         d = project(settings=None)
         try:
@@ -366,6 +374,165 @@ class Hook(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(copy, "lib", "__pycache__")))
         finally:
             shutil.rmtree(copy, ignore_errors=True)
+
+
+def write(path, text):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+class LoadedRules(unittest.TestCase):
+    """#32: a gated command in a form the rules see is left to them only where a rule for its spelling is
+    loaded; a worktree reads this machine's spellings from its main checkout."""
+
+    GH = "/opt/tools/gh.exe"
+    HUB = "/opt/hub/bin/hub"
+
+    def setUp(self):
+        self.dir = project()
+        subprocess.run(["git", "-C", self.dir, "add", "--", ".reverse-ponytail/settings.json"], check=True,
+                       env=clean_env(), timeout=60)
+        subprocess.run(["git", "-C", self.dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q",
+                        "-m", "x"], check=True, env=clean_env(), timeout=60)
+        self.tree = self.dir + "-tree"
+        subprocess.run(["git", "-C", self.dir, "worktree", "add", "-q", self.tree], check=True, env=clean_env(),
+                       timeout=60)
+
+    def tearDown(self):
+        shutil.rmtree(self.tree, ignore_errors=True)
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def local(self, where, gh, *files):
+        """This machine's settings naming `gh`, and the local rules files named, in the folder `where`."""
+        write(os.path.join(where, ".reverse-ponytail", "settings.local.json"), json.dumps({"commands": {"gh": [gh]}}))
+        for f in files:
+            write(os.path.join(where, f), "\n")
+
+    def comment(self, gh):
+        return f"{gh} issue comment 5 --body x"
+
+    def test_codex_a_configured_spelling_with_no_local_rules_file(self):  # T15
+        self.local(self.dir, self.GH)
+        r = hook(self.comment(self.GH), self.dir, CODEX)
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(r.stderr, "reverse-ponytail: refused. a write to GitHub waits on the owner's yes "
+                                   "(rule.posting), and no permission rule for /opt/tools/gh.exe is loaded in this "
+                                   "session: .codex/rules/reverse-ponytail.local.rules, which holds them, is missing. "
+                                   "Run reverse-ponytail's setup ($reverse-ponytail:setup), which writes it, or the owner "
+                                   "runs the command.\n")
+
+    def test_claude_code_a_configured_spelling_with_no_local_settings_file(self):  # T16
+        self.local(self.dir, self.GH)
+        r = hook(self.comment(self.GH), self.dir)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("no permission rule for /opt/tools/gh.exe is loaded in this session: .claude/settings.local.json, "
+                      "which holds them, is missing. Run reverse-ponytail's setup (/reverse-ponytail:setup)", r.stderr)
+        r = hook(self.comment(self.GH), self.tree)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("is missing here and in the main checkout", r.stderr)
+
+    def test_claude_code_a_worktree_reads_the_main_checkouts_files(self):  # T17
+        self.local(self.dir, self.GH, guards.CLAUDE_LOCAL, guards.CODEX_LOCAL)
+        self.assertEqual(hook(self.comment(self.GH), self.tree).returncode, 0)
+
+    def test_claude_code_a_worktree_knows_the_main_checkouts_spellings(self):  # T18
+        self.local(self.dir, self.HUB, guards.CLAUDE_LOCAL)
+        r = hook(f"bash -c '{self.comment(self.HUB)}'", self.tree)
+        self.assertEqual(r.returncode, 2)
+        self.assertTrue(r.stderr.endswith("Run it on its own: /opt/hub/bin/hub issue comment 5 --body x\n"), r.stderr)
+
+    def test_codex_a_worktree_has_no_local_rules_file(self):  # T19
+        self.local(self.dir, self.HUB, guards.CODEX_LOCAL)
+        r = hook(self.comment(self.HUB), self.tree, CODEX)
+        self.assertEqual(r.returncode, 2)
+        self.assertEqual(r.stderr, "reverse-ponytail: refused. a write to GitHub waits on the owner's yes "
+                                   "(rule.posting), and no permission rule for /opt/hub/bin/hub is loaded in this "
+                                   "session: Codex reads .codex/rules/reverse-ponytail.local.rules only from the folder "
+                                   "a session starts in, and this worktree has none. Copy the main checkout's into this "
+                                   "folder and start a new session, or the owner runs the command.\n")
+
+    def test_codex_no_form_to_run_that_is_refused_in_turn(self):  # T20
+        self.local(self.dir, self.HUB, guards.CODEX_LOCAL)
+        r = hook(f"bash -c '{self.comment(self.HUB)}'", self.tree, CODEX)
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Run it on its own", r.stderr)
+        self.assertIn("this worktree has none. Copy the main checkout's into this folder", r.stderr)
+
+    def test_codex_a_worktree_whose_main_checkout_has_no_local_rules_file(self):
+        self.local(self.dir, self.HUB)
+        r = hook(f"bash -c '{self.comment(self.HUB)}'", self.tree, CODEX)
+        self.assertEqual(r.returncode, 2)
+        self.assertNotIn("Run it on its own", r.stderr)
+        self.assertIn("neither this worktree nor its main checkout has one", r.stderr)
+
+    def test_a_spelling_no_settings_name(self):  # T21, T22
+        for agent, setup in ((CLAUDE_CODE, "/reverse-ponytail:setup"), (CODEX, "$reverse-ponytail:setup")):
+            r = hook(self.comment("gh.exe"), self.dir, agent)
+            self.assertEqual(r.returncode, 2, agent)
+            self.assertEqual(r.stderr, "reverse-ponytail: refused. a write to GitHub waits on the owner's yes "
+                                       "(rule.posting), and gh.exe is not a spelling the settings name, so no permission "
+                                       "rule for it is loaded. Name it under `commands` in "
+                                       f".reverse-ponytail/settings.local.json and run reverse-ponytail's setup ({setup}), "
+                                       "which writes its rules, or the owner runs the command.\n", agent)
+
+    def test_codex_a_configured_spelling_with_its_local_rules_file(self):  # T23
+        self.local(self.dir, self.GH, guards.CODEX_LOCAL)
+        self.assertEqual(hook(self.comment(self.GH), self.dir, CODEX).returncode, 0)
+
+    def test_claude_code_a_configured_spelling_with_its_local_settings_file(self):
+        self.local(self.dir, self.GH, guards.CLAUDE_LOCAL)
+        self.assertEqual(hook(self.comment(self.GH), self.dir).returncode, 0)
+
+    def test_a_configured_git_spelling_with_no_local_file(self):
+        write(os.path.join(self.dir, ".reverse-ponytail", "settings.local.json"),
+              json.dumps({"commands": {"git": ["/opt/tools/git.exe"]}}))
+        for agent in (CLAUDE_CODE, CODEX):
+            r = hook("/opt/tools/git.exe commit -m x", self.dir, agent)
+            self.assertEqual(r.returncode, 2, agent)
+            self.assertIn("a commit waits on the owner's yes", r.stderr, agent)
+            self.assertIn("no permission rule for /opt/tools/git.exe is loaded in this session", r.stderr, agent)
+
+    def test_codex_matches_a_spelling_as_written(self):
+        # Codex's rules for /opt/tools/gh are in the local rules file, though its base name is plain gh's.
+        self.local(self.dir, "/opt/tools/gh")
+        r = hook(self.comment("/opt/tools/gh"), self.dir, CODEX)
+        self.assertEqual(r.returncode, 2)
+        # The form to run is plain gh, whose rules the committed file holds.
+        self.assertTrue(r.stderr.endswith(": gh issue comment 5 --body x\n"), r.stderr)
+        # Claude Code's rules match it by its base name, gh, which the committed file holds.
+        self.assertEqual(hook(self.comment("/opt/tools/gh"), self.dir).returncode, 0)
+
+    def test_plain_gh_needs_no_local_file(self):
+        for where in (self.dir, self.tree):
+            for agent in (CLAUDE_CODE, CODEX):
+                self.assertEqual(hook(self.comment("gh"), where, agent).returncode, 0, (where, agent))
+
+    def test_the_worktrees_own_settings_are_read_over_the_main_checkouts(self):
+        self.local(self.dir, self.HUB, guards.CLAUDE_LOCAL)
+        write(os.path.join(self.tree, ".reverse-ponytail", "settings.local.json"), "{}")
+        self.assertEqual(hook(f"bash -c '{self.comment(self.HUB)}'", self.tree).returncode, 0)
+
+    def test_a_main_checkouts_settings_that_fail_to_read(self):
+        write(os.path.join(self.dir, ".reverse-ponytail", "settings.local.json"), '{"commands": ')
+        write(os.path.join(self.tree, ".reverse-ponytail", "settings.json"), '{"gates": "rule-only"}')
+        # Read as `ask` with plain git and gh, as a folder's own are: rule-only is not read.
+        self.assertEqual(hook('bash -c "git commit -m x"', self.tree).returncode, 2)
+        self.assertEqual(hook(self.comment("gh"), self.tree).returncode, 0)
+
+    def test_main_checkout(self):  # T14's guard half
+        self.assertIsNone(guard.main_checkout(self.dir))
+        self.assertEqual(guard.folder(guard.main_checkout(self.tree)), guard.folder(self.dir))
+        # A project below a repository's top folder is no worktree, in the main checkout or in a worktree.
+        for top in (self.dir, self.tree):
+            sub = os.path.join(top, "sub")
+            os.makedirs(sub)
+            self.assertIsNone(guard.main_checkout(sub), top)
+        outside = tempfile.mkdtemp(prefix="guard-none-")
+        try:
+            self.assertIsNone(guard.main_checkout(outside))
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
 
 
 class WhichAgent(unittest.TestCase):

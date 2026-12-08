@@ -90,8 +90,9 @@ def gates(value):
 
 def named(value, program):
     """`program`'s spellings `value` names; plain `git` and `gh` are always guarded, so they come first
-    whether named or not."""
-    n = (value.get("commands") or {}).get(program) if isinstance(value, dict) else None
+    whether named or not; a `commands` that is not an object names none."""
+    commands = value.get("commands") if isinstance(value, dict) else None
+    n = commands.get(program) if isinstance(commands, dict) else None
     return PLAIN[program] + [s for s in (n if isinstance(n, list) else []) if isinstance(s, str)]
 
 

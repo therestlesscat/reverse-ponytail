@@ -331,11 +331,22 @@ class Guard:
     inside a substitution, a subshell and a control-flow body, past assignments and past the wrappers it
     strips (its permissions documentation); not inside a shell's script, behind another wrapper, nor a gh
     option before its subcommand.
+
+    committed: the spellings settings.json names, (gits, ghs), whose rules are in the committed rules
+    file, loaded wherever the project is; by default every spelling. missing: a function that gives what
+    is missing for the rules of the other spellings, those only the local settings name, and what puts
+    them back, or None where their file is loaded (#32).
     """
 
-    def __init__(self, gits, ghs, gate, cwd, codex):
+    def __init__(self, gits, ghs, gate, cwd, codex, committed=None, missing=None):
         self.gits, self.ghs, self.gate, self.cwd, self.codex = gits, ghs, gate, cwd, codex
         self.spelled = set(gits) | set(ghs)
+        cgits, cghs = committed if committed is not None else (gits, ghs)
+        # Codex's rules match a spelling as written, Claude Code's a program by its base name.
+        key = (lambda s: s) if codex else guards.base
+        self.committed = {key(s) for s in list(cgits) + list(cghs)}
+        self.named = {key(s) for s in self.spelled}
+        self.key, self.missing = key, missing or (lambda: None)
         self.git_bases = {guards.base(g) for g in gits} | {"git", "git.exe"}
         self.gh_bases = {guards.base(g) for g in ghs} | {"gh", "gh.exe"}
         self.gated = {w[0]: why for w, decision, why, _, _ in guards.GIT_LINES if decision == "prompt"}
@@ -392,11 +403,28 @@ class Guard:
         for line, _, why, _, _ in guards.PROCESS_LINES:
             if b == line[0] and all(x in process_flags(words[1:]) for x in line[1:]):
                 return f"`{' '.join(line)}` is forbidden: {why}"
+        # A form the rules see is left to them only where a rule for its spelling is loaded (#32).
         if b in self.git_bases or words[0] in self.gits:
-            return self.git(words, depth, seen, fed)
+            return self.git(words, depth, seen and not self.unloaded(words[0]), fed)
         if b in self.gh_bases or words[0] in self.ghs:
-            return self.gh(words, seen, fed)
+            return self.gh(words, seen and not self.unloaded(words[0]), fed)
         return None
+
+    def unloaded(self, program):
+        """Why no permission rule for `program` is loaded in this session, with what puts one there, or
+        None where one is: a spelling settings.json names has its rules in the committed file; one only
+        the local settings name, in the local rules file, where that is loaded; `git.exe` or `gh.exe` that
+        no settings name, nowhere."""
+        k = self.key(program)
+        if k in self.committed:
+            return None
+        if k not in self.named:
+            setup = "$reverse-ponytail:setup" if self.codex else "/reverse-ponytail:setup"
+            return (f"{program} is not a spelling the settings name, so no permission rule for it is loaded. Name it "
+                    f"under `commands` in {guards.settings.LOCAL} and run reverse-ponytail's setup ({setup}), which "
+                    "writes its rules, or the owner runs the command")
+        gap = self.missing()
+        return f"no permission rule for {program} is loaded in this session: {gap}" if gap else None
 
     def git(self, words, depth, seen, fed=False):
         i, opts = 1, False
@@ -496,6 +524,9 @@ class Guard:
         here-document or a redirect, no value the guard cannot write out."""
         base = guards.base(program)
         spelled = next((s for s in (self.gits + self.ghs) if guards.base(s) == base), program)
+        gap = self.unloaded(spelled)
+        if gap:  # the form to run would be refused in turn
+            return f"{why}, and {gap}."
         head = f"{why}, and in this form the agent's permission rules cannot see it. Run it on its own"
         if self.codex:
             head += ", as plain words straight after the program, with no redirect or glob in the same command"
@@ -580,6 +611,52 @@ def folder(path):
         return None
 
 
+def main_checkout(root):
+    """The main checkout of the git worktree `root` is in: the first folder `git worktree list` names,
+    where it holds a .git folder and is not `root`'s own. None in the main checkout itself, outside git,
+    where git fails (as where the main checkout was moved), for a bare repository and a submodule, whose
+    first entry is a git folder, and where `root` is no folder git lists, as a project below a
+    repository's top folder (#32). load.py has the same function, in a copy of its own."""
+    try:
+        r = subprocess.run(["git", "-C", root, "worktree", "list", "--porcelain"], capture_output=True, text=True,
+                           timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    listed = [x[len("worktree "):] for x in r.stdout.split("\n") if x.startswith("worktree ") and r.returncode == 0]
+    if not listed or folder(root) not in {folder(x) for x in listed[1:]}:
+        return None
+    return listed[0] if os.path.isdir(os.path.join(listed[0], ".git")) else None
+
+
+def missing_rules(root, codex, main):
+    """What is missing for the rules of the spellings only the local settings name, and what puts them
+    back, or None where their file is loaded: Codex reads .codex/rules/reverse-ponytail.local.rules only
+    from the folder a session starts in; Claude Code reads .claude/settings.local.json from a worktree's
+    main checkout too (#32). `main` gives the main checkout, or None."""
+    if codex:
+        f = guards.CODEX_LOCAL
+        if os.path.isfile(os.path.join(root, f)):
+            return None
+        if not main():
+            return (f"{f}, which holds them, is missing. Run reverse-ponytail's setup ($reverse-ponytail:setup), which "
+                    "writes it, or the owner runs the command")
+        if os.path.isfile(os.path.join(main(), f)):
+            return (f"Codex reads {f} only from the folder a session starts in, and this worktree has none. Copy the "
+                    "main checkout's into this folder and start a new session, or the owner runs the command")
+        return (f"Codex reads {f} only from the folder a session starts in, and neither this worktree nor its main "
+                "checkout has one. Run reverse-ponytail's setup ($reverse-ponytail:setup) in the main checkout, copy "
+                "the file it writes into this folder and start a new session, or the owner runs the command")
+    f = guards.CLAUDE_LOCAL
+    if os.path.isfile(os.path.join(root, f)) or (main() and os.path.isfile(os.path.join(main(), f))):
+        return None
+    if main():
+        return (f"{f}, which holds them, is missing here and in the main checkout. Run reverse-ponytail's setup "
+                "(/reverse-ponytail:setup) in the main checkout, which writes it there, where this worktree's session "
+                "also reads it, or the owner runs the command")
+    return (f"{f}, which holds them, is missing. Run reverse-ponytail's setup (/reverse-ponytail:setup), which writes "
+            "it, or the owner runs the command")
+
+
 def is_codex():
     """Codex sets PLUGIN_ROOT to the folder it sets CLAUDE_PLUGIN_ROOT to; Claude Code sets only the
     second. The same comparison as load.py's is_codex(), in a copy of its own."""
@@ -599,11 +676,26 @@ def main():
         root = project(cwd)
         if root is None:
             return 0
+        found = []
+
+        def main_checkout_once():  # looked up only where a local file is missing (#32)
+            if not found:
+                found.append(main_checkout(root))
+            return found[0]
+
         committed, merged, fails = guards.read_settings(root)
+        if not fails and not os.path.exists(os.path.join(root, guards.settings.LOCAL)) and main_checkout_once():
+            # A worktree holds no git-ignored file: the main checkout's settings stand in for its own, read
+            # as a folder's own are.
+            local, fails = guards.settings.load(main_checkout_once(), guards.settings.LOCAL)
+            if local is not None:
+                merged = guards.settings.merge(merged, local)
         if fails:  # settings that fail to read are read as `ask`, with plain git and gh, as guards.py does
             committed = merged = {}
+        codex = is_codex()
         reason = Guard(guards.spellings(merged, "git"), guards.spellings(merged, "gh"), guards.gates(committed), cwd,
-                       is_codex()).check(command)
+                       codex, (guards.spellings(committed, "git"), guards.spellings(committed, "gh")),
+                       lambda: missing_rules(root, codex, main_checkout_once)).check(command)
     except Exception as e:  # a fault of the guard's own never blocks work (issue29.question.4)
         sys.stderr.write(f"reverse-ponytail: the command guard failed ({e.__class__.__name__}); the command was not "
                          "checked\n")
