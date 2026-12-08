@@ -458,9 +458,42 @@ class Unlogged(unittest.TestCase):
         got = check.unlogged(self.NOW.replace("Two.", "Two, too."), self.LOG, self.BASE)
         self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
 
-    def test_a_rule_named_as_a_code_span_of_a_background_line_passes(self):
+    POINTED = " Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue)."
+
+    def test_a_pointer_alone_named_as_a_code_span_of_a_background_line_passes(self):
         log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.one](WORKFLOW.md#rule.one), `rule.two`: cases.")
-        self.assertEqual(check.unlogged(self.NOW.replace("Two.", "Two, too."), log, self.BASE), [])
+        self.assertEqual(check.unlogged(self.NOW.replace("Two.", "Two." + self.POINTED), log, self.BASE), [])
+
+    def test_changed_words_named_only_in_a_background_line_fail(self):
+        # The update check reads no Background line, so a local rule naming rule.two would not be listed.
+        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.two](WORKFLOW.md#rule.two): a case.")
+        got = check.unlogged(self.NOW.replace("Two.", "Two, too." + self.POINTED), log, self.BASE)
+        self.assertEqual(len(got), 1)
+        self.assertIn("rule.two's words changed in the core, and no Added, Changed or Retired line under 0.2.0 has it as its first key", got[0][2])
+
+    def test_changed_words_named_only_after_another_key_fail(self):
+        # The update check reads a line's first key alone (load.changed_keys).
+        log = self.LOG.replace("): more.", "): more, like `rule.two`.")
+        got = check.unlogged(self.NOW.replace("Two.", "Two, too."), log, self.BASE)
+        self.assertEqual(len(got), 1)
+        self.assertIn("rule.two's words changed", got[0][2])
+
+    def test_an_added_rule_named_only_in_a_background_line_fails(self):
+        now = self.NOW.replace("Two.\n", "Two.\n- <a id=\"rule.three\"></a>**rule.three:** Three.\n")
+        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.three](WORKFLOW.md#rule.three): a case.")
+        got = check.unlogged(now, log, self.BASE)
+        self.assertEqual(len(got), 1)
+        self.assertIn("rule.three's words changed", got[0][2])
+
+    def test_a_pointer_that_names_one_more_step_is_a_pointer_alone(self):
+        base = self.BASE.replace("Two.", "Two." + self.POINTED)
+        now = self.NOW.replace("Two.", "Two." + self.POINTED.replace(").", "), [step 2](WORKFLOW-BACKGROUND.md#background.writeplan)."))
+        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.two](WORKFLOW.md#rule.two): a case in step 2.")
+        self.assertEqual(check.unlogged(now, log, base), [])
+
+    def test_a_pointer_alone_named_in_no_line_fails(self):
+        got = check.unlogged(self.NOW.replace("Two.", "Two." + self.POINTED), self.LOG, self.BASE)
+        self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
 
     def test_a_rule_named_under_an_older_version_only_fails(self):
         log = "# Changes\n\n## 0.2.0\n\n- Changed [rule.two](WORKFLOW.md#rule.two): x.\n\n## 0.1.0\n\n- Added [rule.one](WORKFLOW.md#rule.one): x.\n"

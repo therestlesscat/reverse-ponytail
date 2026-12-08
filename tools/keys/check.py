@@ -30,8 +30,11 @@ line, when:
        does not name exactly the step sections of the backgrounds file beside it whose "*Backs*" lines
        or bullet titles name the rule, or a rule those sections back has no pointer;
    10. a rule, setting or adapter whose line in WORKFLOW.md was added, changed or taken out since the
-       tree compared with is not named, as a link or a code span, in an Added, Changed, Retired or
-       Background line of CHANGES.md under the core's version, or that version is not raised (#33).
+       tree compared with is not the first key, as a link, of an Added, Changed or Retired line of
+       CHANGES.md under the core's version, or that version is not raised (#33). A line whose only
+       change is its closing pointer may instead be named, as a link or a code span, anywhere in any
+       of those lines or a Background line: the session-start update check reads only the first key
+       of each Added, Changed and Retired line.
 
 Keys of the sources (mm., ar.) and of issues (issue1.decision.15) are not checked: they are defined
 elsewhere. A definition is read by its own pattern, not split.py's, as split.py reads a rule only
@@ -55,7 +58,7 @@ from reader import Tree  # noqa: E402
 from keycheck import (  # noqa: E402, F401
     PREFIX, DEFINITION, ANCHOR, LINK, SPAN, KEY, FENCE, FORM, GLOBAL, URL,
     Definition, Reference, lines, identity, definitions, references, resolve, failures,
-    backed, pointer_failures,
+    backed, pointer_failures, POINTER,
 )
 
 FILES = re.compile(r"^(WORKFLOW\.md|WORKFLOW-BACKGROUND\.md|CHANGES\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
@@ -123,13 +126,18 @@ NAMED = re.compile(r"\[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\(|`((?:rule|sett
 
 def unlogged(core, changes, base_core):
     """[(file, line, what)] (#33): each rule, setting or adapter whose line in the core was added,
-    changed or taken out since `base_core` is named, as a link or a code span, in an Added, Changed,
-    Retired or Background line of CHANGES.md under the core's version, which is raised."""
+    changed or taken out since `base_core` is the first key of an Added, Changed or Retired line of
+    CHANGES.md under the core's version, which is raised. A line whose only change is its closing
+    pointer may be named anywhere in such a line or a Background line, as a link or a code span: a
+    pointer changes nothing a rule says, and the update check reads only those lines' first keys."""
     if base_core is None:
         return []
     now = {m.group(1): m.group(0) for m in RULE_LINE.finditer(core)}
     before = {m.group(1): m.group(0) for m in RULE_LINE.finditer(base_core)}
     touched = sorted(k for k in set(now) | set(before) if now.get(k) != before.get(k))
+    # A rule whose words changed, not only its pointer, needs a line the update check reads.
+    said = {k for k in touched if k not in now or k not in before
+            or POINTER.sub("", now[k]) != POINTER.sub("", before[k])}
     if not touched:
         return []
     version = VERSION_LINE.match(core)
@@ -138,7 +146,7 @@ def unlogged(core, changes, base_core):
     # Under the core's version, or any after the base's: a tree several commits on holds several sections.
     low = VERSION_LINE.match(base_core)
     low, high = version_tuple(low.group(1)) if low else (0, 0, 0), version_tuple(version.group(1))
-    named, inside, fenced = set(), False, False
+    named, listed, inside, fenced = set(), set(), False, False
     for line in (changes or "").split("\n"):
         if FENCE.match(line):
             fenced = not fenced
@@ -148,9 +156,20 @@ def unlogged(core, changes, base_core):
         if m or line.startswith("## "):
             inside = bool(m) and low < version_tuple(m.group(1)) <= high
         elif inside and CHANGE.match(line):
-            named |= {a or b for a, b in NAMED.findall(line)}
-    return [(CHANGELOG, 1, f"{k} changed in the core, and no line under {version.group(1)} names it")
-            for k in touched if k not in named]
+            keys = {a or b for a, b in NAMED.findall(line)}
+            named |= keys
+            first = FIRST_LINK.match(line)
+            if first and CHANGE.match(line).group(1) != "Background":
+                listed.add(first.group(1))  # the update check reads a line's first key alone (load.changed_keys)
+    out = []
+    for k in touched:
+        if k not in named:
+            out.append((CHANGELOG, 1, f"{k} changed in the core, and no line under {version.group(1)} names it"))
+        elif k in said and k not in listed:
+            out.append((CHANGELOG, 1, f"{k}'s words changed in the core, and no Added, Changed or Retired line "
+                                      f"under {version.group(1)} has it as its first key, which is all a session's "
+                                      "start reads"))
+    return out
 
 
 def keys_in(tree):
