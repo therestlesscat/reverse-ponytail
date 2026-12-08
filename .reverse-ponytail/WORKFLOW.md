@@ -37,6 +37,7 @@ Core: 0.8.1, the root `WORKFLOW.md`. This file's backgrounds, the cases its rule
 - <a id="localrule.30.designedcases"></a>**localrule.30.designedcases:** A plan handles the cases its own design allows: a case the core's rules already exclude, such as an edit to a file nobody edits, is not given a branch, and what then happens is said in one line. Background: [step 2](WORKFLOW-BACKGROUND.md#background.writeplan).
 - <a id="localrule.33.wholerequirement"></a>**localrule.33.wholerequirement:** A question whose answer makes users install a program - a runtime, or a tool such as jq - says what the plugin as a whole will then need, and what is off without it, beside the choice it decides. Background: [step 2](WORKFLOW-BACKGROUND.md#background.writeplan).
 - <a id="localrule.34.decidedfirst"></a>**localrule.34.decidedfirst:** A plan that recommends against a decision the owner made starts from it: the decision, its key and its reason, before what has changed. Background: [step 2](WORKFLOW-BACKGROUND.md#background.writeplan).
+- <a id="localrule.41.nopermissions"></a>**localrule.41.nopermissions:** Until #34 is built, a plan adds no permission rule, no refusal of a command, and no wording that tells the agent to ask for permission or how its permission system behaves; #34 removes those the plugin has. Background: [step 2](WORKFLOW-BACKGROUND.md#background.writeplan).
 
 ## 3. Plan review
 
@@ -59,6 +60,7 @@ Core: 0.8.1, the root `WORKFLOW.md`. This file's backgrounds, the cases its rule
 - <a id="localrule.35.codexshows"></a>**localrule.35.codexshows:** A live check of what Codex shows the user looks at its interactive screen: `codex exec --json`'s event stream did not carry a hook's `systemMessage`. Background: [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
 - <a id="localrule.36.nopython"></a>**localrule.36.nopython:** A live check with no Python runs under a PATH of links to every program in `/usr/bin` and `/bin` but Python's, with the agent's own command (`claude`, `codex`) linked in from where it lives. Background: [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
 - <a id="localrule.38.checkfirst"></a>**localrule.38.checkfirst:** A live check that reads the working tree and is still to run runs before a later part is written into the working tree, or is pointed at the tree of the part it checks: a later part can change what it reads. Background: [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
+- <a id="localrule.42.markerinside"></a>**localrule.42.markerinside:** A live check's stand-in program writes its marker file inside the project it runs in: an agent's sandbox can make a folder beside the project read-only, and the stand-in then leaves no marker though it ran. Background: [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
 
 ## 6. Prepare the commit
 
