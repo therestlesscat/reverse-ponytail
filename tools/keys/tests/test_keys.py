@@ -287,7 +287,7 @@ class Backgrounds(unittest.TestCase):
         self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 115)
         # 27d: this repository's own local rules point at its own local backgrounds, "The loop" among them.
         local = texts[".reverse-ponytail/WORKFLOW.md"].split("\n")
-        self.assertEqual(sum(1 for line in local if " Background: [" in line), 39)
+        self.assertEqual(sum(1 for line in local if " Background: [" in line), 40)
         self.assertTrue(any("[the loop](WORKFLOW-BACKGROUND.md#background.loop)" in line for line in local))
 
 
