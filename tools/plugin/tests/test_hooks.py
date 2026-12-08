@@ -35,9 +35,10 @@ FILES = {
     SET: json.dumps(SETTINGS, indent=2) + "\n",
     LOCALSET: '{"commands": {"git": ["git", "git.exe"]}}\n',
 }
-# Every guard in place, so the note is its one line (#26, part 2).
+# Every guard in place, so the note is its one line (#26, part 2); the local rules file too, as FILES' local
+# settings name git.exe (#32).
 GUARD_FILES = {".claude/settings.json": "{}\n", ".claude/settings.local.json": "{}\n",
-               ".codex/rules/reverse-ponytail.rules": "# rules\n"}
+               ".codex/rules/reverse-ponytail.rules": "# rules\n", ".codex/rules/reverse-ponytail.local.rules": "# rules\n"}
 GIT_HOOK = "#!/bin/sh\n# reverse-ponytail git hook 0.1.0-dev.50\nexit 0\n"  # its marker line as setup writes it
 GATE = "reverse-ponytail guards: a commit, a push or a write to GitHub waits at your permission prompt for the owner (gates: ask)"
 HOLDS = "; forbidden commands are refused; git's commit-msg and pre-push hooks are in place."
@@ -48,6 +49,12 @@ GUARDS_CODEX = GATE + ", unless approvals go to Codex's reviewer agent, which th
 GUARD_ASK = "; the command guard refuses forbidden commands in any form, and gated ones in a form the rules cannot see"
 GUARD_RULE_ONLY = "; the command guard refuses forbidden commands in any form"
 GUARD_OFF = "the command guard is off on Windows until #28."
+# The note's lines where .claude/settings.local.json is missing everywhere, in a session in the top folder (#32).
+LOST = ("reverse-ponytail: .claude/settings.local.json is missing, so its rules are not loaded: those for this machine's "
+        "other spellings of git and gh, where the settings name any, and every rule in a session started in a subfolder: "
+        "run reverse-ponytail's setup (/reverse-ponytail:setup).")
+CHECK = ("reverse-ponytail: whether the guard files hold every rule the settings call for is what `reverse-ponytail-guards "
+         "check` says; this note does not run it.")
 
 
 def with_guard(line, part):
@@ -591,12 +598,32 @@ class Replace(unittest.TestCase):
     def test_a_missing_guard_file_is_named(self):
         self.versions("0.2.0", "0.2.0")
         os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
+        if not self.windows:  # .claude/settings.json's rules still ask for plain git and gh (#32)
+            self.assertEqual(self.note(), [GUARDS_CC, LOST, CHECK])
+            return
+        # On Windows the note keeps these lines (issue32.decision.3).
         self.assertEqual(self.note(), [
             "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
             "(gates: ask); git's commit-msg and pre-push hooks are in place.",
             "reverse-ponytail: .claude/settings.local.json, a guard file, is missing: run reverse-ponytail's setup (/reverse-ponytail:setup).",
             "reverse-ponytail: whether the guard files hold every rule the settings call for is what `reverse-ponytail-guards check` "
             "says; this note does not run it."])
+
+    def test_codex_names_a_missing_local_rules_file_on_each_system(self):  # #32, Part 4
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, ".codex/rules/reverse-ponytail.local.rules"))
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["/opt/tools/gh.exe"]}}\n')
+        what = ("nothing asks or refuses a commit, a push or a write to GitHub in this machine's other spellings of git and "
+                "gh (gh.exe)") if self.windows else (
+                "no rule asks for this machine's other spellings of git and gh (gh.exe): the command guard refuses a commit, "
+                "a push or a write to GitHub in them, and the owner runs it")
+        self.assertIn(f"\nreverse-ponytail: .codex/rules/reverse-ponytail.local.rules is missing, so {what}. Run "
+                      "reverse-ponytail's setup ($reverse-ponytail:setup).\n", self.note(codex=True))
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        what = "no rule refuses a forbidden command in this machine's other spellings of git and gh (gh.exe)" + (
+            ", and the command guard is off on Windows" if self.windows else "; the command guard does")
+        self.assertIn(f"\nreverse-ponytail: .codex/rules/reverse-ponytail.local.rules is missing, so {what}. Run "
+                      "reverse-ponytail's setup ($reverse-ponytail:setup).\n", self.note(codex=True))
 
     def test_gits_hooks_missing_or_another_programs_are_named(self):
         self.versions("0.2.0", "0.2.0")
@@ -657,7 +684,9 @@ class Replace(unittest.TestCase):
     def test_a_worktree_finds_its_repositorys_hooks(self):
         self.versions("0.2.0", "0.2.0")
         git = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com"]
-        for args in (["add", "--", ".reverse-ponytail", ".claude", ".codex"], ["commit", "-q", "-m", "x"],
+        # What a project commits: never this machine's files, which the worktree then lacks (#32).
+        for args in (["add", "--", ".reverse-ponytail", ".claude/settings.json", ".codex/rules/reverse-ponytail.rules"],
+                     ["commit", "-q", "-m", "x"],
                      ["worktree", "add", "-q", os.path.join(self.root, "..", "tree")]):
             subprocess.run(git + args, check=True, timeout=60, env=clean_env(), capture_output=True)
         self.assertEqual(self.note(cwd=os.path.realpath(os.path.join(self.root, "..", "tree"))), [GUARDS_CC])
@@ -772,6 +801,216 @@ class ReplacePowerShell(Replace):
 
 
 
+class Worktree(Replace):
+    """#32: the note and Codex's handed text in a git worktree, which holds no git-ignored file, and where
+    a local guard file is missing."""
+
+    LOCAL_RULES = ".codex/rules/reverse-ponytail.local.rules"
+
+    def setUp(self):
+        super().setUp()
+        self.tree = os.path.join(os.path.dirname(self.root), "tree")
+
+    def git(self, folder, *args):
+        subprocess.run(["git", "-C", folder, "-c", "user.name=t", "-c", "user.email=t@example.com", *args], check=True,
+                       timeout=60, env=clean_env(), capture_output=True)
+
+    def worktree(self):
+        """The project committed as a project commits it, and a worktree of it."""
+        self.write(self.root, "src/keep", "\n")
+        paths = [p for p in (".reverse-ponytail/core", LOCAL, SET, ".claude/settings.json",
+                             ".codex/rules/reverse-ponytail.rules", "src/keep") if os.path.exists(os.path.join(self.root, p))]
+        self.git(self.root, "add", "--", *paths)
+        self.git(self.root, "commit", "-q", "-m", "x")
+        self.git(self.root, "worktree", "add", "-q", self.tree)
+        return self.tree
+
+    def lines(self, missing, fix, gate="ask"):
+        what = {"ask": "no rule asks for this machine's other spellings of git and gh (gh.exe): the command guard refuses a "
+                       "commit, a push or a write to GitHub in them, and the owner runs it",
+                "rule-only": "no rule refuses a forbidden command in this machine's other spellings of git and gh (gh.exe); "
+                             "the command guard does"}[gate]
+        return f"reverse-ponytail: {missing} is missing, so {what}. {fix}.\n"
+
+    def test_claude_code_a_worktree_whose_main_checkout_lacks_the_local_file(self):  # T3
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
+        self.assertEqual(self.note(cwd=self.worktree()), [GUARDS_CC, LOST, CHECK])
+
+    def test_claude_code_settings_json_missing(self):  # T4
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, ".claude", "settings.json"))
+        self.assertEqual(self.note(), [
+            "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
+            "(gates: ask); git's commit-msg and pre-push hooks are in place.",
+            "reverse-ponytail: .claude/settings.json, a guard file, is missing: run reverse-ponytail's setup (/reverse-ponytail:setup).",
+            CHECK])
+
+    def test_claude_code_a_worktree_names_the_main_checkouts_settings(self):  # T5
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh.exe"]}}\n')
+        self.assertEqual(self.note(cwd=self.worktree()), [
+            GUARDS_CC, "reverse-ponytail: this session is in a git worktree, whose folder lacks this machine's settings, "
+            f".reverse-ponytail/settings.local.json; the main checkout's are at {os.path.join(self.root, LOCALSET)}."])
+
+    def test_claude_code_a_subfolder_of_a_worktree_with_the_local_file_nowhere(self):  # T7
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
+        self.assertEqual(self.note(cwd=os.path.join(self.worktree(), "src")), [
+            "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
+            "(gates: ask); git's commit-msg and pre-push hooks are in place.",
+            "reverse-ponytail: .claude/settings.local.json, a guard file, is missing: run reverse-ponytail's setup "
+            "(/reverse-ponytail:setup).", CHECK,
+            "reverse-ponytail: this session started below the project's top folder, so only .claude/settings.local.json's rules "
+            "load in it, not .claude/settings.json's (on Windows neither: start sessions in the top folder)."])
+
+    def test_codex_names_a_missing_local_rules_file(self):  # T8
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, self.LOCAL_RULES))
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["/opt/tools/gh.exe"]}}\n')
+        self.assertIn(self.lines(self.LOCAL_RULES, "Run reverse-ponytail's setup ($reverse-ponytail:setup)"),
+                      self.note(codex=True))
+        tree = self.worktree()
+        self.assertIn(self.lines(self.LOCAL_RULES, "In this worktree, run reverse-ponytail's setup ($reverse-ponytail:setup) "
+                                                   "in the main checkout, copy the file it writes into this folder and start "
+                                                   "a new session"), self.note(codex=True, cwd=tree))
+        self.write(self.root, self.LOCAL_RULES, "# rules\n")
+        self.assertNotIn(self.LOCAL_RULES + " is missing", self.note(codex=True))
+        self.assertIn(self.lines(self.LOCAL_RULES, "In this worktree, copy the main checkout's file into this folder and "
+                                                   "start a new session"), self.note(codex=True, cwd=tree))
+
+    def test_claude_code_a_subfolder_of_a_worktree_reads_the_main_checkouts_local_file(self):
+        # Claude Code started in a subfolder of a worktree loads the main checkout's .claude/settings.local.json
+        # and not .claude/settings.json (a probe, work/issue32/probe/cc-worktree-subfolder.json).
+        self.versions("0.2.0", "0.2.0")
+        self.assertEqual(self.note(cwd=os.path.join(self.worktree(), "src")), [
+            GUARDS_CC, "reverse-ponytail: this session started below the project's top folder, so only "
+            ".claude/settings.local.json's rules load in it, not .claude/settings.json's (on Windows neither: start "
+            "sessions in the top folder)."])
+
+    def test_the_worktrees_own_settings_are_read_over_the_main_checkouts(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["/main/gh.exe"]}}\n')
+        tree = self.worktree()
+        self.write(tree, LOCALSET, '{"commands": {"gh": ["gh"]}}\n')
+        handed = self.note(codex=True, cwd=tree)
+        self.assertIn(f"\n===== {LOCALSET} =====\n\n" + '{"commands": {"gh": ["gh"]}}\n', handed)
+        self.assertNotIn("/main/gh.exe", handed)
+        self.assertEqual(self.note(cwd=tree), [GUARDS_CC])
+
+    def test_codex_a_worktree_with_its_own_settings_is_told_to_run_setup(self):
+        self.versions("0.2.0", "0.2.0")
+        tree = self.worktree()
+        self.write(tree, LOCALSET, '{"commands": {"gh": ["/opt/tools/gh.exe"]}}\n')
+        self.assertIn(self.lines(self.LOCAL_RULES, "Run reverse-ponytail's setup ($reverse-ponytail:setup)"),
+                      self.note(codex=True, cwd=tree))
+
+    def test_codex_names_it_under_rule_only(self):  # T9
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, self.LOCAL_RULES))
+        self.write(self.root, SET, '{"gates": "rule-only"}\n')
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh.exe"]}}\n')
+        self.assertIn(self.lines(self.LOCAL_RULES, "Run reverse-ponytail's setup ($reverse-ponytail:setup)", "rule-only"),
+                      self.note(codex=True))
+
+    def test_codex_no_line_with_no_other_spelling(self):  # T10
+        self.versions("0.2.0", "0.2.0")
+        os.remove(os.path.join(self.root, self.LOCAL_RULES))
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh"]}}\n')
+        self.assertNotIn(self.LOCAL_RULES, self.note(codex=True))
+
+    def test_codex_a_worktree_is_handed_the_main_checkouts_settings(self):  # T11
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh"]}}\n')
+        self.assertIn(f"\n===== {os.path.join(self.root, LOCALSET)} =====\n\n" + '{"commands": {"gh": ["gh"]}}\n',
+                      self.note(codex=True, cwd=self.worktree()))
+
+    def test_a_main_checkouts_settings_that_are_not_a_json_object(self):  # T12
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, SET, '{"gates": "ask"}\n')
+        self.write(self.root, LOCALSET, '["gh.exe"]\n')
+        handed = self.note(codex=True, cwd=self.worktree())
+        self.assertIn(f"\nreverse-ponytail: {os.path.join(self.root, LOCALSET)} is not a JSON object, so the settings were "
+                      "not read", handed)
+        self.assertNotIn("===== .reverse-ponytail/settings.json", handed)
+        self.assertNotIn(self.LOCAL_RULES + " is missing", handed)
+
+
+# Worktree borrows Replace's setup, not its cases, which Replace runs.
+for _name in [n for n in vars(Replace) if n.startswith("test_")]:
+    setattr(Worktree, _name, None)
+
+
+class Copies(unittest.TestCase):
+    """#32: load.py imports none of the plugin's modules, so it holds copies; each is compared with its source."""
+
+    def setUp(self):
+        import sys
+        sys.path.insert(0, LIB)
+        import guard
+        import guards
+        import load
+        self.guard, self.guards, self.load = guard, guards, load
+        self.tmp = tempfile.TemporaryDirectory()
+        self.base = os.path.realpath(self.tmp.name)
+        self.here = os.getcwd()
+
+    def tearDown(self):
+        os.chdir(self.here)
+        self.tmp.cleanup()
+
+    def test_the_test_for_other_spellings_agrees_with_codex_expected(self):  # T13
+        cases = [({}, {}), ({"commands": {"gh": ["gh"]}}, {"commands": {"gh": ["gh", "gh.exe"]}}),
+                 ({"commands": {"git": ["git", "/opt/git"]}}, {"commands": {"git": ["git", "/opt/git"]}}),
+                 ({}, {"commands": {"git": ["git.exe"], "gh": ["/a/gh.exe", "/a/gh.exe"]}}),
+                 ({"commands": {"gh": ["gh.exe"]}}, {"commands": {"gh": ["gh.exe", "/b/gh.exe"]}}),
+                 ({"gates": "rule-only"}, {"commands": {"git": ["git"]}})]
+        for committed, merged in cases:
+            with self.subTest(committed=committed, merged=merged):
+                local = self.guards.codex_expected(committed, merged)[self.guards.CODEX_LOCAL]
+                others = self.load.other_spellings(committed, merged)
+                self.assertEqual(bool(local), bool(others))
+                for x in others:
+                    self.assertIn(f'"{x}"', local)
+
+    def repo(self, name, commit=True):
+        d = os.path.join(self.base, name)
+        subprocess.run(["git", "init", "-q", d], check=True, timeout=60, env=clean_env())
+        if commit:
+            with open(os.path.join(d, "f"), "w") as f:
+                f.write("x\n")
+            for args in (["add", "--", "f"], ["commit", "-q", "-m", "x"]):
+                subprocess.run(["git", "-C", d, "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                               check=True, timeout=60, env=clean_env(), capture_output=True)
+        return d
+
+    def found(self, where):
+        """What each copy of main_checkout() gives from `where`."""
+        os.chdir(where)
+        self.load.MAIN.clear()
+        return self.load.main_checkout(), self.guard.main_checkout(where)
+
+    def test_main_checkout(self):  # T14
+        main = self.repo("main")
+        tree = os.path.join(self.base, "tree")
+        subprocess.run(["git", "-C", main, "worktree", "add", "-q", tree], check=True, timeout=60, env=clean_env(),
+                       capture_output=True)
+        self.assertEqual(self.found(tree), (main, main))
+        self.assertEqual(self.found(main), (None, None))
+        bare = os.path.join(self.base, "bare.git")
+        subprocess.run(["git", "clone", "-q", "--bare", main, bare], check=True, timeout=60, env=clean_env())
+        btree = os.path.join(self.base, "btree")
+        subprocess.run(["git", "-C", bare, "worktree", "add", "-q", btree], check=True, timeout=60, env=clean_env(),
+                       capture_output=True)
+        self.assertEqual(self.found(btree), (None, None))
+        sup = self.repo("super")
+        subprocess.run(["git", "-C", sup, "-c", "protocol.file.allow=always", "submodule", "add", "-q", main, "sub"],
+                       check=True, timeout=60, env=clean_env(), capture_output=True)
+        self.assertEqual(self.found(os.path.join(sup, "sub")), (None, None))
+        os.rename(main, os.path.join(self.base, "moved"))
+        self.assertEqual(self.found(tree), (None, None))
+
+
 class LoadEdges(Replace):
     """#17's build review: cases of load.py no check held, each a rule the old hooks kept as well."""
 
@@ -851,6 +1090,11 @@ class LoadEdges(Replace):
         r = self.run_hook(cwd="a\u0000b")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("reverse-ponytail: the loading hook failed", r.stdout)
+
+
+# LoadEdges borrows Replace's setup, not its cases, which Replace runs (#32).
+for _name in [n for n in vars(Replace) if n.startswith("test_") and n not in vars(LoadEdges)]:
+    setattr(LoadEdges, _name, None)
 
 
 class UpdateCheck(unittest.TestCase):

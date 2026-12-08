@@ -114,6 +114,55 @@ def git(*args):
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
 
 
+MAIN = []
+
+
+def main_checkout():
+    """The main checkout of the git worktree this project is in: the first folder `git worktree list`
+    names, where it holds a .git folder and is not this folder. None in the main checkout itself, outside
+    git, where git fails (as where the main checkout was moved), for a bare repository and a submodule,
+    whose first entry is a git folder, and where this folder is no folder git lists (#32). Looked up once, and only where a file is
+    missing here. A copy of guard.py's main_checkout(), as this file imports none of the plugin's."""
+    if not MAIN:
+        try:
+            r = subprocess.run(["git", "worktree", "list", "--porcelain"], capture_output=True, text=True, timeout=30)
+            listed = [x[len("worktree "):] for x in r.stdout.split("\n")
+                      if x.startswith("worktree ") and r.returncode == 0]
+        except (OSError, ValueError, subprocess.TimeoutExpired):
+            listed = []
+        here = folder(os.getcwd()) in {folder(x) for x in listed[1:]}
+        MAIN.append(listed[0] if here and os.path.isdir(os.path.join(listed[0], ".git")) else None)
+    return MAIN[0]
+
+
+def machine_settings():
+    """(the path of this machine's settings file the session reads, its JSON object or None): the
+    folder's own .reverse-ponytail/settings.local.json, or, in a git worktree, which holds no git-ignored
+    file, the main checkout's (#32). (None, None) where neither is there."""
+    if os.path.isfile(LOCALSET):
+        return LOCALSET, json_object(LOCALSET)
+    main = main_checkout()
+    if main and os.path.isfile(os.path.join(main, LOCALSET)):
+        path = os.path.join(main, LOCALSET)
+        return path, json_object(path)
+    return None, None
+
+
+def other_spellings(committed, merged):
+    """The spellings of git and gh only this machine's settings name, as written: Codex's local rules file
+    holds their rules, and setup writes it only where there are some. A copy of the test in guards.py's
+    codex_expected(): plain spellings first, compared as written."""
+    def spellings(value, program):
+        commands = value.get("commands") if isinstance(value, dict) else None
+        named = commands.get(program) if isinstance(commands, dict) else None
+        out = [program]
+        for x in named if isinstance(named, list) else []:
+            if isinstance(x, str) and x not in out:
+                out.append(x)
+        return out
+    return [x for program in ("git", "gh") for x in spellings(merged, program) if x not in spellings(committed, program)]
+
+
 def json_object(path):
     """The file's JSON object, or None where it is not one."""
     try:
@@ -319,12 +368,32 @@ def note(codex, cwd, hook_input, setup):
     if not codex and not os.path.isfile(COPY) and not root_core():
         # Claude Code skips an import of a missing file with no word (issue24.question.7); Codex is told later.
         gaps.append(f"{COPY}, the copy of the core, is missing, so this session runs without the core: {setup}.")
-    guarded = True
+    guarded, missing = True, False
+    top = folder(cwd) == folder(os.getcwd())
     for f in ([".codex/rules/reverse-ponytail.rules"] if codex else [".claude/settings.json", ".claude/settings.local.json"]):
-        if not os.path.isfile(f):
-            gaps.append(f"{f}, a guard file, is missing: {setup}.")
-            guarded = False
-    if not guarded:
+        if os.path.isfile(f):
+            continue
+        missing = True
+        if f == ".claude/settings.local.json" and not WINDOWS:
+            # Claude Code reads a worktree's main checkout's file too (#32); missing there as well, a session in
+            # the top folder still has .claude/settings.json's rules, which ask for plain git and gh.
+            main = main_checkout()
+            if main and os.path.isfile(os.path.join(main, f)):
+                missing = False
+                continue
+            if top:
+                gaps.append(f"{f} is missing, so its rules are not loaded: those for this machine's other spellings of "
+                            "git and gh, where the settings name any, and every rule in a session started in a "
+                            f"subfolder: {setup}.")
+                continue
+        gaps.append(f"{f}, a guard file, is missing: {setup}.")
+        guarded = False
+    if codex and not os.path.isfile(".codex/rules/reverse-ponytail.local.rules"):
+        gaps += local_rules_gap(settings, gates, setup)
+    if not codex and not os.path.isfile(LOCALSET) and machine_settings()[0]:
+        gaps.append(f"this session is in a git worktree, whose folder lacks this machine's settings, {LOCALSET}; the "
+                    f"main checkout's are at {machine_settings()[0]}.")
+    if missing:
         gaps.append("whether the guard files hold every rule the settings call for is what `reverse-ponytail-guards "
                     "check` says; this note does not run it.")
     hooks = git("rev-parse", "--git-path", "hooks")
@@ -381,6 +450,36 @@ def note(codex, cwd, hook_input, setup):
     return guards + ".", gaps
 
 
+def local_rules_gap(settings, gates, setup):
+    """Codex's gap line where .codex/rules/reverse-ponytail.local.rules is missing from the session's
+    folder while this machine's settings name a spelling the committed settings do not: Codex loads that
+    file only from the folder a session starts in, so a git worktree has none (#32)."""
+    path, value = machine_settings()
+    if value is None:
+        return []
+    others = other_spellings(settings, merge(settings or {}, value))
+    if not others:
+        return []
+    names = ", ".join(dict.fromkeys(re.split(r"[\\/]", x)[-1] for x in others))
+    f, them = ".codex/rules/reverse-ponytail.local.rules", f"this machine's other spellings of git and gh ({names})"
+    if gates == "rule-only":
+        what = f"no rule refuses a forbidden command in {them}" + (
+            ", and the command guard is off on Windows" if WINDOWS else "; the command guard does")
+    elif WINDOWS:
+        what = f"nothing asks or refuses a commit, a push or a write to GitHub in {them}"
+    else:
+        what = (f"no rule asks for {them}: the command guard refuses a commit, a push or a write to GitHub in them, and "
+                "the owner runs it")
+    if path == LOCALSET:
+        fix = setup[0].upper() + setup[1:]
+    elif os.path.isfile(os.path.join(main_checkout(), f)):
+        fix = "In this worktree, copy the main checkout's file into this folder and start a new session"
+    else:
+        fix = ("In this worktree, run reverse-ponytail's setup ($reverse-ponytail:setup) in the main checkout, copy the "
+               "file it writes into this folder and start a new session")
+    return [f"{f} is missing, so {what}. {fix}."]
+
+
 def handed(guards, notes, setup, check):
     """The text Codex is handed: the note, then each file whole under its heading line."""
     core = COPY if os.path.isfile(COPY) or not root_core() else "WORKFLOW.md"
@@ -391,7 +490,7 @@ def handed(guards, notes, setup, check):
         notes.append(f"{COPY}, the copy of the core, is missing: {setup}.")
     # The settings, read only when each file there is a JSON object; the adapters they choose for Codex.
     settings, values, bad = [], [], False
-    for f in (COMMITTED, LOCALSET):
+    for f in (COMMITTED, machine_settings()[0] or LOCALSET):
         if not os.path.isfile(f):
             continue
         value = json_object(f)
