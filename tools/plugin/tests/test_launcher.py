@@ -173,10 +173,6 @@ class Sh(unittest.TestCase):
         self.assertEqual(r.stdout.decode("utf-8").count("\n"), 1)
         self.assertEqual(json.loads(r.stdout), OFF_JSON)
 
-    def test_no_python_before_a_command_nothing(self):
-        r = self.run_sh("guard", path_dirs=["empty"])
-        self.assertEqual((r.returncode, r.stdout, r.stderr), (0, b"", b""))
-
     def test_no_python_a_plugin_command_says_so_and_exits_3(self):
         for name in ("check-settings", "check-keys", "reverse-ponytail-guards"):
             with self.subTest(name=name):
@@ -327,10 +323,6 @@ class PowerShell(unittest.TestCase):
         r = self.run_ps("load", path_dirs=[SYSTEM32])
         self.assertEqual(r.returncode, 0)
         self.assertEqual(json.loads(r.stdout), OFF_JSON)
-
-    def test_no_python_before_a_command_nothing(self):
-        r = self.run_ps("guard", path_dirs=[SYSTEM32])
-        self.assertEqual((r.returncode, r.stdout.strip()), (0, b""))
 
     def test_no_python_a_plugin_command_says_so_and_exits_3(self):
         r = self.run_ps("check-settings", path_dirs=[SYSTEM32])

@@ -640,15 +640,15 @@ for _name in [n for n in vars(Replace) if n.startswith("test_")]:
     setattr(Worktree, _name, None)
 
 
-class Copies(unittest.TestCase):
-    """#32: load.py imports none of the plugin's modules, so it holds copies; each is compared with its source."""
+class MainCheckout(unittest.TestCase):
+    """#32: load.py's main_checkout(), the main checkout of a git worktree, against the folders it should name
+    (#34, once the command guard that held its twin is gone)."""
 
     def setUp(self):
         import sys
         sys.path.insert(0, LIB)
-        import guard
         import load
-        self.guard, self.load = guard, load
+        self.load = load
         self.tmp = tempfile.TemporaryDirectory()
         self.base = os.path.realpath(self.tmp.name)
         self.here = os.getcwd()
@@ -669,30 +669,30 @@ class Copies(unittest.TestCase):
         return d
 
     def found(self, where):
-        """What each copy of main_checkout() gives from `where`."""
+        """What main_checkout() gives from `where`."""
         os.chdir(where)
         self.load.MAIN.clear()
-        return self.load.main_checkout(), self.guard.main_checkout(where)
+        return self.load.main_checkout()
 
     def test_main_checkout(self):  # T14
         main = self.repo("main")
         tree = os.path.join(self.base, "tree")
         subprocess.run(["git", "-C", main, "worktree", "add", "-q", tree], check=True, timeout=60, env=clean_env(),
                        capture_output=True)
-        self.assertEqual(self.found(tree), (main, main))
-        self.assertEqual(self.found(main), (None, None))
+        self.assertEqual(self.found(tree), main)
+        self.assertIsNone(self.found(main))
         bare = os.path.join(self.base, "bare.git")
         subprocess.run(["git", "clone", "-q", "--bare", main, bare], check=True, timeout=60, env=clean_env())
         btree = os.path.join(self.base, "btree")
         subprocess.run(["git", "-C", bare, "worktree", "add", "-q", btree], check=True, timeout=60, env=clean_env(),
                        capture_output=True)
-        self.assertEqual(self.found(btree), (None, None))
+        self.assertIsNone(self.found(btree))
         sup = self.repo("super")
         subprocess.run(["git", "-C", sup, "-c", "protocol.file.allow=always", "submodule", "add", "-q", main, "sub"],
                        check=True, timeout=60, env=clean_env(), capture_output=True)
-        self.assertEqual(self.found(os.path.join(sup, "sub")), (None, None))
+        self.assertIsNone(self.found(os.path.join(sup, "sub")))
         os.rename(main, os.path.join(self.base, "moved"))
-        self.assertEqual(self.found(tree), (None, None))
+        self.assertIsNone(self.found(tree))
 
 
 class LoadEdges(Replace):
@@ -1007,12 +1007,12 @@ class UpdateCheck(unittest.TestCase):
 
 class Entry(unittest.TestCase):
     """The plugin's hooks.json: one SessionStart entry, each side's command starting the launcher (#17), and
-    the command guard's PreToolUse entry (#29)."""
+    nothing before a command since #34 (T1)."""
 
     def test_the_entry(self):
         with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as f:
             hooks = json.load(f)["hooks"]
-        self.assertEqual(list(hooks), ["SessionStart", "PreToolUse"])
+        self.assertEqual(list(hooks), ["SessionStart"])
         [group] = hooks["SessionStart"]
         self.assertEqual(group["matcher"], "^(startup|clear|compact)$")
         [entry] = group["hooks"]
@@ -1022,16 +1022,14 @@ class Entry(unittest.TestCase):
         self.assertEqual(entry["commandWindows"],
                          'powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/hooks/run.ps1" load')
 
-    def test_the_guards_entry(self):
-        with open(os.path.join(HOOKS, "hooks.json"), encoding="utf-8") as f:
-            [group] = json.load(f)["hooks"]["PreToolUse"]
-        # Claude Code's Bash and Monitor tools, and Codex's shell tool, which Codex names Bash.
-        self.assertEqual(group["matcher"], "^(Bash|Monitor)$")
-        [entry] = group["hooks"]
-        self.assertEqual(entry["timeout"], 10)
-        self.assertEqual(entry["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" guard')
-        # On Windows the guard steps aside until #28 (issue29.question.6).
-        self.assertEqual(entry["commandWindows"], "cmd /c exit 0")
+
+class Removed(unittest.TestCase):
+    """#34: the plugin's folder holds none of the guards (T2)."""
+
+    def test_the_plugin_holds_no_guard(self):
+        for path in ("lib/guard.py",):
+            with self.subTest(path=path):
+                self.assertFalse(os.path.exists(os.path.join(ROOT, "plugin", path)))
 
 
 class ThisRepository(unittest.TestCase):

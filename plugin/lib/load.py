@@ -122,7 +122,7 @@ def main_checkout():
     names, where it holds a .git folder and is not this folder. None in the main checkout itself, outside
     git, where git fails (as where the main checkout was moved), for a bare repository and a submodule,
     whose first entry is a git folder, and where this folder is no folder git lists (#32). Looked up once, and only where a file is
-    missing here. A copy of guard.py's main_checkout(), as this file imports none of the plugin's."""
+    missing here."""
     if not MAIN:
         try:
             r = subprocess.run(["git", "worktree", "list", "--porcelain"], capture_output=True, text=True, timeout=30)
