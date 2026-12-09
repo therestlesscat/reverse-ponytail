@@ -1027,9 +1027,18 @@ class Removed(unittest.TestCase):
     """#34: the plugin's folder holds none of the guards (T2)."""
 
     def test_the_plugin_holds_no_guard(self):
-        for path in ("lib/guard.py",):
+        for path in ("lib/guard.py", "lib/guards.py", "lib/reverse-ponytail-guards.py", "bin/reverse-ponytail-guards",
+                     "git-hooks"):
             with self.subTest(path=path):
                 self.assertFalse(os.path.exists(os.path.join(ROOT, "plugin", path)))
+
+    def test_nothing_names_a_removed_guard(self):
+        """The README, the launchers and .gitattributes name none of the guards the plugin no longer has."""
+        for path in ("README.md", "plugin/hooks/run.sh", "plugin/hooks/run.ps1", ".gitattributes"):
+            with self.subTest(path=path), open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                text = f.read()
+                for gone in ("reverse-ponytail-guards", "git-hooks", "## The guards"):
+                    self.assertNotIn(gone, text)
 
 
 class ThisRepository(unittest.TestCase):

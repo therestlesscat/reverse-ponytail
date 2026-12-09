@@ -28,29 +28,25 @@ Either agent installs the `plugin/` folder only.
 
 What it needs on the machine:
 
-- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, setup's checks are skipped, and setup writes no guard. The session's start says the hooks are off in one line, which both agents hand to the session and Claude Code also shows to you.
+- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and Claude Code also shows to you.
 
 ## Setting up a project
 
 Start setup in the project: `/reverse-ponytail:setup` in Claude Code, `$reverse-ponytail:setup` in Codex. An agent never starts it on its own.
 
-Setup asks which plan doc each agent writes plans in, the command that runs the project's full test run with its time limit, whether the loop's gates wait on the agent's own permission prompt (`ask`, the default) or on its rules alone (`rule-only`), and which spellings of git and gh this machine's sessions run besides plain `git` and `gh`. It then shows each file it would write, and writes it on a yes:
+Setup asks which plan doc each agent writes plans in, the command that runs the project's full test run with its time limit, and which spellings of git and gh this machine's sessions run besides plain `git` and `gh`. It then shows each file it would write, and writes it on a yes:
 
 | File | What it holds |
 | --- | --- |
 | `.reverse-ponytail/core/` | The copy of the core, `WORKFLOW.md`, `WORKFLOW-BACKGROUND.md` and `CHANGES.md`, and the adapters chosen: the procedures for the test run and the plan doc |
 | `.reverse-ponytail/WORKFLOW.md` | The local workflow: the project's own rules, and the values of the core's settings, most of them still to be written |
-| `.reverse-ponytail/settings.json` | The values a tool reads: the gate setting, the adapters chosen, the test run's command and time limit |
+| `.reverse-ponytail/settings.json` | The values a tool reads: the adapters chosen, the test run's command and time limit |
 | `.reverse-ponytail/settings.local.json` | This machine's own spellings of git and gh, where there are any |
 | `.gitignore` | `.reverse-ponytail/settings.local.json`, the file for this machine's own values |
 | `CLAUDE.md` | Lines that import the core, the adapters, the local workflow and the settings, so Claude Code loads them whole |
 | `AGENTS.md` | A block at its start naming the same files, for a Codex session whose hooks are not trusted yet |
-| `.claude/settings.json`, `.claude/settings.local.json` | Claude Code's ask and deny rules, for plain git and gh in the first and for every spelling in the second (see "The guards") |
-| `.codex/rules/reverse-ponytail.rules`, `.codex/rules/reverse-ponytail.local.rules` | Codex's prompt and forbidden lines, the same way |
-| `.gitignore` | The two local files above |
-| git's `commit-msg` and `pre-push` hooks | Installed where git reads hooks, not committed; a hook of the project's own is moved to `<name>.chained` and run after ours |
 
-Then it runs the settings check, the key check and the guard check. The files are committed as one commit, like any change; git's hooks are not files of the project. The guards are written by a Python command: where Python 3.8 or newer is not found, setup writes none and says so.
+Then it runs the settings check and the key check. The files are committed as one commit, like any change.
 
 A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands that root file.
 
@@ -70,25 +66,6 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 ## Before `/clear`
 
 Type `/reverse-ponytail:learnings` in Claude Code, `$reverse-ponytail:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md`, the README's References or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
-
-## The guards
-
-The loop's gates are a commit, a push and a write to GitHub, each made only on the owner's yes; some commands it never runs, such as `git add -A`, `git stash`, a forced push or `--no-verify`. Setup writes guards for them that hold outside the agent:
-
-| Guard | Holds |
-| --- | --- |
-| Claude Code's ask and deny rules | Under `ask`, a commit, a push and each gh command that writes to GitHub stop at Claude Code's own prompt, in auto mode and with every permission bypassed too; the forbidden commands are denied. Each rule is written for Bash and for PowerShell |
-| Codex's prompt and forbidden lines | The same, for the words a command starts with; under `ask` a prompted command is refused where approvals are off |
-| git's `commit-msg` hook | No attribution line (`Co-Authored-By:`, `Claude-Session:`, "Generated with Claude" or "... Codex") in a commit's message |
-| git's `pre-push` hook | No push that is not a fast-forward, and no pushed commit with an attribution line, however it was made |
-
-What they do not hold:
-
-- **Claude Code:** a session started in a subfolder on Windows, where neither settings file loads from the top folder.
-- **Codex:** its rules see a plain script only: an option not right after the subcommand, `git -C` or `git -c` before it, a persistent flag before a gh subcommand (`gh issue --repo o/r comment`), and any command holding a redirect such as `2>&1`, a variable such as `$VAR`, `$(...)`, `FOO=bar` or a glob pass every line. Where approvals go to Codex's reviewer agent, the reviewer answers the ask gate, and in a live check it approved commits and a push. A rules file that does not load stops Codex from starting.
-- **Both:** a commit a script or a program makes; git's hooks still refuse its attribution line or a forced push at the push, unless the push too is made with `--no-verify`.
-
-Codex reads a project's rules files only once the project is trusted, and at its start. Claude Code takes a change to its settings at a session's next command.
 
 ## The owner's review
 

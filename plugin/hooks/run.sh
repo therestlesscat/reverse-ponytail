@@ -43,6 +43,6 @@ fi
 off="reverse-ponytail: the plugin's hooks are off: no Python 3.8 or newer was found as python3, python or py. Install Python 3, then start a new session."
 case $what in
   load) printf '{"systemMessage": "%s", "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "%s"}}\n' "$off" "$off" ;;
-  check-settings|check-keys|reverse-ponytail-guards) printf '%s\n' "$off" >&2; exit 3 ;;
+  check-settings|check-keys) printf '%s\n' "$off" >&2; exit 3 ;;
 esac
 exit 0

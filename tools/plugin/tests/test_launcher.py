@@ -174,7 +174,7 @@ class Sh(unittest.TestCase):
         self.assertEqual(json.loads(r.stdout), OFF_JSON)
 
     def test_no_python_a_plugin_command_says_so_and_exits_3(self):
-        for name in ("check-settings", "check-keys", "reverse-ponytail-guards"):
+        for name in ("check-settings", "check-keys"):
             with self.subTest(name=name):
                 r = self.run_sh(name, path_dirs=["empty"])
                 self.assertEqual((r.returncode, r.stdout, r.stderr.decode("utf-8")), (3, b"", OFF + "\n"))
@@ -339,7 +339,7 @@ class Shipped(unittest.TestCase):
             self.assertTrue(r.stdout.strip().endswith("eol: lf"), r.stdout)
 
     def test_the_entry_points_are_executable_and_keep_lf_endings(self):
-        for name in ("check-settings", "check-keys", "reverse-ponytail-guards"):
+        for name in ("check-settings", "check-keys"):
             path = f"plugin/bin/{name}"
             mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", path], capture_output=True, text=True,
                                   timeout=60).stdout.split(" ")[0]

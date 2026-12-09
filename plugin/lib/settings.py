@@ -51,7 +51,6 @@ class Adapter:
 
 # The key table: an object's keys, each a kind or an object of its own.
 TABLE = {
-    "gates": choice("ask", "rule-only"),
     "commands": {"git": spellings, "gh": spellings},
     "adapters": {
         "testrun": Adapter("testrun"),

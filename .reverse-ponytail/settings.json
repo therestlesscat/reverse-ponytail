@@ -1,5 +1,4 @@
 {
-  "gates": "ask",
   "commands": { "git": ["git"], "gh": ["gh"] },
   "adapters": {
     "testrun": { "name": "command", "command": "tools/test", "timeout": 300 },

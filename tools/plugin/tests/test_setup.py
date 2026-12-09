@@ -39,7 +39,7 @@ def front(text):
 
 def settings_example(claude, codex):
     block = re.search(r"```json\n(.*?)```", SKILL, re.S).group(1)
-    block = block.replace("<the command>", "make test").replace("<seconds>", "300").replace("<ask or rule-only>", "ask")
+    block = block.replace("<the command>", "make test").replace("<seconds>", "300")
     block = block.replace("<claude-docs or markdown>", claude).replace("<chatgpt-pages or markdown>", codex)
     return json.loads(block)
 
@@ -208,31 +208,28 @@ class Project(unittest.TestCase):
         self.assertIn(f'"{marker}"', read(os.path.join(PLUGIN, "lib", "load.py")))
 
     def test_each_command_it_runs_by_name_is_the_plugins(self):
-        for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy|reverse-ponytail-guards)\b", SKILL):
+        for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy)\b", SKILL):
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "bin", name)), name)
-        self.assertIn("`check-settings`, `check-keys` and `reverse-ponytail-guards check` by their names", SKILL)
+        self.assertIn("`check-settings` and `check-keys` by their names", SKILL)
 
     def test_it_starts_the_commands_through_the_launcher_in_codex(self):
         # Codex runs a command's sh entry point, and on Windows run.ps1: never python3 or py -3 (#17).
         self.assertIn('in Codex `sh "<plugin>/bin/check-settings"`', SKILL)
-        self.assertIn('in Codex `sh "<plugin>/bin/reverse-ponytail-guards"`', SKILL)
-        self.assertEqual(SKILL.count('`powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/hooks/run.ps1"'), 2)
-        for name in ("check-settings", "check-keys", "reverse-ponytail-guards"):
+        self.assertEqual(SKILL.count('`powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/hooks/run.ps1"'), 1)
+        for name in ("check-settings", "check-keys"):
             for text in (SKILL, read(os.path.join(PLUGIN, "lib", name + ".py"))):
                 self.assertNotIn("python3 ", text)
                 self.assertNotIn("py -3", text)
 
-    def test_it_asks_the_gate_and_the_spellings_and_writes_every_guard_file(self):
-        sys.path.insert(0, os.path.join(PLUGIN, "lib"))
-        import guards
-        self.assertIn("c. The gate setting (`setting.gates`)", SKILL)
+    def test_it_asks_the_spellings(self):
+        self.assertIn("c. The git and gh this machine has.", SKILL)
         self.assertIn("`command -v git git.exe gh gh.exe`", SKILL)
-        for path in (guards.CLAUDE, guards.CLAUDE_LOCAL, guards.CODEX, guards.CODEX_LOCAL, guards.GITIGNORE):
-            self.assertIn(f"`{path}`", SKILL)
-        self.assertIn("`reverse-ponytail-guards write git-hooks`", SKILL)
-        self.assertIn("`--shared` only on a yes", SKILL)
-        self.assertIn("`reverse-ponytail-guards check`", SKILL)
-        self.assertEqual(settings_example("claude-docs", "chatgpt-pages")["gates"], "ask")
+        self.assertIn("the spellings named in c,", SKILL)
+
+    def test_it_names_no_guard(self):  # #34, T6
+        for word in ("gates", "rule-only", "reverse-ponytail-guards", "git-hooks", "guard"):
+            self.assertNotIn(word, SKILL)
+        self.assertNotIn("gates", settings_example("claude-docs", "chatgpt-pages"))
 
     def test_it_passes_the_settings_check_and_the_key_check(self):
         with tempfile.TemporaryDirectory() as tmp:

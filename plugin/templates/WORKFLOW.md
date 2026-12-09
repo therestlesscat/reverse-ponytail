@@ -12,7 +12,7 @@ The values a tool reads are in `settings.json` beside this file, and this machin
 - Owner's review ([adapter.review](core/WORKFLOW.md#adapter.review)): the owner reviews the staged change their own way, in a tool they start themselves or by reading it: the agent asks them to, with the commit message quoted whole, and waits for their word. A tool the owner names is read up from its own instructions, and how it goes is written here.
 - Plan doc ([rule.plandoc](core/WORKFLOW.md#rule.plandoc)): in `settings.json`, `adapters.plandoc`, one for each agent.
 - Commands ([setting.commands](core/WORKFLOW.md#setting.commands)): plain `git` and `gh`, unless `settings.json` names others in `commands`; this machine's own spellings in `settings.local.json`.
-- Gates ([setting.gates](core/WORKFLOW.md#setting.gates)): in `settings.json`, `gates`: `ask`, the default, or `rule-only`.
+- Gates ([setting.gates](core/WORKFLOW.md#setting.gates)): none; the plugin no longer has this setting, and `settings.json` holds no `gates`.
 - Live check ([adapter.livecheck](core/WORKFLOW.md#adapter.livecheck)): to be written: what is started, and where a bug's failure is seen before its fix and gone after it.
 - Labels ([setting.labels](core/WORKFLOW.md#setting.labels)): to be written: the types and areas a new issue gets, the labels for the next release's work and for the shortlist after it, and the two for an issue that does not reproduce.
 - Platforms ([setting.platforms](core/WORKFLOW.md#setting.platforms)): to be written: the versions, programs and agents the project supports.

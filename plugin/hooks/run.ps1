@@ -52,7 +52,7 @@ if ($found) {
 $off = "reverse-ponytail: the plugin's hooks are off: no Python 3.8 or newer was found as python3, python or py. Install Python 3, then start a new session."
 if ($what -eq 'load') {
   [Console]::Out.Write("{`"systemMessage`": `"$off`", `"hookSpecificOutput`": {`"hookEventName`": `"SessionStart`", `"additionalContext`": `"$off`"}}`n")
-} elseif ($what -in @('check-settings', 'check-keys', 'reverse-ponytail-guards')) {
+} elseif ($what -in @('check-settings', 'check-keys')) {
   [Console]::Error.WriteLine($off)
   exit 3
 }

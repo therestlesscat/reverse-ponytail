@@ -16,7 +16,6 @@ import settings  # noqa: E402
 C, L = settings.COMMITTED, settings.LOCAL
 ADAPTERS = ("testrun-command", "plandoc-claude-docs", "plandoc-chatgpt-pages")
 GOOD = {
-    "gates": "ask",
     "commands": {"git": ["git"], "gh": ["gh"]},
     "adapters": {
         "testrun": {"name": "command", "command": "tools/test", "timeout": 300},
@@ -104,12 +103,10 @@ class Failures(Case):
 
     def test_a_value_of_the_wrong_kind(self):
         bad = json.loads(json.dumps(GOOD))
-        bad["gates"] = "yes"
         bad["commands"]["git"] = "git"
         bad["adapters"]["testrun"]["timeout"] = "300"
         self.put(C, bad)
         self.assertEqual(self.fails(), [
-            f'{C}: gates is "yes", not one of ask, rule-only',
             f'{C}: commands.git is "git", not a list of spellings',
             f'{C}: adapters.testrun.timeout is "300", not a whole number of seconds',
         ])
@@ -147,7 +144,7 @@ class Failures(Case):
         self.assertEqual(self.check(), (GOOD, []))
 
     def test_a_file_that_is_not_json(self):
-        self.put(C, '{"gates": "ask",}')
+        self.put(C, '{"commands": {},}')
         fails = self.fails()
         self.assertEqual(len(fails), 1)
         self.assertTrue(fails[0].startswith(f"{C}: not valid JSON: "), fails)
@@ -158,7 +155,7 @@ class Failures(Case):
         self.assertTrue(self.fails()[0].startswith(f"{L}: not valid JSON: "))
 
     def test_a_broken_committed_file_beside_a_local_one_is_its_only_failure(self):
-        self.put(C, '{"gates": "ask",}')
+        self.put(C, '{"commands": {},}')
         self.put(L, {"commands": {"gh": ["gh.exe"]}})
         fails = self.fails()
         self.assertEqual(len(fails), 1, fails)
@@ -229,10 +226,16 @@ class Command(Case):
         self.assertIn("settings check: 0 failures", r.stderr)
 
     def test_a_failure_exits_1_and_prints_no_result(self):
-        self.put(C, dict(GOOD, gates="yes"))
+        self.put(C, dict(GOOD, commands={"git": "git"}))
         r = self.run_check(self.root)
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertEqual(r.stdout, f'{C}: gates is "yes", not one of ask, rule-only\n')
+        self.assertEqual(r.stdout, f'{C}: commands.git is "git", not a list of spellings\n')
+
+    def test_gates_is_no_key_since_34(self):  # #34, T3
+        self.put(C, dict(GOOD, gates="ask"))
+        r = self.run_check(self.root)
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(r.stdout, f"{C}: gates is not a key the settings know\n")
 
     def test_an_argument_reaches_the_program_through_its_entry_point(self):
         r = subprocess.run(["sh", os.path.join(self.plugin, "bin", "check-settings"), "--bogus"], cwd=self.root,
