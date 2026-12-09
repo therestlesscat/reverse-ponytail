@@ -281,6 +281,10 @@
 
 - **[rule.ownercheck](WORKFLOW.md#rule.ownercheck): an outcome predicted, not read (#460, 2026-12-02).** #460's steps for the owner's check on their own WebUI said a checkpoint's version would read Download after the change; it read Already Owned. The owner reported Already Owned still shown on one checkpoint's version. Its AutoV3 equals the version's listed file - the same weights, another header - and the agreed rule keeps a file id that matches by any kind; the steps had been written without reading which kinds each file matched. The next reply said another file's AutoV1 matched "two other models' files"; read, both were versions of its own model.
 
+*Learned in reverse-ponytail, from 2026-12-09:*
+
+- **[rule.livebefore](WORKFLOW.md#rule.livebefore): asked beside the review (reverse-ponytail#34).** The owner's interactive live check was asked in the message that also gave the review's command; the review was finished first, and the check ran six minutes after it, once asked again.
+
 <a id="background.preparecommit"></a>
 
 ## 6. Prepare the commit
@@ -354,6 +358,8 @@
 *Learned in reverse-ponytail, from 2026-12-07:*
 
 - **[rule.cuttrees](WORKFLOW.md#rule.cuttrees): the hooks read the working tree, and compare a commit with its parent (reverse-ponytail#33).** 33a to 33h were cut from trees, each tree's full test run passing. The first try at committing them read each tree into the index alone: the hooks ran their checks on the working tree, which held the later parts' files, against 33a's ledgers, and refused it. With each tree's files written into the working tree first, 33a and 33b went in, and 33c was refused by a guard 33b had added, which compares a commit's ledger with its parent's: a ledger line that HEAD marks as changed upstream may not be removed. No full test run had compared a tree with the one before it. The guard was fixed in 33c, and the six trees from 33c on were cut again.
+
+- **[rule.cuttrees](WORKFLOW.md#rule.cuttrees): an emptied folder (reverse-ponytail#34, 2026-12-09).** A script wrote five parts' trees into the working tree in turn, removing each file a tree lacked; a removed component's folder stayed, empty. The commits were whole, as git keeps no folder, but the next full test run failed a check that the plugin holds no removed guard, on that folder alone, and passed once it was removed.
 
 <a id="background.buildreview"></a>
 

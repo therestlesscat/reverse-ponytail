@@ -2,6 +2,14 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.10.0
+
+What building reverse-ponytail#34 taught: an emptied folder when commits are cut from trees, and when the owner's own live check is asked.
+
+- Changed [rule.cuttrees](WORKFLOW.md#rule.cuttrees): a folder left empty by a removed file is removed too, as the hooks and the full test run read the working tree. From reverse-ponytail#34.
+- Changed [rule.livebefore](WORKFLOW.md#rule.livebefore): a live check the owner runs is asked in a message of its own, and the review is started once its result is in. From reverse-ponytail#34.
+- Background [rule.livebefore](WORKFLOW.md#rule.livebefore), `rule.cuttrees`: new cases in step 5, Post, then build, and step 6, Prepare the commit. From reverse-ponytail#34.
+
 ## 0.9.0
 
 No permission enforcement and no permission instructions: the plugin installs no guard, and the loop no longer asks for a yes before a commit or a post, nor describes an agent's permission check. A commit follows the owner's finished review; the Final is posted once the owner says to start building.

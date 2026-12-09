@@ -286,9 +286,9 @@ class Backgrounds(unittest.TestCase):
         # 27b gave 101 rules a pointer; #33's new rules, each learned from a case, have one too: 3 in 33c, 5 in 33d; 33e's rule.messagefile, and rule.breaks with its first case; 33f's two, and rule.offlinecopy with its first; rule.cuttrees with its first, from #33's learnings.
         self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 115)
         # 27d: this repository's own local rules point at its own local backgrounds, "The loop" among them; #32's
-        # learnings add two.
+        # learnings add two, and #34's one.
         local = texts[".reverse-ponytail/WORKFLOW.md"].split("\n")
-        self.assertEqual(sum(1 for line in local if " Background: [" in line), 42)
+        self.assertEqual(sum(1 for line in local if " Background: [" in line), 43)
         self.assertTrue(any("[the loop](WORKFLOW-BACKGROUND.md#background.loop)" in line for line in local))
 
 
