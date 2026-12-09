@@ -2,6 +2,29 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.9.0
+
+No permission enforcement and no permission instructions: the plugin installs no guard, and the loop no longer asks for a yes before a commit or a post, nor describes an agent's permission check. A commit follows the owner's finished review; the Final is posted once the owner says to start building.
+
+- Changed [rule.answersnotyes](WORKFLOW.md#rule.answersnotyes): once the answers are applied, one message asks to start building; the Final is posted as building starts, with no yes of its own. From reverse-ponytail#34.
+- Changed [rule.finaltab](WORKFLOW.md#rule.finaltab): the Final is posted once the owner says to start building. From reverse-ponytail#34.
+- Changed [rule.postfirst](WORKFLOW.md#rule.postfirst): no yes to post is asked, so a yes to build no longer has one to skip. From reverse-ponytail#34.
+- Changed [rule.outsidepr](WORKFLOW.md#rule.outsidepr): an outside pull request is merged on GitHub once its plan in chat is agreed, with no yes of its own. From reverse-ponytail#34.
+- Changed [rule.onecommit](WORKFLOW.md#rule.onecommit): a commit is made once its owner's review has finished. From reverse-ponytail#34.
+- Changed [rule.groupreviews](WORKFLOW.md#rule.groupreviews): a group's commits are made once the group's owner's review has finished. From reverse-ponytail#34.
+- Changed [rule.commitonyes](WORKFLOW.md#rule.commitonyes): committed once the owner's review has finished, not on a yes after it. From reverse-ponytail#34.
+- Changed [rule.yesafter](WORKFLOW.md#rule.yesafter): no commit before the owner's review has finished; a word to commit before it waits. From reverse-ponytail#34.
+- Changed [rule.finishnotyes](WORKFLOW.md#rule.finishnotyes): a finished review ends step 8, with or without comments; what Claude Code's auto-mode check refuses is no longer described. From reverse-ponytail#34.
+- Changed [rule.startreview](WORKFLOW.md#rule.startreview): the message that starts the review is the commit's ask, naming what other rules say the ask names. From reverse-ponytail#34.
+- Changed [rule.replyeach](WORKFLOW.md#rule.replyeach): the reply to a comment names what the fix changed and quotes a changed commit message whole. From reverse-ponytail#34.
+- Changed [rule.push](WORKFLOW.md#rule.push): what Claude Code's auto-mode check does to a push is no longer described; a push is still made only when asked, and never forced. From reverse-ponytail#34.
+- Changed [rule.quotewhole](WORKFLOW.md#rule.quotewhole): text put to the owner to read is quoted whole, whether or not a yes is asked. From reverse-ponytail#34.
+- Changed [rule.messagefile](WORKFLOW.md#rule.messagefile): any text quoted to the owner is kept in the work folder, not only text quoted for a yes. From reverse-ponytail#34.
+- Changed [rule.secondcomment](WORKFLOW.md#rule.secondcomment): a second comment's text is written in its tab when offered; no yes to the text is asked. From reverse-ponytail#34.
+- Changed [rule.proposecore](WORKFLOW.md#rule.proposecore): an issue for the core is quoted in the learnings proposal and filed once that proposal is approved. From reverse-ponytail#34.
+- Retired [setting.gates](WORKFLOW.md#setting.gates): the plugin installs no guard; whether a commit, a push or a post waits at a prompt is the agent's own permission settings'. From reverse-ponytail#34.
+- Background [rule.commitonyes](WORKFLOW.md#rule.commitonyes), `rule.answersnotyes`: the loop's summary of steps 4 and 8, whose gates are now the word to start building and the finished review. From reverse-ponytail#34.
+
 ## 0.8.1
 
 The changelog's opening: a change to a rule's own words takes a `Changed` line, which the update check reads, even when it asks nothing new; a `Background` line is for a rule's background or its pointer.

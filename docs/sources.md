@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 762 | 230 | 61 | 115 | 0 | 5 | 0 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 219 | 63 | 58 | 6 | 383 | 8 | 0 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 751 | 239 | 60 | 115 | 0 | 5 | 3 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 215 | 63 | 57 | 6 | 382 | 8 | 6 | 0 |
 
 ## The core
 
@@ -16,7 +16,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | The opening | `mm.bg`; `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 4 | 11 | 2 | 0 | 6 |
-| The loop | `mm.loop`; `mm.step.0`: heading; `ar.loop`; `ar.step.0`: heading | 10 | 0 | 5 | 0 | 11 |
+| The loop | `mm.loop`; `mm.step.0`: heading; `ar.loop`; `ar.step.0`: heading | 8 | 2 | 5 | 0 | 11 |
 | The backgrounds' opening | `mm.bg` | 1 | 12 | 0 | 0 | 0 |
 
 ### 1. Take the issue
@@ -99,7 +99,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.explicityes](../WORKFLOW.md#rule.explicityes) | `mm.rule.4.1`; `ar.rule.4.1` | 2 | 0 | 0 | 0 | 2 |
 | [rule.readall](../WORKFLOW.md#rule.readall) | `mm.rule.4.2`; `ar.rule.4.2` | 3 | 0 | 0 | 1 | 3 |
 | [rule.editinplace](../WORKFLOW.md#rule.editinplace) | `mm.rule.4.3`; `ar.rule.4.3` | 11 | 2 | 0 | 0 | 7 |
-| [rule.answersnotyes](../WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 4 | 0 | 0 | 0 | 4 |
+| [rule.answersnotyes](../WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 3 | 1 | 0 | 0 | 4 |
 | [rule.foundlater](../WORKFLOW.md#rule.foundlater) | `mm.rule.4.5`; `ar.rule.4.5` | 3 | 1 | 0 | 0 | 4 |
 | [rule.shortanswers](../WORKFLOW.md#rule.shortanswers) | `mm.rule.4.6`; `ar.rule.4.6` | 11 | 0 | 0 | 0 | 8 |
 | Where these come from | `mm.bg` | 15 | 6 | 0 | 9 | 0 |
@@ -109,13 +109,13 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.5`: heading; `ar.step.5`: heading | 1 | 0 | 0 | 0 | 1 |
-| [rule.finaltab](../WORKFLOW.md#rule.finaltab) | `mm.rule.5.1`; `ar.rule.5.1` | 8 | 1 | 1 | 0 | 7 |
+| [rule.finaltab](../WORKFLOW.md#rule.finaltab) | `mm.rule.5.1`; `ar.rule.5.1` | 7 | 2 | 1 | 0 | 7 |
 | [rule.cleanfinal](../WORKFLOW.md#rule.cleanfinal) | `mm.rule.5.2`; `ar.rule.5.2` | 16 | 0 | 0 | 0 | 11 |
-| [rule.postfirst](../WORKFLOW.md#rule.postfirst) | `mm.rule.5.3`; `ar.rule.5.3` | 2 | 0 | 0 | 0 | 2 |
+| [rule.postfirst](../WORKFLOW.md#rule.postfirst) | `mm.rule.5.3`; `ar.rule.5.3` | 1 | 0 | 0 | 0 | 1 |
 | [rule.publictext](../WORKFLOW.md#rule.publictext) | `mm.rule.5.4`; `ar.rule.5.4` | 14 | 2 | 6 | 0 | 9 |
 | [rule.dependsfirst](../WORKFLOW.md#rule.dependsfirst) | `mm.rule.5.5`; `ar.rule.5.5` | 4 | 0 | 0 | 0 | 4 |
 | [rule.posting](../WORKFLOW.md#rule.posting) | `mm.rule.5.6`; `ar.rule.5.6` | 1 | 0 | 3 | 0 | 2 |
-| [rule.onecommit](../WORKFLOW.md#rule.onecommit) | `mm.rule.5.7`; `ar.rule.5.7` | 2 | 2 | 2 | 0 | 2 |
+| [rule.onecommit](../WORKFLOW.md#rule.onecommit) | `mm.rule.5.7`; `ar.rule.5.7` | 1 | 3 | 2 | 0 | 2 |
 | [rule.approvedcheck](../WORKFLOW.md#rule.approvedcheck) | `mm.rule.5.8`; `ar.rule.5.8` | 6 | 0 | 0 | 0 | 2 |
 | [rule.samefault](../WORKFLOW.md#rule.samefault) | `mm.rule.5.9`; `ar.rule.5.9` | 8 | 0 | 0 | 0 | 5 |
 | [rule.roundcommits](../WORKFLOW.md#rule.roundcommits) | `mm.rule.5.10`; `ar.rule.5.10` | 2 | 0 | 0 | 0 | 1 |
@@ -145,7 +145,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.noattribution](../WORKFLOW.md#rule.noattribution) | `mm.rule.6.8`; `ar.rule.6.8` | 5 | 1 | 0 | 0 | 2 |
 | [rule.onlyforme](../WORKFLOW.md#rule.onlyforme) | `mm.rule.6.9`; `ar.rule.6.9` | 3 | 1 | 1 | 1 | 4 |
 | [rule.temporary](../WORKFLOW.md#rule.temporary) | `mm.rule.6.10`; `ar.rule.6.10` | 2 | 0 | 0 | 0 | 2 |
-| [rule.quotewhole](../WORKFLOW.md#rule.quotewhole) | `mm.rule.6.11`; `ar.rule.6.11` | 2 | 0 | 0 | 0 | 2 |
+| [rule.quotewhole](../WORKFLOW.md#rule.quotewhole) | `mm.rule.6.11`; `ar.rule.6.11` | 1 | 1 | 0 | 0 | 2 |
 | [rule.messagefile](../WORKFLOW.md#rule.messagefile) | `mm.rule.6.15` | 1 | 0 | 1 | 0 | 0 |
 | [rule.messagepublic](../WORKFLOW.md#rule.messagepublic) | `mm.rule.6.12`; `ar.rule.6.12` | 4 | 4 | 1 | 0 | 2 |
 | [rule.nostash](../WORKFLOW.md#rule.nostash) | `mm.rule.6.13`; `ar.rule.6.13` | 4 | 0 | 2 | 0 | 2 |
@@ -167,7 +167,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.onebuildreview](../WORKFLOW.md#rule.onebuildreview) | `mm.rule.7.6`; `ar.rule.7.6` | 2 | 2 | 1 | 0 | 1 |
 | [rule.waivereview](../WORKFLOW.md#rule.waivereview) | `mm.rule.7.7`; `mm.rule.7.9`; `ar.rule.7.7` | 4 | 1 | 1 | 0 | 3 |
 | [rule.namebreaks](../WORKFLOW.md#rule.namebreaks) | `mm.rule.7.8` | 3 | 0 | 1 | 0 | 0 |
-| [rule.groupreviews](../WORKFLOW.md#rule.groupreviews) | `ar.rule.7.8` | 4 | 1 | 1 | 0 | 0 |
+| [rule.groupreviews](../WORKFLOW.md#rule.groupreviews) | `ar.rule.7.8` | 3 | 2 | 1 | 0 | 0 |
 | [rule.offlinecopy](../WORKFLOW.md#rule.offlinecopy) | `ar.rule.7.9` | 3 | 0 | 1 | 0 | 0 |
 | Where these come from | `mm.bg`; `ar.step.7`: backgrounds | 28 | 13 | 0 | 7 | 0 |
 
@@ -177,12 +177,12 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.8`: heading; `ar.step.8`: heading | 0 | 0 | 2 | 0 | 0 |
 | [rule.ownerreview](../WORKFLOW.md#rule.ownerreview) | `mm.rule.8.1`; `ar.rule.8.1` | 1 | 0 | 3 | 0 | 1 |
-| [rule.startreview](../WORKFLOW.md#rule.startreview) | `mm.rule.8.2`; `mm.rule.8.8`; `ar.rule.8.2`; `ar.rule.8.6` | 3 | 4 | 16 | 0 | 0 |
-| [rule.replyeach](../WORKFLOW.md#rule.replyeach) | `mm.rule.8.3`; `ar.rule.8.3` | 1 | 1 | 3 | 0 | 1 |
+| [rule.startreview](../WORKFLOW.md#rule.startreview) | `mm.rule.8.2`; `mm.rule.8.8`; `ar.rule.8.2`; `ar.rule.8.6` | 2 | 4 | 16 | 0 | 0 |
+| [rule.replyeach](../WORKFLOW.md#rule.replyeach) | `mm.rule.8.3`; `ar.rule.8.3` | 0 | 2 | 3 | 0 | 1 |
 | [rule.partreview](../WORKFLOW.md#rule.partreview) | `mm.rule.8.6` | 3 | 0 | 1 | 0 | 0 |
-| [rule.yesafter](../WORKFLOW.md#rule.yesafter) | `mm.rule.8.7` | 2 | 0 | 0 | 0 | 0 |
-| [rule.finishnotyes](../WORKFLOW.md#rule.finishnotyes) | `mm.rule.8.4`; `ar.rule.8.4`; `ar.rule.8.6` | 2 | 1 | 4 | 0 | 0 |
-| [rule.commitonyes](../WORKFLOW.md#rule.commitonyes) | `mm.rule.8.5`; `ar.rule.8.5` | 3 | 0 | 2 | 0 | 3 |
+| [rule.yesafter](../WORKFLOW.md#rule.yesafter) | `mm.rule.8.7` | 0 | 1 | 0 | 0 | 0 |
+| [rule.finishnotyes](../WORKFLOW.md#rule.finishnotyes) | `mm.rule.8.4`; `ar.rule.8.4`; `ar.rule.8.6` | 0 | 0 | 3 | 0 | 0 |
+| [rule.commitonyes](../WORKFLOW.md#rule.commitonyes) | `mm.rule.8.5`; `ar.rule.8.5` | 2 | 1 | 2 | 0 | 3 |
 | Where these come from | `mm.bg` | 18 | 12 | 0 | 7 | 0 |
 
 ### 9. After the last commit
@@ -190,7 +190,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.9`: heading; `ar.step.9`: heading | 1 | 0 | 0 | 0 | 1 |
-| [rule.push](../WORKFLOW.md#rule.push) | `mm.rule.9.1`; `ar.rule.9.1` | 4 | 2 | 6 | 0 | 2 |
+| [rule.push](../WORKFLOW.md#rule.push) | `mm.rule.9.1`; `ar.rule.9.1` | 4 | 2 | 5 | 0 | 2 |
 | [rule.release](../WORKFLOW.md#rule.release) | `mm.rule.9.2`; `ar.rule.9.2` | 2 | 1 | 2 | 0 | 1 |
 | [rule.learnings](../WORKFLOW.md#rule.learnings) | `mm.rule.9.3`; `mm.rule.9.4`; `ar.rule.9.3` | 18 | 18 | 5 | 0 | 3 |
 | [rule.loopchange](../WORKFLOW.md#rule.loopchange) | `mm.rule.9.4`; `ar.rule.9.4` | 1 | 2 | 0 | 0 | 1 |
@@ -217,7 +217,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Setting or adapter | Made general into it | From |
 | --- | --- | --- |
 | [adapter.testrun](../WORKFLOW.md#adapter.testrun) | 14 | `mm.loop`; `mm.rule.5.7`; `mm.rule.6.1`; `mm.rule.6.9`; `mm.rule.7.1`; `mm.rule.8.3`; `ar.loop`; `ar.rule.5.7`; `ar.rule.6.1`; `ar.rule.6.15` |
-| [adapter.review](../WORKFLOW.md#adapter.review) | 34 | `mm.loop`; `mm.rule.8.1`; `mm.rule.8.2`; `mm.rule.8.3`; `mm.rule.8.4`; `mm.rule.8.6`; `mm.step.8`: heading; `ar.loop`; `ar.rule.5.12`; `ar.rule.7.6`; `ar.rule.7.7`; `ar.rule.7.8`; `ar.rule.8.1`; `ar.rule.8.2`; `ar.rule.8.3`; `ar.rule.8.4`; `ar.rule.8.6`; `ar.step.8`: heading |
+| [adapter.review](../WORKFLOW.md#adapter.review) | 33 | `mm.loop`; `mm.rule.8.1`; `mm.rule.8.2`; `mm.rule.8.3`; `mm.rule.8.4`; `mm.rule.8.6`; `mm.step.8`: heading; `ar.loop`; `ar.rule.5.12`; `ar.rule.7.6`; `ar.rule.7.7`; `ar.rule.7.8`; `ar.rule.8.1`; `ar.rule.8.2`; `ar.rule.8.3`; `ar.rule.8.4`; `ar.rule.8.6`; `ar.step.8`: heading |
 | [adapter.livecheck](../WORKFLOW.md#adapter.livecheck) | 6 | `mm.rule.2.22`; `ar.rule.2.22`; `ar.rule.5.14` |
 | [setting.labels](../WORKFLOW.md#setting.labels) | 3 | `mm.rule.1.6`; `mm.rule.1.8` |
 | [setting.platforms](../WORKFLOW.md#setting.platforms) | 6 | `mm.rule.2.3`; `mm.rule.2.10`; `mm.rule.9.2`; `ar.rule.2.3`; `ar.rule.2.10`; `ar.rule.6.14` |
@@ -227,7 +227,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [setting.gates](../WORKFLOW.md#setting.gates) | 0 | No source piece |
 | [setting.versioning](../WORKFLOW.md#setting.versioning) | 9 | `mm.loop`; `mm.rule.6.2`; `mm.rule.6.14`; `mm.rule.8.5`; `ar.rule.6.2`; `ar.rule.8.5` |
 | [setting.workfolder](../WORKFLOW.md#setting.workfolder) | 7 | `mm.rule.6.13`; `mm.rule.6.15`; `mm.rule.7.8`; `mm.rule.a.4`; `ar.rule.6.13`; `ar.rule.6.16`; `ar.rule.a.4` |
-| [setting.branches](../WORKFLOW.md#setting.branches) | 10 | `mm.rule.1.9`; `mm.rule.9.1`; `mm.rule.9.2`; `ar.rule.6.12`; `ar.rule.9.1` |
+| [setting.branches](../WORKFLOW.md#setting.branches) | 9 | `mm.rule.1.9`; `mm.rule.9.1`; `mm.rule.9.2`; `ar.rule.6.12`; `ar.rule.9.1` |
 
 ## The drafts
 
@@ -264,7 +264,17 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 ## Not taken
 
-None: every piece of both sources has a place above.
+| Piece | Why |
+| --- | --- |
+| `mm.rule.5.3.s2` | no yes to post is asked, so a yes to build has no post to skip; rule.postfirst keeps its first sentence |
+| `mm.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments; rule.finishnotyes keeps the review that ended without being finished |
+| `mm.rule.8.7.s1.c1` | no commit question is asked after the review: the finished review ends step 8 |
+| `ar.rule.5.3.s2` | merged into mm.rule.5.3.s2, which #34 drops: no yes to post is asked |
+| `ar.rule.8.2.s3.c2` | no yes follows the review: the finished review ends step 8 |
+| `ar.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments |
+| `ar.rule.8.6.s7.c1` | a final comment's word to commit is no longer needed: the finished review ends step 8 |
+| `ar.rule.8.6.s7.c2` | the loop no longer describes Claude Code's permission check, nor a yes asked again in chat |
+| `ar.rule.9.1.s5` | the loop no longer describes Claude Code's auto-mode check refusing a push; rule.push keeps that a push is made only when asked, and never forced |
 
 ## Changed upstream
 

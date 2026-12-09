@@ -40,6 +40,7 @@ def adapters():
 
 CORE = read(os.path.join(PLUGIN, "core", "WORKFLOW.md"))
 CORE_KEYS = {d.key for d in keycheck.definitions("core/WORKFLOW.md", CORE)}
+RETIRED = set(re.findall(r"\*\*([a-z0-9.]+):\*\* Retired", CORE))
 TEMPLATE = read(os.path.join(PLUGIN, "templates", "WORKFLOW.md"))
 
 
@@ -77,7 +78,7 @@ class Template(unittest.TestCase):
 
     def test_it_names_each_setting_and_adapter_of_the_core(self):
         named = {r.key for r in keycheck.references(".reverse-ponytail/WORKFLOW.md", TEMPLATE)}
-        wanted = {k for k in CORE_KEYS if k.startswith(("setting.", "adapter."))} | {"rule.plandoc"}
+        wanted = {k for k in CORE_KEYS - RETIRED if k.startswith(("setting.", "adapter."))} | {"rule.plandoc"}
         self.assertEqual(sorted(wanted - named), [])
 
     def test_a_project_holding_it_and_the_copy_passes_the_key_check(self):

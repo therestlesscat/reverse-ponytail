@@ -409,7 +409,7 @@ class Replace(unittest.TestCase):
 
     def went(self, have, carry):
         return (f"reverse-ponytail: the copy of the core went from {have} to {carry} and is uncommitted: commit it on its "
-                f"own, \"core {have} to {carry}\", on the owner's yes, staged by path.")
+                f"own, \"core {have} to {carry}\", staged by path.")
 
     def test_a_newer_core_replaces_the_copy_and_the_adapters_it_has(self):
         self.versions("0.2.0", "0.1.0")
@@ -991,7 +991,7 @@ class UpdateCheck(unittest.TestCase):
         self.project(core="0.1.0", carry="0.2.0")
         out = self.run_hook().split("\n")
         self.assertEqual(out[0], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted: '
-                                 'commit it on its own, "core 0.1.0 to 0.2.0", on the owner\'s yes, staged by path.')
+                                 'commit it on its own, "core 0.1.0 to 0.2.0", staged by path.')
         at = out.index(self.HEAD.format(h="0.1.0", c="0.2.0"))
         self.assertIn("ask the owner for a /clear", out[at - 1])
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", out[at:])
@@ -1024,7 +1024,7 @@ class Entry(unittest.TestCase):
 
 
 class Removed(unittest.TestCase):
-    """#34: the plugin's folder holds none of the guards (T2)."""
+    """#34: the plugin's folder holds none of the guards (T2), and the core describes no permission check (T7)."""
 
     def test_the_plugin_holds_no_guard(self):
         for path in ("lib/guard.py", "lib/guards.py", "lib/reverse-ponytail-guards.py", "bin/reverse-ponytail-guards",
@@ -1039,6 +1039,16 @@ class Removed(unittest.TestCase):
                 text = f.read()
                 for gone in ("reverse-ponytail-guards", "git-hooks", "## The guards"):
                     self.assertNotIn(gone, text)
+
+    def test_the_core_describes_no_permission_check(self):
+        """T7: neither the core nor the plugin's copy describes an agent's permission check, and the gate
+        setting is retired."""
+        for path in ("WORKFLOW.md", "plugin/core/WORKFLOW.md"):
+            with self.subTest(path=path), open(os.path.join(ROOT, path), encoding="utf-8") as f:
+                text = f.read()
+                self.assertNotIn("permission check", text)
+                self.assertNotIn("auto-mode", text)
+                self.assertIn("**setting.gates:** Retired in core 0.9.0", text)
 
 
 class ThisRepository(unittest.TestCase):
