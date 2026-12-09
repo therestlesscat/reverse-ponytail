@@ -698,10 +698,11 @@ class Check:
                 return
 
     def draft_settings(self):
-        """Each source's draft names, in its "Settings", every setting and adapter the core defines."""
+        """Each source's draft names, in its "Settings", every setting and adapter the core defines,
+        but one the core marks retired (#34)."""
         listed = (self.targets.sections(SETTINGS_LIST[0]) or {}).get(SETTINGS_LIST[1]) or []
         keys = [b.key for _, under in listed for b in under
-                if b.kind == "rule" and b.key.startswith(("setting.", "adapter."))]
+                if b.kind == "rule" and b.key.startswith(("setting.", "adapter.")) and not b.text.startswith("Retired")]
         for name, source in split.SOURCES.items():
             path = DRAFTS.format(name)
             sections = self.targets.sections(path) if path in self.tree.files() else None

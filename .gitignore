@@ -3,4 +3,3 @@ work/
 .reverse-ponytail/sources.local.json
 __pycache__/
 .reverse-ponytail/settings.local.json
-.codex/rules/reverse-ponytail.local.rules

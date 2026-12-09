@@ -499,6 +499,14 @@ class TheGuardOf3n(CheckCase):
         out = self.assertFails('drafts/one/WORKFLOW.md: has no "Settings" section')
         self.assertNotIn("names no line", out)
 
+    def test_a_draft_need_not_name_a_retired_setting(self):
+        """#34: a setting the core marks retired needs no line in a draft's "Settings"."""
+        lever = "- Lever ([setting.lever](../../WORKFLOW.md#setting.lever)): the left one.\n"
+        self.repos.write("WORKFLOW.md", CORE.replace("**setting.lever:** which lever", "**setting.lever:** Retired: which lever"))
+        self.repos.write("drafts/one/WORKFLOW.md", DRAFT.replace(lever, ""))
+        self.repos.stage(".")
+        self.assertPasses()
+
     def test_a_cross_source_merge_of_other_text_needs_a_why(self):
         self.outcome("bb.rule.1.2.s1", outcome="kept", target="rule.other")
         self.repos.write("WORKFLOW.md", CORE.replace("Something else entirely.", "The card is kept."))
