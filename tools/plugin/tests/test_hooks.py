@@ -1,5 +1,6 @@
 """24e: the loading hook, given a project (#24, part 6); #26: the copy's replacement (part 1) and the
-note on which guards hold (part 2); #17: the hook in Python, lib/load.py, started by the launcher.
+note (part 2), which says nothing of guards since #34; #17: the hook in Python, lib/load.py, started by the
+launcher.
 
 Each case runs on both systems: through run.sh under this machine's Python, and through run.ps1 under
 the Windows Python it finds where `powershell.exe` and `wslpath` are (WSL on Windows), its projects in
@@ -35,40 +36,13 @@ FILES = {
     SET: json.dumps(SETTINGS, indent=2) + "\n",
     LOCALSET: '{"commands": {"git": ["git", "git.exe"]}}\n',
 }
-# Every guard in place, so the note is its one line (#26, part 2); the local rules file too, as FILES' local
-# settings name git.exe (#32).
-GUARD_FILES = {".claude/settings.json": "{}\n", ".claude/settings.local.json": "{}\n",
-               ".codex/rules/reverse-ponytail.rules": "# rules\n", ".codex/rules/reverse-ponytail.local.rules": "# rules\n"}
-GIT_HOOK = "#!/bin/sh\n# reverse-ponytail git hook 0.1.0-dev.50\nexit 0\n"  # its marker line as setup writes it
-GATE = "reverse-ponytail guards: a commit, a push or a write to GitHub waits at your permission prompt for the owner (gates: ask)"
-HOLDS = "; forbidden commands are refused; git's commit-msg and pre-push hooks are in place."
-GUARDS_CC = GATE + HOLDS
-GUARDS_CODEX = GATE + ", unless approvals go to Codex's reviewer agent, which then answers the gate" + HOLDS
-# What the note says of the command guard (#29) where settings.json is found: off Windows, a part of its one
-# line by the gate; on Windows, a gap line.
-GUARD_ASK = "; the command guard refuses forbidden commands in any form, and gated ones in a form the rules cannot see"
-GUARD_RULE_ONLY = "; the command guard refuses forbidden commands in any form"
-GUARD_OFF = "the command guard is off on Windows until #28."
-# The note's lines where .claude/settings.local.json is missing everywhere, in a session in the top folder (#32).
-LOST = ("reverse-ponytail: .claude/settings.local.json is missing, so its rules are not loaded: those for this machine's "
-        "other spellings of git and gh, where the settings name any, and every rule in a session started in a subfolder: "
-        "run reverse-ponytail's setup (/reverse-ponytail:setup).")
-CHECK = ("reverse-ponytail: whether the guard files hold every rule the settings call for is what `reverse-ponytail-guards "
-         "check` says; this note does not run it.")
-
-
-def with_guard(line, part):
-    """The note's one line with the command guard's part before its full stop."""
-    return line[:-1] + part + "."
-
-
 def clean_env():
     return {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PLUGIN_", "CLAUDE"))}
 
 
-def text(*paths, notes=(), files=FILES, guard=""):
+def text(*paths, notes=(), files=FILES):
     """The text the hook hands: its heading, each note, then each file under its heading line."""
-    out = HEAD + f"\n{with_guard(GUARDS_CODEX, guard)}\n" + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
+    out = HEAD + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
     return out + "".join(f"\n===== {p} =====\n\n{files[p]}" for p in paths)
 
 
@@ -87,26 +61,20 @@ class Bash(unittest.TestCase):
     windows = False
 
     def text(self, *paths, notes=(), files=FILES):
-        """The text the hook hands here: settings.json is in every project of these cases, so the note names
-        the command guard, or on Windows says it is off."""
-        if self.windows:
-            return text(*paths, notes=[GUARD_OFF] + list(notes), files=files)
-        return text(*paths, notes=notes, files=files, guard=GUARD_ASK)
+        """The text the hook hands here, the same on both systems."""
+        return text(*paths, notes=notes, files=files)
 
     def cc_note(self):
-        """The note Claude Code is given in these cases' project, where settings.json says `gates: ask`."""
-        return [GUARDS_CC, "reverse-ponytail: " + GUARD_OFF] if self.windows else [with_guard(GUARDS_CC, GUARD_ASK)]
+        """The note Claude Code is given in these cases' project: none, as it has nothing to say (#34)."""
+        return []
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=self.temp_dir())
         self.root = os.path.join(os.path.realpath(self.tmp.name), "project")
         os.makedirs(os.path.join(self.root, "sub"))
         subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
-        for path, body in dict(FILES, **GUARD_FILES).items():
+        for path, body in FILES.items():
             self.put(path, body)
-        for name in ("commit-msg", "pre-push"):
-            self.put(".git/hooks/" + name, GIT_HOOK)
-            os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -192,8 +160,7 @@ class Bash(unittest.TestCase):
     def test_no_settings_files_hand_no_adapter(self):
         self.drop(SET)
         self.drop(LOCALSET)
-        # With no settings.json the command guard does not act, and the note does not name it.
-        self.assertEqual(self.handed(), text(COPY, LOCAL))
+        self.assertEqual(self.handed(), self.text(COPY, LOCAL))
 
     def test_a_byte_order_mark_is_not_handed(self):
         self.put(LOCAL, b"\xef\xbb\xbf" + FILES[LOCAL].encode(), raw=True)
@@ -350,11 +317,6 @@ class Replace(unittest.TestCase):
     def temp_dir(self):
         return None
 
-    def guarded(self, line, part):
-        """The note where settings.json is found: the command guard's part in its one line, or on Windows a
-        gap line saying it is off (#29)."""
-        return [line, "reverse-ponytail: " + GUARD_OFF] if self.windows else [with_guard(line, part)]
-
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(dir=self.temp_dir())
         base = os.path.realpath(self.tmp.name)
@@ -403,11 +365,6 @@ class Replace(unittest.TestCase):
                            # update check (#5) is quiet
                            (LOCAL, f"# Local workflow\n\nCore: {ending}, the copy.\n")):
             self.write(self.root, path, body)
-        for path, body in GUARD_FILES.items():
-            self.write(self.root, path, body)
-        for name in ("commit-msg", "pre-push"):
-            self.write(self.root, ".git/hooks/" + name, GIT_HOOK)
-            os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
 
     def old(self):
         return {COPY: self.read(COPY), self.CHANGES: "Old changes.\n", self.BACKGROUNDS: "Old backgrounds.\n",
@@ -437,12 +394,8 @@ class Replace(unittest.TestCase):
         return r.stdout.splitlines()
 
     def said(self, codex=False, **kwargs):
-        """What the hook says past the note's first line, which is the one line of every guard holding."""
-        lines = self.note(codex, **kwargs)
-        if codex:
-            return lines
-        self.assertEqual(lines[:1], [GUARDS_CC])
-        return lines[1:]
+        """What the hook says: since #34 the note has no first line of guards to pass over."""
+        return self.note(codex, **kwargs)
 
     def block(self, path):
         """Make `path`'s folder take no new file, so a replacement stops there."""
@@ -542,114 +495,19 @@ class Replace(unittest.TestCase):
         self.assertEqual(self.said(), [])
         self.assertEqual(self.read("WORKFLOW.md"), self.core("0.1.0", "The root.\n"))
 
-    # The note (#26, part 2).
+    # The note (#26, part 2), with no guards line since #34.
 
-    def test_the_note_is_one_line_when_every_guard_holds(self):
+    def test_the_note_is_empty_with_every_file_in_place(self):  # #34, T4
         self.versions("0.2.0", "0.2.0")
-        self.assertEqual(self.note(), [GUARDS_CC])
+        self.write(self.root, SET, '{"commands": {"git": ["git"]}}\n')
+        self.assertEqual(self.note(), [])
 
-    # The command guard in the note (#29, Part 4).
-
-    def test_the_command_guard_is_named_where_settings_json_is_found(self):
+    def test_codex_is_handed_no_guards_line(self):  # #34, T5
         self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "ask"}\n')
-        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
+        self.write(self.root, SET, '{"commands": {"git": ["git"]}}\n')
         handed = self.note(codex=True)
-        if self.windows:
-            self.assertTrue(handed.startswith(HEAD + f"\n{GUARDS_CODEX}\n\nreverse-ponytail: {GUARD_OFF}\n"), handed[:600])
-        else:
-            self.assertTrue(handed.startswith(HEAD + f"\n{with_guard(GUARDS_CODEX, GUARD_ASK)}\n"), handed[:600])
-
-    def test_the_command_guard_under_rule_only(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        line = "\n".join(self.note())
-        self.assertIn(GUARD_OFF if self.windows else GUARD_RULE_ONLY + ".", line)
-        self.assertNotIn("and gated ones", line)
-
-    def test_settings_json_that_fails_to_read_still_names_the_guard_by_ask(self):
-        # The guard reads such settings as `ask`, as guards.py does, and acts.
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule-only",\n')
-        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
-
-    def test_without_settings_json_the_command_guard_is_not_named(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, LOCALSET, '{"gates": "ask"}\n')
-        note = "\n".join(self.note())
-        self.assertNotIn("command guard", note)
-
-    def test_in_codex_the_note_comes_first_and_names_the_reviewer_agent(self):
-        self.versions("0.2.0", "0.2.0")
-        self.assertTrue(self.note(codex=True).startswith(HEAD + f"\n{GUARDS_CODEX}\n"))
-
-    def test_rule_only_is_read_from_settings_json(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), self.guarded("reverse-ponytail guards: a commit, a push or a write to GitHub rests "
-                                                   "on the core's rules (gates: rule-only)" + HOLDS, GUARD_RULE_ONLY))
-
-    def test_a_gate_mistyped_or_set_in_the_local_file_reads_as_ask(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule only"}\n')
-        self.write(self.root, LOCALSET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
-
-    def test_a_missing_guard_file_is_named(self):
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
-        if not self.windows:  # .claude/settings.json's rules still ask for plain git and gh (#32)
-            self.assertEqual(self.note(), [GUARDS_CC, LOST, CHECK])
-            return
-        # On Windows the note keeps these lines (issue32.decision.3).
-        self.assertEqual(self.note(), [
-            "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
-            "(gates: ask); git's commit-msg and pre-push hooks are in place.",
-            "reverse-ponytail: .claude/settings.local.json, a guard file, is missing: run reverse-ponytail's setup (/reverse-ponytail:setup).",
-            "reverse-ponytail: whether the guard files hold every rule the settings call for is what `reverse-ponytail-guards check` "
-            "says; this note does not run it."])
-
-    def test_codex_names_a_missing_local_rules_file_on_each_system(self):  # #32, Part 4
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, ".codex/rules/reverse-ponytail.local.rules"))
-        self.write(self.root, LOCALSET, '{"commands": {"gh": ["/opt/tools/gh.exe"]}}\n')
-        what = ("nothing asks or refuses a commit, a push or a write to GitHub in this machine's other spellings of git and "
-                "gh (gh.exe)") if self.windows else (
-                "no rule asks for this machine's other spellings of git and gh (gh.exe): the command guard refuses a commit, "
-                "a push or a write to GitHub in them, and the owner runs it")
-        self.assertIn(f"\nreverse-ponytail: .codex/rules/reverse-ponytail.local.rules is missing, so {what}. Run "
-                      "reverse-ponytail's setup ($reverse-ponytail:setup).\n", self.note(codex=True))
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        what = "no rule refuses a forbidden command in this machine's other spellings of git and gh (gh.exe)" + (
-            ", and the command guard is off on Windows" if self.windows else "; the command guard does")
-        self.assertIn(f"\nreverse-ponytail: .codex/rules/reverse-ponytail.local.rules is missing, so {what}. Run "
-                      "reverse-ponytail's setup ($reverse-ponytail:setup).\n", self.note(codex=True))
-
-    def test_gits_hooks_missing_or_another_programs_are_named(self):
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, ".git", "hooks", "pre-push"))
-        self.write(self.root, ".git/hooks/commit-msg", "#!/bin/sh\n# another program's hook\nexit 0\n")
-        self.assertEqual(self.note(), [
-            GATE + "; forbidden commands are refused.",
-            "reverse-ponytail: git's commit-msg hook in .git/hooks is another program's: git no longer refuses an attribution line "
-            "until it is put back: run reverse-ponytail's setup (/reverse-ponytail:setup).",
-            "reverse-ponytail: git's pre-push hook is missing from .git/hooks: git no longer refuses a forced push or an attribution "
-            "line in a pushed commit until it is put back: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
-
-    def native(self, path):
-        """`path` as this side's git takes it in its config."""
-        return path
-
-    def test_an_absolute_hooks_path_is_read(self):
-        self.versions("0.2.0", "0.2.0")
-        hooks = os.path.join(self.root, "hk")
-        for name in ("commit-msg", "pre-push"):
-            self.write(self.root, "hk/" + name, GIT_HOOK)
-            os.chmod(os.path.join(hooks, name), 0o755)
-        subprocess.run(["git", "-C", self.root, "config", "core.hooksPath", self.native(hooks)], check=True, timeout=60)
-        self.assertEqual(self.note(), [GUARDS_CC])
-        os.remove(os.path.join(hooks, "pre-push"))
-        self.assertIn("reverse-ponytail: git's pre-push hook is missing from", "\n".join(self.note()))
+        self.assertTrue(handed.startswith(HEAD + "\n===== "), handed[:600])
+        self.assertNotIn("guard", handed.split("\n===== ")[0])
 
     def test_files_with_windows_line_endings_are_read(self):
         self.versions("0.2.0", "0.1.0")
@@ -661,60 +519,12 @@ class Replace(unittest.TestCase):
         self.assertIn("New in 0.2.0.", [line.rstrip("\r") for line in said])
         self.assertNotIn("The first.", "\n".join(said))
 
-    def test_a_project_not_in_git_makes_no_claim_about_gits_hooks(self):
-        self.versions("0.2.0", "0.2.0")
-        shutil.rmtree(os.path.join(self.root, ".git"))
-        self.assertEqual(self.note(), [GATE + "; forbidden commands are refused."])
-
-    def test_a_one_line_hook_is_another_programs(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, ".git/hooks/commit-msg", "exit 0")
-        self.assertEqual(self.note()[1:], [
-            "reverse-ponytail: git's commit-msg hook in .git/hooks is another program's: git no longer refuses an attribution line "
-            "until it is put back: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
-
-    def test_a_hook_git_cannot_run_is_named(self):
-        self.versions("0.2.0", "0.2.0")
-        os.chmod(os.path.join(self.root, ".git", "hooks", "pre-push"), 0o644)
-        self.assertEqual(self.note()[1:], [
-            "reverse-ponytail: git's pre-push hook in .git/hooks is not executable, so git does not run it: git no longer refuses a "
-            "forced push or an attribution line in a pushed commit until it is put back: run reverse-ponytail's setup "
-            "(/reverse-ponytail:setup)."])
-
-    def test_a_worktree_finds_its_repositorys_hooks(self):
-        self.versions("0.2.0", "0.2.0")
-        git = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com"]
-        # What a project commits: never this machine's files, which the worktree then lacks (#32).
-        for args in (["add", "--", ".reverse-ponytail", ".claude/settings.json", ".codex/rules/reverse-ponytail.rules"],
-                     ["commit", "-q", "-m", "x"],
-                     ["worktree", "add", "-q", os.path.join(self.root, "..", "tree")]):
-            subprocess.run(git + args, check=True, timeout=60, env=clean_env(), capture_output=True)
-        self.assertEqual(self.note(cwd=os.path.realpath(os.path.join(self.root, "..", "tree"))), [GUARDS_CC])
-
-    def test_a_session_below_the_top_folder_is_named(self):
-        self.versions("0.2.0", "0.2.0")
-        os.makedirs(os.path.join(self.root, "sub"))
-        self.assertEqual(self.said(cwd=os.path.join(self.root, "sub")), [
-            "reverse-ponytail: this session started below the project's top folder, so only .claude/settings.local.json's rules "
-            "load in it, not .claude/settings.json's (on Windows neither: start sessions in the top folder)."])
-
     def test_a_missing_copy_is_named_in_claude_code(self):
         self.versions("0.2.0", "0.2.0")
         os.remove(os.path.join(self.root, COPY))
         self.assertEqual(self.said(), [
             f"reverse-ponytail: {COPY}, the copy of the core, is missing, so this session runs without the core: "
             "run reverse-ponytail's setup (/reverse-ponytail:setup)."])
-
-    def test_approvals_off_in_codex_are_named(self):
-        self.versions("0.2.0", "0.2.0")
-        for mode in ("bypassPermissions", "dontAsk"):
-            self.assertIn("reverse-ponytail guards: a commit, a push or a write to GitHub is refused by the rules files' prompt "
-                          "lines, as approvals are off (gates: ask)" + HOLDS, self.note(codex=True, permission_mode=mode))
-            self.assertIn(f"reverse-ponytail: approvals were off at this session's start (permission_mode {mode}): a prompt line "
-                          "refuses a commit, a push or a write to GitHub instead of asking, so the owner runs it.",
-                          self.note(codex=True, permission_mode=mode))
-        self.assertNotIn("approvals were off", self.note(codex=True, permission_mode="default"))
-        self.assertIn(GUARDS_CODEX, self.note(codex=True, permission_mode="default"))
 
     def test_a_long_changelog_is_cut_with_a_pointer(self):
         self.versions("0.2.0", "0.1.0")
@@ -728,23 +538,6 @@ class Replace(unittest.TestCase):
         os.remove(os.path.join(self.root, COPY))
         self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
                       "($reverse-ponytail:setup).", self.note(codex=True))
-
-    def test_only_the_gates_own_words_read_as_rule_only(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "ask", "why": "rule-only was tried"}\n')
-        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
-
-    def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
-        self.versions("0.2.0", "0.2.0")
-        link = os.path.join(self.tmp.name, "link")
-        os.symlink(self.root, link)
-        self.assertEqual(self.note(cwd=link), [GUARDS_CC])
-
-    def test_the_gate_is_read_by_its_words(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        self.assertEqual(self.note(), self.guarded("reverse-ponytail guards: a commit, a push or a write to GitHub rests "
-                                                   "on the core's rules (gates: rule-only)" + HOLDS, GUARD_RULE_ONLY))
 
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
@@ -786,26 +579,10 @@ class ReplacePowerShell(Replace):
             self.attrib(self.blocked, False)
             self.blocked = None
 
-    def test_a_session_folder_reached_by_a_link_is_the_top_folder(self):
-        self.skipTest("a WSL link is no folder to Windows")
-
-    def test_a_worktree_finds_its_repositorys_hooks(self):
-        self.skipTest("a worktree WSL's git makes is no repository to Windows' git; test_an_absolute_hooks_path_is_read "
-                      "reads the same code")
-
-    def native(self, path):
-        return self.win(path).replace("\\", "/")
-
-    def test_a_hook_git_cannot_run_is_named(self):
-        self.skipTest("git for Windows runs a hook whatever its mode")
-
 
 
 class Worktree(Replace):
-    """#32: the note and Codex's handed text in a git worktree, which holds no git-ignored file, and where
-    a local guard file is missing."""
-
-    LOCAL_RULES = ".codex/rules/reverse-ponytail.local.rules"
+    """#32: the note and Codex's handed text in a git worktree, which holds no git-ignored file."""
 
     def setUp(self):
         super().setUp()
@@ -825,68 +602,12 @@ class Worktree(Replace):
         self.git(self.root, "worktree", "add", "-q", self.tree)
         return self.tree
 
-    def lines(self, missing, fix, gate="ask"):
-        what = {"ask": "no rule asks for this machine's other spellings of git and gh (gh.exe): the command guard refuses a "
-                       "commit, a push or a write to GitHub in them, and the owner runs it",
-                "rule-only": "no rule refuses a forbidden command in this machine's other spellings of git and gh (gh.exe); "
-                             "the command guard does"}[gate]
-        return f"reverse-ponytail: {missing} is missing, so {what}. {fix}.\n"
-
-    def test_claude_code_a_worktree_whose_main_checkout_lacks_the_local_file(self):  # T3
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
-        self.assertEqual(self.note(cwd=self.worktree()), [GUARDS_CC, LOST, CHECK])
-
-    def test_claude_code_settings_json_missing(self):  # T4
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, ".claude", "settings.json"))
-        self.assertEqual(self.note(), [
-            "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
-            "(gates: ask); git's commit-msg and pre-push hooks are in place.",
-            "reverse-ponytail: .claude/settings.json, a guard file, is missing: run reverse-ponytail's setup (/reverse-ponytail:setup).",
-            CHECK])
-
     def test_claude_code_a_worktree_names_the_main_checkouts_settings(self):  # T5
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh.exe"]}}\n')
         self.assertEqual(self.note(cwd=self.worktree()), [
-            GUARDS_CC, "reverse-ponytail: this session is in a git worktree, whose folder lacks this machine's settings, "
+            "reverse-ponytail: this session is in a git worktree, whose folder lacks this machine's settings, "
             f".reverse-ponytail/settings.local.json; the main checkout's are at {os.path.join(self.root, LOCALSET)}."])
-
-    def test_claude_code_a_subfolder_of_a_worktree_with_the_local_file_nowhere(self):  # T7
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, ".claude", "settings.local.json"))
-        self.assertEqual(self.note(cwd=os.path.join(self.worktree(), "src")), [
-            "reverse-ponytail guards: a commit, a push or a write to GitHub rests on the core's rules, as a guard file is missing "
-            "(gates: ask); git's commit-msg and pre-push hooks are in place.",
-            "reverse-ponytail: .claude/settings.local.json, a guard file, is missing: run reverse-ponytail's setup "
-            "(/reverse-ponytail:setup).", CHECK,
-            "reverse-ponytail: this session started below the project's top folder, so only .claude/settings.local.json's rules "
-            "load in it, not .claude/settings.json's (on Windows neither: start sessions in the top folder)."])
-
-    def test_codex_names_a_missing_local_rules_file(self):  # T8
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, self.LOCAL_RULES))
-        self.write(self.root, LOCALSET, '{"commands": {"gh": ["/opt/tools/gh.exe"]}}\n')
-        self.assertIn(self.lines(self.LOCAL_RULES, "Run reverse-ponytail's setup ($reverse-ponytail:setup)"),
-                      self.note(codex=True))
-        tree = self.worktree()
-        self.assertIn(self.lines(self.LOCAL_RULES, "In this worktree, run reverse-ponytail's setup ($reverse-ponytail:setup) "
-                                                   "in the main checkout, copy the file it writes into this folder and start "
-                                                   "a new session"), self.note(codex=True, cwd=tree))
-        self.write(self.root, self.LOCAL_RULES, "# rules\n")
-        self.assertNotIn(self.LOCAL_RULES + " is missing", self.note(codex=True))
-        self.assertIn(self.lines(self.LOCAL_RULES, "In this worktree, copy the main checkout's file into this folder and "
-                                                   "start a new session"), self.note(codex=True, cwd=tree))
-
-    def test_claude_code_a_subfolder_of_a_worktree_reads_the_main_checkouts_local_file(self):
-        # Claude Code started in a subfolder of a worktree loads the main checkout's .claude/settings.local.json
-        # and not .claude/settings.json (a probe, work/issue32/probe/cc-worktree-subfolder.json).
-        self.versions("0.2.0", "0.2.0")
-        self.assertEqual(self.note(cwd=os.path.join(self.worktree(), "src")), [
-            GUARDS_CC, "reverse-ponytail: this session started below the project's top folder, so only "
-            ".claude/settings.local.json's rules load in it, not .claude/settings.json's (on Windows neither: start "
-            "sessions in the top folder)."])
 
     def test_the_worktrees_own_settings_are_read_over_the_main_checkouts(self):
         self.versions("0.2.0", "0.2.0")
@@ -896,28 +617,7 @@ class Worktree(Replace):
         handed = self.note(codex=True, cwd=tree)
         self.assertIn(f"\n===== {LOCALSET} =====\n\n" + '{"commands": {"gh": ["gh"]}}\n', handed)
         self.assertNotIn("/main/gh.exe", handed)
-        self.assertEqual(self.note(cwd=tree), [GUARDS_CC])
-
-    def test_codex_a_worktree_with_its_own_settings_is_told_to_run_setup(self):
-        self.versions("0.2.0", "0.2.0")
-        tree = self.worktree()
-        self.write(tree, LOCALSET, '{"commands": {"gh": ["/opt/tools/gh.exe"]}}\n')
-        self.assertIn(self.lines(self.LOCAL_RULES, "Run reverse-ponytail's setup ($reverse-ponytail:setup)"),
-                      self.note(codex=True, cwd=tree))
-
-    def test_codex_names_it_under_rule_only(self):  # T9
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, self.LOCAL_RULES))
-        self.write(self.root, SET, '{"gates": "rule-only"}\n')
-        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh.exe"]}}\n')
-        self.assertIn(self.lines(self.LOCAL_RULES, "Run reverse-ponytail's setup ($reverse-ponytail:setup)", "rule-only"),
-                      self.note(codex=True))
-
-    def test_codex_no_line_with_no_other_spelling(self):  # T10
-        self.versions("0.2.0", "0.2.0")
-        os.remove(os.path.join(self.root, self.LOCAL_RULES))
-        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh"]}}\n')
-        self.assertNotIn(self.LOCAL_RULES, self.note(codex=True))
+        self.assertEqual(self.note(cwd=tree), [])
 
     def test_codex_a_worktree_is_handed_the_main_checkouts_settings(self):  # T11
         self.versions("0.2.0", "0.2.0")
@@ -927,13 +627,12 @@ class Worktree(Replace):
 
     def test_a_main_checkouts_settings_that_are_not_a_json_object(self):  # T12
         self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "ask"}\n')
+        self.write(self.root, SET, '{"commands": {"git": ["git"]}}\n')
         self.write(self.root, LOCALSET, '["gh.exe"]\n')
         handed = self.note(codex=True, cwd=self.worktree())
         self.assertIn(f"\nreverse-ponytail: {os.path.join(self.root, LOCALSET)} is not a JSON object, so the settings were "
                       "not read", handed)
         self.assertNotIn("===== .reverse-ponytail/settings.json", handed)
-        self.assertNotIn(self.LOCAL_RULES + " is missing", handed)
 
 
 # Worktree borrows Replace's setup, not its cases, which Replace runs.
@@ -948,9 +647,8 @@ class Copies(unittest.TestCase):
         import sys
         sys.path.insert(0, LIB)
         import guard
-        import guards
         import load
-        self.guard, self.guards, self.load = guard, guards, load
+        self.guard, self.load = guard, load
         self.tmp = tempfile.TemporaryDirectory()
         self.base = os.path.realpath(self.tmp.name)
         self.here = os.getcwd()
@@ -958,20 +656,6 @@ class Copies(unittest.TestCase):
     def tearDown(self):
         os.chdir(self.here)
         self.tmp.cleanup()
-
-    def test_the_test_for_other_spellings_agrees_with_codex_expected(self):  # T13
-        cases = [({}, {}), ({"commands": {"gh": ["gh"]}}, {"commands": {"gh": ["gh", "gh.exe"]}}),
-                 ({"commands": {"git": ["git", "/opt/git"]}}, {"commands": {"git": ["git", "/opt/git"]}}),
-                 ({}, {"commands": {"git": ["git.exe"], "gh": ["/a/gh.exe", "/a/gh.exe"]}}),
-                 ({"commands": {"gh": ["gh.exe"]}}, {"commands": {"gh": ["gh.exe", "/b/gh.exe"]}}),
-                 ({"gates": "rule-only"}, {"commands": {"git": ["git"]}})]
-        for committed, merged in cases:
-            with self.subTest(committed=committed, merged=merged):
-                local = self.guards.codex_expected(committed, merged)[self.guards.CODEX_LOCAL]
-                others = self.load.other_spellings(committed, merged)
-                self.assertEqual(bool(local), bool(others))
-                for x in others:
-                    self.assertIn(f'"{x}"', local)
 
     def repo(self, name, commit=True):
         d = os.path.join(self.base, name)
@@ -1026,31 +710,16 @@ class LoadEdges(Replace):
                 self.assertNotIn("testrun adapter", got)
                 self.assertNotIn("=====" + " .reverse-ponytail/core/adapters/testrun", got)
 
-    def test_in_claude_code_approvals_off_are_not_named(self):
-        self.versions("0.2.0", "0.2.0")
-        self.assertEqual(self.note(permission_mode="bypassPermissions"), [GUARDS_CC])
-
-    def test_a_marker_that_only_starts_like_ours_is_another_programs(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, ".git/hooks/commit-msg", "#!/bin/sh\n# reverse-ponytail git hooks of another kind\nexit 0\n")
-        self.assertIn("git's commit-msg hook in .git/hooks is another program's", "\n".join(self.note()))
-
-    def test_a_marker_with_no_version_and_crlf_is_ours(self):
-        self.versions("0.2.0", "0.2.0")
-        for name in ("commit-msg", "pre-push"):
-            self.write(self.root, ".git/hooks/" + name, "#!/bin/sh\r\n# reverse-ponytail git hook\r\nexit 0\r\n")
-        self.assertEqual(self.note(), [GUARDS_CC])
-
-    def test_the_gate_is_read_in_its_own_case(self):
-        self.versions("0.2.0", "0.2.0")
-        self.write(self.root, SET, '{"gates": "Rule-Only"}\n')
-        self.assertEqual(self.note(), self.guarded(GUARDS_CC, GUARD_ASK))
-
     def test_in_claude_code_the_gaps_come_before_what_the_replacement_says(self):
+        # The one gap a project with its copy can have: a git worktree without this machine's settings (#32).
         self.versions("0.2.0", "0.1.0")
-        os.remove(os.path.join(self.root, ".claude/settings.json"))
-        lines = self.note()
-        gap = next(i for i, l in enumerate(lines) if "a guard file, is missing" in l)
+        self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh"]}}\n')
+        git = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com"]
+        tree = os.path.join(os.path.dirname(self.root), "tree")
+        for args in (["add", "--", ".reverse-ponytail/core", LOCAL], ["commit", "-q", "-m", "x"], ["worktree", "add", "-q", tree]):
+            subprocess.run(git + args, check=True, timeout=60, env=clean_env(), capture_output=True)
+        lines = self.note(cwd=tree)
+        gap = next(i for i, l in enumerate(lines) if "this session is in a git worktree" in l)
         went = lines.index(self.went("0.1.0", "0.2.0"))
         self.assertLess(gap, went)
 
@@ -1135,11 +804,6 @@ class UpdateCheck(unittest.TestCase):
         shutil.copy(os.path.join(LIB, "load.py"), os.path.join(self.plugin, "lib", "load.py"))
         os.makedirs(self.root)
         subprocess.run(["git", "init", "-q", self.root], check=True, timeout=60, env=clean_env())
-        for path, body in GUARD_FILES.items():
-            self.write(self.root, path, body)
-        for name in ("commit-msg", "pre-push"):
-            self.write(self.root, ".git/hooks/" + name, GIT_HOOK)
-            os.chmod(os.path.join(self.root, ".git", "hooks", name), 0o755)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -1235,7 +899,7 @@ class UpdateCheck(unittest.TestCase):
     def test_the_header_and_the_core_the_same_say_nothing(self):
         self.project(header="0.2.0")
         self.assertEqual(self.listed(), [])
-        self.assertEqual(self.run_hook().splitlines(), [GUARDS_CC])
+        self.assertEqual(self.run_hook().splitlines(), [])
 
     def test_a_header_spelled_short_is_the_same_version(self):
         self.project(header="0.2")
@@ -1314,22 +978,19 @@ class UpdateCheck(unittest.TestCase):
                                                                          for n in range(20)) + ".")
 
     def test_at_a_start_that_replaces_the_copy_every_gap_and_a_long_changelog_stay_under_the_cap(self):
-        # Every gap the note can hold in Claude Code: guard files and git's hooks missing; a long changelog.
-        for path in (".claude/settings.json", ".claude/settings.local.json", ".git/hooks/commit-msg", ".git/hooks/pre-push"):
-            os.remove(os.path.join(self.root, path))
+        # A replacement, a long changelog and the update check's list together.
         log, rules = self.long_matches()
         log = log.replace("- Background", "A line of change.\n" * 400 + "- Background", 1)
         self.project(core="0.1.0", carry="0.2.0", log=log, rules=rules, settings="")
         out = self.run_hook()
         self.assertLess(len(out), 10000)
         self.assertIn("[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]", out)
-        self.assertIn("git's commit-msg hook is missing", out)
         self.assertTrue(self.listed()[-1].startswith("- and "), self.listed()[-1])
 
     def test_after_a_replacement_its_lines_come_first_unchanged(self):
         self.project(core="0.1.0", carry="0.2.0")
         out = self.run_hook().split("\n")
-        self.assertEqual(out[1], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted: '
+        self.assertEqual(out[0], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted: '
                                  'commit it on its own, "core 0.1.0 to 0.2.0", on the owner\'s yes, staged by path.')
         at = out.index(self.HEAD.format(h="0.1.0", c="0.2.0"))
         self.assertIn("ask the owner for a /clear", out[at - 1])

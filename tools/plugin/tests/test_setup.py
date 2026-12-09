@@ -200,7 +200,7 @@ class Project(unittest.TestCase):
         for agent in ("In Claude Code:", "In Codex:"):
             line = next(l for l in end.splitlines() if l.startswith("- " + agent))
             self.assertIn("replace", line, agent)
-            self.assertIn("note" if agent == "In Codex:" else "which guards hold", line, agent)
+            self.assertIn("note", line, agent)
 
     def test_the_cores_own_repository_is_told_as_the_loading_hook_tells_it(self):
         marker = re.search(r"root `WORKFLOW.md` opens with `([^`]+)`", SKILL).group(1)
