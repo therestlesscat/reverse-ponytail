@@ -130,7 +130,7 @@ def failures(texts, before):
                 where = "anywhere" if r.target is None else (r.target or "this file")
                 out.append((path, r.line, f"{r.key} is not defined in {where}"))
     for ident, d in sorted(before.items(), key=lambda kv: (kv[1].path, kv[1].line)):
-        if ident not in seen:
+        if ident not in seen and not d.key.startswith("localrule."):  # a local rule may be deleted (#39)
             out.append((d.path, d.line, f"{d.key}, defined before, is no longer defined: retire it in place"))
     return sorted(out)
 

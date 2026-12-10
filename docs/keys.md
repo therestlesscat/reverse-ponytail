@@ -19,7 +19,7 @@ A key is lower-case words and numbers joined by dots, the most general part firs
 | A question of an issue's plan | `issue<number>.question.<number>` | `issue2.question.4` |
 
 - `<name>` is lower-case words run together, with no spaces, dots or hyphens. It is given when the thing is written and never changed, as links name it.
-- A key is never reused. A removed rule keeps its key, its text marked retired.
+- A key is never reused. A removed local rule is deleted, its key with it; a removed rule, setting or adapter of the core keeps its key, its text marked retired.
 - A core rule's key holds no step or number, so a rule moved to another step keeps its key.
 - A local rule's number is its place in the order the local rules were added.
 - The three source forms are this repository's own records: `<source>` is `mm` (model-manager's WORKFLOW.md) or `ar` (agent-review.nvim's), the two workflows the core was combined from. [sources.md](sources.md) names a source's rules by these keys, as `mm.rule.1.1`, and its other parts by their step, as `mm.step.1`. A project's documents need only the other forms.

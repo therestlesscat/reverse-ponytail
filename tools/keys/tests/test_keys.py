@@ -102,12 +102,21 @@ class Failures(unittest.TestCase):
         self.assertIn("rule.old, defined before, is no longer defined: retire it in place", found(GOOD, before))
         self.assertNotIn("rule.gauge, defined before, is no longer defined: retire it in place", found(GOOD, before))
 
-    def test_4_a_local_rule_gone_from_one_file_while_another_file_holds_its_key(self):
+    def test_4_a_core_setting_or_adapter_gone_still_fails(self):
+        # #39: only a local rule may be deleted; a setting or adapter of the core is retired in place.
+        gone = '- <a id="setting.old"></a>**setting.old:** Gone.\n- <a id="adapter.old"></a>**adapter.old:** Gone.\n'
+        before = check.keys_in(None)
+        before.update({d.key: d for d in check.definitions("WORKFLOW.md", CORE + gone)})
+        for key in ("setting.old", "adapter.old"):
+            self.assertIn(f"{key}, defined before, is no longer defined: retire it in place", found(GOOD, before))
+
+    def test_4_a_local_rule_deleted_from_one_file_while_another_file_holds_its_key_passes(self):
+        # #39: a local rule may be deleted, its key with it; a core key that goes still fails (above).
         draft = '- <a id="localrule.1.mat"></a>**localrule.1.mat:** A draft of its own.\n'
         both = dict(GOOD, **{"drafts/project/WORKFLOW.md": draft})
         before = {check.identity(d): d for p, t in both.items() for d in check.definitions(p, t)}
-        self.assertIn("localrule.1.mat, defined before, is no longer defined: retire it in place",
-                      found(dict(GOOD, **{"drafts/project/WORKFLOW.md": "# A draft\n"}), before))
+        self.assertNotIn("localrule.1.mat, defined before, is no longer defined: retire it in place",
+                         found(dict(GOOD, **{"drafts/project/WORKFLOW.md": "# A draft\n"}), before))
 
     def test_5_a_key_of_the_wrong_form(self):
         for bad in ("rule.Gauge", "rule.read-gauge", "rule.gauge.twice", "localrule.x.mat", "setting.bench_mat"):
@@ -283,8 +292,8 @@ class Backgrounds(unittest.TestCase):
             with open(os.path.join(root, p), encoding="utf-8") as f:
                 texts[p] = f.read()
         self.assertEqual(check.pointer_failures(texts), [])
-        # 27b gave 101 rules a pointer; #33's new rules, each learned from a case, have one too: 3 in 33c, 5 in 33d; 33e's rule.messagefile, and rule.breaks with its first case; 33f's two, and rule.offlinecopy with its first; rule.cuttrees with its first, from #33's learnings.
-        self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 115)
+        # 27b gave 101 rules a pointer; #33's new rules, each learned from a case, have one too: 3 in 33c, 5 in 33d; 33e's rule.messagefile, and rule.breaks with its first case; 33f's two, and rule.offlinecopy with its first; rule.cuttrees with its first, from #33's learnings; rule.keys with its first (#39).
+        self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 116)
         # 27d: this repository's own local rules point at its own local backgrounds, "The loop" among them; #32's
         # learnings add two, and #34's one.
         local = texts[".reverse-ponytail/WORKFLOW.md"].split("\n")

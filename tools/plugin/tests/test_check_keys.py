@@ -89,14 +89,15 @@ class Project(Case):
         r = self.run_check(os.path.join(self.root, "docs"))
         self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
-    def test_a_key_defined_at_head_and_gone_is_named(self):
+    def test_a_local_rule_defined_at_head_and_deleted_passes(self):
+        # #39: a local rule may be deleted, its key with it.
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
         self.git("add", "-A")
         self.git("commit", "-qm", "setup")
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys").replace(
             '- <a id="localrule.1.mat"></a>**localrule.1.mat:** Adds', "- Adds"))
         r = self.run_check()
-        self.assertEqual(r.stdout, f"{LOCAL}:3: localrule.1.mat, defined before, is no longer defined: retire it in place\n")
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
     def test_a_byte_that_is_not_utf_8_is_read(self):
         with open(os.path.join(self.root, LOCAL), "wb") as f:

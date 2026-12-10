@@ -16,8 +16,9 @@ line, when:
        in the file that path names, relative to the linking file, or a key written as a code span of
        its own anywhere in those files. Links inside code spans, links to other sites and keys
        written with placeholders (`rule.<name>`) are not references;
-    4. a key defined in the tree compared with - HEAD, or a commit's first parent - is no longer
-       defined: a rule is retired in place, so its key is never used again;
+    4. a key other than a local rule's, defined in the tree compared with - HEAD, or a commit's first
+       parent - is no longer defined: a core rule is retired in place, so its key is never used again;
+       a local rule may be deleted (#39);
     5. a key's form is wrong: lower-case parts joined by dots, its name with no dots or hyphens;
     6. a local rule's number is used twice in one file;
     7. CHANGES.md breaks its line form (#5): under a version after 0.1.0, a line that starts with
