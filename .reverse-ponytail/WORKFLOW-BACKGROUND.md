@@ -8,8 +8,7 @@ The cases this repository's local rules were learned from, under the local workf
 
 ### Where these come from
 
-- **[localrule.2.interimloop](WORKFLOW.md#localrule.2.interimloop): the interim loop.** `issue1.decision.17`: until the core exists, agent-review.nvim's WORKFLOW.md at `31d0e70`, already written for a plugin used by both agents, governs this repository. It is kept git-ignored, so its background quotes stay out of this repository; and as the copy is made again from its pin, a lesson written into it would be lost, so lessons come here.
-- **[localrule.17.codenotes](WORKFLOW.md#localrule.17.codenotes): where notes on the code go.** The last clause of [localrule.2.interimloop](WORKFLOW.md#localrule.2.interimloop), kept when the core took the interim loop's place (#3, its last commit).
+- **[localrule.17.codenotes](WORKFLOW.md#localrule.17.codenotes): where notes on the code go.** The last clause of the interim loop's local rule, kept when the core took the interim loop's place (#3, its last commit).
 
 <a id="background.takeissue"></a>
 
@@ -18,7 +17,6 @@ The cases this repository's local rules were learned from, under the local workf
 ### Where these come from
 
 - **[localrule.12.issuetextshown](WORKFLOW.md#localrule.12.issuetextshown): the text shown first.** On 2026-11-28 #2 was filed with a body the owner had not seen, partly the agent's own lines, and GitHub keeps every edit. On 2026-11-30 #18 and #19, asked for mid-task, were quoted whole with their readings asked, and posted on the owner's answers.
-- **[localrule.19.v1plan](WORKFLOW.md#localrule.19.v1plan): where v1 is planned.** agent-review.nvim's rule 1.1 said this of its own #1, and the interim loop gave it to this repository, whose #1 is v1's plan too. The core keeps it in agent-review.nvim's draft.
 - **[rule.related](../WORKFLOW.md#rule.related): the smallest change first.** #26's command guard was planned as a reader of shell and PowerShell syntax, about 2,800 lines with its tests in bash and PowerShell, or about 1,800 in Python (#29); with it, and with what round 3's review found the reader missed, the plan came to about 4,000 lines, or about 3,000 with the guard in Python. The owner judged both far too much for a hook. A scanner of the command's words, about 600 lines with its tests, was designed to catch the forms that had motivated the guard; the owner moved the guard to its own issue (#29), and #26 kept the replacement and the note (2026-12-05).
 
 <a id="background.writeplan"></a>

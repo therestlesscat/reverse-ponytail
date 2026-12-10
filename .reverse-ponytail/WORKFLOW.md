@@ -1,10 +1,9 @@
 # Local workflow: reverse-ponytail
 
-Core: 0.11.0, the root `WORKFLOW.md`. This file's backgrounds, the cases its rules were learned from, are in `WORKFLOW-BACKGROUND.md` beside it, under the same step headings; no session loads that file. A local rule learned from a case ends with a pointer there, and a new case is written there. Until #3's last commit the loop was the interim loop ([localrule.2.interimloop](#localrule.2.interimloop)).
+Core: 0.11.0, the root `WORKFLOW.md`. This file's backgrounds, the cases its rules were learned from, are in `WORKFLOW-BACKGROUND.md` beside it, under the same step headings; no session loads that file. A local rule learned from a case ends with a pointer there, and a new case is written there. Until #3's last commit the loop was the interim loop.
 
 ## The loop
 
-- <a id="localrule.2.interimloop"></a>**localrule.2.interimloop:** Retired in core 0.1.0: the core took the interim loop's place at #3's last commit. Of its clauses, the settings that apply in the interim loop's place are the core's settings and adapters, filled in below; "this file" and "here" are the core's own words in [rule.learnings](../WORKFLOW.md#rule.learnings) and [rule.loopchange](../WORKFLOW.md#rule.loopchange); and the clause on `AGENTS.md` is [localrule.17.codenotes](#localrule.17.codenotes). It read: Until #3's last commit, this repository follows agent-review.nvim's WORKFLOW.md at `31d0e70`, kept as the git-ignored `work/interim/WORKFLOW.md`. Where it names agent-review.nvim's own tools, files or branches, the settings below apply in their place. Where it says "this file" or "here" of itself, as in `ar.rule.9.3` and `ar.rule.9.4`, this local workflow is meant: a lesson, or a change to the loop, is written here. Where it names `AGENTS.md` as the place for how the code works (`ar.rule.9.3`), this local workflow is meant too, as Claude Code does not load `AGENTS.md` here. Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop).
 - <a id="localrule.17.codenotes"></a>**localrule.17.codenotes:** Where the core names `AGENTS.md` as the place for how the code works ([rule.learnings](../WORKFLOW.md#rule.learnings)), this local workflow is meant, as Claude Code does not load `AGENTS.md` here. Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop).
 
 ## Settings
@@ -27,7 +26,6 @@ Core: 0.11.0, the root `WORKFLOW.md`. This file's backgrounds, the cases its rul
 ## 1. Take the issue
 
 - <a id="localrule.12.issuetextshown"></a>**localrule.12.issuetextshown:** Changes [rule.midtask](../WORKFLOW.md#rule.midtask), which files an issue asked for mid-task with no text shown first: the issue's text is quoted whole in the reply that gives its link, as [rule.quotewhole](../WORKFLOW.md#rule.quotewhole) asks of text put to the owner. A word with two meanings is asked in the same message, in place of the reading [rule.midtask](../WORKFLOW.md#rule.midtask) takes. Until #34 the text was quoted before the issue was filed, and filed on the owner's yes; since #34 (issue34.decision.1) the issue is filed at once, and the rest of this rule stays. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
-- <a id="localrule.19.v1plan"></a>**localrule.19.v1plan:** The v1 build's commits are planned on issue #1. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
 
 ## 2. Write the plan
 

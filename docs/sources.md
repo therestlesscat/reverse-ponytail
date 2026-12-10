@@ -7,7 +7,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 751 | 239 | 60 | 115 | 0 | 5 | 3 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 215 | 63 | 57 | 6 | 382 | 8 | 6 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 215 | 63 | 57 | 6 | 382 | 7 | 7 | 0 |
 
 ## The core
 
@@ -236,7 +236,6 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Place | From | Held for a project | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [localrule.1.agentsmd](../drafts/agent-review.nvim/WORKFLOW.md#localrule.1.agentsmd) | `ar.step.0`: paragraphs | 0 | 0 | 0 | 1 | 0 | 0 |
-| [localrule.2.v1plan](../drafts/agent-review.nvim/WORKFLOW.md#localrule.2.v1plan) | `ar.rule.1.1` | 1 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.3.testedon](../drafts/agent-review.nvim/WORKFLOW.md#localrule.3.testedon) | `ar.rule.1.8` | 0 | 0 | 0 | 1 | 0 | 0 |
 | [localrule.4.neovimui](../drafts/agent-review.nvim/WORKFLOW.md#localrule.4.neovimui) | `ar.rule.2.6`; `ar.rule.2.9` | 0 | 0 | 0 | 2 | 0 | 0 |
 | [localrule.5.saveddata](../drafts/agent-review.nvim/WORKFLOW.md#localrule.5.saveddata) | `ar.rule.2.3` | 0 | 0 | 0 | 1 | 0 | 0 |
@@ -269,6 +268,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `mm.rule.5.3.s2` | no yes to post is asked, so a yes to build has no post to skip; rule.postfirst keeps its first sentence |
 | `mm.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments; rule.finishnotyes keeps the review that ended without being finished |
 | `mm.rule.8.7.s1.c1` | no commit question is asked after the review: the finished review ends step 8 |
+| `ar.rule.1.1.s3` | the issue a project's v1 is planned on is no rule of the loop |
 | `ar.rule.5.3.s2` | merged into mm.rule.5.3.s2, which #34 drops: no yes to post is asked |
 | `ar.rule.8.2.s3.c2` | no yes follows the review: the finished review ends step 8 |
 | `ar.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments |
