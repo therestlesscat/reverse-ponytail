@@ -2,6 +2,26 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.13.0
+
+What other projects using the loop proposed for the core, reverse-ponytail#42, #43, #45 and #50 to #57: a failing check read before it is blamed, a replaced check that still catches what the old one caught, a move that searches like a removal, breaks each run and judged by the assertion that failed, lettered options, the plan's own removed guard, a check split across commits, a quote printed from its file, a local rule's number, and work with no issue.
+
+- Added [rule.failingcheck](WORKFLOW.md#rule.failingcheck): a check that fails on the change is read before it is blamed - the rule it enforces and why it was written - and a change to it is proposed only after that. From reverse-ponytail#45.
+- Added [rule.replacecheck](WORKFLOW.md#rule.replacecheck): a plan that replaces a check runs a fault the old check caught as a break against the new one before it goes out, on the short path too. From reverse-ponytail#51.
+- Added [rule.movesearch](WORKFLOW.md#rule.movesearch): a plan that moves something searches the suites for it by every name a check can use, and the files `rule.removesearch` searches, for what the move leaves stale. From reverse-ponytail#55.
+- Changed [rule.issuefirst](WORKFLOW.md#rule.issuefirst): work with no issue has no Final tab, no post and no issue comment; where a rule asks for one, the plan doc as answered stands in. From reverse-ponytail#43.
+- Changed [rule.keys](WORKFLOW.md#rule.keys): a local rule's number is one more than the highest number the project has given, a deleted rule's included, never its step. From reverse-ponytail#42.
+- Changed [rule.questions](WORKFLOW.md#rule.questions): a question that offers options letters each, the recommended one marked; one with no options is asked as yes or no. From reverse-ponytail#52.
+- Changed [rule.commitsize](WORKFLOW.md#rule.commitsize): a check whose halves land in different commits fails first only in the commit that ships the code it reads, and is a guard in a later one. From reverse-ponytail#54.
+- Changed [rule.newlyallows](WORKFLOW.md#rule.newlyallows): the plan's own removal of a clear, a hide or a disable is read for what it newly allows, before the plan goes out, on the short path too. From reverse-ponytail#53.
+- Changed [rule.quotewhole](WORKFLOW.md#rule.quotewhole): text that will be committed or posted from a file is printed from that file and quoted as printed, never retyped. From reverse-ponytail#56.
+- Changed [rule.breaks](WORKFLOW.md#rule.breaks): every break a plan names is run, each on its own; a break aimed at one assertion of a case that holds several is judged by the assertion that failed. From reverse-ponytail#57 and reverse-ponytail#50.
+- Changed [rule.namebreaks](WORKFLOW.md#rule.namebreaks): a break the plan names that was not run is said not run, never counted as caught with another. From reverse-ponytail#57.
+- Background [rule.keys](WORKFLOW.md#rule.keys), `rule.replacecheck`, `rule.questions`, `rule.commitsize`, `rule.movesearch`: new cases in step 2, Write the plan. From reverse-ponytail#42, #51, #52, #54 and #55.
+- Background [rule.newlyallows](WORKFLOW.md#rule.newlyallows): a new case in step 3, Plan review. From reverse-ponytail#53.
+- Background [rule.issuefirst](WORKFLOW.md#rule.issuefirst), `rule.failingcheck`: new cases in step 5, Post, then build. From reverse-ponytail#43 and #45.
+- Background [rule.breaks](WORKFLOW.md#rule.breaks), `rule.quotewhole`: new cases in step 6, Prepare the commit. From reverse-ponytail#50, #56 and #57.
+
 ## 0.12.0
 
 What reverse-ponytail#39 and reverse-ponytail#49 taught: an extra the author's own tracing turns up is asked like a reviewer's, and a failure seen once is run many times before it is said not to reproduce.

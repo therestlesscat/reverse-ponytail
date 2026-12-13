@@ -59,6 +59,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.unchanged](../WORKFLOW.md#rule.unchanged) | `mm.rule.2.15`; `ar.rule.2.15` | 1 | 1 | 0 | 0 | 0 |
 | [rule.sharedhelper](../WORKFLOW.md#rule.sharedhelper) | `mm.rule.2.16`; `ar.rule.2.16` | 6 | 0 | 0 | 0 | 6 |
 | [rule.removesearch](../WORKFLOW.md#rule.removesearch) | `mm.rule.2.17`; `ar.rule.2.17` | 0 | 3 | 0 | 0 | 0 |
+| [rule.replacecheck](../WORKFLOW.md#rule.replacecheck) | No source piece | 0 | 0 | 0 | 0 | 0 |
+| [rule.movesearch](../WORKFLOW.md#rule.movesearch) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.commitsize](../WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 10 | 3 | 2 | 0 | 11 |
 | [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `mm.rule.2.19`; `ar.rule.2.19` | 1 | 1 | 0 | 0 | 0 |
 | [rule.newroottab](../WORKFLOW.md#rule.newroottab) | `mm.rule.2.20`; `ar.rule.2.20` | 2 | 0 | 0 | 0 | 2 |
@@ -117,6 +119,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.posting](../WORKFLOW.md#rule.posting) | `mm.rule.5.6`; `ar.rule.5.6` | 1 | 0 | 3 | 0 | 2 |
 | [rule.onecommit](../WORKFLOW.md#rule.onecommit) | `mm.rule.5.7`; `ar.rule.5.7` | 1 | 3 | 2 | 0 | 2 |
 | [rule.approvedcheck](../WORKFLOW.md#rule.approvedcheck) | `mm.rule.5.8`; `ar.rule.5.8` | 6 | 0 | 0 | 0 | 2 |
+| [rule.failingcheck](../WORKFLOW.md#rule.failingcheck) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.samefault](../WORKFLOW.md#rule.samefault) | `mm.rule.5.9`; `ar.rule.5.9` | 8 | 0 | 0 | 0 | 5 |
 | [rule.roundcommits](../WORKFLOW.md#rule.roundcommits) | `mm.rule.5.10`; `ar.rule.5.10` | 2 | 0 | 0 | 0 | 1 |
 | [rule.secondcomment](../WORKFLOW.md#rule.secondcomment) | `mm.rule.5.11`; `ar.rule.5.11` | 4 | 1 | 0 | 0 | 4 |
