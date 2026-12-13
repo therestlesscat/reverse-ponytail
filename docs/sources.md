@@ -6,7 +6,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 751 | 239 | 60 | 115 | 0 | 5 | 3 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 750 | 240 | 60 | 115 | 0 | 5 | 3 | 0 |
 | agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 215 | 63 | 57 | 6 | 382 | 7 | 7 | 0 |
 
 ## The core
@@ -55,7 +55,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.questions](../WORKFLOW.md#rule.questions) | `mm.rule.2.11`; `ar.rule.2.11` | 8 | 2 | 0 | 0 | 6 |
 | [rule.removal](../WORKFLOW.md#rule.removal) | `mm.rule.2.12`; `ar.rule.2.12` | 6 | 0 | 0 | 0 | 6 |
 | [rule.scope](../WORKFLOW.md#rule.scope) | `mm.rule.2.13`; `ar.rule.2.13` | 2 | 0 | 0 | 0 | 2 |
-| [rule.ownfinding](../WORKFLOW.md#rule.ownfinding) | `mm.rule.2.14`; `ar.rule.2.14` | 4 | 0 | 0 | 0 | 4 |
+| [rule.ownfinding](../WORKFLOW.md#rule.ownfinding) | `mm.rule.2.14`; `ar.rule.2.14` | 3 | 1 | 0 | 0 | 4 |
 | [rule.unchanged](../WORKFLOW.md#rule.unchanged) | `mm.rule.2.15`; `ar.rule.2.15` | 1 | 1 | 0 | 0 | 0 |
 | [rule.sharedhelper](../WORKFLOW.md#rule.sharedhelper) | `mm.rule.2.16`; `ar.rule.2.16` | 6 | 0 | 0 | 0 | 6 |
 | [rule.removesearch](../WORKFLOW.md#rule.removesearch) | `mm.rule.2.17`; `ar.rule.2.17` | 0 | 3 | 0 | 0 | 0 |

@@ -68,7 +68,7 @@
 {"id":"ar.rule.1.8.s1.c1","hash":"668f05a058a20fae","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c1","detail":null,"why":null,"answer":null,"read":"9c36341393a054e9"}
 {"id":"ar.rule.1.8.s1.c2","hash":"06a6703ca1ba050d","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c2","detail":null,"why":null,"answer":null,"read":"eeac9895de1d3c4e"}
 {"id":"ar.rule.1.8.s1.c3","hash":"e2295b63aaf361cb","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c3","detail":null,"why":null,"answer":null,"read":"6c351881136e8cb3"}
-{"id":"ar.rule.1.8.s1.c4","hash":"2b260190d0083cb8","kinds":[],"outcome":"made general","target":"rule.noreproduce","detail":"drafts/agent-review.nvim/WORKFLOW.md#localrule.3.testedon","why":"the Neovim and the agent are agent-review.nvim's versions; the core keeps model-manager's \"which version\", and the draft says what it is for this project","answer":null,"read":"7a78f00930263869"}
+{"id":"ar.rule.1.8.s1.c4","hash":"2b260190d0083cb8","kinds":[],"outcome":"made general","target":"rule.noreproduce","detail":"drafts/agent-review.nvim/WORKFLOW.md#localrule.3.testedon","why":"the Neovim and the agent are agent-review.nvim's versions; the core keeps model-manager's \"which version\", and the draft says what it is for this project","answer":null,"read":"5fcee0cf19267a47"}
 {"id":"ar.rule.1.8.s1.c5","hash":"9d166e2eff329d4d","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c5","detail":null,"why":null,"answer":null,"read":"66146b6d40cec742"}
 {"id":"ar.rule.1.9.s1.c1","hash":"e5a42bb460674fd0","kinds":[],"outcome":"kept","target":"rule.onereading","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.1.9.s1.c2","hash":"c8f802fc0043a12d","kinds":[],"outcome":"kept","target":"rule.onereading","detail":null,"why":null,"answer":null,"read":null}
@@ -80,7 +80,7 @@
 {"id":"ar.rule.1.10.s3.c1","hash":"acd8d027743f14ad","kinds":[],"outcome":"kept","target":"rule.shortpath","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.1.10.s3.c2","hash":"5604dae9fb055ec0","kinds":[],"outcome":"kept","target":"rule.shortpath","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.step.1.heading.2","hash":"642dff85e29e6816","kinds":[],"outcome":"merged","target":"mm.step.1.heading.2@0f29450","detail":null,"why":null,"answer":null,"read":"f7410d670e38fd8e"}
-{"id":"ar.step.1.background.1.s1","hash":"124888f3cb792e49","kinds":[],"outcome":"reworded","target":"WORKFLOW-BACKGROUND.md#1. Take the issue / Where these come from","detail":null,"why":"the title names its rule by key (issue3.question.2)","answer":null,"read":"836b8b22a6c7c9dc"}
+{"id":"ar.step.1.background.1.s1","hash":"124888f3cb792e49","kinds":[],"outcome":"reworded","target":"WORKFLOW-BACKGROUND.md#1. Take the issue / Where these come from","detail":null,"why":"the title names its rule by key (issue3.question.2)","answer":null,"read":"f87aac671d368dec"}
 {"id":"ar.step.1.background.1.s2","hash":"1ff45df7635e8210","kinds":[],"outcome":"kept","target":"WORKFLOW-BACKGROUND.md#1. Take the issue / Where these come from","detail":null,"why":null,"answer":null,"read":"ce4559b98f4d53a7"}
 {"id":"ar.step.2.heading.1","hash":"92145cf08e257f01","kinds":[],"outcome":"merged","target":"mm.step.2.heading.1","detail":null,"why":null,"answer":null,"read":"1c1e1975f9971499"}
 {"id":"ar.rule.2.1.s1","hash":"cd60f071c6db206e","kinds":[],"outcome":"merged","target":"mm.rule.2.1.s1","detail":null,"why":null,"answer":null,"read":"4e62d742f3dfe0bf"}
@@ -168,7 +168,7 @@
 {"id":"ar.rule.2.13.s1","hash":"617f9954f4979919","kinds":[],"outcome":"merged","target":"mm.rule.2.13.s1","detail":null,"why":null,"answer":null,"read":"1c0abfd38429bb2f"}
 {"id":"ar.rule.2.13.s2","hash":"1f2155d2d08d3344","kinds":[],"outcome":"merged","target":"mm.rule.2.13.s2","detail":null,"why":null,"answer":null,"read":"c47013e63b7dd46b"}
 {"id":"ar.rule.2.14.s1","hash":"c0ccc492d5f49995","kinds":[],"outcome":"merged","target":"mm.rule.2.14.s1","detail":null,"why":null,"answer":null,"read":"d33e0c0a61d32071"}
-{"id":"ar.rule.2.14.s2.c1","hash":"4790aced4106f368","kinds":[],"outcome":"merged","target":"mm.rule.2.14.s2.c1","detail":null,"why":null,"answer":null,"read":"61c2edb863b87e75"}
+{"id":"ar.rule.2.14.s2.c1","hash":"4790aced4106f368","kinds":[],"outcome":"merged","target":"mm.rule.2.14.s2.c1","detail":null,"why":null,"answer":null,"read":"72f9a711f227d3c3"}
 {"id":"ar.rule.2.14.s2.c2","hash":"f19eb63101e46d5b","kinds":[],"outcome":"merged","target":"mm.rule.2.14.s2.c2","detail":null,"why":null,"answer":null,"read":"dcaaa38f3160637a"}
 {"id":"ar.rule.2.14.s2.c3","hash":"99e0972bab7dde17","kinds":[],"outcome":"merged","target":"mm.rule.2.14.s2.c3","detail":null,"why":null,"answer":null,"read":"05a30cea34cf2d14"}
 {"id":"ar.rule.2.15.s1","hash":"8d06fb1240cc57af","kinds":["term"],"outcome":"kept","target":"rule.unchanged","detail":null,"why":null,"answer":null,"read":null}
