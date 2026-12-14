@@ -1,7 +1,10 @@
 #!/bin/sh
-# The plugin's copy of the core, of each pushed commit that holds the plugin (#24). Called from the
-# loop over pushed refs in .git/hooks/pre-push as
+# The plugin's copy of the core (#24) and the version (#59, #61), of each pushed commit. Called
+# from the loop over pushed refs in .git/hooks/pre-push as
 # `sh tools/plugin/pre-push "$local_sha" "$remote_sha" </dev/null`; the remote's sha is all zeros
 # for a new branch, which pushes what no remote has.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-timeout 60 python3 -B tools/plugin/build.py --commit "$1" --since "$2"
+status=0
+timeout 60 python3 -B tools/plugin/build.py --commit "$1" --since "$2" || status=1
+timeout 60 python3 -B tools/plugin/version.py --commit "$1" --since "$2" || status=1
+exit $status

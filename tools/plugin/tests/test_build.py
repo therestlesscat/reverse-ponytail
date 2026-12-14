@@ -142,7 +142,7 @@ class Wrappers(unittest.TestCase):
 
     def setUp(self):
         self.repo = Repo()
-        for name in ("build.py", "pre-commit", "pre-push"):
+        for name in ("build.py", "version.py", "pre-commit", "pre-push"):
             with open(os.path.join(ROOT, "tools/plugin", name), encoding="utf-8") as f:
                 self.repo.write("tools/plugin/" + name, f.read())
         self.repo.git("add", "-A")
