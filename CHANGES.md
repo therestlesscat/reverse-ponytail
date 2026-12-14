@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.13.0.108
+
+The core's version takes a fourth number, the count of the commit that changes it, reverse-ponytail#61. No rule changes.
+
+- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): the core's version line, its changelog's headings and a project's `Core:` line carry four numbers from this version on: the core's three, and the commit count of the commit that changes the core. From reverse-ponytail#61.
+
 ## 0.13.0
 
 What other projects using the loop proposed for the core, reverse-ponytail#42, #43, #45 and #50 to #57: a failing check read before it is blamed, a replaced check that still catches what the old one caught, a move that searches like a removal, breaks each run and judged by the assertion that failed, lettered options, the plan's own removed guard, a check split across commits, a quote printed from its file, a local rule's number, and work with no issue.

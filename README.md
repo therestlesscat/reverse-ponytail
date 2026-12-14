@@ -4,7 +4,7 @@ A plugin for Claude Code and Codex that packages a human-governed development lo
 
 The loop's rules are the core, `WORKFLOW.md`, with the cases they were learned from in `WORKFLOW-BACKGROUND.md` and its changelog in `CHANGES.md`. A project keeps its own copy of the core, and its own rules and settings in a local workflow beside it; its agents load both at the start of each session.
 
-This is a development version (`0.1.0-dev`). The repository's default branch holds no plugin until v1, so it is installed from a clone.
+This is a development version: until v1, its version is the core's three numbers and the repository's commit count, such as `0.13.0.108`. The repository's default branch holds no plugin until v1, so it is installed from a clone.
 
 ## Installing
 

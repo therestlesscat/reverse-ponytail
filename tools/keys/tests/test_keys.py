@@ -524,6 +524,15 @@ class Unlogged(unittest.TestCase):
         got = check.unlogged(self.NOW.replace("0.2.0", "0.1.0"), self.LOG, self.BASE)
         self.assertEqual(got, [("WORKFLOW.md", 1, "rule.one changed, and the core's version is not raised")])
 
+    def test_four_number_versions_are_read_as_raised(self):
+        # #61: a core going from 0.13.0.108 to 0.14.0.112 reads the 0.14.0.112 section.
+        base = self.BASE.replace("0.1.0", "0.13.0.108")
+        now = self.NOW.replace("0.2.0", "0.14.0.112")
+        log = self.LOG.replace("## 0.2.0", "## 0.14.0.112").replace("## 0.1.0", "## 0.13.0.108")
+        self.assertEqual(check.unlogged(now, log, base), [])
+        got = check.unlogged(now.replace("Two.", "Two, too."), log, base)
+        self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.14.0.112 names it")])
+
     def test_no_rule_changed_needs_nothing(self):
         self.assertEqual(check.unlogged(self.BASE.replace("# The loop", "# The loop, read"), None, self.BASE), [])
         self.assertEqual(check.unlogged(self.NOW, None, None), [])

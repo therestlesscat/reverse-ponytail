@@ -149,13 +149,16 @@ def merging(root):
 def staged(root):
     shallow(root)
     head = (git(root, "rev-parse", "--verify", "-q", "HEAD", ok=True) or "").strip() or None
-    tips = ([head] if head else []) + merging(root)
+    merged = merging(root)
+    tips = ([head] if head else []) + merged
     count = (int(git(root, "rev-list", "--count", *tips) or 0) if tips else 0) + 1
     if head:
         changed = git(root, "diff", "--cached", "--name-only", "--no-renames", "-z", head, "--", "plugin/")
     else:
         changed = git(root, "ls-files", "-z", "--", "plugin/")
-    return failures(state(root, ":"), state(root, head) if head else None, count, paths(changed), AMEND)
+    # A merge in progress is no amend: undoing HEAD would drop the merge, so it gets no hint.
+    return failures(state(root, ":"), state(root, head) if head else None, count, paths(changed),
+                    "" if merged else AMEND)
 
 
 def judged(root, sha, states):

@@ -438,6 +438,34 @@ class Replace(unittest.TestCase):
         self.assertEqual(self.said()[0], self.went("0.9.0", "0.10.0"))
         self.assertEqual(self.read(COPY), self.core("0.10.0", "New rules.\n"))
 
+    # #61: guards for four-part versions, the core's three numbers and a commit count.
+
+    STAMPED = ("# Changes\n\n## 0.14.1.120\n\nNewest.\n\n## 0.13.0.108\n\nThe stamp.\n\n"
+               "- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): four numbers. From reverse-ponytail#61.\n\n"
+               "## 0.13.0\n\nThree numbers.\n")
+
+    def test_a_stamp_of_the_count_replaces_a_three_number_copy(self):
+        self.versions("0.13.0.108", "0.13.0")
+        self.write(self.plugin, "core/CHANGES.md", self.STAMPED.split("## 0.14.1.120\n\nNewest.\n\n")[0]
+                   + self.STAMPED.split("Newest.\n\n")[1])
+        said = self.said()
+        self.assertEqual(said[:3], [self.went("0.13.0", "0.13.0.108"),
+                                    "reverse-ponytail: the changes from 0.13.0 to 0.13.0.108, from the copy's CHANGES.md:",
+                                    "## 0.13.0.108"])
+        self.assertIn("The stamp.", said)
+        self.assertNotIn("## 0.13.0", said)
+        self.assertNotIn("Three numbers.", said)
+        self.assertEqual(self.read(COPY), self.core("0.13.0.108", "New rules.\n"))
+
+    def test_a_four_number_copy_shows_only_the_newer_sections(self):
+        self.versions("0.14.1.120", "0.13.0.108")
+        self.write(self.plugin, "core/CHANGES.md", self.STAMPED)
+        said = self.said()
+        self.assertEqual(said[0], self.went("0.13.0.108", "0.14.1.120"))
+        self.assertIn("Newest.", said)
+        self.assertNotIn("The stamp.", said)
+        self.assertNotIn("## 0.13.0.108", said)
+
     def test_an_older_plugin_changes_nothing_and_says_so(self):
         self.versions("0.9.0", "0.10.0")
         before = self.project()
@@ -890,6 +918,27 @@ class UpdateCheck(unittest.TestCase):
         self.assertIn("- localrule.5.pushed names rule.push, retired in 0.3.0; rule.learnings, changed in 0.3.0 and 0.2.0.", got)
         self.project(core="0.3.0", header="0.2.0", log=log, rules=rules)
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.3.0.", self.listed())
+
+    def test_a_stamp_with_a_background_line_alone_names_no_rule(self):
+        # #61: the core's first four-number version changes no rule; the update check lists none, though a
+        # local rule names the key its Background line names.
+        log = ("# Changes\n\n## 0.13.0.108\n\nThe stamp.\n\n- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): "
+               "four numbers. From reverse-ponytail#61.\n\n" + self.LOG.split("\n\n", 2)[2].replace("## 0.2.0", "## 0.13.0", 1))
+        rules = self.RULES + '- <a id="localrule.12.copied"></a>**localrule.12.copied:** Changes `rule.coreupdate`: raised monthly.\n'
+        self.project(core="0.13.0.108", header="0.13.0", log=log, rules=rules)
+        got = self.listed()
+        self.assertEqual(len(got), 1, got)
+        self.assertIn("last checked against core 0.13.0, and the core is 0.13.0.108. No local rule names what changed", got[0])
+
+    def test_four_number_versions_read_only_the_sections_past_the_core_line(self):
+        # #61: a `Core:` line at 0.14.0.112 reads 0.14.1.120's section, not its own.
+        log = ("# Changes\n\n## 0.14.1.120\n\n- Changed [rule.learnings](WORKFLOW.md#rule.learnings): x. From reverse-ponytail#70.\n\n"
+               "## 0.14.0.112\n\n- Changed [rule.push](WORKFLOW.md#rule.push): y. From reverse-ponytail#65.\n\n## 0.13.0\n")
+        self.project(core="0.14.1.120", header="0.14.0.112", log=log)
+        got = self.listed()
+        self.assertEqual(got[:1], [self.HEAD.format(h="0.14.0.112", c="0.14.1.120")])
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.14.1.120.", got)
+        self.assertNotIn("localrule.5.pushed", "\n".join(got))
 
     def test_a_section_newer_than_the_core_is_not_read(self):
         self.project(log=self.LOG.replace("## 0.2.0", "## 0.4.0\n\n- Changed [rule.push](WORKFLOW.md#rule.push): x. From "

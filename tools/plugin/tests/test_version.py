@@ -352,6 +352,7 @@ class Check(unittest.TestCase):
         self.repo.write("plugin/lib/load.py", "# the loader, changed in the merge\n")
         self.repo.manifest(f"0.13.0.{self.repo.next()}")
         self.assertRefused(self.staged(), f"so it is 0.13.0.{both}")
+        self.assertNotIn("amend", self.staged()[0])
         self.repo.manifest(f"0.13.0.{both}")
         self.assertEqual(self.staged(), [])
         sha = self.repo.commit("merge side")
