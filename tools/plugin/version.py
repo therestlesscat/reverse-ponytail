@@ -13,7 +13,9 @@ A commit fails, naming what it expected, when:
        the commit's count, or CHANGES.md's first section is not headed with it;
     2. it changes a path under plugin/core/ or plugin/adapters/, and not the core's version line;
     3. it changes a path under plugin/, and the manifest's version is not the core's three numbers and
-       the commit's count; or the manifest is gone, or not valid JSON.
+       the commit's count; or the manifest is gone, or not valid JSON;
+    4. the template's Core: line (plugin/templates/WORKFLOW.md) does not name the core's version; a
+       repository with no template is not asked for one.
 
 A commit whose first parent has no manifest or one in the old form (0.1.0-dev.N, or no version), and
 whose own manifest is in the old form too, was made before the new form, and is not checked. Exit 1 on a
@@ -29,12 +31,14 @@ import sys
 MANIFEST = "plugin/.claude-plugin/plugin.json"
 CORE = "WORKFLOW.md"
 CHANGES = "CHANGES.md"
+TEMPLATE = "plugin/templates/WORKFLOW.md"
 CORE_FILES = ("plugin/core/", "plugin/adapters/")
 ZERO = "0" * 40
 LINE = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
 HEADING = re.compile(r"^## (\S+)", re.M)
+CORE_LINE = re.compile(r"^Core: ([0-9][0-9.]*[0-9]),", re.M)
 MISSING, INVALID = object(), object()
-AMEND = "; an amend counts one too many: make it with git reset --soft HEAD~1, then git commit"
+AMEND = "; if this is an amend, it counts one too many: undo the commit it amends with git reset --soft HEAD~1, then git commit"
 REORDER = "; set it again where the commit now stands, as a rebase or a reorder moves its count"
 
 
@@ -56,9 +60,11 @@ def git(root, *args, ok=False):
 
 
 def state(root, rev):
-    """(core version, CHANGES.md's first heading, manifest version) as `rev` holds them, `rev` being a
-    commit, or ":" for the index. The version is MISSING with no manifest, INVALID when it is not JSON."""
-    names = (CORE, CHANGES, MANIFEST)
+    """(core version, CHANGES.md's first heading, manifest version, the core's text after its first line,
+    the template's Core: version) as `rev` holds them, `rev` being a commit, or ":" for the index. The
+    manifest's version is MISSING with no manifest, INVALID when it is not JSON; the template's is MISSING
+    with no template, None when it has no Core: line."""
+    names = (CORE, CHANGES, MANIFEST, TEMPLATE)
     listed = set(paths(git(root, "ls-files", "-z", "--", *names) if rev == ":"
                        else git(root, "ls-tree", "--name-only", "-z", rev, "--", *names)))
 
@@ -66,7 +72,7 @@ def state(root, rev):
         if path not in listed:
             return None  # not in the tree; a git that fails raises instead
         return git(root, "cat-file", "blob", (":" if rev == ":" else rev + ":") + path)
-    core, changes, manifest = blob(CORE), blob(CHANGES), blob(MANIFEST)
+    core, changes, manifest, template = blob(CORE), blob(CHANGES), blob(MANIFEST), blob(TEMPLATE)
     first, _, rest = (core or "").partition("\n")
     line = LINE.match(first.rstrip("\r"))
     heading = HEADING.search(changes or "")
@@ -78,7 +84,9 @@ def state(root, rev):
             version = value.get("version") if isinstance(value, dict) else INVALID
         except ValueError:
             version = INVALID
-    return line.group(1) if line else None, heading.group(1) if heading else None, version, rest
+    pinned = CORE_LINE.search(template) if template is not None else None
+    return (line.group(1) if line else None, heading.group(1) if heading else None, version, rest,
+            MISSING if template is None else pinned.group(1) if pinned else None)
 
 
 def old(version):
@@ -92,7 +100,7 @@ def three(version):
 def failures(now, before, count, changed, hint=""):
     """The failures of one commit: `now` and `before` are state() of it and of its first parent (None for
     a commit with none), `count` its count, `changed` the paths under plugin/ it changes."""
-    core, heading, manifest, rest = now
+    core, heading, manifest, rest, pinned = now
     if old(manifest) and (before is None or old(before[2])):
         return []
     if manifest is INVALID:
@@ -118,6 +126,9 @@ def failures(now, before, count, changed, hint=""):
     elif any(p.startswith(CORE_FILES) for p in changed):
         fails.append(f"this commit changes {', '.join(p for p in changed if p.startswith(CORE_FILES))}, and not "
                      f"the core's version line: a change to the core's files raises it")
+    if pinned is not MISSING and pinned != core:
+        fails.append(f"{TEMPLATE}'s Core: line names {pinned}, not the core's version, {core}" if pinned
+                     else f"{TEMPLATE} has no Core: line naming the core's version, {core}")
     if changed and manifest != want:
         fails.append(f"{MANIFEST}'s version is {manifest}: this commit changes the plugin, so it is {want}" + hint)
     return fails

@@ -37,7 +37,6 @@ class Repo:
         self.write("WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case.\n")
         self.write("plugin/adapters/claude.md", "# Adapter\n")
         self.write("plugin/lib/load.py", "# the loader\n")
-        self.write("plugin/templates/WORKFLOW.md", "Core: 0.13.0, the root `WORKFLOW.md`.\n")
         self.write("README.md", "# probe\n")
         self.write(".reverse-ponytail/WORKFLOW.md", "Core: 0.13.0, the root `WORKFLOW.md`.\n")
         self.commit("base")
@@ -56,7 +55,12 @@ class Repo:
             f.write(text)
 
     def core(self, v, rule="- A rule.", newline=""):
+        """The core at `v`, and the template's Core: line with it, as a core raise writes both."""
         self.write("WORKFLOW.md", f"<!-- reverse-ponytail core {v} -->\n# The core\n\n{rule}\n", newline)
+        self.template(v)
+
+    def template(self, v):
+        self.write("plugin/templates/WORKFLOW.md", f"# Local workflow\n\nCore: {v}, the copy in `core/WORKFLOW.md`.\n")
 
     def changes(self, *headings):
         self.write("CHANGES.md", "# Changes\n" + "".join(f"\n## {h}\n\n- Background: a line.\n" for h in headings))
@@ -89,7 +93,6 @@ class Repo:
         self.manifest(f"0.13.0.{n}")
         self.core(f"0.13.0.{n}")
         self.changes(f"0.13.0.{n}", "0.13.0")
-        self.write("plugin/templates/WORKFLOW.md", f"Core: 0.13.0.{n}, the root `WORKFLOW.md`.\n")
         return self.commit("one version")
 
     def close(self):
@@ -385,8 +388,69 @@ class Check(unittest.TestCase):
         # An amend runs the hook with HEAD still the commit it replaces: the right version is n, the count n + 1.
         self.repo.write("plugin/lib/load.py", "# the loader, changed and amended\n")
         fails = self.staged()
-        self.assertRefused(fails, f"so it is 0.13.0.{n + 1}", "an amend counts one too many")
+        self.assertRefused(fails, f"so it is 0.13.0.{n + 1}", "if this is an amend, it counts one too many")
         self.assertTrue(fails[0].endswith(version.AMEND))
+
+    def test_a_new_commit_is_told_the_hint_is_for_an_amend_alone(self):
+        self.repo.switch()
+        was = self.repo.next() - 1
+        self.repo.write("plugin/lib/load.py", "# the loader, changed\n")
+        fails = self.staged()
+        self.assertRefused(fails, f"version is 0.13.0.{was}: this commit changes the plugin, so it is "
+                                  f"0.13.0.{was + 1}; if this is an amend")
+
+    # The template's Core: line.
+
+    def test_a_core_raise_that_leaves_the_template_is_refused(self):
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.manifest(f"0.14.0.{n}")
+        self.repo.core(f"0.14.0.{n}", rule="- A rule, changed.")
+        self.repo.changes(f"0.14.0.{n}", "0.13.0")
+        self.repo.template(f"0.13.0.{n - 1}")
+        self.assertRefused(self.committed(), f"{version.TEMPLATE}'s Core: line names 0.13.0.{n - 1}, not the "
+                                             f"core's version, 0.14.0.{n}")
+
+    def test_a_template_with_an_older_count_is_refused(self):
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.manifest(f"0.13.0.{n}")
+        self.repo.template(f"0.13.0.{n - 2}")
+        self.assertRefused(self.committed(), f"Core: line names 0.13.0.{n - 2}, not the core's version, "
+                                             f"0.13.0.{n - 1}")
+
+    def test_a_stale_template_before_the_switch_is_not_judged(self):
+        self.repo.write("plugin/lib/load.py", "# the loader, changed\n")
+        self.repo.template("0.12.0")
+        self.assertEqual(self.committed(), [])
+
+    def test_a_template_changed_to_another_version_is_refused(self):
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.manifest(f"0.13.0.{n}")
+        self.repo.template("0.13.1")
+        self.assertRefused(self.committed(), "Core: line names 0.13.1, not the core's version")
+
+    def test_a_template_with_no_core_line_is_refused(self):
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.manifest(f"0.13.0.{n}")
+        self.repo.write("plugin/templates/WORKFLOW.md", "# Local workflow\n")
+        self.assertRefused(self.committed(), f"{version.TEMPLATE} has no Core: line")
+
+    def test_a_repository_with_no_template_is_not_asked_for_one(self):
+        self.repo.switch()
+        os.remove(os.path.join(self.repo.root, version.TEMPLATE))
+        self.repo.manifest(f"0.13.0.{self.repo.next()}")
+        self.assertEqual(self.committed(), [])
+
+    def test_a_core_raise_with_its_template_passes(self):
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.manifest(f"0.14.0.{n}")
+        self.repo.core(f"0.14.0.{n}", rule="- A rule, changed.")
+        self.repo.changes(f"0.14.0.{n}", "0.13.0")
+        self.assertEqual(self.committed(), [])
 
     def test_a_shallow_clone_stops(self):
         self.repo.switch()
