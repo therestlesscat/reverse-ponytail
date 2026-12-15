@@ -1,6 +1,6 @@
 # Local workflow
 
-Core: 0.17.0.116, the copy in `core/WORKFLOW.md` beside this file, with its changelog `core/CHANGES.md`.
+Core: 0.18.0.117, the copy in `core/WORKFLOW.md` beside this file, with its changelog `core/CHANGES.md`.
 
 This file holds this project's own rules and the values of the core's settings and adapters. The copy of the core is replaced whole with each new core version and never edited: a change to the loop is made here ([rule.loopchange](core/WORKFLOW.md#rule.loopchange)). A rule of this project's own opens with its key, `localrule.<number>.<name>`, as [rule.keys](core/WORKFLOW.md#rule.keys) says, under the step it belongs to; where it learned from a case, a "Where these come from" under the step's rules keeps the case.
 
@@ -17,9 +17,8 @@ The values a tool reads are in `settings.json` beside this file, and this machin
 - Platforms ([setting.platforms](core/WORKFLOW.md#setting.platforms)): to be written: the versions, programs and agents the project supports.
 - Commit size ([setting.commitsize](core/WORKFLOW.md#setting.commitsize)): to be written: the size a commit aims for, tests included, and the size past which a plan says why it cannot be cut further.
 - Repository ([setting.repository](core/WORKFLOW.md#setting.repository)): to be written: the GitHub repository issues and plans go to, and the account that posts.
-- Versioning ([setting.versioning](core/WORKFLOW.md#setting.versioning)): to be written: the files that hold the version, when a commit raises it, and which versions are tagged.
 - Work folder ([setting.workfolder](core/WORKFLOW.md#setting.workfolder)): to be written: the git-ignored folder for files set aside, trees, break scripts and agents' reports.
-- Branches ([setting.branches](core/WORKFLOW.md#setting.branches)): to be written: the branch work is done on, where each push goes, what is never pushed, and whether tags go with a push.
+- Branches ([setting.branches](core/WORKFLOW.md#setting.branches)): to be written: the branch work is done on, where each push goes, and what is never pushed.
 
 ## 1. Take the issue
 

@@ -2,6 +2,21 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.18.0.117
+
+A commit's version, and whether there is a changelog, are the project's own, reverse-ponytail#63.
+
+- Retired [rule.version](WORKFLOW.md#rule.version): a project that versions its commits says so in its local workflow. The loop's steps 6 and 8 no longer name a version or a tag. From reverse-ponytail#63.
+- Retired [setting.versioning](WORKFLOW.md#setting.versioning): a line a project wrote for it can stay as a rule of its own. From reverse-ponytail#63.
+- Changed [rule.commitonyes](WORKFLOW.md#rule.commitonyes): names no tag. From reverse-ponytail#63.
+- Changed [rule.plancontents](WORKFLOW.md#rule.plancontents): names no version. From reverse-ponytail#63.
+- Changed [rule.headings](WORKFLOW.md#rule.headings): names no version. From reverse-ponytail#63.
+- Changed [rule.commitsize](WORKFLOW.md#rule.commitsize): names no version. From reverse-ponytail#63.
+- Changed [rule.buildreview](WORKFLOW.md#rule.buildreview): names no version or changelog beside the staged diff. From reverse-ponytail#63.
+- Changed [setting.branches](WORKFLOW.md#setting.branches): names no tags. From reverse-ponytail#63.
+- Changed [rule.message](WORKFLOW.md#rule.message): a changelog line only where the project keeps one. From reverse-ponytail#63.
+- Changed [rule.messagepublic](WORKFLOW.md#rule.messagepublic): a changelog line only where the project keeps one. From reverse-ponytail#63.
+
 ## 0.17.0.116
 
 Attribution, how a commit names its issue and how an outside pull request is taken in leave the core, as each is a project's own, reverse-ponytail#61. A project that wants one of them writes it as a rule of its local workflow.

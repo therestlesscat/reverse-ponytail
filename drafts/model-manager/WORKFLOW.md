@@ -14,7 +14,6 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 - Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
-- Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): the version bumped where a user can see the change or a bug is fixed, in the files its `AGENTS.md`'s "Versions" names; a commit that carries a version is tagged. A commit put ahead of one already prepared moves its version: the prepared commit's version and changelog line are set again after each commit made before it.
 - Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `tests/work/`, agents' reports included.
 - Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): `dev` and `main`, as `AGENTS.md`'s "Branches" says; an outside pull request's base is changed to `rc`; when the owner asks for a push to both, both branches are pushed, with every tag, and a release goes to both; the commits to go are listed with `git log origin/dev..dev`.
 
@@ -68,11 +67,13 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 - <a id="localrule.12.noattribution"></a>**localrule.12.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
 - <a id="localrule.13.issuewords"></a>**localrule.13.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: an issue an outside user opened is named "refs #N", not "Fixes #N", and the ask says so. An issue the owner opened: "refs #N" on every commit but its last, which says "fixes #N".
+- <a id="localrule.14.versions"></a>**localrule.14.versions:** A plan gives the version of each commit, and a build review reads the version and the changelog line with the diff. The version is bumped where a user can see the change or a bug is fixed, in the files `AGENTS.md`'s "Versions" names; a commit that carries a version is tagged. A commit put ahead of one already prepared moves its build: `version.json`'s `build` and its changelog line are read again from `git rev-list --count HEAD`, plus one, after each commit made before it.
 
 ### Where these come from
 
 - **[localrule.12.noattribution](#localrule.12.noattribution): no attribution.** model-manager's rule 6.8, with agent-review.nvim's list of what attribution is. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.13.issuewords](#localrule.13.issuewords): refs and fixes.** model-manager's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
+- **[localrule.14.versions](#localrule.14.versions): versions.** model-manager's rules 2.3, 2.18, 6.2, 6.14, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
 
 ## 7. Build review
 

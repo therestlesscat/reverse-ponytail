@@ -14,7 +14,6 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
 - Repository ([setting.repository](../../WORKFLOW.md#setting.repository)): the GitHub repository the project is published in; the account that owns it posts.
 - Commands ([setting.commands](../../WORKFLOW.md#setting.commands)): gh as `gh.exe`, the Windows program, given `--repo` with the owner and name.
-- Versioning ([setting.versioning](../../WORKFLOW.md#setting.versioning)): until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now ([rule.commitonyes](../../WORKFLOW.md#rule.commitonyes)). After the release, the version is bumped where a user can see the change or a bug is fixed, and a release version is tagged.
 - Work folder ([setting.workfolder](../../WORKFLOW.md#setting.workfolder)): `work/` - trees and break scripts in `work/trees/`, agents' reports in `work/agent-reports/`.
 - Branches ([setting.branches](../../WORKFLOW.md#setting.branches)): the local branch `dev` goes to the remote branch `rc` (`git push origin dev:rc`); `dev` is never pushed as itself, and nothing is pushed to `main`; the commits to go are listed with `git log origin/rc..dev`.
 
@@ -62,12 +61,14 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - <a id="localrule.7.windowsmodes"></a>**localrule.7.windowsmodes:** The Windows drive shows every file as executable: a tree cut for a commit ([rule.cuttrees](../../WORKFLOW.md#rule.cuttrees)) takes each file's mode from the base commit.
 - <a id="localrule.11.noattribution"></a>**localrule.11.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
 - <a id="localrule.12.issuewords"></a>**localrule.12.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: every commit for an issue ends with a line of its own naming it: `Refs #N` on each commit but the last, `Fixes #N` on the last, so that the push to `rc`, the default branch, closes the issue; no issue is closed by hand. An issue an outside user opened gets `Refs #N` on its last commit too, and the owner closes it; the ask says so. Repo maintenance with no issue ([rule.issuefirst](../../WORKFLOW.md#rule.issuefirst)) carries neither.
+- <a id="localrule.13.versions"></a>**localrule.13.versions:** A plan gives the version of each commit, and a build review reads the version and the changelog line with the diff. Until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now. After the release, the version is bumped where a user can see the change or a bug is fixed, and a commit is tagged when it carries a release version.
 
 ### Where these come from
 
 - **[localrule.7.windowsmodes](#localrule.7.windowsmodes): file modes.** agent-review.nvim's rule 6.15 said how its trees take each file's mode, as the drive its repository is on shows every file as executable. The core's rule of cutting trees is the rest.
 - **[localrule.11.noattribution](#localrule.11.noattribution): no attribution.** agent-review.nvim's rule 6.8. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.12.issuewords](#localrule.12.issuewords): refs and fixes.** agent-review.nvim's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
+- **[localrule.13.versions](#localrule.13.versions): versions.** agent-review.nvim's rules 2.3, 2.18, 6.2, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
 
 ## 7. Build review
 
