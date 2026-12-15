@@ -29,10 +29,12 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 ## 1. Take the issue
 
 - <a id="localrule.2.librarycases"></a>**localrule.2.librarycases:** An issue also says how many cases one library has; before its draft is shown, it is searched for ids ([rule.issuetext](../../WORKFLOW.md#rule.issuetext)).
+- <a id="localrule.11.outsidepr"></a>**localrule.11.outsidepr:** An outside pull request that fixes its issue goes in as the contributor's: its base is changed to `rc` and it is merged there on GitHub, its commits under their name. `rc` is then merged into dev, and what dev needs on top - a conflict with work not yet on `main`, a check, the version - is ours, in that merge and the commit after it; no plan doc, and the merge's review names which lines are the contributor's. Its plan is in chat ([rule.waiveddoc](../../WORKFLOW.md#rule.waiveddoc)), and it is merged on GitHub once that plan is agreed.
 
 ### Where these come from
 
 - **[localrule.2.librarycases](#localrule.2.librarycases): a library's cases and its ids.** model-manager's rule 1.7 asked an issue for how many cases one library has, and had its draft searched for ids, as an issue names no image, model or version from the owner's library. Both are this project's; the core's [rule.issuetext](../../WORKFLOW.md#rule.issuetext) keeps the rest of that rule for any project.
+- **[localrule.11.outsidepr](#localrule.11.outsidepr): an outside pull request goes in as theirs.** model-manager's rule 1.9, with the core's sentence on its plan in chat (reverse-ponytail#34). The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 
 ## 2. Write the plan
 
@@ -63,6 +65,14 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - **[localrule.8.checkmodels](#localrule.8.checkmodels): models by name.** model-manager's rule 5.17 named the models a check uses. The core names the files and whatever else a check uses.
 
 ## 6. Prepare the commit
+
+- <a id="localrule.12.noattribution"></a>**localrule.12.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
+- <a id="localrule.13.issuewords"></a>**localrule.13.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: an issue an outside user opened is named "refs #N", not "Fixes #N", and the ask says so. An issue the owner opened: "refs #N" on every commit but its last, which says "fixes #N".
+
+### Where these come from
+
+- **[localrule.12.noattribution](#localrule.12.noattribution): no attribution.** model-manager's rule 6.8, with agent-review.nvim's list of what attribution is. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
+- **[localrule.13.issuewords](#localrule.13.issuewords): refs and fixes.** model-manager's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 
 ## 7. Build review
 

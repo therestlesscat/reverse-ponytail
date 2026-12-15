@@ -60,10 +60,14 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 - <a id="localrule.9.changelog"></a>**localrule.9.changelog:** A commit that raises the version adds its line at the top of `CHANGELOG.md`, under its minor version's heading: `- **0.1.0-dev.N** - ` what a user sees now, what it did before where something changed, and its issue (`tests/test_readme.lua` checks that the newest line is the version). One that adds a setting, a key or a highlight group adds it to the README's Configuration: its table, and the whole configuration's block.
 - <a id="localrule.7.windowsmodes"></a>**localrule.7.windowsmodes:** The Windows drive shows every file as executable: a tree cut for a commit ([rule.cuttrees](../../WORKFLOW.md#rule.cuttrees)) takes each file's mode from the base commit.
+- <a id="localrule.11.noattribution"></a>**localrule.11.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
+- <a id="localrule.12.issuewords"></a>**localrule.12.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: every commit for an issue ends with a line of its own naming it: `Refs #N` on each commit but the last, `Fixes #N` on the last, so that the push to `rc`, the default branch, closes the issue; no issue is closed by hand. An issue an outside user opened gets `Refs #N` on its last commit too, and the owner closes it; the ask says so. Repo maintenance with no issue ([rule.issuefirst](../../WORKFLOW.md#rule.issuefirst)) carries neither.
 
 ### Where these come from
 
 - **[localrule.7.windowsmodes](#localrule.7.windowsmodes): file modes.** agent-review.nvim's rule 6.15 said how its trees take each file's mode, as the drive its repository is on shows every file as executable. The core's rule of cutting trees is the rest.
+- **[localrule.11.noattribution](#localrule.11.noattribution): no attribution.** agent-review.nvim's rule 6.8. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
+- **[localrule.12.issuewords](#localrule.12.issuewords): refs and fixes.** agent-review.nvim's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 
 ## 7. Build review
 

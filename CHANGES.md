@@ -2,6 +2,15 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.17.0.116
+
+Attribution, how a commit names its issue and how an outside pull request is taken in leave the core, as each is a project's own, reverse-ponytail#61. A project that wants one of them writes it as a rule of its local workflow.
+
+- Retired [rule.noattribution](WORKFLOW.md#rule.noattribution): the core no longer refuses an attribution in a commit, a tag or a pull request. From reverse-ponytail#61.
+- Retired [rule.outsidepr](WORKFLOW.md#rule.outsidepr): the core no longer says how an outside pull request is merged. From reverse-ponytail#61.
+- Changed [rule.messagepublic](WORKFLOW.md#rule.messagepublic): a commit message and a changelog line still follow `rule.publictext`; "refs #N" and "fixes #N", and what closes an issue, are no longer the core's. From reverse-ponytail#61.
+- Changed [setting.branches](WORKFLOW.md#setting.branches): no longer names the branch an outside pull request's base is changed to. From reverse-ponytail#61.
+
 ## 0.16.0.115
 
 Three rules leave to the project what is its own: its commit size, its machine's git setup and its versions, reverse-ponytail#61.
