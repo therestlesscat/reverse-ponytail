@@ -2,6 +2,16 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.20.0.119
+
+Issue labels, the git identity and the tone of public comments are the project's own, reverse-ponytail#63.
+
+- Retired [rule.labels](WORKFLOW.md#rule.labels): a project that wants labels, or sub-issues under one parent, says so in its local workflow. From reverse-ponytail#63.
+- Retired [setting.labels](WORKFLOW.md#setting.labels): a line a project wrote for it can stay as a rule of its own. From reverse-ponytail#63.
+- Retired [rule.factual](WORKFLOW.md#rule.factual): that public text holds no personal information stays, in `rule.publictext`. From reverse-ponytail#63.
+- Changed [rule.noreproduce](WORKFLOW.md#rule.noreproduce): the issue gets its comment, and no labels. From reverse-ponytail#63.
+- Changed [rule.identity](WORKFLOW.md#rule.identity): the identity is the project's own to set; a hook that refuses any other is still never bypassed. From reverse-ponytail#63.
+
 ## 0.19.0.118
 
 Text only about reverse-ponytail, or about how one tool works, leaves the core, reverse-ponytail#63.

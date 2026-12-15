@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 736 | 241 | 57 | 115 | 0 | 20 | 4 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 209 | 60 | 51 | 6 | 378 | 25 | 8 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 730 | 242 | 55 | 115 | 0 | 27 | 4 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 208 | 60 | 52 | 6 | 370 | 33 | 8 | 0 |
 
 ## The core
 
@@ -29,9 +29,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.related](../WORKFLOW.md#rule.related) | `mm.rule.1.3`; `ar.rule.1.3` | 5 | 0 | 0 | 0 | 5 |
 | [rule.oneatatime](../WORKFLOW.md#rule.oneatatime) | `mm.rule.1.4`; `ar.rule.1.4` | 3 | 0 | 0 | 0 | 3 |
 | [rule.midtask](../WORKFLOW.md#rule.midtask) | `mm.rule.1.5`; `ar.rule.1.5` | 8 | 0 | 0 | 0 | 7 |
-| [rule.labels](../WORKFLOW.md#rule.labels) | `mm.rule.1.6`; `ar.rule.1.6` | 3 | 0 | 2 | 0 | 4 |
+| [rule.labels](../WORKFLOW.md#rule.labels) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.issuetext](../WORKFLOW.md#rule.issuetext) | `mm.rule.1.7`; `ar.rule.1.7` | 11 | 2 | 0 | 0 | 11 |
-| [rule.noreproduce](../WORKFLOW.md#rule.noreproduce) | `mm.rule.1.8`; `ar.rule.1.8` | 4 | 0 | 2 | 0 | 4 |
+| [rule.noreproduce](../WORKFLOW.md#rule.noreproduce) | `mm.rule.1.8`; `ar.rule.1.8` | 4 | 0 | 3 | 0 | 3 |
 | [rule.outsidepr](../WORKFLOW.md#rule.outsidepr) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.onereading](../WORKFLOW.md#rule.onereading) | `ar.rule.1.9` | 2 | 0 | 0 | 0 | 0 |
 | [rule.shortpath](../WORKFLOW.md#rule.shortpath) | `ar.rule.1.10` | 5 | 2 | 0 | 0 | 0 |
@@ -127,7 +127,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.agreedfirst](../WORKFLOW.md#rule.agreedfirst) | `mm.rule.5.13`; `ar.rule.5.13` | 3 | 0 | 0 | 0 | 3 |
 | [rule.livebefore](../WORKFLOW.md#rule.livebefore) | `mm.rule.5.14`; `ar.rule.5.14` | 1 | 0 | 3 | 0 | 0 |
 | [rule.notcovered](../WORKFLOW.md#rule.notcovered) | `mm.rule.5.15`; `ar.rule.5.15` | 5 | 0 | 0 | 0 | 4 |
-| [rule.factual](../WORKFLOW.md#rule.factual) | `mm.rule.5.16`; `ar.rule.5.16` | 2 | 0 | 0 | 0 | 2 |
+| [rule.factual](../WORKFLOW.md#rule.factual) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.ownercheck](../WORKFLOW.md#rule.ownercheck) | `mm.rule.5.17`; `ar.rule.5.17` | 8 | 1 | 2 | 0 | 7 |
 | [rule.asplanned](../WORKFLOW.md#rule.asplanned) | `mm.rule.5.18`; `ar.rule.5.18` | 3 | 0 | 0 | 0 | 3 |
 | [rule.samesession](../WORKFLOW.md#rule.samesession) | `ar.rule.5.19` | 5 | 1 | 0 | 0 | 0 |
@@ -144,7 +144,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.sizeatask](../WORKFLOW.md#rule.sizeatask) | `mm.rule.6.4`; `ar.rule.6.4` | 1 | 0 | 1 | 0 | 2 |
 | [rule.moveapart](../WORKFLOW.md#rule.moveapart) | `mm.rule.6.5`; `ar.rule.6.5` | 1 | 0 | 0 | 0 | 1 |
 | [rule.stagebypath](../WORKFLOW.md#rule.stagebypath) | `mm.rule.6.6`; `ar.rule.6.6` | 3 | 0 | 0 | 0 | 3 |
-| [rule.identity](../WORKFLOW.md#rule.identity) | `mm.rule.6.7`; `ar.rule.6.7` | 2 | 0 | 0 | 0 | 2 |
+| [rule.identity](../WORKFLOW.md#rule.identity) | `mm.rule.6.7`; `ar.rule.6.7` | 0 | 1 | 0 | 0 | 1 |
 | [rule.noattribution](../WORKFLOW.md#rule.noattribution) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.onlyforme](../WORKFLOW.md#rule.onlyforme) | `mm.rule.6.9`; `ar.rule.6.9` | 3 | 1 | 1 | 1 | 4 |
 | [rule.temporary](../WORKFLOW.md#rule.temporary) | `mm.rule.6.10`; `ar.rule.6.10` | 2 | 0 | 0 | 0 | 2 |
@@ -222,7 +222,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [adapter.testrun](../WORKFLOW.md#adapter.testrun) | 14 | `mm.loop`; `mm.rule.5.7`; `mm.rule.6.1`; `mm.rule.6.9`; `mm.rule.7.1`; `mm.rule.8.3`; `ar.loop`; `ar.rule.5.7`; `ar.rule.6.1`; `ar.rule.6.15` |
 | [adapter.review](../WORKFLOW.md#adapter.review) | 33 | `mm.loop`; `mm.rule.8.1`; `mm.rule.8.2`; `mm.rule.8.3`; `mm.rule.8.4`; `mm.rule.8.6`; `mm.step.8`: heading; `ar.loop`; `ar.rule.5.12`; `ar.rule.7.6`; `ar.rule.7.7`; `ar.rule.7.8`; `ar.rule.8.1`; `ar.rule.8.2`; `ar.rule.8.3`; `ar.rule.8.4`; `ar.rule.8.6`; `ar.step.8`: heading |
 | [adapter.livecheck](../WORKFLOW.md#adapter.livecheck) | 6 | `mm.rule.2.22`; `ar.rule.2.22`; `ar.rule.5.14` |
-| [setting.labels](../WORKFLOW.md#setting.labels) | 3 | `mm.rule.1.6`; `mm.rule.1.8` |
+| [setting.labels](../WORKFLOW.md#setting.labels) | 0 | No source piece |
 | [setting.platforms](../WORKFLOW.md#setting.platforms) | 6 | `mm.rule.2.3`; `mm.rule.2.10`; `mm.rule.9.2`; `ar.rule.2.3`; `ar.rule.2.10`; `ar.rule.6.14` |
 | [setting.commitsize](../WORKFLOW.md#setting.commitsize) | 3 | `mm.rule.2.18`; `mm.rule.6.4` |
 | [setting.repository](../WORKFLOW.md#setting.repository) | 4 | `mm.bg`; `mm.rule.5.6`; `ar.rule.5.6` |
@@ -252,6 +252,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [localrule.13.versions](../drafts/agent-review.nvim/WORKFLOW.md#localrule.13.versions) | `ar.rule.2.3`; `ar.rule.6.2`; `ar.rule.8.5` | 6 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.14.references](../drafts/agent-review.nvim/WORKFLOW.md#localrule.14.references) | `ar.rule.9.3` | 1 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.15.tmux](../drafts/agent-review.nvim/WORKFLOW.md#localrule.15.tmux) | `ar.rule.a.6` | 1 | 0 | 0 | 0 | 0 | 0 |
+| [localrule.16.labels](../drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels) | `ar.rule.1.6`; `ar.rule.1.8` | 5 | 0 | 0 | 1 | 0 | 0 |
+| [localrule.17.identity](../drafts/agent-review.nvim/WORKFLOW.md#localrule.17.identity) | `ar.rule.6.7` | 1 | 0 | 0 | 0 | 0 | 0 |
+| [localrule.18.factual](../drafts/agent-review.nvim/WORKFLOW.md#localrule.18.factual) | `ar.rule.5.16` | 2 | 0 | 0 | 0 | 0 | 0 |
 
 ### `drafts/model-manager/WORKFLOW.md`
 
@@ -272,6 +275,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [localrule.12.noattribution](../drafts/model-manager/WORKFLOW.md#localrule.12.noattribution) | `mm.rule.6.8` | 3 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.13.issuewords](../drafts/model-manager/WORKFLOW.md#localrule.13.issuewords) | `mm.rule.6.12` | 4 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.14.versions](../drafts/model-manager/WORKFLOW.md#localrule.14.versions) | `mm.loop`; `mm.rule.2.3`; `mm.rule.2.18`; `mm.rule.6.2`; `mm.rule.6.14`; `mm.rule.8.5` | 4 | 0 | 0 | 2 | 0 | 0 |
+| [localrule.15.labels](../drafts/model-manager/WORKFLOW.md#localrule.15.labels) | `mm.rule.1.6`; `mm.rule.1.8` | 4 | 0 | 0 | 1 | 0 | 0 |
+| [localrule.16.identity](../drafts/model-manager/WORKFLOW.md#localrule.16.identity) | `mm.rule.6.7` | 1 | 0 | 0 | 0 | 0 | 0 |
+| [localrule.17.factual](../drafts/model-manager/WORKFLOW.md#localrule.17.factual) | `mm.rule.5.16` | 2 | 0 | 0 | 0 | 0 | 0 |
 
 ## Not taken
 

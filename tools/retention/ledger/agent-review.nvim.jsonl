@@ -48,11 +48,11 @@
 {"id":"ar.rule.1.5.s3.c1","hash":"6a2a78869d99807c","kinds":[],"outcome":"merged","target":"mm.rule.1.5.s3.c1","detail":null,"why":null,"answer":null,"read":"2dcb8316e9c4eecb"}
 {"id":"ar.rule.1.5.s3.c2","hash":"8fe33a49e29fe465","kinds":[],"outcome":"merged","target":"mm.rule.1.5.s3.c2","detail":null,"why":null,"answer":null,"read":"ed6ec030709f8c42"}
 {"id":"ar.rule.1.5.s4","hash":"3ff4f3d432c9b639","kinds":[],"outcome":"kept","target":"rule.midtask","detail":null,"why":null,"answer":null,"read":null}
-{"id":"ar.rule.1.6.s1","hash":"c80ccc5b598543b7","kinds":[],"outcome":"merged","target":"mm.rule.1.6.s1","detail":null,"why":null,"answer":null,"read":"8a4620b8cf707aa6"}
-{"id":"ar.rule.1.6.s2.c1","hash":"a1a7ff04fd560861","kinds":[],"outcome":"merged","target":"mm.rule.1.6.s2.c1","detail":null,"why":null,"answer":null,"read":"5b5489d828b9e9d7"}
-{"id":"ar.rule.1.6.s2.c2","hash":"864fb7e005ae8f69","kinds":[],"outcome":"merged","target":"mm.rule.1.6.s2.c2","detail":null,"why":null,"answer":null,"read":"bc06f0e4aaf551fb"}
-{"id":"ar.rule.1.6.s3","hash":"7c251437b16b7737","kinds":[],"outcome":"merged","target":"mm.rule.1.6.s3","detail":null,"why":null,"answer":null,"read":"fa7feabbd6a755c3"}
-{"id":"ar.rule.1.6.s4","hash":"4d8ae73f6f450f88","kinds":[],"outcome":"kept","target":"rule.labels","detail":null,"why":null,"answer":null,"read":null}
+{"id":"ar.rule.1.6.s1","hash":"c80ccc5b598543b7","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"8a4620b8cf707aa6"}
+{"id":"ar.rule.1.6.s2.c1","hash":"a1a7ff04fd560861","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"5b5489d828b9e9d7"}
+{"id":"ar.rule.1.6.s2.c2","hash":"864fb7e005ae8f69","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"bc06f0e4aaf551fb"}
+{"id":"ar.rule.1.6.s3","hash":"7c251437b16b7737","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"fa7feabbd6a755c3"}
+{"id":"ar.rule.1.6.s4","hash":"4d8ae73f6f450f88","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":null}
 {"id":"ar.rule.1.7.s1.c1","hash":"1123b7b4739fa836","kinds":[],"outcome":"merged","target":"mm.rule.1.7.s1.c1","detail":null,"why":null,"answer":null,"read":"fca5e112c532af7e"}
 {"id":"ar.rule.1.7.s1.c2","hash":"ce90bf61919a44b4","kinds":[],"outcome":"merged","target":"mm.rule.1.7.s1.c2","detail":null,"why":null,"answer":null,"read":"931c0f992ca49470"}
 {"id":"ar.rule.1.7.s1.c3","hash":"e71a264c70543fb0","kinds":[],"outcome":"merged","target":"mm.rule.1.7.s1.c3","detail":null,"why":null,"answer":null,"read":"ce739f5e98de1076"}
@@ -69,7 +69,7 @@
 {"id":"ar.rule.1.8.s1.c2","hash":"06a6703ca1ba050d","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c2","detail":null,"why":null,"answer":null,"read":"eeac9895de1d3c4e"}
 {"id":"ar.rule.1.8.s1.c3","hash":"e2295b63aaf361cb","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c3","detail":null,"why":null,"answer":null,"read":"6c351881136e8cb3"}
 {"id":"ar.rule.1.8.s1.c4","hash":"2b260190d0083cb8","kinds":[],"outcome":"made general","target":"rule.noreproduce","detail":"drafts/agent-review.nvim/WORKFLOW.md#localrule.3.testedon","why":"the Neovim and the agent are agent-review.nvim's versions; the core keeps model-manager's \"which version\", and the draft says what it is for this project","answer":null,"read":"5fcee0cf19267a47"}
-{"id":"ar.rule.1.8.s1.c5","hash":"9d166e2eff329d4d","kinds":[],"outcome":"merged","target":"mm.rule.1.8.s1.c5","detail":null,"why":null,"answer":null,"read":"66146b6d40cec742"}
+{"id":"ar.rule.1.8.s1.c5","hash":"9d166e2eff329d4d","kinds":[],"outcome":"made general","target":"rule.noreproduce","detail":"drafts/agent-review.nvim/WORKFLOW.md#localrule.16.labels","why":"the core keeps what would settle it; the labels are left to each project, at the owner's choice (reverse-ponytail#63)","answer":null,"read":"66146b6d40cec742"}
 {"id":"ar.rule.1.9.s1.c1","hash":"e5a42bb460674fd0","kinds":[],"outcome":"kept","target":"rule.onereading","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.1.9.s1.c2","hash":"c8f802fc0043a12d","kinds":[],"outcome":"kept","target":"rule.onereading","detail":null,"why":null,"answer":null,"read":null}
 {"id":"ar.rule.1.10.s1.c1","hash":"1f60e5a9768c75e6","kinds":[],"outcome":"reworded","target":"rule.shortpath","detail":null,"why":"rules are named by key, not numbered (issue3.question.2)","answer":null,"read":null}
@@ -437,8 +437,8 @@
 {"id":"ar.rule.5.15.s1.c3","hash":"db07e86287d73535","kinds":[],"outcome":"merged","target":"mm.rule.5.15.s1.c3","detail":null,"why":null,"answer":null,"read":"b0951fe455cabec5"}
 {"id":"ar.rule.5.15.s1.c4","hash":"8bc9fbc7508089e4","kinds":[],"outcome":"merged","target":"mm.rule.5.15.s1.c4","detail":null,"why":null,"answer":null,"read":"bb95a586e1ce1b5c"}
 {"id":"ar.rule.5.15.s2","hash":"001d9b92e821e732","kinds":[],"outcome":"merged","target":"mm.rule.5.15.s2@0f29450","detail":null,"why":null,"answer":null,"read":"b4471ca32babecbd"}
-{"id":"ar.rule.5.16.s1.c1","hash":"637698a6f958c6d1","kinds":[],"outcome":"merged","target":"mm.rule.5.16.s1.c1","detail":null,"why":null,"answer":null,"read":"936968ffa81d0163"}
-{"id":"ar.rule.5.16.s1.c2","hash":"2abaddea1fd6bf7a","kinds":[],"outcome":"merged","target":"mm.rule.5.16.s1.c2","detail":null,"why":null,"answer":null,"read":"fb2271de8a8bd815"}
+{"id":"ar.rule.5.16.s1.c1","hash":"637698a6f958c6d1","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.18.factual","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"936968ffa81d0163"}
+{"id":"ar.rule.5.16.s1.c2","hash":"2abaddea1fd6bf7a","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.18.factual","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"fb2271de8a8bd815"}
 {"id":"ar.rule.5.17.s1.c1","hash":"2073c0ed65d5646c","kinds":[],"outcome":"merged","target":"mm.rule.5.17.s1.c1","detail":null,"why":null,"answer":null,"read":"9c81c0671bca2497"}
 {"id":"ar.rule.5.17.s1.c2","hash":"5f1288310b2e5328","kinds":[],"outcome":"merged","target":"mm.rule.5.17.s1.c2","detail":null,"why":null,"answer":null,"read":"1a42353ad5f963ab"}
 {"id":"ar.rule.5.17.s1.c3","hash":"e9ebe0453f15b72c","kinds":[],"outcome":"merged","target":"mm.rule.5.17.s1.c3","detail":null,"why":null,"answer":null,"read":"e315d9f9bbed25a2"}
@@ -493,7 +493,7 @@
 {"id":"ar.rule.6.6.s1.c1","hash":"91e9ea6fc0b03570","kinds":[],"outcome":"merged","target":"mm.rule.6.6.s1.c1","detail":null,"why":null,"answer":null,"read":"31e0955a8033e7e6"}
 {"id":"ar.rule.6.6.s1.c2","hash":"4958c0f2a6008629","kinds":[],"outcome":"merged","target":"mm.rule.6.6.s1.c2","detail":null,"why":null,"answer":null,"read":"061ba27479f06c10"}
 {"id":"ar.rule.6.6.s1.c3","hash":"515e506ce4ae8085","kinds":[],"outcome":"merged","target":"mm.rule.6.6.s1.c3","detail":null,"why":null,"answer":null,"read":"169d69f757dce0ef"}
-{"id":"ar.rule.6.7.s1.c1","hash":"70f7c7f2b2f52988","kinds":[],"outcome":"merged","target":"mm.rule.6.7.s1.c1","detail":null,"why":null,"answer":null,"read":"fefd940d97dbac6c"}
+{"id":"ar.rule.6.7.s1.c1","hash":"70f7c7f2b2f52988","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.17.identity","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#63)","answer":null,"read":"fefd940d97dbac6c"}
 {"id":"ar.rule.6.7.s1.c2","hash":"0712fe38e46dd086","kinds":[],"outcome":"dropped","target":null,"detail":null,"why":"whose the global git identity is, is a fact about one machine and no rule of the loop","answer":"reverse-ponytail#61: the owner chose to remove the words from the core","read":"6668f43d3aaca64e"}
 {"id":"ar.rule.6.7.s1.c3","hash":"4b886b52634e4f86","kinds":[],"outcome":"merged","target":"mm.rule.6.7.s1.c3","detail":null,"why":null,"answer":null,"read":"8636af957a7905c8"}
 {"id":"ar.rule.6.8.s1.c1","hash":"fe7839004499a3ae","kinds":[],"outcome":"held for a project","target":"drafts/agent-review.nvim/WORKFLOW.md#localrule.11.noattribution","detail":null,"why":"the owner chose to leave it to each project (reverse-ponytail#61)","answer":null,"read":"3f616ad3c7cc9fe9"}

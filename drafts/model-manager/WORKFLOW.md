@@ -8,7 +8,6 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 - Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `python tests/run.py --all`, which the loop summary called `--all`; its result read from its last line.
 - Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): agent-review.nvim, in Neovim. The owner is asked to type `/agent-review:review`; the agent then runs `agent-review start`, gives the owner the `OPEN` line exactly as printed, and never runs it itself, and waits with the `NEXT` command and `--timeout 3600`. Each comment in a batch gets its reply as the batch file says. A finished review shows as `EVENT finish`; a wait that ended with no event is no review.
-- Labels ([setting.labels](../../WORKFLOW.md#setting.labels)): the types `bug`, `enhancement` and `code-refactor`, and an area; `next` for the next release's work and `backlog` for the shortlist for the weeks after; `investigate` and `low-priority` for an issue that does not reproduce.
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): both WebUIs; a plan's costs name the other WebUI.
 - Live check ([adapter.livecheck](../../WORKFLOW.md#adapter.livecheck)): on the WebUI at port 7880; downloads or other writes only as the owner names them.
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
@@ -29,11 +28,13 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 - <a id="localrule.2.librarycases"></a>**localrule.2.librarycases:** An issue also says how many cases one library has; before its draft is shown, it is searched for ids ([rule.issuetext](../../WORKFLOW.md#rule.issuetext)).
 - <a id="localrule.11.outsidepr"></a>**localrule.11.outsidepr:** An outside pull request that fixes its issue goes in as the contributor's: its base is changed to `rc` and it is merged there on GitHub, its commits under their name. `rc` is then merged into dev, and what dev needs on top - a conflict with work not yet on `main`, a check, the version - is ours, in that merge and the commit after it; no plan doc, and the merge's review names which lines are the contributor's. Its plan is in chat ([rule.waiveddoc](../../WORKFLOW.md#rule.waiveddoc)), and it is merged on GitHub once that plan is agreed.
+- <a id="localrule.15.labels"></a>**localrule.15.labels:** A new issue gets a type (`bug`, `enhancement` or `code-refactor`) and an area. `next` (the next release's work, about ten issues, bug fixes mixed with changes a user sees) or `backlog` (the shortlist for the weeks after) goes on only when the owner places it; an issue with neither waits for later. Issues planned together are sub-issues of one parent issue. An issue that does not reproduce ([rule.noreproduce](../../WORKFLOW.md#rule.noreproduce)) gets the labels `investigate` and `low-priority`.
 
 ### Where these come from
 
 - **[localrule.2.librarycases](#localrule.2.librarycases): a library's cases and its ids.** model-manager's rule 1.7 asked an issue for how many cases one library has, and had its draft searched for ids, as an issue names no image, model or version from the owner's library. Both are this project's; the core's [rule.issuetext](../../WORKFLOW.md#rule.issuetext) keeps the rest of that rule for any project.
 - **[localrule.11.outsidepr](#localrule.11.outsidepr): an outside pull request goes in as theirs.** model-manager's rule 1.9, with the core's sentence on its plan in chat (reverse-ponytail#34). The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
+- **[localrule.15.labels](#localrule.15.labels): labels.** model-manager's rules 1.6 and 1.8. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
 
 ## 2. Write the plan
 
@@ -55,6 +56,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - <a id="localrule.6.library"></a>**localrule.6.library:** Public text ([rule.publictext](../../WORKFLOW.md#rule.publictext)) holds nothing of the owner's library by id, name or file, and no prompt; a measurement of Civitai names no model. Changes rule.publictext's path: a path starts inside a WebUI's folder, the WebUI named in words, not inside the repository.
 - <a id="localrule.7.playwright"></a>**localrule.7.playwright:** Playwright is asked each time (`AGENTS.md`), for a live check ([rule.livebefore](../../WORKFLOW.md#rule.livebefore)) as for any other.
 - <a id="localrule.8.checkmodels"></a>**localrule.8.checkmodels:** Steps for the owner's own check ([rule.ownercheck](../../WORKFLOW.md#rule.ownercheck)) name the models as well as the files.
+- <a id="localrule.17.factual"></a>**localrule.17.factual:** Public comments stay factual - what was done, where it is - with no thanks and no pleasantries.
 
 ### Where these come from
 
@@ -62,18 +64,21 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - **[localrule.6.library](#localrule.6.library): the owner's library.** model-manager's rule 5.4 kept the owner's models, images and prompts, and Civitai's names for them, out of public text, and set where a path starts in a WebUI. The core keeps personal information and paths out for any project; the library and the WebUIs are this project's.
 - **[localrule.7.playwright](#localrule.7.playwright): Playwright.** model-manager's rule 5.14 asked for Playwright each time, as its `AGENTS.md` does. The core says when a live check runs, and how it runs is the project's.
 - **[localrule.8.checkmodels](#localrule.8.checkmodels): models by name.** model-manager's rule 5.17 named the models a check uses. The core names the files and whatever else a check uses.
+- **[localrule.17.factual](#localrule.17.factual): factual comments.** model-manager's rule 5.16. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
 
 ## 6. Prepare the commit
 
 - <a id="localrule.12.noattribution"></a>**localrule.12.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
 - <a id="localrule.13.issuewords"></a>**localrule.13.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: an issue an outside user opened is named "refs #N", not "Fixes #N", and the ask says so. An issue the owner opened: "refs #N" on every commit but its last, which says "fixes #N".
 - <a id="localrule.14.versions"></a>**localrule.14.versions:** A plan gives the version of each commit, and a build review reads the version and the changelog line with the diff. The version is bumped where a user can see the change or a bug is fixed, in the files `AGENTS.md`'s "Versions" names; a commit that carries a version is tagged. A commit put ahead of one already prepared moves its build: `version.json`'s `build` and its changelog line are read again from `git rev-list --count HEAD`, plus one, after each commit made before it.
+- <a id="localrule.16.identity"></a>**localrule.16.identity:** Committed only as the project's own identity, set repo-locally; the hooks that refuse any other are never bypassed.
 
 ### Where these come from
 
 - **[localrule.12.noattribution](#localrule.12.noattribution): no attribution.** model-manager's rule 6.8, with agent-review.nvim's list of what attribution is. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.13.issuewords](#localrule.13.issuewords): refs and fixes.** model-manager's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.14.versions](#localrule.14.versions): versions.** model-manager's rules 2.3, 2.18, 6.2, 6.14, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.16.identity](#localrule.16.identity): the project's identity.** model-manager's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
 
 ## 7. Build review
 

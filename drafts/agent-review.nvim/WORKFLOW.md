@@ -8,7 +8,6 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 - Full test run ([adapter.testrun](../../WORKFLOW.md#adapter.testrun)): `tests/run` on each of the five Neovims the README names, the oldest supported (0.10.0) among them, which the loop summary called the suite on all five Neovims; judged by its exit code (`AGENTS.md`).
 - Owner's review ([adapter.review](../../WORKFLOW.md#adapter.review)): localpr, as the loop summary names it: its `--check` is run first and read against `git diff --cached --shortstat`; then the owner is asked to type `/localpr:review`, as the skill cannot be loaded by the agent; each comment gets a reply on the page; a page that stopped without Finish review is no review. Since commit 11c (2026-11-27), agent-review.nvim replaces localpr in this step; the rules stay the same. The agent runs `bin/agent-review start --staged` from the repository, reads its `FILES` count against `git diff --cached --shortstat`, and gives the owner the `OPEN` line with the commit message quoted whole ([rule.quotewhole](../../WORKFLOW.md#rule.quotewhole)); then it waits in the background and answers each batch as the skill says. Finish ends the review ([rule.finishnotyes](../../WORKFLOW.md#rule.finishnotyes)). A review still open from an earlier commit is named by its id and what it reviewed, and the owner is asked whether to replace it (`start --replace`) or continue it: closing its tab does not end it (#9). A commit made before its review is finished leaves that review open: its wait is stopped, and the reply names the review by its id and what it reviewed.
-- Labels ([setting.labels](../../WORKFLOW.md#setting.labels)): the types `bug`, `enhancement` and `code-refactor`, and an area; `next` for the next release's work and `backlog` for the shortlist for the weeks after; `investigate` and `low-priority` for an issue that does not reproduce.
 - Platforms ([setting.platforms](../../WORKFLOW.md#setting.platforms)): the supported Neovim versions, and both agents - Claude Code and Codex.
 - Live check ([adapter.livecheck](../../WORKFLOW.md#adapter.livecheck)): in a running Neovim.
 - Commit size ([setting.commitsize](../../WORKFLOW.md#setting.commitsize)): 200 to 400 lines each with tests; about 600 at most.
@@ -28,10 +27,12 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ## 1. Take the issue
 
 - <a id="localrule.3.testedon"></a>**localrule.3.testedon:** The version a comment on an issue that does not reproduce names ([rule.noreproduce](../../WORKFLOW.md#rule.noreproduce)) is the Neovim and the agent it was tested on.
+- <a id="localrule.16.labels"></a>**localrule.16.labels:** A new issue gets a type (`bug`, `enhancement` or `code-refactor`) and an area. `next` (the next release's work, about ten issues, bug fixes mixed with changes a user sees) or `backlog` (the shortlist for the weeks after) goes on only when the owner places it; an issue with neither waits for later. Issues planned together are sub-issues of one parent issue. A label is created on GitHub when it is first needed. An issue that does not reproduce ([rule.noreproduce](../../WORKFLOW.md#rule.noreproduce)) gets the labels `investigate` and `low-priority`.
 
 ### Where these come from
 
 - **[localrule.3.testedon](#localrule.3.testedon): which version.** Where model-manager's rule 1.8 asked on which version an issue was tested, agent-review.nvim's asked on which Neovim and which agent. The core keeps "which version"; for this project, that is the two.
+- **[localrule.16.labels](#localrule.16.labels): labels.** agent-review.nvim's rules 1.6 and 1.8. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
 
 ## 2. Write the plan
 
@@ -50,10 +51,12 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ## 5. Post, then build
 
 - <a id="localrule.6.checkkeys"></a>**localrule.6.checkkeys:** Steps for the owner's own check ([rule.ownercheck](../../WORKFLOW.md#rule.ownercheck)) name the keys as well as the files.
+- <a id="localrule.18.factual"></a>**localrule.18.factual:** Public comments stay factual - what was done, where it is - with no thanks and no pleasantries.
 
 ### Where these come from
 
 - **[localrule.6.checkkeys](#localrule.6.checkkeys): keys by name.** agent-review.nvim's rule 5.17 named the keys a check presses. The core names the files and whatever else a check uses.
+- **[localrule.18.factual](#localrule.18.factual): factual comments.** agent-review.nvim's rule 5.16. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
 
 ## 6. Prepare the commit
 
@@ -62,6 +65,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - <a id="localrule.11.noattribution"></a>**localrule.11.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with".
 - <a id="localrule.12.issuewords"></a>**localrule.12.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: every commit for an issue ends with a line of its own naming it: `Refs #N` on each commit but the last, `Fixes #N` on the last, so that the push to `rc`, the default branch, closes the issue; no issue is closed by hand. An issue an outside user opened gets `Refs #N` on its last commit too, and the owner closes it; the ask says so. Repo maintenance with no issue ([rule.issuefirst](../../WORKFLOW.md#rule.issuefirst)) carries neither.
 - <a id="localrule.13.versions"></a>**localrule.13.versions:** A plan gives the version of each commit, and a build review reads the version and the changelog line with the diff. Until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now. After the release, the version is bumped where a user can see the change or a bug is fixed, and a commit is tagged when it carries a release version.
+- <a id="localrule.17.identity"></a>**localrule.17.identity:** Committed only as the project's own identity, set repo-locally; the hooks that refuse any other are never bypassed.
 
 ### Where these come from
 
@@ -69,6 +73,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - **[localrule.11.noattribution](#localrule.11.noattribution): no attribution.** agent-review.nvim's rule 6.8. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.12.issuewords](#localrule.12.issuewords): refs and fixes.** agent-review.nvim's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.13.versions](#localrule.13.versions): versions.** agent-review.nvim's rules 2.3, 2.18, 6.2, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.17.identity](#localrule.17.identity): the project's identity.** agent-review.nvim's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
 
 ## 7. Build review
 

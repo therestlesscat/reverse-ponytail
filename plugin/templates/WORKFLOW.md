@@ -1,6 +1,6 @@
 # Local workflow
 
-Core: 0.19.0.118, the copy in `core/WORKFLOW.md` beside this file, with its changelog `core/CHANGES.md`.
+Core: 0.20.0.119, the copy in `core/WORKFLOW.md` beside this file, with its changelog `core/CHANGES.md`.
 
 This file holds this project's own rules and the values of the core's settings and adapters. The copy of the core is replaced whole with each new core version and never edited: a change to the loop is made here ([rule.loopchange](core/WORKFLOW.md#rule.loopchange)). A rule of this project's own opens with its key, `localrule.<number>.<name>`, as [rule.keys](core/WORKFLOW.md#rule.keys) says, under the step it belongs to; where it learned from a case, a "Where these come from" under the step's rules keeps the case.
 
@@ -13,7 +13,6 @@ The values a tool reads are in `settings.json` beside this file, and this machin
 - Plan doc ([rule.plandoc](core/WORKFLOW.md#rule.plandoc)): in `settings.json`, `adapters.plandoc`, one for each agent.
 - Commands ([setting.commands](core/WORKFLOW.md#setting.commands)): plain `git` and `gh`, unless `settings.json` names others in `commands`; this machine's own spellings in `settings.local.json`.
 - Live check ([adapter.livecheck](core/WORKFLOW.md#adapter.livecheck)): to be written: what is started, and where a bug's failure is seen before its fix and gone after it.
-- Labels ([setting.labels](core/WORKFLOW.md#setting.labels)): to be written: the types and areas a new issue gets, the labels for the next release's work and for the shortlist after it, and the two for an issue that does not reproduce.
 - Platforms ([setting.platforms](core/WORKFLOW.md#setting.platforms)): to be written: the versions, programs and agents the project supports.
 - Commit size ([setting.commitsize](core/WORKFLOW.md#setting.commitsize)): to be written: the size a commit aims for, tests included, and the size past which a plan says why it cannot be cut further.
 - Repository ([setting.repository](core/WORKFLOW.md#setting.repository)): to be written: the GitHub repository issues and plans go to, and the account that posts.
