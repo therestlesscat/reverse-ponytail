@@ -320,7 +320,7 @@
 
 *Backs [rule.identity](WORKFLOW.md#rule.identity).*
 
-- **Commit only as the project's own identity**, set repo-locally. A global git identity on the same machine belongs to someone else; local `pre-commit` and `pre-push` hooks refuse any other author or committer. Never bypass them.
+- **Commit only as the project's own identity**, set repo-locally. Local `pre-commit` and `pre-push` hooks refuse any other author or committer. Never bypass them.
 
 *Backs [rule.noattribution](WORKFLOW.md#rule.noattribution).*
 

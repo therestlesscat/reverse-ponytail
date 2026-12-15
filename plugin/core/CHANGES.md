@@ -2,6 +2,15 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.16.0.115
+
+Three rules leave to the project what is its own: its commit size, its machine's git setup and its versions, reverse-ponytail#61.
+
+- Changed [rule.sizeatask](WORKFLOW.md#rule.sizeatask): the size past which an ask says so and why is the largest `setting.commitsize` names, no longer about 600 lines for every project. From reverse-ponytail#61.
+- Changed [rule.identity](WORKFLOW.md#rule.identity): no longer says whose the machine's global git identity is. From reverse-ponytail#61.
+- Background [rule.identity](WORKFLOW.md#rule.identity): its case in step 6, Prepare the commit, no longer says it either. From reverse-ponytail#61.
+- Changed [rule.version](WORKFLOW.md#rule.version): no longer says when a prepared commit's version is set again; that is for the project's versioning rule to say. From reverse-ponytail#61.
+
 ## 0.15.0.114
 
 How a project commits the raise of its `Core:` line is the project's own, reverse-ponytail#61.

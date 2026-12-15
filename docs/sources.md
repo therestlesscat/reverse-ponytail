@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 750 | 240 | 60 | 115 | 0 | 5 | 3 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 215 | 63 | 57 | 6 | 382 | 7 | 7 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 747 | 241 | 61 | 115 | 0 | 5 | 4 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 215 | 63 | 57 | 6 | 381 | 7 | 8 | 0 |
 
 ## The core
 
@@ -141,10 +141,10 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.testrun](../WORKFLOW.md#rule.testrun) | `mm.rule.6.1`; `ar.rule.6.1` | 2 | 0 | 5 | 0 | 2 |
 | [rule.version](../WORKFLOW.md#rule.version) | `mm.rule.6.2`; `mm.rule.6.14`; `ar.rule.6.2` | 0 | 0 | 6 | 0 | 0 |
 | [rule.message](../WORKFLOW.md#rule.message) | `mm.rule.6.3`; `ar.rule.6.3` | 7 | 0 | 0 | 0 | 6 |
-| [rule.sizeatask](../WORKFLOW.md#rule.sizeatask) | `mm.rule.6.4`; `ar.rule.6.4` | 2 | 0 | 0 | 0 | 2 |
+| [rule.sizeatask](../WORKFLOW.md#rule.sizeatask) | `mm.rule.6.4`; `ar.rule.6.4` | 1 | 0 | 1 | 0 | 2 |
 | [rule.moveapart](../WORKFLOW.md#rule.moveapart) | `mm.rule.6.5`; `ar.rule.6.5` | 1 | 0 | 0 | 0 | 1 |
 | [rule.stagebypath](../WORKFLOW.md#rule.stagebypath) | `mm.rule.6.6`; `ar.rule.6.6` | 3 | 0 | 0 | 0 | 3 |
-| [rule.identity](../WORKFLOW.md#rule.identity) | `mm.rule.6.7`; `ar.rule.6.7` | 3 | 0 | 0 | 0 | 3 |
+| [rule.identity](../WORKFLOW.md#rule.identity) | `mm.rule.6.7`; `ar.rule.6.7` | 2 | 0 | 0 | 0 | 2 |
 | [rule.noattribution](../WORKFLOW.md#rule.noattribution) | `mm.rule.6.8`; `ar.rule.6.8` | 5 | 1 | 0 | 0 | 2 |
 | [rule.onlyforme](../WORKFLOW.md#rule.onlyforme) | `mm.rule.6.9`; `ar.rule.6.9` | 3 | 1 | 1 | 1 | 4 |
 | [rule.temporary](../WORKFLOW.md#rule.temporary) | `mm.rule.6.10`; `ar.rule.6.10` | 2 | 0 | 0 | 0 | 2 |
@@ -155,7 +155,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.breaks](../WORKFLOW.md#rule.breaks) | `ar.rule.6.14` | 12 | 1 | 1 | 0 | 0 |
 | [rule.cuttrees](../WORKFLOW.md#rule.cuttrees) | `ar.rule.6.15` | 5 | 0 | 2 | 0 | 0 |
 | [rule.treesfolder](../WORKFLOW.md#rule.treesfolder) | `ar.rule.6.16` | 3 | 0 | 1 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.6`: backgrounds | 58 | 26 | 0 | 6 | 0 |
+| Where these come from | `mm.bg`; `ar.step.6`: backgrounds | 57 | 27 | 0 | 6 | 0 |
 
 ### 7. Build review
 
@@ -224,7 +224,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [adapter.livecheck](../WORKFLOW.md#adapter.livecheck) | 6 | `mm.rule.2.22`; `ar.rule.2.22`; `ar.rule.5.14` |
 | [setting.labels](../WORKFLOW.md#setting.labels) | 3 | `mm.rule.1.6`; `mm.rule.1.8` |
 | [setting.platforms](../WORKFLOW.md#setting.platforms) | 6 | `mm.rule.2.3`; `mm.rule.2.10`; `mm.rule.9.2`; `ar.rule.2.3`; `ar.rule.2.10`; `ar.rule.6.14` |
-| [setting.commitsize](../WORKFLOW.md#setting.commitsize) | 2 | `mm.rule.2.18` |
+| [setting.commitsize](../WORKFLOW.md#setting.commitsize) | 3 | `mm.rule.2.18`; `mm.rule.6.4` |
 | [setting.repository](../WORKFLOW.md#setting.repository) | 4 | `mm.bg`; `mm.rule.5.6`; `ar.rule.5.6` |
 | [setting.commands](../WORKFLOW.md#setting.commands) | 0 | No source piece |
 | [setting.gates](../WORKFLOW.md#setting.gates) | 0 | No source piece |
@@ -269,10 +269,12 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Piece | Why |
 | --- | --- |
 | `mm.rule.5.3.s2` | no yes to post is asked, so a yes to build has no post to skip; rule.postfirst keeps its first sentence |
+| `mm.rule.6.7.s1.c2` | whose the global git identity is, is a fact about one machine and no rule of the loop |
 | `mm.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments; rule.finishnotyes keeps the review that ended without being finished |
 | `mm.rule.8.7.s1.c1` | no commit question is asked after the review: the finished review ends step 8 |
 | `ar.rule.1.1.s3` | the issue a project's v1 is planned on is no rule of the loop |
 | `ar.rule.5.3.s2` | merged into mm.rule.5.3.s2, which #34 drops: no yes to post is asked |
+| `ar.rule.6.7.s1.c2` | whose the global git identity is, is a fact about one machine and no rule of the loop |
 | `ar.rule.8.2.s3.c2` | no yes follows the review: the finished review ends step 8 |
 | `ar.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments |
 | `ar.rule.8.6.s7.c1` | a final comment's word to commit is no longer needed: the finished review ends step 8 |
