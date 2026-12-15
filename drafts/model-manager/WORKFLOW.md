@@ -81,7 +81,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 ## 9. After the last commit
 
-- <a id="localrule.9.learningfiles"></a>**localrule.9.learningfiles:** A learnings round ([rule.learnings](../../WORKFLOW.md#rule.learnings)) also checks `BACKGROUND.md` and `tests/README.md`. An item for the root `AGENTS.md` is a numbered rule line, and its case, where it has one, goes in `BACKGROUND.md` under the same number.
+- <a id="localrule.9.learningfiles"></a>**localrule.9.learningfiles:** A learnings round ([rule.learnings](../../WORKFLOW.md#rule.learnings)) also checks `BACKGROUND.md` and `tests/README.md`. An item for the root `AGENTS.md` is a numbered rule line, and its case, where it has one, goes in `BACKGROUND.md` under the same number. A lesson of the loop is a rule line under its step in this file, ending with its label, and its case goes in `BACKGROUND.md` under that label, placed as that file's note on the loop says.
 
 ### Where these come from
 

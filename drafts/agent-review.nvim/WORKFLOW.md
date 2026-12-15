@@ -84,4 +84,16 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 ## 9. After the last commit
 
+- <a id="localrule.14.references"></a>**localrule.14.references:** Something learned from another project goes into the README's References ([rule.learnings](../../WORKFLOW.md#rule.learnings)).
+
+### Where these come from
+
+- **[localrule.14.references](#localrule.14.references): the README's References.** agent-review.nvim's rule 9.3. The core held it until core 0.19.0.118, which leaves it to each project (reverse-ponytail#63).
+
 ## A. Agents in the loop
+
+- <a id="localrule.15.tmux"></a>**localrule.15.tmux:** Adds to [rule.timelimit](../../WORKFLOW.md#rule.timelimit): a tmux server a reviewer starts is started with `-L <name> -f /dev/null` and stopped with `tmux -L <name> kill-server`.
+
+### Where these come from
+
+- **[localrule.15.tmux](#localrule.15.tmux): tmux servers.** agent-review.nvim's rule A.6. The core held it until core 0.19.0.118, which leaves it to each project (reverse-ponytail#63).

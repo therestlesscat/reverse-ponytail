@@ -65,7 +65,7 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 
 ## Before `/clear`
 
-Type `/reverse-ponytail:learnings` in Claude Code, `$reverse-ponytail:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md`, the README's References or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
+Type `/reverse-ponytail:learnings` in Claude Code, `$reverse-ponytail:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md` or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
 
 ## The owner's review
 

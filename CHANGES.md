@@ -2,6 +2,21 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.19.0.118
+
+Text only about reverse-ponytail, or about how one tool works, leaves the core, reverse-ponytail#63.
+
+- Changed [rule.learnings](WORKFLOW.md#rule.learnings): a lesson goes into the local workflow, `AGENTS.md`, memory or nowhere. From reverse-ponytail#63.
+- Changed [rule.loopchange](WORKFLOW.md#rule.loopchange): a change to the loop goes into the local workflow. From reverse-ponytail#63.
+- Changed [rule.proposecore](WORKFLOW.md#rule.proposecore): names reverse-ponytail's own lessons no longer. From reverse-ponytail#63.
+- Changed [rule.removesearch](WORKFLOW.md#rule.removesearch): searches the local workflow, not the core. From reverse-ponytail#63.
+- Changed [rule.movesearch](WORKFLOW.md#rule.movesearch): searches the local workflow, not the core. From reverse-ponytail#63.
+- Changed [rule.planreview](WORKFLOW.md#rule.planreview): points at the local workflow, not the core. From reverse-ponytail#63.
+- Changed [rule.commitsize](WORKFLOW.md#rule.commitsize): gives no share of tests. From reverse-ponytail#63.
+- Changed [rule.savereport](WORKFLOW.md#rule.savereport): how Claude Code holds a report is in the plan doc adapters. From reverse-ponytail#63.
+- Changed [rule.timelimit](WORKFLOW.md#rule.timelimit): says nothing of tmux servers. From reverse-ponytail#63.
+- Background [rule.loopchange](WORKFLOW.md#rule.loopchange): where the loop came from is told in the backgrounds' opening. From reverse-ponytail#63.
+
 ## 0.18.0.117
 
 A commit's version, and whether there is a changelog, are the project's own, reverse-ponytail#63.

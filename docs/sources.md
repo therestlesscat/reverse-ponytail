@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 736 | 242 | 57 | 115 | 0 | 19 | 4 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 211 | 60 | 51 | 6 | 378 | 23 | 8 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 736 | 241 | 57 | 115 | 0 | 20 | 4 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 209 | 60 | 51 | 6 | 378 | 25 | 8 | 0 |
 
 ## The core
 
@@ -15,9 +15,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Place | From | Kept | Reworded | Made general | Converted | Merged |
 | --- | --- | --- | --- | --- | --- | --- |
-| The opening | `mm.bg`; `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 4 | 11 | 2 | 0 | 6 |
+| The opening | `mm.bg`; `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 4 | 9 | 2 | 0 | 6 |
 | The loop | `mm.loop`; `mm.step.0`: heading; `ar.loop`; `ar.step.0`: heading | 8 | 2 | 5 | 0 | 11 |
-| The backgrounds' opening | `mm.bg` | 1 | 12 | 0 | 0 | 0 |
+| The backgrounds' opening | `mm.bg`; `ar.step.0`: paragraphs | 1 | 14 | 0 | 0 | 0 |
 
 ### 1. Take the issue
 
@@ -61,7 +61,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.removesearch](../WORKFLOW.md#rule.removesearch) | `mm.rule.2.17`; `ar.rule.2.17` | 0 | 3 | 0 | 0 | 0 |
 | [rule.replacecheck](../WORKFLOW.md#rule.replacecheck) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.movesearch](../WORKFLOW.md#rule.movesearch) | No source piece | 0 | 0 | 0 | 0 | 0 |
-| [rule.commitsize](../WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 9 | 3 | 3 | 0 | 11 |
+| [rule.commitsize](../WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 8 | 2 | 3 | 0 | 11 |
 | [rule.checkcanrun](../WORKFLOW.md#rule.checkcanrun) | `mm.rule.2.19`; `ar.rule.2.19` | 1 | 1 | 0 | 0 | 0 |
 | [rule.newroottab](../WORKFLOW.md#rule.newroottab) | `mm.rule.2.20`; `ar.rule.2.20` | 2 | 0 | 0 | 0 | 2 |
 | [rule.waiveddoc](../WORKFLOW.md#rule.waiveddoc) | `mm.rule.2.21`; `ar.rule.2.21` | 7 | 1 | 0 | 0 | 5 |
@@ -75,7 +75,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.openquestions](../WORKFLOW.md#rule.openquestions) | `ar.rule.2.27` | 3 | 0 | 0 | 0 | 0 |
 | [rule.checksize](../WORKFLOW.md#rule.checksize) | `ar.rule.2.28` | 2 | 1 | 0 | 0 | 0 |
 | [rule.keys](../WORKFLOW.md#rule.keys) | written from #3's comment "Keys for rules and references" | 0 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.2`: backgrounds | 147 | 52 | 0 | 45 | 0 |
+| Where these come from | `mm.bg`; `ar.rule.2.18`; `ar.step.2`: backgrounds | 147 | 54 | 0 | 45 | 0 |
 
 ### 3. Plan review
 
@@ -195,7 +195,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Its heading | `mm.step.9`: heading; `ar.step.9`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.push](../WORKFLOW.md#rule.push) | `mm.rule.9.1`; `ar.rule.9.1` | 4 | 2 | 5 | 0 | 2 |
 | [rule.release](../WORKFLOW.md#rule.release) | `mm.rule.9.2`; `ar.rule.9.2` | 2 | 1 | 2 | 0 | 1 |
-| [rule.learnings](../WORKFLOW.md#rule.learnings) | `mm.rule.9.3`; `mm.rule.9.4`; `ar.rule.9.3` | 18 | 18 | 5 | 0 | 3 |
+| [rule.learnings](../WORKFLOW.md#rule.learnings) | `mm.rule.9.3`; `ar.rule.9.3` | 17 | 17 | 5 | 0 | 3 |
 | [rule.loopchange](../WORKFLOW.md#rule.loopchange) | `mm.rule.9.4`; `ar.rule.9.4` | 1 | 2 | 0 | 0 | 1 |
 | [rule.proposecore](../WORKFLOW.md#rule.proposecore) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.coreupdate](../WORKFLOW.md#rule.coreupdate) | No source piece | 0 | 0 | 0 | 0 | 0 |
@@ -209,9 +209,9 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.splitagents](../WORKFLOW.md#rule.splitagents) | `mm.rule.a.1`; `ar.rule.a.1` | 5 | 1 | 1 | 0 | 3 |
 | [rule.agentcost](../WORKFLOW.md#rule.agentcost) | `mm.rule.a.2`; `ar.rule.a.2` | 5 | 0 | 0 | 0 | 5 |
 | [rule.ownfolder](../WORKFLOW.md#rule.ownfolder) | `mm.rule.a.3`; `ar.rule.a.3` | 1 | 1 | 0 | 0 | 0 |
-| [rule.savereport](../WORKFLOW.md#rule.savereport) | `mm.rule.a.4`; `ar.rule.a.4` | 8 | 1 | 2 | 0 | 3 |
+| [rule.savereport](../WORKFLOW.md#rule.savereport) | `mm.rule.a.4`; `ar.rule.a.4` | 4 | 1 | 2 | 0 | 3 |
 | [rule.defensive](../WORKFLOW.md#rule.defensive) | `mm.rule.a.5`; `ar.rule.a.5` | 2 | 0 | 0 | 0 | 2 |
-| [rule.timelimit](../WORKFLOW.md#rule.timelimit) | `mm.rule.a.6`; `ar.rule.a.6` | 3 | 1 | 0 | 0 | 3 |
+| [rule.timelimit](../WORKFLOW.md#rule.timelimit) | `mm.rule.a.6`; `ar.rule.a.6` | 3 | 0 | 0 | 0 | 3 |
 | [rule.runclaim](../WORKFLOW.md#rule.runclaim) | `ar.rule.a.7` | 2 | 0 | 0 | 0 | 0 |
 | Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 52 | 8 | 0 | 2 | 0 |
 
@@ -250,6 +250,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [localrule.11.noattribution](../drafts/agent-review.nvim/WORKFLOW.md#localrule.11.noattribution) | `ar.rule.6.8` | 5 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.12.issuewords](../drafts/agent-review.nvim/WORKFLOW.md#localrule.12.issuewords) | `ar.rule.6.12` | 5 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.13.versions](../drafts/agent-review.nvim/WORKFLOW.md#localrule.13.versions) | `ar.rule.2.3`; `ar.rule.6.2`; `ar.rule.8.5` | 6 | 0 | 0 | 0 | 0 | 0 |
+| [localrule.14.references](../drafts/agent-review.nvim/WORKFLOW.md#localrule.14.references) | `ar.rule.9.3` | 1 | 0 | 0 | 0 | 0 | 0 |
+| [localrule.15.tmux](../drafts/agent-review.nvim/WORKFLOW.md#localrule.15.tmux) | `ar.rule.a.6` | 1 | 0 | 0 | 0 | 0 | 0 |
 
 ### `drafts/model-manager/WORKFLOW.md`
 
@@ -264,7 +266,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [localrule.6.library](../drafts/model-manager/WORKFLOW.md#localrule.6.library) | `mm.rule.5.4` | 0 | 0 | 0 | 6 | 0 | 0 |
 | [localrule.7.playwright](../drafts/model-manager/WORKFLOW.md#localrule.7.playwright) | `mm.rule.5.14` | 1 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.8.checkmodels](../drafts/model-manager/WORKFLOW.md#localrule.8.checkmodels) | `mm.rule.5.17` | 0 | 0 | 0 | 1 | 0 | 0 |
-| [localrule.9.learningfiles](../drafts/model-manager/WORKFLOW.md#localrule.9.learningfiles) | `mm.rule.9.3` | 0 | 0 | 0 | 5 | 0 | 0 |
+| [localrule.9.learningfiles](../drafts/model-manager/WORKFLOW.md#localrule.9.learningfiles) | `mm.rule.9.3`; `mm.rule.9.4` | 1 | 0 | 0 | 5 | 0 | 0 |
 | [localrule.10.agenttimes](../drafts/model-manager/WORKFLOW.md#localrule.10.agenttimes) | `mm.rule.a.1` | 0 | 0 | 0 | 1 | 0 | 0 |
 | [localrule.11.outsidepr](../drafts/model-manager/WORKFLOW.md#localrule.11.outsidepr) | `mm.rule.1.9` | 3 | 0 | 0 | 0 | 0 | 0 |
 | [localrule.12.noattribution](../drafts/model-manager/WORKFLOW.md#localrule.12.noattribution) | `mm.rule.6.8` | 3 | 0 | 0 | 0 | 0 | 0 |
@@ -369,3 +371,4 @@ A line the source no longer holds, kept with the decision it held at the pin it 
 | mm.step.6.heading.2@0f29450 | `ar.step.6`: heading | 0 | 0 | 0 | 0 | 1 |
 | mm.step.7.heading.2@0f29450 | `ar.step.7`: heading | 0 | 0 | 0 | 0 | 1 |
 | mm.step.a.heading.2@0f29450 | `ar.step.a`: heading | 0 | 0 | 0 | 0 | 1 |
+| plugin/adapters/plandoc-claude-docs.md# | `ar.rule.a.4` | 4 | 0 | 0 | 0 | 0 |

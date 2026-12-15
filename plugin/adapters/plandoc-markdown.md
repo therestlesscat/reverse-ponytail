@@ -7,4 +7,4 @@ Where neither Claude Docs nor ChatGPT Pages is used, a plan is a Markdown file i
 - The byline holds the date; a line under it names each round and what prompted it (`rule.editinplace`).
 - Each round is one write, after the owner's last read. Before it, the file as the owner left it is copied beside it as `plan-r<round>.md`, so every round is kept; then only the parts that change are changed, and every answer the owner typed is carried over.
 - When the owner says they responded, in any words, read the whole file and compare it with the last round's copy before anything else (`rule.readall`).
-- The Final is `final.md` beside it (`rule.finaltab`), cleaned as `rule.cleanfinal` says. An agent's report is a file beside it (`rule.savereport`).
+- The Final is `final.md` beside it (`rule.finaltab`), cleaned as `rule.cleanfinal` says. An agent's report is a file beside it (`rule.savereport`). In Claude Code the report is the input of the agent's last `SubagentHandback` call in its transcript; a script copies it into the file, so it is never retyped or shortened, and the transcript is never read into context.
