@@ -2,6 +2,13 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.14.0.110
+
+A posted comment's numbers and claims about checks are held to a commit message's, reverse-ponytail#61.
+
+- Changed [rule.message](WORKFLOW.md#rule.message): a comment posted on an issue after building - a second comment, a report of the build - is held to the same: each number printed by a command in the turn that writes it, each claim about a check read against that check's run log. From reverse-ponytail#61.
+- Background [rule.message](WORKFLOW.md#rule.message): a new case in step 6, Prepare the commit. From reverse-ponytail#61.
+
 ## 0.13.0.108
 
 The core's version takes a fourth number, the count of the commit that changes it, reverse-ponytail#61. No rule changes.

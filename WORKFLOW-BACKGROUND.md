@@ -384,6 +384,8 @@
 
 - **[rule.cuttrees](WORKFLOW.md#rule.cuttrees): an emptied folder (reverse-ponytail#34, 2026-12-09).** A script wrote five parts' trees into the working tree in turn, removing each file a tree lacked; a removed component's folder stayed, empty. The commits were whole, as git keeps no folder, but the next full test run failed a check that the plugin holds no removed guard, on that folder alone, and passed once it was removed.
 
+- **[rule.message](WORKFLOW.md#rule.message): a second comment's numbers, unchecked (reverse-ponytail#61, 2026-12-14).** The second comment drafted for reverse-ponytail#61 gave 591 tests for each of its three commits, where the first held 584, and a push time of 18.3 seconds over 105 commits that no run had measured. The build review of the third commit, asked to read the draft too, found both against the run logs and the review reports. The rule named only a commit message and a changelog line.
+
 *Proposed for the core by other projects using the loop, 2026-12-10 to 2026-12-13:*
 
 - **[rule.breaks](WORKFLOW.md#rule.breaks): a break caught by another assertion of its case (reverse-ponytail#50).** In agent-review.nvim#45, a new assertion checked that a skill file holds no `$?`. The break for it replaced a line that another assertion of the same test case reads with a line holding `$?`. The case failed through the other assertion, so the break read as caught whatever the new assertion did. Run again with the line added rather than replacing one, it was caught by the new assertion alone.
