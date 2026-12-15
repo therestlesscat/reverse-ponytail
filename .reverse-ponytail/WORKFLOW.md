@@ -4,7 +4,7 @@ Core: 0.14.0.110, the root `WORKFLOW.md`. This file's backgrounds, the cases its
 
 ## The loop
 
-- <a id="localrule.17.codenotes"></a>**localrule.17.codenotes:** Where the core names `AGENTS.md` as the place for how the code works ([rule.learnings](../WORKFLOW.md#rule.learnings)), this local workflow is meant, as Claude Code does not load `AGENTS.md` here. Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop).
+- <a id="localrule.17.codenotes"></a>**localrule.17.codenotes:** Where the core names `AGENTS.md` as the place for how the code works ([rule.learnings](../WORKFLOW.md#rule.learnings)), this local workflow is meant. Background: [the loop](WORKFLOW-BACKGROUND.md#background.loop).
 
 ## Settings
 

@@ -8,3 +8,4 @@ This repository follows its own core, `WORKFLOW.md`; its own rules, and the valu
 @.reverse-ponytail/WORKFLOW.md
 @.reverse-ponytail/settings.json
 @.reverse-ponytail/settings.local.json
+@AGENTS.md

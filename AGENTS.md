@@ -2,10 +2,21 @@
 
 A plugin for Claude Code and Codex that packages a human-governed development loop: plan, review, the owner's round, build, review, the owner's review, commit.
 
-If your session-start text already holds the reverse-ponytail core (Codex's plugin hook hands this repository's `WORKFLOW.md`), skip the list below.
+If your session already holds the reverse-ponytail core (Claude Code imports it from `CLAUDE.md`; Codex's plugin hook hands this repository's `WORKFLOW.md`), skip the list below.
 
 Otherwise, before any task, and again after a compaction, read these whole, in this order:
 
 1. `WORKFLOW.md` - the core: the loop's rules, and its settings and adapters. The cases each rule was learned from are in `WORKFLOW-BACKGROUND.md`, which no session loads: read a rule's background there when its edge is unclear.
 2. `.reverse-ponytail/WORKFLOW.md` - this repository's local workflow: its own rules, and the values of the core's settings and adapters.
 3. `.reverse-ponytail/settings.json`, and `.reverse-ponytail/settings.local.json` if it exists - the values a tool reads.
+
+## What this project is
+
+reverse-ponytail is a plugin for Claude Code and Codex that carries one thing: a loop for how an agent works with a project's owner - plan, review, the owner's round, build, review, the owner's review, commit.
+
+- The core, `WORKFLOW.md`, is that loop, written to fit any project. It says how the agent works with the owner, never how a project runs itself.
+- What is a project's own - its versioning, branches, test command, labels, commit size - is the project's to decide, in its local workflow. The core names it as a setting and enforces nothing about it.
+- The plugin's own machinery is narrow: it loads the core into each session, keeps a project's copy of the core current, and runs the learnings step.
+- This repository runs the loop on itself. How it versions its own plugin is this repository's own, like any project's, and never goes into the core.
+
+Before proposing a change to the core, check it against this: a rule that only this repository needs goes in its local workflow, and a change that adds machinery says what it costs against what it gives.

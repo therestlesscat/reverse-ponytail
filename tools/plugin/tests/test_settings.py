@@ -273,7 +273,7 @@ class ThisRepository(unittest.TestCase):
     def test_claude_md_imports_the_root_core_the_local_workflow_and_the_settings(self):
         with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
             imports = [line[1:].strip() for line in f if line.startswith("@")]
-        self.assertEqual(imports, ["WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C, L])
+        self.assertEqual(imports, ["WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C, L, "AGENTS.md"])
         for path in imports[:3]:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
 
