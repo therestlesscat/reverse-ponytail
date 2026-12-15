@@ -92,7 +92,7 @@ In the project, run the settings check and the key check: in Claude Code `check-
 
 ## 6. The end
 
-- Name the files written, to be committed as one commit, staged by their paths (`rule.stagebypath`).
-- In Claude Code: the loop loads from the next session, by `CLAUDE.md`. From then on, at each session's start, the plugin's hook gives it a note of what it should know about the project's files, and replaces the copy of the core when an updated plugin carries a newer one; that copy is committed on its own.
+- Name the files written.
+- In Claude Code: the loop loads from the next session, by `CLAUDE.md`. From then on, at each session's start, the plugin's hook gives it a note of what it should know about the project's files, and replaces the copy of the core when an updated plugin carries a newer one.
 - In Codex: the plugin's loading hook hands a session the whole core, with the same note and the same replacement of the copy, only once the plugin's hooks are trusted with `/hooks`, and again after an update changes them; until then a session reads the files `AGENTS.md` names, and a long file read with one command loses its middle.
 - Before `/clear`, the owner types `/reverse-ponytail:learnings` in Claude Code, `$reverse-ponytail:learnings` in Codex, to have the session's learnings proposed (`rule.learnings`).

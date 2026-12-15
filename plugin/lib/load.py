@@ -195,8 +195,7 @@ def replace_copy(codex, setup):
             if not put(src, dst):
                 return [f"the copy of the core was not replaced from {have} to {carry}: {dst} could not be written. "
                         "It is tried again at the next session start."]
-        said = [f"the copy of the core went from {have} to {carry} and is uncommitted: commit it on its own, "
-                f"\"core {have} to {carry}\", staged by path."]
+        said = [f"the copy of the core went from {have} to {carry} and is uncommitted."]
         # The changelog's text between the two versions: its sections above the copy's version, newest
         # first, cut to keep the note under Claude Code's 10,000-character cap on a hook's text.
         log, on = [], False

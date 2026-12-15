@@ -408,8 +408,7 @@ class Replace(unittest.TestCase):
             self.blocked = None
 
     def went(self, have, carry):
-        return (f"reverse-ponytail: the copy of the core went from {have} to {carry} and is uncommitted: commit it on its "
-                f"own, \"core {have} to {carry}\", staged by path.")
+        return (f"reverse-ponytail: the copy of the core went from {have} to {carry} and is uncommitted.")
 
     def test_a_newer_core_replaces_the_copy_and_the_adapters_it_has(self):
         self.versions("0.2.0", "0.1.0")
@@ -1039,8 +1038,7 @@ class UpdateCheck(unittest.TestCase):
     def test_after_a_replacement_its_lines_come_first_unchanged(self):
         self.project(core="0.1.0", carry="0.2.0")
         out = self.run_hook().split("\n")
-        self.assertEqual(out[0], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted: '
-                                 'commit it on its own, "core 0.1.0 to 0.2.0", staged by path.')
+        self.assertEqual(out[0], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted.')
         at = out.index(self.HEAD.format(h="0.1.0", c="0.2.0"))
         self.assertIn("ask the owner for a /clear", out[at - 1])
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", out[at:])

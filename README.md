@@ -46,7 +46,7 @@ Setup asks which plan doc each agent writes plans in, the command that runs the 
 | `CLAUDE.md` | Lines that import the core, the adapters, the local workflow and the settings, so Claude Code loads them whole |
 | `AGENTS.md` | A block at its start naming the same files, for a Codex session whose hooks are not trusted yet |
 
-Then it runs the settings check and the key check. The files are committed as one commit, like any change.
+Then it runs the settings check and the key check.
 
 A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands that root file.
 
@@ -54,7 +54,7 @@ A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- rev
 
 The plugin's loading hook runs at a session's start, after `/clear` and after each compaction, in both agents:
 
-- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told to commit them on their own, "core X to Y". An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
+- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
 - **Local rules a newer core touched.** When the core is newer than the version the local workflow's `Core:` line names, the hook reads the changelog's lines between the two and lists the local rules that name a rule, setting or adapter those lines added, changed or retired, or that were proposed for the core in an issue the newer core took in. The session puts each to you as remove, keep or reword, and raises the `Core:` line on your yes; until then every start lists them again.
 - **The note.** A session is told what it should know about the project's files: a missing copy of the core, in both agents; and, in a git worktree, which holds no git-ignored file, where the main checkout's `.reverse-ponytail/settings.local.json` is, which Codex is handed whole. With nothing to say, Claude Code is given no note.
 - **Loading, in Codex.** Claude Code loads the files by `CLAUDE.md`. Codex reads a long file with one command and cuts its middle, so the hook hands a Codex session the core, the adapters, the local workflow and the settings whole.
