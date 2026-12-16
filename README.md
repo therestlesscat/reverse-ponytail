@@ -34,6 +34,25 @@ What it needs on the machine:
 
 - Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and Claude Code also shows to you.
 
+## Updating
+
+In Claude Code the plugin is updated only when you ask, as automatic updates are off for a marketplace added this way. In the project:
+
+```sh
+claude plugin marketplace update reverse-ponytail
+claude plugin update reverse-ponytail@reverse-ponytail
+```
+
+Then type `/reload-plugins`, or start Claude Code again: an open session keeps the version it loaded, also after `/clear`.
+
+Codex fetches a newer version by itself when it starts. To update without waiting for that:
+
+```sh
+codex plugin marketplace upgrade reverse-ponytail
+```
+
+Then start a new session. After an update that changes the plugin's hook, Codex asks you to trust it again, as [Installing](#installing) says.
+
 ## Setting up a project
 
 Start setup in the project: `/reverse-ponytail:setup` in Claude Code, `$reverse-ponytail:setup` in Codex. An agent never starts it on its own.
