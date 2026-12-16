@@ -53,6 +53,16 @@ class Skill(unittest.TestCase):
         self.assertIn(url, SKILL)
         self.assertIn(f"--repo {url[len('https://github.com/'):]}", SKILL)
 
+    def test_the_core_itself_says_where_and_by_what_check_a_rule_is_proposed(self):
+        # The owner can ask with no skill started, so the rule alone holds the address and the check.
+        rule = re.search(r'\*\*rule\.proposecore:\*\* (.*)', CORE).group(1)
+        self.assertIn(f"{MANIFEST['repository']} are searched", rule)
+        self.assertIn("(#rule.corefit)", rule)
+        self.assertIn("rule.corefit", CORE_KEYS)
+        self.assertIn('"Proposed for core: reverse-ponytail#N."', rule)
+        # What goes public is seen first, mid-task too.
+        self.assertIn("quoted whole with the local rule's text, and posted only once the owner says yes", rule)
+
     def test_it_follows_the_local_rules_that_change_the_core_rule(self):
         # A local rule may change rule.learnings, as this repository's localrule.11.noremoval does (#5's build review).
         self.assertIn("as any rule of the local workflow that changes it says", SKILL)

@@ -197,6 +197,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.release](../WORKFLOW.md#rule.release) | `mm.rule.9.2`; `ar.rule.9.2` | 2 | 1 | 2 | 0 | 1 |
 | [rule.learnings](../WORKFLOW.md#rule.learnings) | `mm.rule.9.3`; `ar.rule.9.3` | 17 | 17 | 5 | 0 | 3 |
 | [rule.loopchange](../WORKFLOW.md#rule.loopchange) | `mm.rule.9.4`; `ar.rule.9.4` | 1 | 2 | 0 | 0 | 1 |
+| [rule.corefit](../WORKFLOW.md#rule.corefit) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.proposecore](../WORKFLOW.md#rule.proposecore) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.coreupdate](../WORKFLOW.md#rule.coreupdate) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | Where these come from | `mm.bg` | 7 | 9 | 0 | 4 | 0 |

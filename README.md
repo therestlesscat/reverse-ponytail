@@ -67,6 +67,8 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 
 Type `/reverse-ponytail:learnings` in Claude Code, `$reverse-ponytail:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md` or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
 
+You can also ask an agent at any time to propose a rule for the core. It checks whether the rule belongs there, as the core's `rule.corefit` says, searches the issues already here, and shows you the issue's whole text before filing it.
+
 ## The owner's review
 
 The loop has the owner review each prepared commit before it is made. The plugin names no review tool: the owner reviews the staged change their own way, and the agent waits for their word. A tool the owner names is read up from its own instructions and written into the project's local workflow. One such tool is agent-review.nvim, a Neovim plugin for Claude Code and Codex, which shows an agent's changes in Neovim and sends the comments back to it.
