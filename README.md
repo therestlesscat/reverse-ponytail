@@ -17,12 +17,14 @@ claude plugin marketplace add therestlesscat/reverse-ponytail#rc
 claude plugin install reverse-ponytail@reverse-ponytail
 ```
 
-In Codex, from a clone of this repository, as installing from GitHub is not yet checked there:
+In Codex, from GitHub:
 
 ```sh
-codex plugin marketplace add <path to the clone>
+codex plugin marketplace add therestlesscat/reverse-ponytail
 codex plugin add reverse-ponytail@reverse-ponytail
 ```
+
+Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, choose reverse-ponytail's session-start hook and trust it. It takes effect in the next session you start. Codex asks for this again after an update that changes the hook. Until it is trusted, Codex is not handed the core, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
 
 Either agent installs the `plugin/` folder only.
 
