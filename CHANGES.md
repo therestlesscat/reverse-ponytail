@@ -2,6 +2,14 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.21.0.120
+
+The rule on breaks is cut to what is broken and when a break is caught, and a number in a rule is a default, reverse-ponytail#63.
+
+- Changed [rule.breaks](WORKFLOW.md#rule.breaks): a break is caught when the assertion it aims at fails; how a break script is written is in its background. From reverse-ponytail#63.
+- Background [rule.breaks](WORKFLOW.md#rule.breaks): a new entry in step 6, Prepare the commit, on how a break script is written. From reverse-ponytail#63.
+- Background [rule.loopchange](WORKFLOW.md#rule.loopchange): the opening says that a number in a rule is a default, which the local workflow may set otherwise. From reverse-ponytail#63.
+
 ## 0.20.0.119
 
 Issue labels, the git identity and the tone of public comments are the project's own, reverse-ponytail#63.

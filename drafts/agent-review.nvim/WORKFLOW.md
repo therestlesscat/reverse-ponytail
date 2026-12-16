@@ -66,6 +66,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - <a id="localrule.12.issuewords"></a>**localrule.12.issuewords:** What [rule.messagepublic](../../WORKFLOW.md#rule.messagepublic) leaves to the project: every commit for an issue ends with a line of its own naming it: `Refs #N` on each commit but the last, `Fixes #N` on the last, so that the push to `rc`, the default branch, closes the issue; no issue is closed by hand. An issue an outside user opened gets `Refs #N` on its last commit too, and the owner closes it; the ask says so. Repo maintenance with no issue ([rule.issuefirst](../../WORKFLOW.md#rule.issuefirst)) carries neither.
 - <a id="localrule.13.versions"></a>**localrule.13.versions:** A plan gives the version of each commit, and a build review reads the version and the changelog line with the diff. Until the release, each commit that changes the tool or the skill raises N in `0.1.0-dev.N`, in `lua/agent_review/version.lua` and `.claude-plugin/plugin.json` (a test keeps them equal), so that each agent's plugin update fetches it and Neovim's version notice tells the copies apart; such a version is not tagged for now. After the release, the version is bumped where a user can see the change or a bug is fixed, and a commit is tagged when it carries a release version.
 - <a id="localrule.17.identity"></a>**localrule.17.identity:** Committed only as the project's own identity, set repo-locally; the hooks that refuse any other are never bypassed.
+- <a id="localrule.19.breakscript"></a>**localrule.19.breakscript:** Adds to [rule.breaks](../../WORKFLOW.md#rule.breaks): before a script that runs breaks is written, the entry on how one is written, in step 6 of the core's `WORKFLOW-BACKGROUND.md`, is read, as no session loads that file.
 
 ### Where these come from
 
@@ -74,6 +75,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 - **[localrule.12.issuewords](#localrule.12.issuewords): refs and fixes.** agent-review.nvim's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
 - **[localrule.13.versions](#localrule.13.versions): versions.** agent-review.nvim's rules 2.3, 2.18, 6.2, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
 - **[localrule.17.identity](#localrule.17.identity): the project's identity.** agent-review.nvim's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.19.breakscript](#localrule.19.breakscript): break scripts.** agent-review.nvim's rule 6.14. The core's rule held it until core 0.21.0.120 (reverse-ponytail#63).
 
 ## 7. Build review
 

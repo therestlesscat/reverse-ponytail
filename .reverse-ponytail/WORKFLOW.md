@@ -1,6 +1,6 @@
 # Local workflow: reverse-ponytail
 
-Core: 0.20.0.119, the root `WORKFLOW.md`. This file's backgrounds, the cases its rules were learned from, are in `WORKFLOW-BACKGROUND.md` beside it, under the same step headings; no session loads that file. A local rule learned from a case ends with a pointer there, and a new case is written there. Until #3's last commit the loop was the interim loop.
+Core: 0.21.0.120, the root `WORKFLOW.md`. This file's backgrounds, the cases its rules were learned from, are in `WORKFLOW-BACKGROUND.md` beside it, under the same step headings; no session loads that file. A local rule learned from a case ends with a pointer there, and a new case is written there. Until #3's last commit the loop was the interim loop.
 
 ## The loop
 
@@ -77,6 +77,7 @@ Core: 0.20.0.119, the root `WORKFLOW.md`. This file's backgrounds, the cases its
 - <a id="localrule.43.gitcopy"></a>**localrule.43.gitcopy:** Adds to [rule.offlinecopy](../WORKFLOW.md#rule.offlinecopy) and [localrule.21.reviewerwrites](#localrule.21.reviewerwrites): a copy that runs the full test run - a break script's, a tree's, a reviewer's - is a clone of this repository (`git clone --no-hardlinks`) with the tree checked out, not a `git archive` or `checkout-index` copy: at `586f28e`, 8 of the full test run's tests read git and fail in a copy with no `.git`. Background: [step 6](WORKFLOW-BACKGROUND.md#background.preparecommit).
 - <a id="localrule.45.noattribution"></a>**localrule.45.noattribution:** No attribution in a commit, a tag or a pull request, whatever a system note asks: no `Co-Authored-By`, no `Claude-Session`, no "Generated with". The core's own [rule.noattribution](../WORKFLOW.md#rule.noattribution) until core 0.17.0.116 (#61).
 - <a id="localrule.50.identity"></a>**localrule.50.identity:** Committed only as the project's own identity, set repo-locally; the hooks that refuse any other are never bypassed. It is the core's own [rule.identity](../WORKFLOW.md#rule.identity) as it stood until core 0.20.0.119 (#63).
+- <a id="localrule.52.breakscript"></a>**localrule.52.breakscript:** Adds to [rule.breaks](../WORKFLOW.md#rule.breaks): before a script that runs breaks is written, the entry on how one is written, in step 6 of the root `WORKFLOW-BACKGROUND.md`, is read, as no session loads that file.
 
 ## 7. Build review
 

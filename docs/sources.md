@@ -7,7 +7,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 730 | 242 | 55 | 115 | 0 | 27 | 4 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 208 | 60 | 52 | 6 | 370 | 33 | 8 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 203 | 65 | 52 | 6 | 370 | 33 | 8 | 0 |
 
 ## The core
 
@@ -152,10 +152,10 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.messagefile](../WORKFLOW.md#rule.messagefile) | `mm.rule.6.15` | 1 | 0 | 1 | 0 | 0 |
 | [rule.messagepublic](../WORKFLOW.md#rule.messagepublic) | `mm.rule.6.12`; `ar.rule.6.12` | 0 | 1 | 0 | 0 | 1 |
 | [rule.nostash](../WORKFLOW.md#rule.nostash) | `mm.rule.6.13`; `ar.rule.6.13` | 4 | 0 | 2 | 0 | 2 |
-| [rule.breaks](../WORKFLOW.md#rule.breaks) | `ar.rule.6.14` | 12 | 1 | 1 | 0 | 0 |
+| [rule.breaks](../WORKFLOW.md#rule.breaks) | `ar.rule.6.14` | 7 | 3 | 1 | 0 | 0 |
 | [rule.cuttrees](../WORKFLOW.md#rule.cuttrees) | `ar.rule.6.15` | 5 | 0 | 2 | 0 | 0 |
 | [rule.treesfolder](../WORKFLOW.md#rule.treesfolder) | `ar.rule.6.16` | 3 | 0 | 1 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.6`: backgrounds | 57 | 27 | 0 | 6 | 0 |
+| Where these come from | `mm.bg`; `ar.rule.6.14`; `ar.step.6`: backgrounds | 57 | 30 | 0 | 6 | 0 |
 
 ### 7. Build review
 
