@@ -176,32 +176,32 @@ class Project(Case):
 
 
 class CoresOwnRepository(Case):
-    """A repository whose root WORKFLOW.md is the core, as reverse-ponytail's is, and keeps no copy."""
+    """A repository whose plugin/core/WORKFLOW.md is the core, as reverse-ponytail's is, and keeps no copy."""
 
     def setUp(self):
         super().setUp()
         for path in (CORE, BACKGROUNDS, CHANGES):
             os.remove(os.path.join(self.root, path))
-        self.put("WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
-        self.put("WORKFLOW-BACKGROUND.md", BACKGROUNDS_TEXT)
-        self.put("CHANGES.md", CHANGES_TEXT)
-        self.put(LOCAL, LOCAL_TEXT.replace("core/WORKFLOW.md", "../WORKFLOW.md"))
+        self.put("plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+        self.put("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS_TEXT)
+        self.put("plugin/core/CHANGES.md", CHANGES_TEXT)
+        self.put(LOCAL, LOCAL_TEXT.replace("core/WORKFLOW.md", "../plugin/core/WORKFLOW.md"))
 
-    def test_its_root_files_stand_for_the_copy(self):
+    def test_its_own_files_stand_for_the_copy(self):
         r = self.run_check()
-        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../WORKFLOW.md\n")
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../plugin/core/WORKFLOW.md\n")
         self.assertIn("key check: 4 files, 3 keys, 1 failures", r.stderr)
 
-    def test_a_root_workflow_with_no_version_line_is_the_projects_own(self):
-        self.put("WORKFLOW.md", CORE_TEXT)
+    def test_a_plugin_core_workflow_with_no_version_line_is_the_projects_own(self):
+        self.put("plugin/core/WORKFLOW.md", CORE_TEXT)
         r = self.run_check()
         self.assertEqual(r.stdout.splitlines()[:3], [f"{CORE}: missing: setup writes it", f"{BACKGROUNDS}: missing: setup writes it",
                                                      f"{CHANGES}: missing: setup writes it"])
 
-    def test_a_byte_order_mark_on_the_root_core(self):
-        self.put("WORKFLOW.md", "\ufeff<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+    def test_a_byte_order_mark_on_its_own_core(self):
+        self.put("plugin/core/WORKFLOW.md", "\ufeff<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
         r = self.run_check()
-        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../WORKFLOW.md\n")
+        self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../plugin/core/WORKFLOW.md\n")
 
     def test_a_copy_is_read_when_there_is_one(self):
         self.put(CORE, CORE_TEXT)

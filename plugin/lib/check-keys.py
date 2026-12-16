@@ -12,8 +12,8 @@ working tree, tracked or not, as setup runs it before they are committed:
 .reverse-ponytail/WORKFLOW.md, .reverse-ponytail/core/WORKFLOW.md,
 .reverse-ponytail/core/WORKFLOW-BACKGROUND.md (#27) and .reverse-ponytail/core/CHANGES.md - nothing
 of the project's own, and no adapter, as adapters hold no anchors. In reverse-ponytail itself, which
-keeps no copy, the core's own WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md at the root stand for it: there .reverse-ponytail/core/ is missing and the root
-WORKFLOW.md opens with the core's version line. A copy, where there is one, wins.
+keeps no copy, the core's own WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md in plugin/core/ stand for
+it (#64): there .reverse-ponytail/core/ is missing and plugin/core/WORKFLOW.md opens with the core's version line. A copy, where there is one, wins.
 
 It checks the local workflow against the copy: of the six failures tools/keys/check.py names in
 reverse-ponytail itself, it reports those in the local workflow, each with its file and line, the
@@ -37,19 +37,19 @@ from reader import Tree  # noqa: E402
 FILES = (".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md",
          ".reverse-ponytail/core/CHANGES.md", ".reverse-ponytail/WORKFLOW.md")
 LOCAL = FILES[-1]
-# The core's own repository: its root files, which the local workflow links as ../WORKFLOW.md.
-OWN = ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md", LOCAL)
+# The core's own repository: its plugin/core/, which the local workflow links as ../plugin/core/WORKFLOW.md.
+OWN = ("plugin/core/WORKFLOW.md", "plugin/core/WORKFLOW-BACKGROUND.md", "plugin/core/CHANGES.md", LOCAL)
 # A local workflow may keep its own backgrounds beside it, as reverse-ponytail's does (#27): read when there.
 LOCAL_BACKGROUNDS = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
 MARK = "<!-- reverse-ponytail core "
 
 
 def paths(root):
-    """The four files: the copy's, or in the core's own repository its root files."""
+    """The four files: the copy's, or in the core's own repository those in its plugin/core/."""
     if os.path.exists(os.path.join(root, FILES[0])):
         return FILES
     try:
-        with open(os.path.join(root, "WORKFLOW.md"), encoding="utf-8-sig", errors="replace") as f:
+        with open(os.path.join(root, OWN[0]), encoding="utf-8-sig", errors="replace") as f:
             return OWN if f.readline().startswith(MARK) else FILES
     except OSError:
         return FILES

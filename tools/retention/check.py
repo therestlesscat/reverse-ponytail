@@ -63,7 +63,7 @@ class Targets:
     def blocks(self, path):
         """(blocks, lines) of a file, or None; a file the parser stops on is a failure and holds nothing."""
         if path not in self.cache:
-            text = self.tree.read(path)
+            text = self.tree.read(split.on_disk(path))
             got = None
             if text is not None:
                 try:
@@ -74,10 +74,13 @@ class Targets:
         return self.cache[path]
 
     def markdown(self):
-        # plugin/ holds a generated copy of the core (tools/plugin/build.py): its rules are the root's,
-        # so a rule there is never a target of its own, and a rule only there is found nowhere (#24).
+        # Of plugin/, the core's folder alone holds targets: a rule only in an adapter, a template or a
+        # skill is found nowhere (#24). The root still holds a copy of the core's files, which are no targets
+        # of their own; they go in #64's next commit, and this line with them.
+        copies = (split.CORE, split.BACKGROUNDS, "CHANGES.md")
         return sorted(p for p in self.tree.files()
-                      if p.endswith(".md") and not p.startswith(("tools/retention/", "plugin/")))
+                      if p.endswith(".md") and not p.startswith("tools/retention/") and p not in copies
+                      and (p.startswith(split.CORE_FOLDER) or not p.startswith("plugin/")))
 
     def rule(self, key, paths=None):
         """[(path, line)] of each place a rule's anchor is written with this key, and the block of each."""
@@ -630,11 +633,11 @@ class Check:
             path, heading = target.split("#", 1)
             sections = self.targets.sections(path)
             if sections is None:
-                return None, f"target file {path} is not in git's index"
+                return None, f"target file {split.on_disk(path)} is not in git's index"
             if heading not in sections:
                 return None, f"target section {target} does not exist"
             if len(sections[heading]) > 1:
-                places = ", ".join(f"{path}:{b.line}" for b, _ in sections[heading])
+                places = ", ".join(f"{split.on_disk(path)}:{b.line}" for b, _ in sections[heading])
                 return None, f"target section {target} is found in {places}"
             return (target, *sections[heading][0]), None
         if not target.startswith("rule."):
@@ -676,7 +679,7 @@ class Check:
             sections = self.targets.sections(SETTINGS_LIST[0])
             listed = (sections or {}).get(SETTINGS_LIST[1]) or []
             if not any(b.kind == "rule" and b.key == detail for _, under in listed for b in under):
-                self.fail(src, key, f"detail {detail} is not in \"{SETTINGS_LIST[1]}\" of the root {SETTINGS_LIST[0]}", line)
+                self.fail(src, key, f"detail {detail} is not in \"{SETTINGS_LIST[1]}\" of {split.on_disk(SETTINGS_LIST[0])}", line)
         else:
             self.draft(src, key, detail, line)
 
@@ -727,7 +730,8 @@ class Check:
                 self.fail(None, path, "in HEAD, gone from the tree")
             return
         want = split.render(split.rows({name: v[1] for name, v in loaded.items()},
-                                       self.tree.read(split.CORE) or "", self.tree.read(split.BACKGROUNDS) or ""))
+                                       self.tree.read(split.on_disk(split.CORE)) or "",
+                                       self.tree.read(split.on_disk(split.BACKGROUNDS)) or ""))
         if have != want:
             a, b = have.splitlines(), want.splitlines()
             line = next((i for i, (x, y) in enumerate(zip(a, b)) if x != y), min(len(a), len(b))) + 1

@@ -70,8 +70,8 @@ class RowsAndRender(unittest.TestCase):
         _, link, origin, counts = self.row(t, "rule.drybench")
         self.assertEqual((counts["kept"], counts["merged"]), (1, 2))
         self.assertEqual(origin, "`aa.rule.1.1`; `aa.step.1`: paragraphs; `bb.rule.1.1`")
-        self.assertEqual(link, "../WORKFLOW.md#rule.drybench")
-        self.assertIn("| [rule.drybench](../WORKFLOW.md#rule.drybench) | `aa.rule.1.1`; `aa.step.1`: paragraphs; "
+        self.assertEqual(link, "../plugin/core/WORKFLOW.md#rule.drybench")
+        self.assertIn("| [rule.drybench](../plugin/core/WORKFLOW.md#rule.drybench) | `aa.rule.1.1`; `aa.step.1`: paragraphs; "
                       "`bb.rule.1.1` | 1 | 0 | 0 | 0 | 2 |", split.render(t))
 
     def test_a_cycle_of_merges_ends_and_counts_each_piece_once(self):
@@ -95,8 +95,8 @@ class RowsAndRender(unittest.TestCase):
             ("localrule.2.gauge", "../drafts/one/WORKFLOW.md#localrule.2.gauge", 0, 1, 0),
             ("localrule.10.later", "../drafts/one/WORKFLOW.md#localrule.10.later", 1, 0, 0)])
         text = split.render(t)
-        self.assertIn("| [rule.gauge](../WORKFLOW.md#rule.gauge) | `aa.rule.1.2` | 0 | 0 | 1 | 0 | 0 |", text)
-        self.assertIn("| [setting.benchmat](../WORKFLOW.md#setting.benchmat) | 1 | `aa.rule.1.1` |", text)
+        self.assertIn("| [rule.gauge](../plugin/core/WORKFLOW.md#rule.gauge) | `aa.rule.1.2` | 0 | 0 | 1 | 0 | 0 |", text)
+        self.assertIn("| [setting.benchmat](../plugin/core/WORKFLOW.md#setting.benchmat) | 1 | `aa.rule.1.1` |", text)
         self.assertIn("| Place | From | Held for a project | Kept | Reworded | Made general | Converted | Merged |", text)
         self.assertIn("| Settings | `aa.rule.2.1` | 0 | 1 | 1 | 0 | 1 | 0 |", text)
         self.assertIn("| [localrule.10.later](../drafts/one/WORKFLOW.md#localrule.10.later) | `aa.rule.2.1` "
@@ -177,7 +177,7 @@ class TheComparison(CheckCase):
         self.assertFails("docs/sources.md: differs", "--staged")
         self.repos.map()
         self.assertPasses("--staged")
-        with open(os.path.join(self.repos.root, "WORKFLOW.md"), "a", encoding="utf-8") as f:
+        with open(os.path.join(self.repos.root, "plugin/core/WORKFLOW.md"), "a", encoding="utf-8") as f:
             f.write("- <a id=\"setting.newone\"></a>**setting.newone:** a new setting.\n")
         self.repos.stage(".")
         self.assertFails("docs/sources.md: differs", "--staged")
@@ -196,11 +196,11 @@ class TheComparison(CheckCase):
         self.assertFails("docs/sources.md: differs", "--staged")
         self.repos.stage(".")
         self.assertPasses("--staged")
-        with open(os.path.join(self.repos.root, "WORKFLOW.md"), encoding="utf-8") as f:
+        with open(os.path.join(self.repos.root, "plugin/core/WORKFLOW.md"), encoding="utf-8") as f:
             core = f.read()
-        disk("WORKFLOW.md", core + "- <a id=\"setting.newone\"></a>**setting.newone:** a new setting.\n")
-        self.repos.stage("WORKFLOW.md")
-        disk("WORKFLOW.md", core)
+        disk("plugin/core/WORKFLOW.md", core + "- <a id=\"setting.newone\"></a>**setting.newone:** a new setting.\n")
+        self.repos.stage("plugin/core/WORKFLOW.md")
+        disk("plugin/core/WORKFLOW.md", core)
         self.assertFails("docs/sources.md: differs", "--staged")
 
     def test_a_commit_is_compared_as_it_was_committed(self):

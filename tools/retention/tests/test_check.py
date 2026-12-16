@@ -60,8 +60,8 @@ DRAFT = """# A project's draft
 class CheckCase(unittest.TestCase):
     def setUp(self):
         self.repos = Repos()
-        self.repos.write("WORKFLOW.md", CORE)
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS)
         self.repos.write("drafts/one/WORKFLOW.md", DRAFT)
         self.repos.new_ledgers()
         self.repos.stage(".")
@@ -92,7 +92,7 @@ class TheFourNamedBreaks(CheckCase):
     def test_kept_sentence_deleted_from_its_target(self):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
         self.assertPasses()
-        self.repos.write("WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
         self.assertFails("aa.rule.1.1.s1 (aa.line.5): kept, but rule.drybench does not hold its text")
 
     # Check 2.
@@ -100,7 +100,7 @@ class TheFourNamedBreaks(CheckCase):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
         moved = CORE.replace("**rule.drybench:** The lid is opened on a dry bench.", "**rule.drybench:** Gone.")
         moved = moved.replace("Something else entirely.", "The lid is opened on a dry bench.")
-        self.repos.write("WORKFLOW.md", moved)
+        self.repos.write("plugin/core/WORKFLOW.md", moved)
         self.assertFails("kept, but rule.drybench does not hold its text")
 
     # Check 3.
@@ -235,7 +235,7 @@ class Targets(CheckCase):
         self.outcome("aa.step.1.background.1.s2", target="WORKFLOW-BACKGROUND.md#2. Measure / Where these come from")
         self.assertFails("does not hold its text")
         self.outcome("aa.step.1.background.1.s2", target=target)
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("A drop reached", "Once a drop reached"))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("A drop reached", "Once a drop reached"))
         self.assertFails("does not hold its text")
 
     def test_kept_heading(self):
@@ -263,7 +263,7 @@ class Targets(CheckCase):
         self.repos.write("OTHER.md", '- <a id="rule.drybench"></a>**rule.drybench:** Again.\n')
         self.repos.stage(".")
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
-        self.assertFails("core rule rule.drybench is found in OTHER.md:1, WORKFLOW.md:5")
+        self.assertFails("core rule rule.drybench is found in OTHER.md:1, plugin/core/WORKFLOW.md:5")
 
 
 class Modes(CheckCase):
@@ -272,9 +272,14 @@ class Modes(CheckCase):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
         self.assertPasses("--staged")
         self.assertPasses()
-        self.repos.write("WORKFLOW.md", "# Broken\n")
+        self.repos.write("plugin/core/WORKFLOW.md", "# Broken\n")
         self.assertPasses("--staged")
         self.assertFails("core rule rule.drybench is found in no tracked Markdown file")
+
+    def test_a_core_file_that_is_missing_is_named_where_it_belongs(self):
+        self.outcome("aa.step.1.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
+        git(self.repos.root, "rm", "-q", "--cached", "plugin/core/WORKFLOW-BACKGROUND.md")
+        self.assertFails("target file plugin/core/WORKFLOW-BACKGROUND.md is not in git's index", "--staged")
 
     def test_target_in_an_ignored_file(self):
         self.repos.write("ignored/core.md", CORE)
@@ -287,7 +292,7 @@ class Modes(CheckCase):
         self.repos.commit()
         sha = git(self.repos.root, "rev-parse", "HEAD").strip()
         self.assertPasses("--commit", sha)
-        self.repos.write("WORKFLOW.md", "# Broken\n")
+        self.repos.write("plugin/core/WORKFLOW.md", "# Broken\n")
         self.repos.stage(".")
         self.repos.commit()
         self.assertFails("is found in no tracked Markdown file", "--commit", git(self.repos.root, "rev-parse", "HEAD").strip())
@@ -304,7 +309,7 @@ class FromTheBuildReview(CheckCase):
         self.assertIn("aa.rule.2.1.s1 (aa.line.17): dropped with no answer", out)
 
     def test_a_target_section_with_odd_quotes(self):
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("Its reading drifted.", 'Its reading drifted 2" a day.'))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("Its reading drifted.", 'Its reading drifted 2" a day.'))
         self.outcome("aa.step.1.background.1.s3", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start")
         self.assertFails("WORKFLOW-BACKGROUND.md#1. Start: cannot be cut into pieces")
 
@@ -321,12 +326,12 @@ class FromTheBuildReview(CheckCase):
         self.assertIn("nosuchsha is not a commit", out)
 
     def test_a_heading_path_found_twice(self):
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS + "\n## 1. Start\n\n### Where these come from\n\n- **Again.** x.\n")
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS + "\n## 1. Start\n\n### Where these come from\n\n- **Again.** x.\n")
         self.outcome("aa.step.1.background.1.s2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start / Where these come from")
-        self.assertFails("is found in WORKFLOW-BACKGROUND.md:5, WORKFLOW-BACKGROUND.md:21")
+        self.assertFails("is found in plugin/core/WORKFLOW-BACKGROUND.md:5, plugin/core/WORKFLOW-BACKGROUND.md:21")
 
     def test_a_kept_title_targets_the_files_title(self):
-        self.repos.write("WORKFLOW.md", CORE.replace("# The core", "# Steps one"))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("# The core", "# Steps one"))
         self.outcome("aa.step.0.heading.1", outcome="kept", target="WORKFLOW.md#")
         self.assertPasses()
 
@@ -337,7 +342,7 @@ class FromTheBuildReview(CheckCase):
     def test_the_titles_section_is_the_opening_alone(self):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="WORKFLOW.md#")
         self.assertFails("kept, but WORKFLOW.md# does not hold its text")
-        self.repos.write("WORKFLOW.md", CORE.replace("# The core\n", "# The core\n\nThe lid is opened on a dry bench.\n"))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("# The core\n", "# The core\n\nThe lid is opened on a dry bench.\n"))
         self.repos.stage(".")
         self.assertPasses()
 
@@ -346,7 +351,7 @@ class FromTheBuildReview(CheckCase):
         self.repos.write("tools/retention/notes.md", '- <a id="rule.drybench"></a>**rule.drybench:** Not counted.\n')
         self.repos.stage(".")
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
-        self.assertFails("core rule rule.drybench is found in OTHER.md:1, WORKFLOW.md:5")
+        self.assertFails("core rule rule.drybench is found in OTHER.md:1, plugin/core/WORKFLOW.md:5")
 
     def test_rules_under_tools_retention_are_not_targets(self):
         self.repos.write("tools/retention/notes.md", '- <a id="rule.drybench"></a>**rule.drybench:** Not counted.\n')
@@ -361,7 +366,7 @@ class FromTheBuildReview(CheckCase):
         self.assertPasses()
 
     def test_a_rule_found_only_in_the_plugins_copy_is_found_nowhere(self):
-        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("rule.drybench", "rule.onlyplugin"))
+        self.repos.write("plugin/templates/WORKFLOW.md", CORE.replace("rule.drybench", "rule.onlyplugin"))
         self.repos.stage(".")
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.onlyplugin")
         self.assertFails("core rule rule.onlyplugin is found in no tracked Markdown file")
@@ -402,13 +407,13 @@ class FromTheBuildReview(CheckCase):
         self.repos.commit()
         self.assertFails("set back to pending from kept", "--commit", back)
         self.assertPasses("--commit", root)
-        self.repos.write("WORKFLOW.md", "# Broken\n")
+        self.repos.write("plugin/core/WORKFLOW.md", "# Broken\n")
         self.repos.stage(".")
         self.assertPasses("--commit", git(self.repos.root, "rev-parse", "HEAD").strip())
-        self.repos.write("WORKFLOW.md", CORE)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench")
         self.repos.commit()
-        git(self.repos.root, "rm", "-q", "--cached", "WORKFLOW.md")
+        git(self.repos.root, "rm", "-q", "--cached", "plugin/core/WORKFLOW.md")
         self.assertPasses("--commit", git(self.repos.root, "rev-parse", "HEAD").strip())
 
     def test_cross_source_merges_by_text_and_step(self):
@@ -422,7 +427,7 @@ class FromTheBuildReview(CheckCase):
 
     def test_merges_by_the_numbers_of_a_background_title(self):
         self.outcome("bb.rule.1.2.s1", outcome="kept", target="rule.gauge")
-        self.repos.write("WORKFLOW.md", CORE.replace("signed, and filed.", "signed, and filed. The card is kept."))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("signed, and filed.", "signed, and filed. The card is kept."))
         self.repos.stage(".")
         self.outcome("aa.step.1.background.2.s2", outcome="merged", target="bb.rule.1.2.s1", why="w")
         self.assertPasses()
@@ -444,23 +449,23 @@ class FromTheBuildReview(CheckCase):
                         "The gauge is read twice; the card is filled in today, signed, and filed.",
                         "First, The gauge is read twice; the card is filled in, signed, and filed."):
             with self.subTest(changed=changed):
-                self.repos.write("WORKFLOW.md", CORE.replace(sentence, changed))
+                self.repos.write("plugin/core/WORKFLOW.md", CORE.replace(sentence, changed))
                 self.assertFails("rule.gauge does not hold its text")
         for key in ("aa.rule.1.2.s1.c1", "aa.rule.1.2.s1.c2"):
             self.outcome(key, outcome="pending", target=None)
-        self.repos.write("WORKFLOW.md", CORE.replace(sentence, "The gauge is read twice; the card is filled in and signed, and filed."))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace(sentence, "The gauge is read twice; the card is filled in and signed, and filed."))
         self.assertFails("aa.rule.1.2.s1.c3 (aa.line.6): kept, but rule.gauge does not hold its text")
 
     def test_a_sentence_with_a_semicolon_kept_across_kinds(self):
         self.outcome("aa.rule.1.2.s1.c2", outcome="kept", target="WORKFLOW.md#1. Start")
-        self.repos.write("WORKFLOW.md", CORE + "\n## 3. Notes\n\nThe gauge is read twice; the card is filled in, signed, and filed.\n")
+        self.repos.write("plugin/core/WORKFLOW.md", CORE + "\n## 3. Notes\n\nThe gauge is read twice; the card is filled in, signed, and filed.\n")
         self.outcome("aa.rule.1.2.s1.c2", target="WORKFLOW.md#3. Notes")
         self.assertPasses()
 
     def test_settings_and_adapters_only_from_their_section(self):
         self.outcome("aa.rule.1.1.s1", outcome="made general", target="rule.drybench", why="w", detail="setting.benchmat")
         self.assertPasses()
-        self.repos.write("WORKFLOW.md", CORE.replace("## Settings and adapters", "## Other"))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("## Settings and adapters", "## Other"))
         self.assertFails("detail setting.benchmat is not in")
 
     def test_made_general_and_converted_need_their_target_and_why(self):
@@ -502,14 +507,14 @@ class TheGuardOf3n(CheckCase):
     def test_a_draft_need_not_name_a_retired_setting(self):
         """#34: a setting the core marks retired needs no line in a draft's "Settings"."""
         lever = "- Lever ([setting.lever](../../WORKFLOW.md#setting.lever)): the left one.\n"
-        self.repos.write("WORKFLOW.md", CORE.replace("**setting.lever:** which lever", "**setting.lever:** Retired: which lever"))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("**setting.lever:** which lever", "**setting.lever:** Retired: which lever"))
         self.repos.write("drafts/one/WORKFLOW.md", DRAFT.replace(lever, ""))
         self.repos.stage(".")
         self.assertPasses()
 
     def test_a_cross_source_merge_of_other_text_needs_a_why(self):
         self.outcome("bb.rule.1.2.s1", outcome="kept", target="rule.other")
-        self.repos.write("WORKFLOW.md", CORE.replace("Something else entirely.", "The card is kept."))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("Something else entirely.", "The card is kept."))
         self.repos.stage(".")
         self.outcome("aa.rule.1.2.s1.c1", outcome="merged", target="bb.rule.1.2.s1")
         self.assertFails("of the other source, whose text differs, with no why")
@@ -528,7 +533,7 @@ class TheGuardOf3n(CheckCase):
     def test_a_held_piece_left_in_a_core_rule(self):
         self.outcome("aa.rule.1.1.s1", outcome="held for a project", target="drafts/one/WORKFLOW.md#localrule.1.bench")
         self.assertFails("held for a project, but core rule rule.drybench still holds its text")
-        self.repos.write("WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened.").replace(
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened.").replace(
             "\n## Settings and adapters", "\n### Where these come from\n\n- **Bench.** The lid is opened on a dry bench.\n"
             "\n## Settings and adapters"))
         self.repos.stage(".")
@@ -579,11 +584,11 @@ class KindsCountsReadingsRelease(CheckCase):
     # Check 13.
     def test_one_text_kept_twice(self):
         target = "WORKFLOW-BACKGROUND.md#1. Start / Where these come from"
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "*Backs 1.1.*\n\n- **The bench.**"))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "*Backs 1.1.*\n\n- **The bench.**"))
         self.outcome("aa.step.1.paragraph.1.s1", outcome="kept", target=target)
         self.outcome("aa.step.2.paragraph.1.s1", outcome="kept", target=target)
         self.assertFails("one of 2 kept pieces of one text, which " + target + " holds 1 times")
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "*Backs 1.1.*\n\n*Backs 1.1.*\n\n- **The bench.**"))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "*Backs 1.1.*\n\n*Backs 1.1.*\n\n- **The bench.**"))
         self.assertPasses()
 
     # Check 14.
@@ -595,10 +600,10 @@ class KindsCountsReadingsRelease(CheckCase):
         self.assertEqual(self.repos.check("--read", "aa.rule.1.1.s1")[0], 0)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
-        self.repos.write("WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry, clean bench."))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry, clean bench."))
         self.repos.stage(".")
         self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
-        self.repos.write("WORKFLOW.md", CORE)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
         self.outcome("aa.rule.1.1.s1", why="w, said again")
@@ -615,11 +620,11 @@ class KindsCountsReadingsRelease(CheckCase):
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
         pointer = " Background: [step 1](WORKFLOW-BACKGROUND.md#background.start), [step A](WORKFLOW-BACKGROUND.md#background.agents)."
-        self.repos.write("WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry bench." + pointer)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry bench." + pointer)
                                             .replace("signed, and filed.", "signed, and filed." + pointer))
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
-        self.repos.write("WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry, clean bench." + pointer))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("on a dry bench.", "on a dry, clean bench." + pointer))
         self.repos.stage(".")
         self.assertFails("aa.rule.1.1.s1 (aa.line.5): not read", "--staged", "--release")
 
@@ -694,7 +699,7 @@ class KindsCountsReadingsRelease(CheckCase):
         # Each change leaves the target text as it was, so only the field itself can make the reading stale.
         same = CORE.replace("Something else entirely.", "The lid is opened on a dry bench.").replace(
             "which lever opens the lid.", "what the bench stands on.")
-        self.repos.write("WORKFLOW.md", same)
+        self.repos.write("plugin/core/WORKFLOW.md", same)
         self.repos.stage(".")
         self.assertEqual(self.repos.check("--read", key)[0], 0)
         self.repos.stage(".")
@@ -716,7 +721,7 @@ class KindsCountsReadingsRelease(CheckCase):
                     for n, r in rows.items():
                         self.repos.save(n, r)
                     self.repos.stage(".")
-        self.repos.write("WORKFLOW.md", same.replace("what the bench stands on.", "what the bench stands on, and why.", 1))
+        self.repos.write("plugin/core/WORKFLOW.md", same.replace("what the bench stands on.", "what the bench stands on, and why.", 1))
         self.repos.stage(".")
         self.assertFails(f"{key} (aa.line.23): not read", "--staged", "--release")
 
@@ -782,26 +787,26 @@ class KindsCountsReadingsRelease(CheckCase):
         self.outcome("aa.rule.1.1.s1", outcome="kept", target="rule.drybench", answer=None)
         self.assertPasses("--staged", "--release")
         self.outcome("aa.rule.2.1.s1", outcome="kept", target="rule.other", answer=None)
-        self.repos.write("WORKFLOW.md", CORE.replace("Something else entirely.", "The reading is written down."))
+        self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("Something else entirely.", "The reading is written down."))
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
         self.outcome("aa.step.1.background.1.s1", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start", answer=None)
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**"))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**"))
         self.repos.stage(".")
         self.assertFails("aa.step.1.background.1.s1 (aa.line.12): not read", "--staged", "--release")
 
     def test_a_kept_piece_is_read_against_its_own_block(self):
         self.all_read()
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**"))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**"))
         self.outcome("aa.step.1.background.1.s1", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start", answer=None)
         self.assertEqual(self.repos.check("--read", "aa.step.1.background.1.s1")[0], 0)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
         changed = BACKGROUNDS.replace("- **The bench.**", "- **1.1 The bench.**").replace("Its reading drifted.", "Its reading drifted, once.")
-        self.repos.write("WORKFLOW-BACKGROUND.md", changed)
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", changed)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
-        self.repos.write("WORKFLOW-BACKGROUND.md", changed.replace("A drop reached the gauge once.", "A drop reached the gauge once, at noon."))
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", changed.replace("A drop reached the gauge once.", "A drop reached the gauge once, at noon."))
         self.repos.stage(".")
         self.assertFails("aa.step.1.background.1.s1 (aa.line.12): not read", "--staged", "--release")
 
@@ -902,9 +907,9 @@ class ChangedUpstream(CheckCase):
         self.upstream(kinds=["owner"], was={"pin": self.pin, "outcome": "dropped", "file": "WORKFLOW.md"},
                       answer="#2", target=None)
         self.assertPasses()
-        self.repos.write("WORKFLOW.md", CORE + "\nNever open the lid while the bench is wet.\n")
+        self.repos.write("plugin/core/WORKFLOW.md", CORE + "\nNever open the lid while the bench is wet.\n")
         self.repos.stage(".")
-        self.assertFails(f"aa.rule.1.9.s1@{self.pin}: owner quote 1 found in WORKFLOW.md")
+        self.assertFails(f"aa.rule.1.9.s1@{self.pin}: owner quote 1 found in plugin/core/WORKFLOW.md")
 
     def test_a_line_changed_upstream_in_head_stays_as_it_was(self):
         key = self.upstream()
@@ -984,13 +989,13 @@ class ChangedUpstream(CheckCase):
         self.assertEqual(self.repos.check("--read", key)[0], 0)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
-        with open(os.path.join(self.repos.root, "WORKFLOW.md"), encoding="utf-8") as f:
+        with open(os.path.join(self.repos.root, "plugin/core/WORKFLOW.md"), encoding="utf-8") as f:
             core = f.read()
-        self.repos.write("WORKFLOW.md", core.replace("**rule.drybench:** The lid is opened on a dry bench.",
+        self.repos.write("plugin/core/WORKFLOW.md", core.replace("**rule.drybench:** The lid is opened on a dry bench.",
                                                      "**rule.drybench:** The lid is opened on a dry bench, and wiped."))
         self.repos.stage(".")
         self.assertFails(f"{key}: changed upstream and not read", "--staged", "--release")
-        self.repos.write("WORKFLOW.md", core)
+        self.repos.write("plugin/core/WORKFLOW.md", core)
         self.repos.stage(".")
         self.assertPasses("--staged", "--release")
 

@@ -36,8 +36,8 @@ TOOLS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 class LeakCase(unittest.TestCase):
     def setUp(self):
         self.repos = Repos(ONE, TWO)
-        self.repos.write("WORKFLOW.md", CORE)
-        self.repos.write("WORKFLOW-BACKGROUND.md", BACKGROUNDS)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
+        self.repos.write("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS)
         self.repos.write("drafts/one/WORKFLOW.md", DRAFT)
         self.repos.new_ledgers()
         for key, kinds in ((FOUR, ["owner"]), (LONG, ["owner"]), (SHORT, ["owner", "owner"]),
@@ -301,7 +301,7 @@ class Hooks(LeakCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_a_commit_that_loses_a_kept_piece(self):
-        self.put("WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
+        self.put("plugin/core/WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
         self.refused(self.run_git("commit", "-q", "-m", "lose"), "does not hold its text")
 
     def test_a_verbose_commit_that_removes_a_leak(self):
@@ -320,11 +320,11 @@ class Hooks(LeakCase):
         env = dict(split.clean_env(), GIT_INDEX_FILE=index)
         broken = CORE.replace("The lid is opened on a dry bench.", "The lid is opened.")
         self.assertEqual(self.run_git("read-tree", "HEAD", env=env).returncode, 0)
-        self.repos.write("WORKFLOW.md", broken)
-        self.assertEqual(self.run_git("add", "WORKFLOW.md", env=env).returncode, 0)
-        self.repos.write("WORKFLOW.md", CORE)
+        self.repos.write("plugin/core/WORKFLOW.md", broken)
+        self.assertEqual(self.run_git("add", "plugin/core/WORKFLOW.md", env=env).returncode, 0)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
         self.refused(self.run_git("commit", "-q", "-m", "tmp", env=env), "does not hold its text")
-        self.put("WORKFLOW.md", broken)
+        self.put("plugin/core/WORKFLOW.md", broken)
         self.assertEqual(self.run_git("read-tree", "HEAD", env=env).returncode, 0)
         self.repos.write("notes.md", "clean\n")
         self.assertEqual(self.run_git("add", "notes.md", env=env).returncode, 0)
@@ -333,17 +333,17 @@ class Hooks(LeakCase):
 
     def test_a_commit_of_paths_is_checked_as_its_own_index(self):
         broken = CORE.replace("The lid is opened on a dry bench.", "The lid is opened.")
-        self.repos.write("WORKFLOW.md", broken)
-        self.refused(self.run_git("commit", "-q", "-m", "path", "WORKFLOW.md"), "does not hold its text")
-        self.put("WORKFLOW.md", broken)
-        self.repos.write("WORKFLOW.md", CORE)
+        self.repos.write("plugin/core/WORKFLOW.md", broken)
+        self.refused(self.run_git("commit", "-q", "-m", "path", "plugin/core/WORKFLOW.md"), "does not hold its text")
+        self.put("plugin/core/WORKFLOW.md", broken)
+        self.repos.write("plugin/core/WORKFLOW.md", CORE)
         self.repos.write("notes.md", "clean\n")
         self.run_git("add", "-N", "notes.md")
         r = self.run_git("commit", "-q", "-m", "path", "notes.md")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
 
     def test_a_push_whose_tip_loses_a_kept_piece(self):
-        self.put("WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
+        self.put("plugin/core/WORKFLOW.md", CORE.replace("The lid is opened on a dry bench.", "The lid is opened."))
         self.assertEqual(self.run_git("commit", "-q", "--no-verify", "-m", "lose").returncode, 0)
         self.refused(self.run_git("push", "-q", "origin", "HEAD:refs/heads/rc"), "does not hold its text")
 

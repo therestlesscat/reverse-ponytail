@@ -288,12 +288,13 @@ class Backgrounds(unittest.TestCase):
     def test_this_repositorys_pointers_hold(self):
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
         texts = {}
-        for p in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/WORKFLOW-BACKGROUND.md"):
+        for p in ("plugin/core/WORKFLOW.md", "plugin/core/WORKFLOW-BACKGROUND.md", ".reverse-ponytail/WORKFLOW.md",
+                  ".reverse-ponytail/WORKFLOW-BACKGROUND.md"):
             with open(os.path.join(root, p), encoding="utf-8") as f:
                 texts[p] = f.read()
         self.assertEqual(check.pointer_failures(texts), [])
         # 27b gave 101 rules a pointer; #33's new rules, each learned from a case, have one too: 3 in 33c, 5 in 33d; 33e's rule.messagefile, and rule.breaks with its first case; 33f's two, and rule.offlinecopy with its first; rule.cuttrees with its first, from #33's learnings; rule.keys with its first (#39); core 0.13.0's three, rule.failingcheck, rule.replacecheck and rule.movesearch (#45, #51, #55).
-        self.assertEqual(sum(1 for line in texts["WORKFLOW.md"].split("\n") if " Background: [step " in line), 119)
+        self.assertEqual(sum(1 for line in texts["plugin/core/WORKFLOW.md"].split("\n") if " Background: [step " in line), 119)
         # 27d: this repository's own local rules point at its own local backgrounds, "The loop" among them; #32's
         # learnings add two, and #34's one; #39 deletes two; the learnings after core 0.13.0 add one,
         # and those of 2026-12-16 two.
@@ -309,8 +310,11 @@ class Modes(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = self.tmp.name
         self.git("init", "-q")
-        for path, text in dict(GOOD, **{"tools/x/WORKFLOW.md": "[x](#rule.nowhere)\n"}).items():
-            self.write(path, text)
+        for path, text in GOOD.items():
+            self.write("plugin/core/WORKFLOW.md" if path == "WORKFLOW.md" else path,
+                       text.replace("../WORKFLOW.md", "../plugin/core/WORKFLOW.md"))
+        self.write("tools/x/WORKFLOW.md", "[x](#rule.nowhere)\n")
+        self.write("plugin/adapters/x.md", "[x](#rule.nowhere)\n")
         self.git("add", ".")
         self.git("commit", "-q", "-m", "one")
 
@@ -336,9 +340,9 @@ class Modes(unittest.TestCase):
 
     def test_staged_and_committed_trees_are_checked_against_the_one_before(self):
         self.assertEqual(self.run_check("--staged"), (0, ""))
-        self.write("WORKFLOW.md", CORE.replace("- <a id=\"rule.gauge\"></a>**rule.gauge:** The gauge is read twice, as `rule.drybench` says.\n", ""))
+        self.write("plugin/core/WORKFLOW.md", CORE.replace("- <a id=\"rule.gauge\"></a>**rule.gauge:** The gauge is read twice, as `rule.drybench` says.\n", ""))
         self.assertEqual(self.run_check("--staged")[0], 0)
-        self.git("add", "WORKFLOW.md")
+        self.git("add", "plugin/core/WORKFLOW.md")
         code, out = self.run_check("--staged")
         self.assertEqual(code, 1)
         self.assertIn("WORKFLOW.md:4: rule.gauge, defined before, is no longer defined", out)
@@ -350,29 +354,29 @@ class Modes(unittest.TestCase):
         self.assertEqual(self.run_check("--commit", "0" * 40)[0], 2)
 
     def test_the_files_it_reads_and_the_ones_it_skips(self):
-        for path in ("docs/x.md", "drafts/p/WORKFLOW.md", "CHANGES.md", "WORKFLOW-BACKGROUND.md", "docs/sub/x.md"):
+        for path in ("docs/x.md", "drafts/p/WORKFLOW.md", "plugin/core/CHANGES.md", "plugin/core/WORKFLOW-BACKGROUND.md", "docs/sub/x.md"):
             self.write(path, "See `rule.nowhere`.\n")
         self.git("add", ".")
         code, out = self.run_check("--staged")
         self.assertEqual(code, 1)
         named = sorted(line.split(":", 1)[0] for line in out.splitlines())
-        self.assertEqual(named, ["CHANGES.md", "WORKFLOW-BACKGROUND.md", "docs/x.md", "drafts/p/WORKFLOW.md"])
+        self.assertEqual(named, ["docs/x.md", "drafts/p/WORKFLOW.md", "plugin/core/CHANGES.md", "plugin/core/WORKFLOW-BACKGROUND.md"])
 
 
     def test_a_rule_changed_with_no_changelog_line_fails_the_commit(self):
         core = "<!-- reverse-ponytail core 0.1.0 -->\n" + CORE
-        self.write("WORKFLOW.md", core)
+        self.write("plugin/core/WORKFLOW.md", core)
         self.git("add", ".")
         self.git("commit", "-q", "-m", "versioned")
-        self.write("WORKFLOW.md", core.replace("0.1.0", "0.2.0").replace("read twice,", "read three times,"))
-        self.write("CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed [rule.drybench](WORKFLOW.md#rule.drybench): x.\n")
+        self.write("plugin/core/WORKFLOW.md", core.replace("0.1.0", "0.2.0").replace("read twice,", "read three times,"))
+        self.write("plugin/core/CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed [rule.drybench](WORKFLOW.md#rule.drybench): x.\n")
         self.git("add", ".")
         code, out = self.run_check("--staged")
         self.assertEqual(code, 1)
         self.assertIn("rule.gauge changed in the core, and no line under 0.2.0 names it", out)
 
     def test_a_changelog_line_out_of_its_form_fails_the_commit(self):
-        self.write("CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed the gauge's wording.\n")
+        self.write("plugin/core/CHANGES.md", "# Changes\n\n## 0.2.0\n\n- Changed the gauge's wording.\n")
         self.git("add", ".")
         code, out = self.run_check("--staged")
         self.assertEqual(code, 1)
@@ -413,7 +417,7 @@ class Changelog(unittest.TestCase):
         self.assertEqual(check.changelog_failures(CHANGES), [])
 
     def test_this_repositorys_changelog_passes(self):
-        with open(os.path.join(split.ROOT, "CHANGES.md"), encoding="utf-8") as f:
+        with open(os.path.join(split.ROOT, "plugin/core/CHANGES.md"), encoding="utf-8") as f:
             self.assertEqual(check.changelog_failures(f.read()), [])
 
     def test_a_line_with_no_key_fails_naming_its_line(self):
@@ -467,7 +471,7 @@ class Unlogged(unittest.TestCase):
 
     def test_a_changed_rule_no_line_names_fails(self):
         got = check.unlogged(self.NOW.replace("Two.", "Two, too."), self.LOG, self.BASE)
-        self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
+        self.assertEqual(got, [("plugin/core/CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
 
     POINTED = " Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue)."
 
@@ -504,7 +508,7 @@ class Unlogged(unittest.TestCase):
 
     def test_a_pointer_alone_named_in_no_line_fails(self):
         got = check.unlogged(self.NOW.replace("Two.", "Two." + self.POINTED), self.LOG, self.BASE)
-        self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
+        self.assertEqual(got, [("plugin/core/CHANGES.md", 1, "rule.two changed in the core, and no line under 0.2.0 names it")])
 
     def test_a_rule_named_under_an_older_version_only_fails(self):
         log = "# Changes\n\n## 0.2.0\n\n- Changed [rule.two](WORKFLOW.md#rule.two): x.\n\n## 0.1.0\n\n- Added [rule.one](WORKFLOW.md#rule.one): x.\n"
@@ -523,7 +527,7 @@ class Unlogged(unittest.TestCase):
 
     def test_a_change_with_the_version_not_raised_fails(self):
         got = check.unlogged(self.NOW.replace("0.2.0", "0.1.0"), self.LOG, self.BASE)
-        self.assertEqual(got, [("WORKFLOW.md", 1, "rule.one changed, and the core's version is not raised")])
+        self.assertEqual(got, [("plugin/core/WORKFLOW.md", 1, "rule.one changed, and the core's version is not raised")])
 
     def test_four_number_versions_are_read_as_raised(self):
         # #61: a core going from 0.13.0.108 to 0.14.0.112 reads the 0.14.0.112 section.
@@ -532,7 +536,7 @@ class Unlogged(unittest.TestCase):
         log = self.LOG.replace("## 0.2.0", "## 0.14.0.112").replace("## 0.1.0", "## 0.13.0.108")
         self.assertEqual(check.unlogged(now, log, base), [])
         got = check.unlogged(now.replace("Two.", "Two, too."), log, base)
-        self.assertEqual(got, [("CHANGES.md", 1, "rule.two changed in the core, and no line under 0.14.0.112 names it")])
+        self.assertEqual(got, [("plugin/core/CHANGES.md", 1, "rule.two changed in the core, and no line under 0.14.0.112 names it")])
 
     def test_no_rule_changed_needs_nothing(self):
         self.assertEqual(check.unlogged(self.BASE.replace("# The loop", "# The loop, read"), None, self.BASE), [])

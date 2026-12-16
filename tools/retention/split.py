@@ -769,6 +769,15 @@ def load(name, root=ROOT, more_cuts=None):
 MAPPING = "docs/sources.md"
 CORE = "WORKFLOW.md"
 BACKGROUNDS = "WORKFLOW-BACKGROUND.md"
+# The folder the two are in (#64). The ledgers name them bare, as a reading covers its target's name.
+CORE_FOLDER = "plugin/core/"
+
+
+def on_disk(path):
+    """Where the tree holds a file a ledger's target names."""
+    return CORE_FOLDER + path if path in (CORE, BACKGROUNDS) else path
+
+
 DEFINES = re.compile(r'- <a id="((?:rule|setting|adapter)\.[a-z0-9]+)"></a>\*\*')
 COUNTED = ("kept", "reworded", "made general", "converted", "merged")
 TOTALS = COUNTED + ("held for a project", "dropped", "pending")
@@ -886,10 +895,10 @@ def rows(ledgers, core, backgrounds=""):
         out = []
         for target, label in places:
             placed.add(target)
-            link = f"../{CORE}#{target}" if target == label else None
+            link = f"../{on_disk(CORE)}#{target}" if target == label else None
             out.append(row(label, link, at.get(target, []), NO_SOURCE.get(target)))
         steps.append((name, out))
-    sets = [row(k, f"../{CORE}#{k}", into.get(k, [])) for k in settings]
+    sets = [row(k, f"../{on_disk(CORE)}#{k}", into.get(k, [])) for k in settings]
     placed.update(settings)
     drafts = {}
     for where, table, outcomes in ((at, "target", None), (into, "detail", ("made general",))):
@@ -977,11 +986,11 @@ def mapping(root):
     for name in SOURCES:
         with open(os.path.join(root, LEDGER_DIR, f"{name}.jsonl"), encoding="utf-8") as f:
             ledgers[name] = read_ledger(f.read())[1]
-    with open(os.path.join(root, CORE), encoding="utf-8") as f:
+    with open(os.path.join(root, on_disk(CORE)), encoding="utf-8") as f:
         core = f.read()
     backgrounds = ""
-    if os.path.exists(os.path.join(root, BACKGROUNDS)):
-        with open(os.path.join(root, BACKGROUNDS), encoding="utf-8") as f:
+    if os.path.exists(os.path.join(root, on_disk(BACKGROUNDS))):
+        with open(os.path.join(root, on_disk(BACKGROUNDS)), encoding="utf-8") as f:
             backgrounds = f.read()
     path = os.path.join(root, MAPPING)
     os.makedirs(os.path.dirname(path), exist_ok=True)

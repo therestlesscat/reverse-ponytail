@@ -3,9 +3,9 @@
     python3 tools/keys/check.py [--staged | --commit <sha>]
 
 It reads the core's files, as the working tree, the index or a commit holds them, through the
-reader in plugin/lib/: WORKFLOW.md, WORKFLOW-BACKGROUND.md, CHANGES.md, docs/*.md,
+reader in plugin/lib/: WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md in plugin/core/, docs/*.md,
 drafts/*/WORKFLOW.md, .reverse-ponytail/WORKFLOW.md and .reverse-ponytail/WORKFLOW-BACKGROUND.md -
-nothing under tools/ - and skips fenced
+nothing under tools/, and nothing else under plugin/ - and skips fenced
 code, where example keys are written, and a fence may be indented. It fails, naming the file and
 line, when:
 
@@ -62,7 +62,7 @@ from keycheck import (  # noqa: E402, F401
     backed, pointer_failures, POINTER,
 )
 
-FILES = re.compile(r"^(WORKFLOW\.md|WORKFLOW-BACKGROUND\.md|CHANGES\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
+FILES = re.compile(r"^(plugin/core/(?:WORKFLOW|WORKFLOW-BACKGROUND|CHANGES)\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
                    r"|\.reverse-ponytail/WORKFLOW\.md|\.reverse-ponytail/WORKFLOW-BACKGROUND\.md)$")
 
 
@@ -77,7 +77,8 @@ def files(tree):
     return out
 
 
-CHANGELOG = "CHANGES.md"
+CORE = "plugin/core/WORKFLOW.md"
+CHANGELOG = "plugin/core/CHANGES.md"
 HEADING = re.compile(r"^## ([0-9]+(?:\.[0-9]+)*)\b")
 CHANGE = re.compile(r"^(?:- )?(Added|Changed|Retired|Background)\b")
 FIRST_LINK = re.compile(r"^(?:- )?(?:Added|Changed|Retired|Background) \[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\([^)]*#\1\)")
@@ -143,7 +144,7 @@ def unlogged(core, changes, base_core):
         return []
     version = VERSION_LINE.match(core)
     if version is None or version.group(0) == (VERSION_LINE.match(base_core) or version).group(0):
-        return [("WORKFLOW.md", 1, f"{', '.join(touched)} changed, and the core's version is not raised")]
+        return [(CORE, 1, f"{', '.join(touched)} changed, and the core's version is not raised")]
     # Under the core's version, or any after the base's: a tree several commits on holds several sections.
     low = VERSION_LINE.match(base_core)
     low, high = version_tuple(low.group(1)) if low else (0, 0, 0), version_tuple(version.group(1))
@@ -201,8 +202,8 @@ def main(argv, root=split.ROOT):
     if CHANGELOG in texts:
         found += [(CHANGELOG, n, what) for n, what in changelog_failures(texts[CHANGELOG])]
     base = tree.base()
-    if "WORKFLOW.md" in texts and base is not None:
-        found += unlogged(texts["WORKFLOW.md"], texts.get(CHANGELOG), base.read("WORKFLOW.md"))
+    if CORE in texts and base is not None:
+        found += unlogged(texts[CORE], texts.get(CHANGELOG), base.read(CORE))
     for path, line, what in found:
         print(f"{path}:{line}: {what}")
     keys = sum(len(definitions(p, t)) for p, t in texts.items())

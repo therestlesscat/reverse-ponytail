@@ -1,6 +1,6 @@
 # Keys
 
-Every rule, setting and adapter of the core, every local rule, and every decision and question of an issue has a key: an exact name a link can reach. The core's rule [rule.keys](../WORKFLOW.md#rule.keys) asks plans, issues, comments and a project's local workflow to name each of these by its key. This page explains the format.
+Every rule, setting and adapter of the core, every local rule, and every decision and question of an issue has a key: an exact name a link can reach. The core's rule [rule.keys](../plugin/core/WORKFLOW.md#rule.keys) asks plans, issues, comments and a project's local workflow to name each of these by its key. This page explains the format.
 
 ## The format
 
@@ -38,7 +38,7 @@ A heading is not used, as GitHub drops the dots from a heading's anchor. A rule'
 
 Text names a rule by its key, never by a number alone, as a number does not say which file it is in. Where a document holds the key's definition, or reaches it in a file of the same repository, the key is a link to it; elsewhere it is written as code.
 
-- In a file of the repository, a link is the file's path relative to the linking file, then `#` and the key: `[rule.commitsize](../WORKFLOW.md#rule.commitsize)`, or `#rule.commitsize` within the same file.
+- In a file of the repository, a link is the file's path relative to the linking file, then `#` and the key: `[rule.commitsize](../plugin/core/WORKFLOW.md#rule.commitsize)`, or `#rule.commitsize` within the same file.
 - In an issue or a comment, GitHub gives each anchor the id `user-content-<key>`, and a link is written that way: `[rule.commitsize](#user-content-rule.commitsize)`.
 
 Not yet verified: on GitHub's view of a repository file, a `#<key>` link is expected to reach the anchor all the same. This is confirmed when the core is first pushed.
