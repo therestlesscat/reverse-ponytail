@@ -4,20 +4,20 @@ A plugin for Claude Code and Codex that packages a human-governed development lo
 
 The loop's rules are the core, `WORKFLOW.md`, with the cases they were learned from in `WORKFLOW-BACKGROUND.md` and its changelog in `CHANGES.md`. A project keeps its own copy of the core, and its own rules and settings in a local workflow beside it; its agents load both at the start of each session.
 
-This is a development version: until v1, its version is the core's three numbers and the repository's commit count, such as `0.13.0.108`. The repository's default branch holds no plugin until v1, so it is installed from a clone.
+This is a development version: until v1, its version is the core's three numbers and the repository's commit count, such as `0.13.0.108`. It is on the repository's default branch, `rc`, so installing or updating it before v1 takes work in progress.
 
 ## Installing
 
-Clone this repository, then add it as a plugin marketplace and install the plugin from it.
+Add this repository as a plugin marketplace, then install the plugin from it.
 
-In Claude Code:
+In Claude Code, from GitHub:
 
 ```sh
-claude plugin marketplace add <path to the clone>
+claude plugin marketplace add therestlesscat/reverse-ponytail#rc
 claude plugin install reverse-ponytail@reverse-ponytail
 ```
 
-In Codex:
+In Codex, from a clone of this repository, as installing from GitHub is not yet checked there:
 
 ```sh
 codex plugin marketplace add <path to the clone>
