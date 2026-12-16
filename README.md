@@ -2,7 +2,7 @@
 
 A plugin for Claude Code and Codex that packages a human-governed development loop: plan, review, the owner's round, build, review, the owner's review, commit.
 
-The loop's rules are the core, `WORKFLOW.md`, with the cases they were learned from in `WORKFLOW-BACKGROUND.md` and its changelog in `CHANGES.md`. A project keeps its own copy of the core, and its own rules and settings in a local workflow beside it; its agents load both at the start of each session.
+The loop's rules are the core, [`WORKFLOW.md`](plugin/core/WORKFLOW.md), with the cases they were learned from in [`WORKFLOW-BACKGROUND.md`](plugin/core/WORKFLOW-BACKGROUND.md) and its changelog in [`CHANGES.md`](plugin/core/CHANGES.md). A project keeps its own copy of the core, and its own rules and settings in a local workflow beside it; its agents load both at the start of each session.
 
 This is a development version: until v1, its version is the core's three numbers and the repository's commit count, such as `0.13.0.108`. It is on the repository's default branch, `rc`, so installing or updating it before v1 takes work in progress.
 
@@ -48,7 +48,7 @@ Setup asks which plan doc each agent writes plans in, the command that runs the 
 
 Then it runs the settings check and the key check.
 
-A project whose root `WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands that root file.
+A project whose `plugin/core/WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands that file.
 
 ## At a session's start
 

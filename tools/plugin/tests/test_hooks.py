@@ -219,20 +219,21 @@ class Bash(unittest.TestCase):
         shutil.rmtree(os.path.join(self.root, ".reverse-ponytail"))
         self.assertIsNone(self.handed())
 
-    def test_the_cores_own_repository_hands_its_root_core_and_no_adapter(self):
+    def test_the_cores_own_repository_hands_its_own_core_and_no_adapter(self):
         core = "<!-- reverse-ponytail core 0.1.0 -->\n\n" + FILES[COPY]
-        self.put("WORKFLOW.md", core)
+        self.put("plugin/core/WORKFLOW.md", core)
         self.drop(COPY)
-        self.assertEqual(self.handed(), self.text("WORKFLOW.md", LOCAL, SET, LOCALSET, files=dict(FILES, **{"WORKFLOW.md": core})))
+        self.assertEqual(self.handed(), self.text("plugin/core/WORKFLOW.md", LOCAL, SET, LOCALSET,
+                                                  files=dict(FILES, **{"plugin/core/WORKFLOW.md": core})))
 
-    def test_a_copy_wins_over_a_root_core(self):
-        self.put("WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\nThe root.\n")
+    def test_a_copy_wins_over_the_cores_own_file(self):
+        self.put("plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\nIts own.\n")
         self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
-    def test_a_root_workflow_with_no_version_line_is_no_core(self):
-        self.put("WORKFLOW.md", "# The project's own\n")
+    def test_a_plugin_core_workflow_with_no_version_line_is_no_core(self):
+        self.put("plugin/core/WORKFLOW.md", "# The project's own\n")
         self.drop(COPY)
         got = self.handed() or ""
         self.assertNotIn("The project's own", got)
@@ -518,9 +519,9 @@ class Replace(unittest.TestCase):
     def test_the_cores_own_repository_replaces_nothing(self):
         self.versions("0.2.0", "0.1.0")
         os.remove(os.path.join(self.root, COPY))
-        self.write(self.root, "WORKFLOW.md", self.core("0.1.0", "The root.\n"))
+        self.write(self.root, "plugin/core/WORKFLOW.md", self.core("0.1.0", "Its own.\n"))
         self.assertEqual(self.said(), [])
-        self.assertEqual(self.read("WORKFLOW.md"), self.core("0.1.0", "The root.\n"))
+        self.assertEqual(self.read("plugin/core/WORKFLOW.md"), self.core("0.1.0", "Its own.\n"))
 
     # The note (#26, part 2), with no guards line since #34.
 
@@ -1043,13 +1044,21 @@ class UpdateCheck(unittest.TestCase):
         self.assertIn("ask the owner for a /clear", out[at - 1])
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", out[at:])
 
-    def test_the_cores_own_repository_reads_its_root_files(self):
+    def test_the_cores_own_repository_reads_its_own_changelog(self):
         self.project()
         os.remove(os.path.join(self.root, COPY))
         os.remove(os.path.join(self.root, ".reverse-ponytail/core/CHANGES.md"))
-        self.write(self.root, "WORKFLOW.md", "<!-- reverse-ponytail core 0.2.0 -->\n\nThe root.\n")
-        self.write(self.root, "CHANGES.md", self.LOG)
+        self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.2.0 -->\n\nIts own.\n")
+        self.write(self.root, "plugin/core/CHANGES.md", self.LOG)
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", self.listed())
+
+    def test_a_copys_changelog_wins_over_the_cores_own(self):
+        self.project()
+        want = self.listed()
+        self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", want)
+        self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.3.0 -->\n\nIts own.\n")
+        self.write(self.root, "plugin/core/CHANGES.md", "# Changes\n\n## 0.3.0\n\n- Background: a line.\n")
+        self.assertEqual(self.listed(), want)
 
 
 class Entry(unittest.TestCase):
@@ -1104,13 +1113,13 @@ class ThisRepository(unittest.TestCase):
                               capture_output=True, text=True, timeout=60,
                               env=dict(clean_env(), PLUGIN_ROOT="/plugin", CLAUDE_PLUGIN_ROOT="/plugin"))
 
-    def test_it_hands_the_root_core_and_the_local_workflow(self):
+    def test_it_hands_its_own_core_and_the_local_workflow(self):
         r = self.run_hook()
         got = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
         heads = [line for line in got.splitlines() if line.startswith("===== ")]
         settings = [f"===== {p} =====" for p in (SET, LOCALSET) if os.path.exists(os.path.join(ROOT, p))]
-        self.assertEqual(heads, ["===== WORKFLOW.md =====", f"===== {LOCAL} ====="] + settings)
-        with open(os.path.join(ROOT, "WORKFLOW.md"), encoding="utf-8") as f:
+        self.assertEqual(heads, ["===== plugin/core/WORKFLOW.md =====", f"===== {LOCAL} ====="] + settings)
+        with open(os.path.join(ROOT, "plugin/core/WORKFLOW.md"), encoding="utf-8") as f:
             self.assertIn(f.read(), got)
 
 

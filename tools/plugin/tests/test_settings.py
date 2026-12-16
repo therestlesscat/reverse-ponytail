@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -270,12 +271,17 @@ class ThisRepository(unittest.TestCase):
         self.assertEqual(merged["adapters"]["plandoc"],
                          {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}})
 
-    def test_claude_md_imports_the_root_core_the_local_workflow_and_the_settings(self):
+    def test_claude_md_imports_its_own_core_the_local_workflow_and_the_settings(self):
         with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
             imports = [line[1:].strip() for line in f if line.startswith("@")]
-        self.assertEqual(imports, ["WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C, L, "AGENTS.md"])
+        self.assertEqual(imports, ["plugin/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C, L, "AGENTS.md"])
         for path in imports[:3]:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
+
+    def test_agents_md_sends_a_session_to_the_core_the_local_workflow_and_the_settings(self):
+        with open(os.path.join(ROOT, "AGENTS.md"), encoding="utf-8") as f:
+            named = [re.match(r"\d\. `([^`]+)`", line) for line in f]
+        self.assertEqual([m.group(1) for m in named if m], ["plugin/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C])
 
     def test_git_ignores_the_local_settings_file(self):
         r = subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", L], timeout=60, env=clean_env())

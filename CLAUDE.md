@@ -2,9 +2,9 @@
 
 A plugin for Claude Code and Codex that packages a human-governed development loop: plan, review, the owner's round, build, review, the owner's review, commit.
 
-This repository follows its own core, `WORKFLOW.md`; its own rules, and the values of the core's settings and adapters, are in the local workflow, and the values a tool reads in the settings files. They are loaded here, in this order, from the working tree: never the installed plugin's copy of the core.
+This repository follows its own core, `plugin/core/WORKFLOW.md`; its own rules, and the values of the core's settings and adapters, are in the local workflow, and the values a tool reads in the settings files. They are loaded here, in this order, from the working tree: never the installed plugin's copy of the core.
 
-@WORKFLOW.md
+@plugin/core/WORKFLOW.md
 @.reverse-ponytail/WORKFLOW.md
 @.reverse-ponytail/settings.json
 @.reverse-ponytail/settings.local.json

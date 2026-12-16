@@ -203,7 +203,7 @@ class Project(unittest.TestCase):
             self.assertIn("note", line, agent)
 
     def test_the_cores_own_repository_is_told_as_the_loading_hook_tells_it(self):
-        marker = re.search(r"root `WORKFLOW.md` opens with `([^`]+)`", SKILL).group(1)
+        marker = re.search(r"`plugin/core/WORKFLOW.md` opens with `([^`]+)`", SKILL).group(1)
         self.assertTrue(read(os.path.join(PLUGIN, "core", "WORKFLOW.md")).startswith(marker))
         self.assertIn(f'"{marker}"', read(os.path.join(PLUGIN, "lib", "load.py")))
 

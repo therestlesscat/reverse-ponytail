@@ -13,8 +13,8 @@ for something else does not count; the two are compared as folders. A folder wit
 is no reverse-ponytail project: nothing is done there. A settings file is read only when it is a JSON
 object, as check-settings requires.
 
-In reverse-ponytail itself, which keeps no copy, the root WORKFLOW.md stands for it when it opens with the
-core's version line; a copy, where there is one, wins. No adapter is handed there, and nothing is replaced.
+In reverse-ponytail itself, which keeps no copy, plugin/core/WORKFLOW.md stands for it when it opens with
+the core's version line (#64); a copy, where there is one, wins. No adapter is handed there, and nothing is replaced.
 """
 
 import glob
@@ -27,6 +27,8 @@ import sys
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOM = b"\xef\xbb\xbf"
 COPY = ".reverse-ponytail/core/WORKFLOW.md"
+OWN = "plugin/core/WORKFLOW.md"
+OWN_CHANGES = "plugin/core/CHANGES.md"
 LOCAL = ".reverse-ponytail/WORKFLOW.md"
 COMMITTED = ".reverse-ponytail/settings.json"
 LOCALSET = ".reverse-ponytail/settings.local.json"
@@ -168,7 +170,8 @@ def merge(a, b):
 
 
 def root_core():
-    return (first_line("WORKFLOW.md", 64) or "").startswith("<!-- reverse-ponytail core ")
+    """Whether this is the core's own repository: its plugin/core/WORKFLOW.md opens with the version line."""
+    return (first_line(OWN, 64) or "").startswith("<!-- reverse-ponytail core ")
 
 
 def replace_copy(codex, setup):
@@ -283,8 +286,8 @@ def local_items(local):
 def update_check(room):
     """The local rules a core newer than the local workflow's `Core:` line may have made stale (#5, part 3),
     as lines for the note, cut to `room` characters with one line saying how many more there are."""
-    core = COPY if os.path.isfile(COPY) or not root_core() else "WORKFLOW.md"
-    log = CHANGES if core == COPY else "CHANGES.md"
+    core = COPY if os.path.isfile(COPY) or not root_core() else OWN
+    log = CHANGES if core == COPY else OWN_CHANGES
     have = version(core)
     local = text(LOCAL)
     if not have or local is None:
@@ -356,7 +359,7 @@ def note(codex, setup):
 
 def handed(notes, setup, check):
     """The text Codex is handed: the note, then each file whole under its heading line."""
-    core = COPY if os.path.isfile(COPY) or not root_core() else "WORKFLOW.md"
+    core = COPY if os.path.isfile(COPY) or not root_core() else OWN
     files = []
     if os.path.isfile(core):
         files.append(core)
