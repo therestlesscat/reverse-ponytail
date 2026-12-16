@@ -75,11 +75,9 @@ class Targets:
 
     def markdown(self):
         # Of plugin/, the core's folder alone holds targets: a rule only in an adapter, a template or a
-        # skill is found nowhere (#24). The root still holds a copy of the core's files, which are no targets
-        # of their own; they go in #64's next commit, and this line with them.
-        copies = (split.CORE, split.BACKGROUNDS, "CHANGES.md")
+        # skill is found nowhere (#24).
         return sorted(p for p in self.tree.files()
-                      if p.endswith(".md") and not p.startswith("tools/retention/") and p not in copies
+                      if p.endswith(".md") and not p.startswith("tools/retention/")
                       and (p.startswith(split.CORE_FOLDER) or not p.startswith("plugin/")))
 
     def rule(self, key, paths=None):

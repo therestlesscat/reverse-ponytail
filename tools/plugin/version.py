@@ -15,7 +15,10 @@ A commit fails, naming what it expected, when:
     3. it changes a path under plugin/, and the manifest's version is not the core's three numbers and
        the commit's count; or the manifest is gone, or not valid JSON;
     4. the template's Core: line (plugin/templates/WORKFLOW.md) does not name the core's version; a
-       repository with no template is not asked for one.
+       repository with no template is not asked for one;
+    5. plugin/core/ holds anything but the core's three files, as each install takes the whole folder (#64);
+    6. one of the three is at the repository's root where the commit's first parent had none there: the
+       core is kept in plugin/core/ alone (#64). Commits older than that rightly hold them at the root.
 
 A commit whose first parent has no manifest or one in the old form (0.1.0-dev.N, or no version), and
 whose own manifest is in the old form too, was made before the new form, and is not checked. Exit 1 on a
@@ -29,10 +32,12 @@ import subprocess
 import sys
 
 MANIFEST = "plugin/.claude-plugin/plugin.json"
-CORE = "WORKFLOW.md"
-CHANGES = "CHANGES.md"
+CORE = "plugin/core/WORKFLOW.md"
+CHANGES = "plugin/core/CHANGES.md"
+FOLDER = "plugin/core/"
+NAMES = ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md")
 TEMPLATE = "plugin/templates/WORKFLOW.md"
-CORE_FILES = ("plugin/core/", "plugin/adapters/")
+CORE_FILES = (FOLDER, "plugin/adapters/")
 ZERO = "0" * 40
 LINE = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
 HEADING = re.compile(r"^## (\S+)", re.M)
@@ -61,12 +66,13 @@ def git(root, *args, ok=False):
 
 def state(root, rev):
     """(core version, CHANGES.md's first heading, manifest version, the core's text after its first line,
-    the template's Core: version) as `rev` holds them, `rev` being a commit, or ":" for the index. The
+    the template's Core: version, the paths in plugin/core/ that are none of the core's three files, those of
+    the three at the root) as `rev` holds them, `rev` being a commit, or ":" for the index. The
     manifest's version is MISSING with no manifest, INVALID when it is not JSON; the template's is MISSING
     with no template, None when it has no Core: line."""
-    names = (CORE, CHANGES, MANIFEST, TEMPLATE)
+    names = (FOLDER, MANIFEST, TEMPLATE) + NAMES
     listed = set(paths(git(root, "ls-files", "-z", "--", *names) if rev == ":"
-                       else git(root, "ls-tree", "--name-only", "-z", rev, "--", *names)))
+                       else git(root, "ls-tree", "-r", "--name-only", "-z", rev, "--", *names)))
 
     def blob(path):
         if path not in listed:
@@ -86,7 +92,9 @@ def state(root, rev):
             version = INVALID
     pinned = CORE_LINE.search(template) if template is not None else None
     return (line.group(1) if line else None, heading.group(1) if heading else None, version, rest,
-            MISSING if template is None else pinned.group(1) if pinned else None)
+            MISSING if template is None else pinned.group(1) if pinned else None,
+            sorted(p for p in listed if p.startswith(FOLDER) and p[len(FOLDER):] not in NAMES),
+            [p for p in NAMES if p in listed])
 
 
 def old(version):
@@ -100,18 +108,21 @@ def three(version):
 def failures(now, before, count, changed, hint=""):
     """The failures of one commit: `now` and `before` are state() of it and of its first parent (None for
     a commit with none), `count` its count, `changed` the paths under plugin/ it changes."""
-    core, heading, manifest, rest, pinned = now
+    core, heading, manifest, rest, pinned, strays, at_root = now
     if old(manifest) and (before is None or old(before[2])):
         return []
     if manifest is INVALID:
         return [f"{MANIFEST} is not valid JSON"]
     if manifest is MISSING:
         return [f"{MANIFEST} is gone: a commit after the switch keeps the plugin's manifest"]
+    fails = [f"{p} is none of the core's files: {FOLDER} holds {', '.join(NAMES)} alone, as each install takes "
+             f"the whole folder" for p in strays]
+    fails += [f"{p} is at the repository's root: the core is kept in {FOLDER} alone, so the change goes in {FOLDER}{p}"
+              for p in at_root if not before or p not in before[6]]
     if core is None:
-        return [f"{CORE} has no core version line, so {MANIFEST}'s version cannot be checked"]
+        return fails + [f"{CORE} is missing or has no core version line, so {MANIFEST}'s version cannot be checked"]
     want = ".".join(str(n) for n in three(core)) + f".{count}"
     was = before[0] if before else None
-    fails = []
     if core != was:
         # The first stamp (#61): the switch commit alone, with no other change to the core's text.
         stamp = (was and len(was.split(".")) == 3 and three(was) == three(core) and old(before[2])

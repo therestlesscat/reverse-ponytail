@@ -7,7 +7,6 @@ import subprocess
 import tempfile
 import unittest
 
-import build
 import version
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -24,7 +23,7 @@ def clean_env():
 
 class Repo:
     """A throwaway repository shaped like this one: a core whose first line is its version, a changelog,
-    the plugin's manifest and copy of the core, an adapter, a template, a README and a local workflow.
+    the plugin's manifest, an adapter, a template, a README and a local workflow.
     Its first commit is in the old form, as this repository's are before the switch."""
 
     def __init__(self):
@@ -34,11 +33,11 @@ class Repo:
         self.core("0.13.0")
         self.changes("0.13.0")
         self.manifest("0.1.0-dev.1")
-        self.write("WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case.\n")
+        self.write("plugin/core/WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case.\n")
         self.write("plugin/adapters/claude.md", "# Adapter\n")
         self.write("plugin/lib/load.py", "# the loader\n")
         self.write("README.md", "# probe\n")
-        self.write(".reverse-ponytail/WORKFLOW.md", "Core: 0.13.0, the root `WORKFLOW.md`.\n")
+        self.write(".reverse-ponytail/WORKFLOW.md", "Core: 0.13.0, `plugin/core/WORKFLOW.md`.\n")
         self.commit("base")
 
     def git(self, *args):
@@ -56,23 +55,22 @@ class Repo:
 
     def core(self, v, rule="- A rule.", newline=""):
         """The core at `v`, and the template's Core: line with it, as a core raise writes both."""
-        self.write("WORKFLOW.md", f"<!-- reverse-ponytail core {v} -->\n# The core\n\n{rule}\n", newline)
+        self.write("plugin/core/WORKFLOW.md", f"<!-- reverse-ponytail core {v} -->\n# The core\n\n{rule}\n", newline)
         self.template(v)
 
     def template(self, v):
         self.write("plugin/templates/WORKFLOW.md", f"# Local workflow\n\nCore: {v}, the copy in `core/WORKFLOW.md`.\n")
 
     def changes(self, *headings):
-        self.write("CHANGES.md", "# Changes\n" + "".join(f"\n## {h}\n\n- Background: a line.\n" for h in headings))
+        self.write("plugin/core/CHANGES.md", "# Changes\n" + "".join(f"\n## {h}\n\n- Background: a line.\n" for h in headings))
 
     def manifest(self, v):
         if v is NO_VERSION:
-            self.write(build.MANIFEST, '{"name": "probe"}\n')
+            self.write(version.MANIFEST, '{"name": "probe"}\n')
         else:
-            self.write(build.MANIFEST, json.dumps({"name": "probe", "version": v}) + "\n")
+            self.write(version.MANIFEST, json.dumps({"name": "probe", "version": v}) + "\n")
 
     def stage(self):
-        build.build(self.root)
         self.git("add", "-A")
 
     def commit(self, message):
@@ -227,7 +225,7 @@ class Check(unittest.TestCase):
 
     def test_a_commit_that_raises_only_the_core_line_of_the_local_workflow_passes(self):
         sha = self.repo.switch()
-        self.repo.write(".reverse-ponytail/WORKFLOW.md", f"Core: 0.13.0.{self.repo.next() - 1}, the root.\n")
+        self.repo.write(".reverse-ponytail/WORKFLOW.md", f"Core: 0.13.0.{self.repo.next() - 1}, `plugin/core/WORKFLOW.md`.\n")
         self.assertEqual(self.committed(), [])
         self.assertEqual(version.state(self.repo.root, "HEAD")[2], version.state(self.repo.root, sha)[2])
 
@@ -285,7 +283,7 @@ class Check(unittest.TestCase):
 
     def test_the_backgrounds_changed_without_a_raise_are_refused(self):
         self.repo.switch()
-        self.repo.write("WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case, and another.\n")
+        self.repo.write("plugin/core/WORKFLOW-BACKGROUND.md", "# Backgrounds\n\n- A case, and another.\n")
         self.repo.manifest(f"0.13.0.{self.repo.next()}")
         self.assertRefused(self.committed(), "changes plugin/core/WORKFLOW-BACKGROUND.md, and not the core's version line")
 
@@ -304,13 +302,13 @@ class Check(unittest.TestCase):
     def test_a_changelog_typo_needs_a_patch_raise(self):
         self.repo.switch()
         n = self.repo.next()
-        with open(os.path.join(self.repo.root, "CHANGES.md"), encoding="utf-8") as f:
+        with open(os.path.join(self.repo.root, "plugin/core/CHANGES.md"), encoding="utf-8") as f:
             text = f.read()
-        self.repo.write("CHANGES.md", text.replace("- Background: a line.\n", "- Background: a line, fixed.\n"))
+        self.repo.write("plugin/core/CHANGES.md", text.replace("- Background: a line.\n", "- Background: a line, fixed.\n"))
         self.repo.manifest(f"0.13.0.{n}")
         self.assertRefused(self.staged(), "changes plugin/core/CHANGES.md, and not the core's version line")
         self.repo.core(f"0.13.1.{n}")
-        self.repo.write("CHANGES.md", f"# Changes\n\n## 0.13.1.{n}\n\n- Background: a typo fixed.\n"
+        self.repo.write("plugin/core/CHANGES.md", f"# Changes\n\n## 0.13.1.{n}\n\n- Background: a typo fixed.\n"
                         + text.split("\n", 2)[2].replace("- Background: a line.\n", "- Background: a line, fixed.\n"))
         self.repo.manifest(f"0.13.1.{n}")
         self.assertEqual(self.committed(), [])
@@ -452,6 +450,54 @@ class Check(unittest.TestCase):
         self.repo.changes(f"0.14.0.{n}", "0.13.0")
         self.assertEqual(self.committed(), [])
 
+    def test_a_stray_file_in_the_cores_folder_is_refused(self):
+        # #64: the deleted build check refused it; a core raise with everything else right.
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.core(f"0.14.0.{n}", "- A rule, changed.")
+        self.repo.changes(f"0.14.0.{n}", "0.13.0")
+        self.repo.manifest(f"0.14.0.{n}")
+        for path in ("plugin/core/notes.md", "plugin/core/old/WORKFLOW.md"):
+            with self.subTest(path=path):
+                self.repo.write(path, "extra\n")
+                self.assertRefused(self.staged(), f"{path} is none of the core's files")
+                os.remove(os.path.join(self.repo.root, path))
+        self.repo.write("plugin/core/notes.md", "extra\n")
+        self.assertRefused(self.committed(), "plugin/core/notes.md is none of the core's files")
+
+    def test_a_core_file_brought_back_to_the_root_is_refused(self):
+        self.repo.switch()
+        for name in version.NAMES:
+            with self.subTest(name=name):
+                self.repo.write(name, "# Back\n")
+                self.assertRefused(self.staged(), f"{name} is at the repository's root", f"goes in plugin/core/{name}")
+                os.remove(os.path.join(self.repo.root, name))
+        self.repo.write("WORKFLOW.md", "# Back\n")
+        self.assertRefused(self.committed(), "WORKFLOW.md is at the repository's root")
+
+    def test_the_core_moved_to_the_root_is_refused_naming_both(self):
+        self.repo.switch()
+        self.repo.git("mv", "plugin/core/WORKFLOW.md", "WORKFLOW.md")
+        fails = self.committed()
+        self.assertEqual(len(fails), 2, fails)
+        self.assertIn("WORKFLOW.md is at the repository's root", fails[0])
+        self.assertIn("plugin/core/WORKFLOW.md is missing or has no core version line", fails[1])
+
+    def test_commits_that_still_hold_the_root_files_pass(self):
+        # This repository's commits up to #64's last: the parent holds them too, changed or not.
+        for name in version.NAMES:
+            self.repo.write(name, "# At the root\n")
+        self.repo.commit("the root files, in the old form")
+        base = self.repo.switch()
+        self.repo.write("WORKFLOW.md", "# At the root, changed\n")
+        self.repo.commit("a root file changed")
+        os.remove(os.path.join(self.repo.root, "WORKFLOW.md"))
+        self.repo.commit("one gone")
+        tip = self.repo.head()
+        self.assertEqual(version.pushed(self.repo.root, tip, base), [])
+        self.repo.write("WORKFLOW.md", "# Back\n")
+        self.assertRefused(self.committed(), "WORKFLOW.md is at the repository's root")
+
     def test_a_shallow_clone_stops(self):
         self.repo.switch()
         self.repo.write("README.md", "# probe, again\n")
@@ -473,7 +519,7 @@ class Check(unittest.TestCase):
         self.repo.commit("the check")
         n = self.repo.next()
         self.repo.switch()
-        self.repo.write(".reverse-ponytail/WORKFLOW.md", f"Core: 0.13.0.{n}, the root.\n")
+        self.repo.write(".reverse-ponytail/WORKFLOW.md", f"Core: 0.13.0.{n}, `plugin/core/WORKFLOW.md`.\n")
         tip = self.repo.commit("Core: line")
         self.assertEqual(version.pushed(self.repo.root, tip, base), [])
 
@@ -517,11 +563,11 @@ class Check(unittest.TestCase):
 
 
 class Hooks(unittest.TestCase):
-    """The hook scripts run the check: a throwaway repository that holds them, build.py and version.py."""
+    """The hook scripts run the check: a throwaway repository that holds them and version.py."""
 
     def setUp(self):
         self.repo = Repo()
-        for name in ("build.py", "version.py", "pre-commit", "pre-push"):
+        for name in ("version.py", "pre-commit", "pre-push"):
             with open(os.path.join(ROOT, "tools/plugin", name), encoding="utf-8") as f:
                 self.repo.write("tools/plugin/" + name, f.read())
         self.base = self.repo.switch()
@@ -543,6 +589,21 @@ class Hooks(unittest.TestCase):
         self.repo.stage()
         r = self.sh("tools/plugin/pre-commit")
         self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_pre_commit_reads_the_temporary_index_of_a_commit_of_paths(self):
+        hooks = os.path.join(self.repo.root, ".git", "test-hooks")
+        os.makedirs(hooks)
+        with open(os.path.join(hooks, "pre-commit"), "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\nsh tools/plugin/pre-commit\n")
+        os.chmod(os.path.join(hooks, "pre-commit"), 0o755)
+        self.repo.write("plugin/lib/load.py", "# the loader, changed\n")
+        self.repo.manifest(f"0.13.0.{self.repo.next()}")
+        self.repo.stage()
+        r = subprocess.run(["git", "-C", self.repo.root, "-c", "user.name=t", "-c", "user.email=t@example.invalid",
+                            "-c", f"core.hooksPath={hooks}", "commit", "-qm", "the loader alone", "plugin/lib/load.py"],
+                           capture_output=True, text=True, timeout=120, env=clean_env())
+        self.assertNotEqual(r.returncode, 0, "a commit of load.py alone went in with the version left out")
+        self.assertIn("this commit changes the plugin", r.stderr)
 
     def test_pre_push_refuses_a_wrong_version(self):
         self.repo.write("plugin/lib/load.py", "# the loader, changed\n")

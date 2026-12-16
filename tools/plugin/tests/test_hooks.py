@@ -1097,14 +1097,12 @@ class Removed(unittest.TestCase):
                     self.assertNotIn(gone, text)
 
     def test_the_core_describes_no_permission_check(self):
-        """T7: neither the core nor the plugin's copy describes an agent's permission check, and the gate
-        setting is retired."""
-        for path in ("WORKFLOW.md", "plugin/core/WORKFLOW.md"):
-            with self.subTest(path=path), open(os.path.join(ROOT, path), encoding="utf-8") as f:
-                text = f.read()
-                self.assertNotIn("permission check", text)
-                self.assertNotIn("auto-mode", text)
-                self.assertIn("**setting.gates:** Retired in core 0.9.0", text)
+        """T7: the core describes no agent's permission check, and the gate setting is retired."""
+        with open(os.path.join(ROOT, "plugin/core/WORKFLOW.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertNotIn("permission check", text)
+        self.assertNotIn("auto-mode", text)
+        self.assertIn("**setting.gates:** Retired in core 0.9.0", text)
 
 
 class ThisRepository(unittest.TestCase):
