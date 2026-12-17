@@ -61,7 +61,7 @@ Setup asks which plan doc each agent writes plans in, the command that runs the 
 
 | File | What it holds |
 | --- | --- |
-| `.reverse-ponytail/core/` | The copy of the core, `WORKFLOW.md`, `WORKFLOW-BACKGROUND.md` and `CHANGES.md`, and the adapters chosen: the procedures for the test run and the plan doc |
+| `.reverse-ponytail/core/` | The copy of the core, `WORKFLOW.md`, `WORKFLOW-BACKGROUND.md` and `CHANGES.md`, with its `LICENSE`, and the adapters chosen: the procedures for the test run and the plan doc |
 | `.reverse-ponytail/WORKFLOW.md` | The local workflow: the project's own rules, and the values of the core's settings, most of them still to be written |
 | `.reverse-ponytail/settings.json` | The values a tool reads: the adapters chosen, the test run's command and time limit |
 | `.reverse-ponytail/settings.local.json` | This machine's own spellings of git and gh, where there are any |
@@ -77,7 +77,7 @@ A project whose `plugin/core/WORKFLOW.md` opens with the core's version line (`<
 
 The plugin's loading hook runs at a session's start, after `/clear` and after each compaction, in both agents:
 
-- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. You are told on screen, at every start until you commit it. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
+- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md`, its license and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. You are told on screen, at every start until you commit it. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
 - **Local rules a newer core touched.** When the core is newer than the version the local workflow's `Core:` line names, the hook reads the changelog's lines between the two and lists the local rules that name a rule, setting or adapter those lines added, changed or retired, or that were proposed for the core in an issue the newer core took in. The session puts each to you as remove, keep or reword, and raises the `Core:` line on your yes; until then every start lists them again.
 - **The note.** A session is told what it should know about the project's files: a missing copy of the core, in both agents; and, in a git worktree, which holds no git-ignored file, where the main checkout's `.reverse-ponytail/settings.local.json` is, which Codex is handed whole. With nothing to say, Claude Code is given no note.
 - **What you see.** What you have to act on is also shown on your screen, each time the hook runs, until it is dealt with, such as a copy of the core that is not committed, how many local rules may need a change, a missing copy, a copy that could not be replaced, a plugin older than the project's core, a failure of the hook itself. For example:
@@ -103,3 +103,7 @@ You can also ask an agent at any time to propose a rule for the core. It checks 
 ## The owner's review
 
 The loop has the owner review each prepared commit before it is made. The plugin names no review tool: the owner reviews the staged change their own way, and the agent waits for their word. A tool the owner names is read up from its own instructions and written into the project's local workflow. One such tool is agent-review.nvim, a Neovim plugin for Claude Code and Codex, which shows an agent's changes in Neovim and sends the comments back to it.
+
+## License
+
+MIT; see [LICENSE](LICENSE). A project's copy of the core carries the same license beside it, in `.reverse-ponytail/core/LICENSE`: setup puts it there, and a project set up before gets it with its next newer core, or by running setup again. It covers the files in that folder, not the project's own files.

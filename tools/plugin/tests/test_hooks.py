@@ -315,6 +315,7 @@ class Replace(unittest.TestCase):
 
     CHANGES = ".reverse-ponytail/core/CHANGES.md"
     BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
+    LICENSE = ".reverse-ponytail/core/LICENSE"
     LOG = "# Changes\n\n## 0.2.0\n\nNew in 0.2.0.\n\n## 0.1.0\n\nThe first.\n"
     RUN, DOC, GONE = (ADAPTERS + n for n in ("testrun-command.md", "plandoc-claude-docs.md", "gone.md"))
 
@@ -462,6 +463,26 @@ class Replace(unittest.TestCase):
                 self.commit()
                 self.assertEqual(self.shown(codex), [])
 
+    def test_a_replaced_copy_gains_the_license_the_plugin_carries(self):
+        # #74: a project set up before the license has none, and one set up after has the text of its time.
+        for before in (None, "An older license.\n"):
+            with self.subTest(before=before):
+                self.versions("0.2.0", "0.1.0")
+                self.write(self.plugin, "LICENSE", "The license.\n")
+                if before:
+                    self.write(self.root, self.LICENSE, before)
+                self.assertIn(self.went("0.1.0", "0.2.0"), self.said())
+                self.assertEqual(self.read(self.LICENSE), "The license.\n")
+
+    def test_a_plugin_without_a_license_adds_none_and_leaves_the_copys(self):
+        for before in (None, "The copy's license.\n"):
+            with self.subTest(before=before):
+                self.versions("0.2.0", "0.1.0")
+                if before:
+                    self.write(self.root, self.LICENSE, before)
+                self.assertIn(self.went("0.1.0", "0.2.0"), self.said())
+                self.assertEqual(self.read(self.LICENSE), before)
+
     def test_in_codex_the_new_copy_is_handed_after_its_line(self):
         self.versions("0.2.0", "0.1.0")
         got = self.said(codex=True)
@@ -545,11 +566,12 @@ class Replace(unittest.TestCase):
 
     def test_stopped_after_the_backgrounds_the_old_version_stays_and_the_next_start_finishes(self):
         self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "LICENSE", "The license.\n")  # #74: written before the core, so a stop is tried again
         self.block(self.DOC)
         self.assertEqual(self.said()[0], f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
                                          f"{self.DOC} could not be written. It is tried again at the next session start.")
-        self.assertEqual((self.read(self.BACKGROUNDS), self.read(COPY)),
-                         ("New backgrounds.\n", self.core("0.1.0", "Old rules.\n")))
+        self.assertEqual((self.read(self.BACKGROUNDS), self.read(self.LICENSE), self.read(COPY)),
+                         ("New backgrounds.\n", "The license.\n", self.core("0.1.0", "Old rules.\n")))
         self.unblock()
         self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
         self.assertEqual(self.read(COPY), self.core("0.2.0", "New rules.\n"))

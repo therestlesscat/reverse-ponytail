@@ -70,6 +70,11 @@ class Skill(unittest.TestCase):
         block = SKILL[SKILL.index("7. `AGENTS.md`"):SKILL.index("8. `.reverse-ponytail/settings.local.json`")]
         self.assertIn("`.reverse-ponytail/core/WORKFLOW-BACKGROUND.md`", block)
 
+    def test_it_copies_the_license_beside_the_core(self):
+        step = next(line for line in SKILL.split("\n") if line.startswith("1. `.reverse-ponytail/core/WORKFLOW.md`"))
+        self.assertIn("`.reverse-ponytail/core/LICENSE`", step)
+        self.assertIn("copied from `<plugin>/LICENSE`", step)
+
     def test_it_offers_each_plan_doc_adapter_the_plugin_carries(self):
         for kind, name in settings.ADAPTER_KEYS:
             if kind == "plandoc":

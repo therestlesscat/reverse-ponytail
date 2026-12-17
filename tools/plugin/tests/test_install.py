@@ -62,6 +62,7 @@ class Install(unittest.TestCase):
         self.assertFalse({p for p in got if p.split("/")[0] in ("tools", "drafts", "docs", "work")}, sorted(got))
         self.assertEqual(got - plugin_files(), set(), "installed files that plugin/ does not hold")
         self.assertIn("core/WORKFLOW.md", got)
+        self.assertIn("LICENSE", got)
 
     @unittest.skipUnless(shutil.which("claude"), "claude is not on PATH")
     def test_claude_code(self):

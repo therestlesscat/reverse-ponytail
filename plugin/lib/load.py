@@ -35,6 +35,7 @@ COMMITTED = ".reverse-ponytail/settings.json"
 LOCALSET = ".reverse-ponytail/settings.local.json"
 CHANGES = ".reverse-ponytail/core/CHANGES.md"
 BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
+LICENSE = ".reverse-ponytail/core/LICENSE"
 VERSION = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # The update check (#5): the local workflow's `Core:` line, a changelog line it reads, a key and its left edge.
@@ -202,8 +203,8 @@ def root_core():
 def replace_copy(codex, setup):
     """Replaces the copy when this plugin carries a newer core (#26, part 1); the lines it has to say.
     WORKFLOW.md, which holds the version line, goes last, so a replacement stopped part way leaves the
-    old version and is tried again next time. The backgrounds file (#27) goes with the changelog, and a
-    copy that has none yet gains it."""
+    old version and is tried again next time. The backgrounds file (#27) and the license (#74) go with the
+    changelog, and a copy that has none yet gains them."""
     carried = os.path.join(PLUGIN, "core", "WORKFLOW.md")
     if not (os.path.isfile(COPY) and os.path.isfile(carried)):
         return []
@@ -215,6 +216,8 @@ def replace_copy(codex, setup):
         pairs = [(os.path.join(PLUGIN, "core", "CHANGES.md"), CHANGES)]
         if os.path.isfile(os.path.join(PLUGIN, "core", "WORKFLOW-BACKGROUND.md")):
             pairs.append((os.path.join(PLUGIN, "core", "WORKFLOW-BACKGROUND.md"), BACKGROUNDS))
+        if os.path.isfile(os.path.join(PLUGIN, "LICENSE")):  # MIT asks for its notice in every copy (#74)
+            pairs.append((os.path.join(PLUGIN, "LICENSE"), LICENSE))
         for a in sorted(glob.glob(".reverse-ponytail/core/adapters/*.md")):
             mine = os.path.join(PLUGIN, "adapters", os.path.basename(a))
             if os.path.isfile(a) and os.path.isfile(mine):
