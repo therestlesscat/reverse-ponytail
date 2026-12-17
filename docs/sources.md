@@ -6,7 +6,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 730 | 242 | 55 | 115 | 0 | 27 | 4 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 728 | 244 | 55 | 115 | 0 | 27 | 4 | 0 |
 | agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 203 | 65 | 52 | 6 | 370 | 33 | 8 | 0 |
 
 ## The core
@@ -131,7 +131,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.ownercheck](../plugin/core/WORKFLOW.md#rule.ownercheck) | `mm.rule.5.17`; `ar.rule.5.17` | 8 | 1 | 2 | 0 | 7 |
 | [rule.asplanned](../plugin/core/WORKFLOW.md#rule.asplanned) | `mm.rule.5.18`; `ar.rule.5.18` | 3 | 0 | 0 | 0 | 3 |
 | [rule.samesession](../plugin/core/WORKFLOW.md#rule.samesession) | `ar.rule.5.19` | 5 | 1 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.5`: backgrounds | 75 | 23 | 1 | 22 | 0 |
+| Where these come from | `mm.bg`; `ar.step.5`: backgrounds | 73 | 25 | 1 | 22 | 0 |
 
 ### 6. Prepare the commit
 
