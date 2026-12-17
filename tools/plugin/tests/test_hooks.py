@@ -40,6 +40,11 @@ def clean_env():
     return {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PLUGIN_", "CLAUDE"))}
 
 
+def context(stdout):
+    """What the session is given: the JSON answer's additionalContext, "" where it holds none (#69)."""
+    return json.loads(stdout).get("hookSpecificOutput", {}).get("additionalContext", "") if stdout else ""
+
+
 def text(*paths, notes=(), files=FILES):
     """The text the hook hands: its heading, each note, then each file under its heading line."""
     out = HEAD + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
@@ -178,11 +183,11 @@ class Bash(unittest.TestCase):
 
     def test_without_plugin_root_it_hands_only_the_note_as_in_claude_code(self):
         r = self.run_hook(plugin_root=None, claude_plugin_root="/plugin")
-        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, self.cc_note()), r.stderr)
+        self.assertEqual((r.returncode, context(r.stdout).splitlines()), (0, self.cc_note()), r.stderr)
 
     def test_a_plugin_root_that_is_not_this_plugins_hands_only_the_note(self):
         r = self.run_hook(plugin_root="/elsewhere", claude_plugin_root="/plugin")
-        self.assertEqual((r.returncode, r.stdout.splitlines()), (0, self.cc_note()), r.stderr)
+        self.assertEqual((r.returncode, context(r.stdout).splitlines()), (0, self.cc_note()), r.stderr)
 
     def same_folder_two_ways(self):
         sub = os.path.join(self.root, "sub")
@@ -392,7 +397,7 @@ class Replace(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr)
         if codex:
             return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
-        return r.stdout.splitlines()
+        return context(r.stdout).splitlines()
 
     def said(self, codex=False, **kwargs):
         """What the hook says: since #34 the note has no first line of guards to pass over."""
@@ -423,6 +428,39 @@ class Replace(unittest.TestCase):
                                           ADAPTERS + "plandoc-markdown.md": None})
         left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
         self.assertEqual(left, [])
+
+    UPDATED = ["reverse-ponytail: the core's copy went from 0.1.0 to 0.2.0 and is not committed yet.",
+               "  What changed: .reverse-ponytail/core/CHANGES.md"]
+
+    def in_git(self, *args):
+        subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                       check=True, timeout=60, env=clean_env(), capture_output=True)
+
+    def commit(self):
+        # Windows' git reads no executable bit, which this system's git records on a Windows drive.
+        self.in_git("config", "core.fileMode", "false")
+        self.in_git("add", "--", ".reverse-ponytail")
+        self.in_git("commit", "-q", "-m", "x")
+
+    def shown(self, codex=False):
+        """The owner's lines (#69): the answer's systemMessage, which each agent puts on screen. The session's
+        text is kept in self.session."""
+        r = self.run_hook(codex)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.session = context(r.stdout)
+        return json.loads(r.stdout).get("systemMessage", "").splitlines() if r.stdout else []
+
+    def test_an_update_is_shown_at_each_start_until_it_is_committed(self):
+        for codex in (False, True):
+            with self.subTest(codex=codex):
+                self.versions("0.2.0", "0.1.0")
+                self.commit()
+                self.assertEqual(self.shown(codex), self.UPDATED)
+                self.assertEqual(self.shown(codex), self.UPDATED)
+                self.in_git("add", "--", ".reverse-ponytail")
+                self.assertEqual(self.shown(codex), self.UPDATED)
+                self.commit()
+                self.assertEqual(self.shown(codex), [])
 
     def test_in_codex_the_new_copy_is_handed_after_its_line(self):
         self.versions("0.2.0", "0.1.0")
@@ -636,6 +674,7 @@ class Worktree(Replace):
         self.assertEqual(self.note(cwd=self.worktree()), [
             "reverse-ponytail: this session is in a git worktree, whose folder lacks this machine's settings, "
             f".reverse-ponytail/settings.local.json; the main checkout's are at {os.path.join(self.root, LOCALSET)}."])
+        self.assertNotIn("systemMessage", self.run_hook(cwd=self.tree).stdout)  # the agent's alone (#69)
 
     def test_the_worktrees_own_settings_are_read_over_the_main_checkouts(self):
         self.versions("0.2.0", "0.2.0")
@@ -758,8 +797,8 @@ class LoadEdges(Replace):
         r = subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
                            input=json.dumps({"cwd": self.root}).encode("utf-8"), capture_output=True, timeout=60,
                            env=self.env(False))
-        self.assertIn(b"New in 0.2.0.", r.stdout)
-        self.assertNotIn(b"\r", r.stdout)
+        self.assertIn("New in 0.2.0.", context(r.stdout))
+        self.assertNotIn("\r", context(r.stdout))
 
     def test_a_write_that_fails_leaves_no_temporary_file(self):
         self.versions("0.2.0", "0.1.0")
@@ -864,7 +903,7 @@ class UpdateCheck(unittest.TestCase):
         r = subprocess.run(["sh", os.path.join(self.plugin, "hooks", "run.sh"), "load"],
                            input=json.dumps({"cwd": self.root}), capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
-        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if codex else r.stdout
+        return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if codex else context(r.stdout)
 
     def listed(self, codex=False):
         """The update check's lines: its first line, and each line of the list under it."""
@@ -1059,6 +1098,129 @@ class UpdateCheck(unittest.TestCase):
         self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.3.0 -->\n\nIts own.\n")
         self.write(self.root, "plugin/core/CHANGES.md", "# Changes\n\n## 0.3.0\n\n- Background: a line.\n")
         self.assertEqual(self.listed(), want)
+
+
+class Shown(Replace):
+    """#69: what is shown to the owner and what is not. The project is committed first, so what git holds a
+    change to is what the case changed."""
+
+    CHANGED = "reverse-ponytail: the core's copy, .reverse-ponytail/core/, has changes that are not committed yet."
+
+    def test_nothing_else_uncommitted_is_shown(self):
+        self.versions("0.2.0", "0.2.0")
+        self.commit()
+        self.write(self.root, "code.py", "x = 1\n")
+        self.write(self.root, LOCAL, "# Local workflow\n\nCore: 0.2.0, edited.\n")
+        self.assertEqual((self.shown(), self.session), ([], ""))
+
+    def test_a_change_with_no_new_version_is_shown(self):
+        self.versions("0.2.0", "0.2.0")
+        self.commit()
+        self.write(self.root, self.RUN, "Edited.\n")
+        self.assertEqual(self.shown(), [self.CHANGED])
+
+    def test_a_copy_never_committed_is_shown(self):
+        self.versions("0.2.0", "0.2.0")
+        self.assertEqual(self.shown(), [self.CHANGED])
+
+    def test_a_git_that_hangs_does_not_take_the_start(self):
+        import time
+        self.versions("0.2.0", "0.1.0")
+        self.commit()
+        folder = os.path.join(os.path.dirname(self.root), "bin")
+        self.write(folder, "git", f'#!/bin/sh\ncase " $* " in *" status "*) exec sleep 25;; esac\nexec "{shutil.which("git")}" "$@"\n')
+        os.chmod(os.path.join(folder, "git"), 0o755)
+        env = self.env
+        self.env = lambda codex: dict(env(codex), PATH=folder + os.pathsep + os.environ["PATH"])
+        start = time.monotonic()
+        self.assertEqual(self.shown(True), [])
+        self.assertLess(time.monotonic() - start, 15)
+        self.assertIn("New rules.", self.session)
+
+    def test_an_ignored_copy_or_no_repository_shows_nothing(self):
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.root, ".gitignore", ".reverse-ponytail/core/\n")
+        self.assertEqual(self.shown(), [])
+        shutil.rmtree(os.path.join(self.root, ".git"))
+        self.assertEqual(self.shown(), [])
+
+    def test_each_finding_the_owner_acts_on_is_shown(self):
+        self.versions("0.2.0", None)
+        self.commit()
+        self.assertEqual(self.shown(), ["reverse-ponytail: the version of the core's copy cannot be read: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+        self.versions("0.1.0", "0.2.0")
+        self.commit()
+        self.assertEqual(self.shown(), ["reverse-ponytail: this project's core is 0.2.0 and this agent's plugin carries 0.1.0: update the plugin in this agent."])
+        self.drop_copy()
+        for codex, setup in ((False, "/"), (True, "$")):
+            self.assertEqual(self.shown(codex), [f"reverse-ponytail: the copy of the core is missing, so this session runs without it: run reverse-ponytail's setup ({setup}reverse-ponytail:setup)."])
+
+    def drop_copy(self):
+        os.remove(os.path.join(self.root, COPY))
+
+    def test_local_rules_to_settle_are_counted(self):
+        rules = "# Local workflow\n\nCore: 0.1.0, the copy.\n\n## 1. Take the issue\n\n"
+        raises = f" the `Core:` line in {LOCAL}."
+        for body, line in ((rules + UpdateCheck.RULES, "2 local rules may need a change for core 0.2.0. The agent puts each to you, then raises"),
+                           (rules + UpdateCheck.RULES.split("\n")[0] + "\n", "1 local rule may need a change for core 0.2.0. The agent puts each to you, then raises"),
+                           (rules, "no local rule names what core 0.2.0 changed. On your yes the agent raises")):
+            with self.subTest(line=line):
+                self.versions("0.2.0", "0.2.0")
+                self.write(self.root, self.CHANGES, UpdateCheck.LOG)
+                self.write(self.root, LOCAL, body)
+                self.commit()
+                self.assertEqual(self.shown(), [f"reverse-ponytail: {line}{raises}"])
+                self.write(self.root, self.RUN, f"Edited: {line}\n")
+                self.assertEqual(self.shown()[1:], [f"reverse-ponytail: {line}{raises} Commit that file together with the core's copy."])
+
+    def test_files_that_are_missing_or_unreadable_are_shown(self):
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, LOCAL, "# Local workflow\n\nCore: 0.1.0, the copy.\n")
+        os.remove(os.path.join(self.root, self.CHANGES))
+        self.commit()
+        self.assertEqual(self.shown(), [f"reverse-ponytail: {self.CHANGES} is missing, so the local rules core 0.2.0 may have made stale cannot be listed: run setup again."])
+        self.write(self.root, LOCAL, "# Local workflow\n")
+        self.assertIn("names no core version", "\n".join(self.shown()))
+        self.write(self.root, SET, json.dumps({"adapters": {"testrun": {"name": "none"}}}))
+        os.remove(os.path.join(self.root, LOCAL))
+        got = "\n".join(self.shown(True))
+        self.assertIn("testrun-none.md, the testrun adapter the settings choose, is missing", got)
+        self.assertIn(f"{LOCAL}, the local workflow, is missing", got)
+        self.write(self.root, SET, "[")
+        self.assertIn(f"{SET} is not a JSON object", "\n".join(self.shown(True)))
+
+    def test_the_hooks_own_failure_is_shown_after_what_it_found(self):
+        self.versions("0.2.0", "0.1.0")
+        self.commit()
+        self.write(self.plugin, "lib/load.py", self.read_plugin("lib/load.py").replace(
+            "    gaps = note(codex, setup)\n", "    raise KeyError\n", 1))
+        failed = "reverse-ponytail: the loading hook failed (KeyError) and stopped part way, so it may not have done all its work at this start."
+        self.assertEqual(self.shown(), self.UPDATED + [failed])
+        self.assertEqual(self.session, failed + "\n")
+
+    def test_a_copy_that_could_not_be_replaced_is_shown(self):
+        self.versions("0.2.0", "0.1.0")
+        self.commit()
+        self.block(COPY)
+        self.assertEqual(self.shown(), [f"reverse-ponytail: the core was not updated from 0.1.0 to 0.2.0: {self.CHANGES} could not be written. It is tried again at the next session start."])
+
+    def read_plugin(self, path):
+        with open(os.path.join(self.plugin, path), encoding="utf-8") as f:
+            return f.read()
+
+    def test_a_copy_replaced_in_part_is_not_called_uncommitted(self):
+        self.versions("0.2.0", "0.1.0")
+        self.commit()
+        real = self.read_plugin("lib/load.py")
+        self.write(self.plugin, "lib/load.py", real.replace("            if not put(src, dst):", "            if dst == BACKGROUNDS or not put(src, dst):", 1))
+        got = self.shown()
+        self.assertEqual(self.read(self.CHANGES), self.LOG)
+        self.assertEqual([line[:46] for line in got], ["reverse-ponytail: the core was not updated from"[:46]])
+
+
+# Shown borrows Replace's setup, not its cases, which Replace runs.
+for _name in [n for n in vars(Replace) if n.startswith("test_") and n not in vars(Shown)]:
+    setattr(Shown, _name, None)
 
 
 class Entry(unittest.TestCase):

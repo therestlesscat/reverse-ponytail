@@ -7,7 +7,8 @@ may have made stale, read from the changelog (#5, part 3). Then, in Codex only, 
 choose for Codex, the local workflow and both settings files, each whole, as SessionStart's
 additionalContext. The copy's backgrounds file (#27) is replaced with it and never handed: a session reads
 a rule's background from it when the rule's edge is unclear. Claude Code imports the same files from CLAUDE.md, before this hook runs, so there it
-hands only what it has to say, as plain text. Codex sets PLUGIN_ROOT for its hooks, to the folder it sets
+hands only what it has to say. What the owner has to act on, a copy of the core that is not committed among it, goes
+to the owner as well, at every run, as systemMessage, which each agent puts on screen (#69). Codex sets PLUGIN_ROOT for its hooks, to the folder it sets
 CLAUDE_PLUGIN_ROOT to, and Claude Code sets only CLAUDE_PLUGIN_ROOT, so a PLUGIN_ROOT a user's shell holds
 for something else does not count; the two are compared as folders. A folder with no .reverse-ponytail/
 is no reverse-ponytail project: nothing is done there. A settings file is read only when it is a JSON
@@ -48,6 +49,9 @@ RULE = re.compile(r'^- <a id="(localrule\.[a-z0-9.]+)"></a>\*\*[^*]*\*\*\s*(.*)$
 LINK = re.compile(r"\[([^\]]*)\]\(")
 CAP = 9500  # what the note may hold: Claude Code keeps 10,000 characters of a hook's text
 WINDOWS = os.name == "nt"
+FOLDER = ".reverse-ponytail/core"
+SLOW = 5  # seconds git gets to say whether the copy is committed
+SHOWN = []  # the owner's lines, which the agent puts on screen (#69)
 
 
 def folder(path):
@@ -108,9 +112,30 @@ def put(src, dst):
         return False
 
 
-def git(*args):
+def show(line):
+    """A line for the owner, on screen; what the function returns is the session's."""
+    SHOWN.append(line)
+
+
+def uncommitted():
+    """The line on a copy of the core git holds a change to, or None: where it is committed, git-ignored, or in no
+    git repository. The committed copy's version says what the change is. None too for a copy that is missing, or
+    that this plugin's newer core could not replace: that one is not to be committed. Git gets SLOW seconds a
+    call, as the hook has 30 in all, and in Codex a session gets the core from it."""
+    have, carry = version(COPY), version(os.path.join(PLUGIN, "core", "WORKFLOW.md"))
+    if not have or (carry and newer(carry, have)):
+        return None
+    if not git("--no-optional-locks", "status", "--porcelain", "--untracked-files=normal", "--", FOLDER, timeout=SLOW):
+        return None
+    was = VERSION.match((git("show", f"HEAD:{COPY}", timeout=SLOW) or "").split("\n", 1)[0].rstrip("\r"))
+    if was and was.group(1) != have:
+        return f"the core's copy went from {was.group(1)} to {have} and is not committed yet.\n  What changed: {CHANGES}"
+    return f"the core's copy, {FOLDER}/, has changes that are not committed yet."
+
+
+def git(*args, timeout=30):
     try:
-        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=30)
+        r = subprocess.run(["git", *args], capture_output=True, text=True, timeout=timeout)
     except (OSError, ValueError, subprocess.TimeoutExpired):  # ValueError: a NUL or bytes that are not UTF-8
         return None
     return r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else None
@@ -184,6 +209,7 @@ def replace_copy(codex, setup):
         return []
     have, carry = version(COPY), version(carried)
     if not have:
+        show(f"the version of the core's copy cannot be read: {setup}.")
         return [f"{COPY} has no version line, so its version cannot be read: {setup}."]
     if carry and newer(carry, have):
         pairs = [(os.path.join(PLUGIN, "core", "CHANGES.md"), CHANGES)]
@@ -196,6 +222,8 @@ def replace_copy(codex, setup):
         pairs.append((carried, COPY))
         for src, dst in pairs:
             if not put(src, dst):
+                show(f"the core was not updated from {have} to {carry}: {dst} could not be written. It is tried again "
+                     "at the next session start.")
                 return [f"the copy of the core was not replaced from {have} to {carry}: {dst} could not be written. "
                         "It is tried again at the next session start."]
         said = [f"the copy of the core went from {have} to {carry} and is uncommitted."]
@@ -223,6 +251,7 @@ def replace_copy(codex, setup):
                         f"other work, ask the owner for a /clear, so this session reads core {carry}.")
         return said
     if carry and newer(have, carry):
+        show(f"this project's core is {have} and this agent's plugin carries {carry}: update the plugin in this agent.")
         return [f"this project's core is {have}; this agent's plugin carries {carry}: update reverse-ponytail in this agent."]
     return []
 
@@ -283,7 +312,7 @@ def local_items(local):
     return [(name, body) for name, body in items]
 
 
-def update_check(room):
+def update_check(room, pending):
     """The local rules a core newer than the local workflow's `Core:` line may have made stale (#5, part 3),
     as lines for the note, cut to `room` characters with one line saying how many more there are."""
     core = COPY if os.path.isfile(COPY) or not root_core() else OWN
@@ -299,6 +328,8 @@ def update_check(room):
             header = m.group(1)
             break
     if header is None:
+        show(f"{LOCAL} names no core version, so the local rules a newer core made stale cannot be listed. The agent asks you "
+             "to add it.")
         return [f"{LOCAL} has no `Core:` line in its first 20 lines, so the rules a newer core may have made stale "
                 f"cannot be listed: once its rules are checked against core {have}, add the line `Core: {have}` "
                 "under its title, on the owner's yes."]
@@ -306,6 +337,7 @@ def update_check(room):
         return []
     changelog = text(log)
     if changelog is None:
+        show(f"{log} is missing, so the local rules core {have} may have made stale cannot be listed: run setup again.")
         return [f"{log}, the core's changelog, is missing, so the local rules core {have} may have made stale since "
                 f"{header} cannot be listed."]
     keys, issues = changed_keys(changelog, header, have)
@@ -326,6 +358,10 @@ def update_check(room):
         if parts:
             found.append(f"- {name} " + "; and ".join(parts) + ".")
     head = (f"this project's local workflow was last checked against core {header}, and the core is {have}. ")
+    rules = (f"{len(found)} local rule{'s' if len(found) > 1 else ''} may need a change for core {have}. The agent puts "
+             "each to you, then raises" if found else
+             f"no local rule names what core {have} changed. On your yes the agent raises")
+    show(f"{rules} the `Core:` line in {LOCAL}." + (" Commit that file together with the core's copy." if pending else ""))
     if not found:
         return [head + f"No local rule names what changed: raise its `Core:` line to {have} on the owner's yes "
                 "(rule.coreupdate)."]
@@ -350,6 +386,7 @@ def note(codex, setup):
     gaps = []
     if not codex and not os.path.isfile(COPY) and not root_core():
         # Claude Code skips an import of a missing file with no word (issue24.question.7); Codex is told later.
+        show(f"the copy of the core is missing, so this session runs without it: {setup}.")
         gaps.append(f"{COPY}, the copy of the core, is missing, so this session runs without the core: {setup}.")
     if not codex and not os.path.isfile(LOCALSET) and machine_settings()[0]:
         gaps.append(f"this session is in a git worktree, whose folder lacks this machine's settings, {LOCALSET}; the "
@@ -364,7 +401,12 @@ def handed(notes, setup, check):
     if os.path.isfile(core):
         files.append(core)
     else:
+        show(f"the copy of the core is missing, so this session runs without it: {setup}.")
         notes.append(f"{COPY}, the copy of the core, is missing: {setup}.")
+    def gap(line):
+        show(line)
+        notes.append(line)
+
     # The settings, read only when each file there is a JSON object; the adapters they choose for Codex.
     settings, values, bad = [], [], False
     for f in (COMMITTED, machine_settings()[0] or LOCALSET):
@@ -372,7 +414,7 @@ def handed(notes, setup, check):
             continue
         value = json_object(f)
         if value is None:
-            notes.append(f"{f} is not a JSON object, so the settings were not read: {check}.")
+            gap(f"{f} is not a JSON object, so the settings were not read: {check}.")
             settings, values, bad = [], [], True
         elif not bad:
             settings.append(f)
@@ -391,11 +433,11 @@ def handed(notes, setup, check):
             if os.path.isfile(adapter):
                 files.append(adapter)
             else:
-                notes.append(f"{adapter}, the {kind} adapter the settings choose, is missing: {setup}.")
+                gap(f"{adapter}, the {kind} adapter the settings choose, is missing: {setup}.")
     if os.path.isfile(LOCAL):
         files.append(LOCAL)
     else:
-        notes.append(f"{LOCAL}, the local workflow, is missing: {setup}.")
+        gap(f"{LOCAL}, the local workflow, is missing: {setup}.")
     if not bad:
         files += settings
     out = ["reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its "
@@ -414,9 +456,19 @@ def main():
     try:
         return run()
     except Exception as e:  # a fault of the hook's own: the session goes on, told so (#17)
-        sys.stdout.buffer.write(f"reverse-ponytail: the loading hook failed ({e.__class__.__name__}), so it did nothing "
-                                "at this start.\n".encode("utf-8"))
+        line = f"the loading hook failed ({e.__class__.__name__}) and stopped part way, so it may not have done all its work at this start."
+        show(line)
+        answer(f"reverse-ponytail: {line}\n")
         return 0
+
+
+def answer(context):
+    """One JSON object, as both agents read it: the session's text, and the owner's lines, which each agent shows."""
+    out = {"systemMessage": "\n".join(f"reverse-ponytail: {s}" for s in SHOWN)} if SHOWN else {}
+    if context:
+        out["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": context}
+    if out:
+        sys.stdout.buffer.write((json.dumps(out, ensure_ascii=False) + "\n").encode("utf-8"))
 
 
 def run():
@@ -443,18 +495,16 @@ def run():
     else:
         check = f"run sh \"{root_env}/bin/check-settings\" in the project"
     said = replace_copy(codex, setup)
+    pending = uncommitted()
+    if pending:
+        show(pending)
     gaps = note(codex, setup)
     # What the note already holds, as Claude Code is given it: the update check takes what room is left.
     used = sum(len("reverse-ponytail: ") + len(s) + 1 for s in gaps + said)
-    said += update_check(CAP - used)
-    if not codex:
-        # Claude Code, which loads the files itself: the note alone, as plain text.
-        out = "".join(f"reverse-ponytail: {s}\n" for s in gaps + said)
-    else:
-        context = handed(gaps + said, setup, check)
-        out = json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": context}},
-                         ensure_ascii=False) + "\n"
-    sys.stdout.buffer.write(out.encode("utf-8"))
+    said += update_check(CAP - used, pending)
+    # Claude Code loads the files itself: the note alone.
+    context = handed(gaps + said, setup, check) if codex else "".join(f"reverse-ponytail: {s}\n" for s in gaps + said)
+    answer(context)
     return 0
 
 

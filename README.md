@@ -26,7 +26,7 @@ codex plugin marketplace add therestlesscat/reverse-ponytail
 codex plugin add reverse-ponytail@reverse-ponytail
 ```
 
-Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, choose reverse-ponytail's session-start hook and trust it. It takes effect in the next session you start. Codex asks for this again after an update that changes the hook. Until it is trusted, Codex is not handed the core, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
+Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, choose reverse-ponytail's session-start hook and trust it. It takes effect in the next session you start. Codex asks for this again after every update of the plugin, as it trusts the plugin's files as a whole. Until it is trusted, Codex is not handed the core, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
 
 Either agent installs the `plugin/` folder only.
 
@@ -51,7 +51,7 @@ Codex fetches a newer version by itself when it starts. To update without waitin
 codex plugin marketplace upgrade reverse-ponytail
 ```
 
-Then start a new session. After an update that changes the plugin's hook, Codex asks you to trust it again, as [Installing](#installing) says.
+Then start a new session. After every update, trust the plugin's hook again with `/hooks`, as [Installing](#installing) says.
 
 ## Setting up a project
 
@@ -77,12 +77,20 @@ A project whose `plugin/core/WORKFLOW.md` opens with the core's version line (`<
 
 The plugin's loading hook runs at a session's start, after `/clear` and after each compaction, in both agents:
 
-- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
+- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md` and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. You are told on screen, at every start until you commit it. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
 - **Local rules a newer core touched.** When the core is newer than the version the local workflow's `Core:` line names, the hook reads the changelog's lines between the two and lists the local rules that name a rule, setting or adapter those lines added, changed or retired, or that were proposed for the core in an issue the newer core took in. The session puts each to you as remove, keep or reword, and raises the `Core:` line on your yes; until then every start lists them again.
 - **The note.** A session is told what it should know about the project's files: a missing copy of the core, in both agents; and, in a git worktree, which holds no git-ignored file, where the main checkout's `.reverse-ponytail/settings.local.json` is, which Codex is handed whole. With nothing to say, Claude Code is given no note.
+- **What you see.** What you have to act on is also shown on your screen, each time the hook runs, until it is dealt with, such as a copy of the core that is not committed, how many local rules may need a change, a missing copy, a copy that could not be replaced, a plugin older than the project's core, a failure of the hook itself. For example:
+
+  ```
+  reverse-ponytail: the core's copy went from 0.22.0.121 to 0.23.0.122 and is not committed yet.
+    What changed: .reverse-ponytail/core/CHANGES.md
+  ```
+
+  Codex shows it after your first prompt. With nothing to act on, nothing is shown. Other uncommitted files are not mentioned, nor is a newer plugin that is published but not installed.
 - **Loading, in Codex.** Claude Code loads the files by `CLAUDE.md`. Codex reads a long file with one command and cuts its middle, so the hook hands a Codex session the core, the adapters, the local workflow and the settings whole.
 
-- **Trust the hooks.** Codex runs a plugin's hooks only once they are trusted with `/hooks`, and again after an update changes one. Until then a session reads the files `AGENTS.md` names, and loses the core's middle.
+- **Trust the hooks.** Codex runs a plugin's hooks only once they are trusted with `/hooks`, and again after every update of the plugin. Until then a session reads the files `AGENTS.md` names, and loses the core's middle.
 - **Keep the shell's start quiet.** Codex runs a hook through the login shell, `$SHELL -lc` on Linux and macOS. A profile that prints text when the shell starts puts that text before the hook's answer, and Codex then takes the answer as plain text or drops it.
 - **Windows.** Codex on Windows starts the hook through a PowerShell launcher, run by Windows PowerShell 5.1, which finds Python as `py -3`, `python` or `python3`. How Claude Code starts it on Windows is not yet checked.
 

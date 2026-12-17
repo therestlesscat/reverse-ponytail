@@ -10,8 +10,8 @@
 # are missing, which would offer to install them. Each other candidate is run once, with no input, to
 # check its version; it prints its own path, and the program runs by that path, so an alias or a shim
 # is passed through once. Where no Python is found it fails open: at a session's start (`load`) it
-# says so in one JSON line, which both agents hand to the session and Claude Code also shows to the
-# user; a plugin command says so on stderr and exits 3; any other hook does nothing.
+# says so in one JSON line, which both agents hand to the session and show to the user; a plugin
+# command says so on stderr and exits 3; any other hook does nothing.
 # REVERSE_PONYTAIL_TEST_MACOS_SHIM names the shim's path for the launcher's own tests.
 
 what=$1
