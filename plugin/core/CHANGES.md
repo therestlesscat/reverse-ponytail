@@ -2,6 +2,15 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.23.7.140
+
+What the end review of reverse-ponytail#81 found: two rules say what an agent does with no past runs of the kind, and one says where a finding in another repository is still offered as work.
+
+- Changed [rule.splitagents](WORKFLOW.md#rule.splitagents): with no past runs of the kind yet, a split is offered wherever it would finish the work sooner, saying how that was judged, and every split is asked first. From reverse-ponytail#81.
+- Changed [rule.agentcost](WORKFLOW.md#rule.agentcost): with no agents of the kind run yet, the ask says there is nothing to project from. From reverse-ponytail#81.
+- Changed [rule.ownfinding](WORKFLOW.md#rule.ownfinding): a finding that belongs to another repository is offered as work where a rule of the loop asks for it, as rule.proposecore does for a lesson of the loop. From reverse-ponytail#81.
+- Background [rule.agentcost](WORKFLOW.md#rule.agentcost), `rule.ownfinding`, `rule.splitagents`: rule.agentcost's case in step A, Agents in the loop, again says what the analysis its later cases name was, without its cost; rule.ownfinding's newest case in step 2, Write the plan, moves into the group it came from; rule.splitagents' case in step A reads more plainly. From reverse-ponytail#81.
+
 ## 0.23.6.139
 
 Agent times and token costs, which depend on the model, leave the core, reverse-ponytail#81.

@@ -6,7 +6,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 705 | 260 | 55 | 115 | 0 | 27 | 11 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 705 | 261 | 55 | 115 | 0 | 27 | 10 | 0 |
 | agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 176 | 66 | 52 | 6 | 370 | 33 | 34 | 0 |
 
 ## The core
@@ -214,7 +214,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.defensive](../plugin/core/WORKFLOW.md#rule.defensive) | `mm.rule.a.5`; `ar.rule.a.5` | 2 | 0 | 0 | 0 | 2 |
 | [rule.timelimit](../plugin/core/WORKFLOW.md#rule.timelimit) | `mm.rule.a.6`; `ar.rule.a.6` | 3 | 0 | 0 | 0 | 3 |
 | [rule.runclaim](../plugin/core/WORKFLOW.md#rule.runclaim) | `ar.rule.a.7` | 2 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 18 | 11 | 0 | 2 | 0 |
+| Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 18 | 12 | 0 | 2 | 0 |
 
 ## Settings and adapters
 
@@ -290,7 +290,6 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `mm.bg.a.1.b1.s6` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 | `mm.bg.a.1.b1.s7` | measured waits of agents run side by side, which depend on the model |
 | `mm.bg.a.1.b1.s9` | a path in the repository the case came from |
-| `mm.bg.a.2.b1.s5` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 | `mm.rule.5.3.s2` | no yes to post is asked, so a yes to build has no post to skip; rule.postfirst keeps its first sentence |
 | `mm.rule.6.7.s1.c2` | whose the global git identity is, is a fact about one machine and no rule of the loop |
 | `mm.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments; rule.finishnotyes keeps the review that ended without being finished |

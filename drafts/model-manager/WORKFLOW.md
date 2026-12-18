@@ -98,4 +98,4 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 ### Where these come from
 
-- **[localrule.10.agenttimes](#localrule.10.agenttimes): times of past runs.** model-manager's rule A.1 gave its own runs' times for judging one agent's time. The core judges it from past runs of the kind, and its backgrounds hold the measurements.
+- **[localrule.10.agenttimes](#localrule.10.agenttimes): times of past runs.** model-manager's rule A.1 gave its own runs' times for judging one agent's time. The core judges it from the project's own past runs of the kind; this rule keeps model-manager's.
