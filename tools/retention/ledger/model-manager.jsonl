@@ -146,7 +146,7 @@
 {"id":"mm.rule.2.11.s1.c1","hash":"06a6c4e94c8ba255","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.rule.2.11.s1.c2","hash":"5781cba5cc2c72bf","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.rule.2.11.s1.c3","hash":"75f1831b670577fd","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
-{"id":"mm.rule.2.11.s1.c4","hash":"47e6e357a9616824","kinds":[],"outcome":"reworded","target":"rule.questions","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: its terms and why they matter explained first, with a concrete case of what goes wrong","answer":null,"read":"5f1bb992747a5392"}
+{"id":"mm.rule.2.11.s1.c4","hash":"47e6e357a9616824","kinds":[],"outcome":"reworded","target":"rule.questions","detail":null,"why":"agent-review.nvim's words, which add to model-manager's without contradicting, taken into the sentence: its terms and why they matter explained first, with a concrete case of what goes wrong","answer":null,"read":"64553a89a844ed4f"}
 {"id":"mm.rule.2.11.s2.c1","hash":"88cff1da2e64d35d","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.rule.2.11.s2.c2","hash":"7f2c1819e18cba0f","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
 {"id":"mm.rule.2.11.s2.c3","hash":"b5ce4dd3280409e6","kinds":[],"outcome":"kept","target":"rule.questions","detail":null,"why":null,"answer":null,"read":null}
