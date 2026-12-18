@@ -184,6 +184,10 @@ This loop was combined from two projects' workflows: sd-webui-forge-model-manage
 - **[rule.commitsize](WORKFLOW.md#rule.commitsize): a check called fails first in the commit after the code it reads (reverse-ponytail#54).** A plan listed two page checks as fails first, and its commit table put one tab's half of them in a later commit. The code they read, a drawing function both tabs share, shipped in the earlier commit, so in the later commit both passed on the code before it: guards there, not checks that fail first. The build review found it by running them on the commit's parent, where they passed, and its grandparent, where they failed; the commit's ask and the issue's comment of changes made while building called them guards.
 - **[rule.movesearch](WORKFLOW.md#rule.movesearch): a moved control's check that held whatever the order (reverse-ponytail#55).** A change moved two controls of a filter bar, one from a collapsed section to the row always shown and the other the reverse. The plan found the checks to change by searching the suites for the controls' labels. A suite that compared the controls' positions by their ids was not among them: one comparison read the position of a control that had left the row, found none (-1), and so held true whatever the row's order, passing on the change and on the code before it alike. Nine suite files named the four moved ids; the plan had read two. The build review found it by running the plan's breaks, and the check was reworded in the same commit.
 
+*Learned in reverse-ponytail, 2026-12-17:*
+
+- **[rule.ownfinding](WORKFLOW.md#rule.ownfinding): a finding in another repository, offered as the next step.** A finding met while working on this repository belonged to another one. Two asks, each put as the next step with a recommendation and neither saying what it would cost, grew it into work in that repository, beside this one's own. The owner stopped it: the session's work was this repository's, and the owner had taken the asks as part of it. Such a finding is now named in one line, with its repository, and not offered as work.
+
 <a id="background.planreview"></a>
 
 ## 3. Plan review
