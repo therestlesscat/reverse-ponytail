@@ -1,4 +1,4 @@
-<!-- reverse-ponytail core 0.23.3.135 -->
+<!-- reverse-ponytail core 0.23.4.137 -->
 
 # The loop: from an issue to a commit
 
@@ -32,7 +32,7 @@ The rest - the code, its data and its tests, versions, branches, the facts learn
 
 ## 1. Take the issue
 
-- <a id="rule.issuefirst"></a>**rule.issuefirst:** Every change has an issue before its plan is posted; work a check turned up gets one too. Repo maintenance - the agents' own files, such as a move of the local workflow - needs none. A change asked for on top of the feature just built - its look, its words - is a follow-up on that issue: planned and posted there as comments, with no new issue. Work with no issue has no Final tab, no post and no issue comment; where a rule asks for one, the plan doc as answered stands in. A fix of a security weakness is the exception while it is open: its issue and plan stay private - in the host's private security advisory where there is one, else in the plan doc - until the fix is released, and where a rule asks for a post, the private one stands in. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue), [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
+- <a id="rule.issuefirst"></a>**rule.issuefirst:** Every change has an issue before its plan is posted; work a check turned up gets one too. Repo maintenance - the agents' own files, such as a move of the local workflow - needs none. A change asked for on top of the feature just built - its look, its words - is a follow-up on that issue: planned and posted there as comments, with no new issue. Work with no issue has no Final tab, no post and no issue comment; where a rule asks for one, the plan doc as answered stands in. In a public repository, a fix of a security weakness is the exception while it is open: its issue and plan stay private - in a private security advisory where the host offers one, else in the plan doc - and nothing of it is posted until the fix is released; a push that would publish its commits before then is named as such when it is asked for. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue), [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
 - <a id="rule.searchfirst"></a>**rule.searchfirst:** Before drafting an issue, search every issue's title and body, and the history's "Fixes #N" and "Refs #N", unpushed commits included. A finding goes on the issue that already holds it. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
 - <a id="rule.related"></a>**rule.related:** Before a plan's first draft, read the open issues on the same path, its "Related issues" first. An issue whose gain another open issue takes is planned with it, each part's gain weighed with the agreed follow-ups done; the smallest change is tried on a prototype before a larger one is designed. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
 - <a id="rule.oneatatime"></a>**rule.oneatatime:** Issues grouped together still come one at a time: each planned, built and committed on its own. Two in one plan only when that is clearly faster, saying why. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
@@ -185,7 +185,7 @@ The rest - the code, its data and its tests, versions, branches, the facts learn
 - <a id="rule.savereport"></a>**rule.savereport:** An agent's report is saved whole the moment it arrives; a summary goes beside it, never in its place. It is kept in the work folder ([setting.workfolder](#setting.workfolder)), named `<date>-<what it is>.md` - git-ignored, because a report can quote the owner's code and conversation - and added to its doc as a tab of its own. A command copies it into the file, so it is never retyped or shortened. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.defensive"></a>**rule.defensive:** A security review is briefed as a defensive one: each weakness by its class and place, no steps of an attack. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.timelimit"></a>**rule.timelimit:** A reviewer's brief says: every command under a time limit, and stop only processes it started, by process id. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
-- <a id="rule.runclaim"></a>**rule.runclaim:** A reviewer's claim is run before it is acted on, or offered to the owner as an option. A claim that nothing can run, such as one about wording, is read at its source instead; one about what code does is still run.
+- <a id="rule.runclaim"></a>**rule.runclaim:** A reviewer's claim is run before it is acted on, or offered to the owner as an option. A claim no run can check, such as one about wording, is read at its source instead; one about what code does is still run.
 
 ## Settings and adapters
 

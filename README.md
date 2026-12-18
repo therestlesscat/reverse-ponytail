@@ -79,11 +79,11 @@ The agent follows the loop's steps and stops where you decide:
 
 - **A plan before code.** For each issue the agent writes a plan doc, and a fresh review agent reads it. You answer its numbered questions in the doc, and code starts only on your yes. A change of a few lines can take the short path, with the plan in the chat, when you agree.
 - **Your review before each commit.** Each commit is built, tested and read by a fresh review agent, then waits for your own review. It is committed once you finish it.
-- **Nothing published on its own.** The plan goes on its issue when you say to start building, and a push happens only when you ask for one. Two or more agents at once are asked for first, with their cost.
+- **Nothing published on its own.** The plan goes on its issue when you say to start building, and a push happens only when you ask for one.
 
-Short answers work: "y" or "n" for a yes-or-no question, a letter for a lettered option, "ar" for the recommendation, and "ar all" for every open question as recommended. Answers in a row, such as "y n", go by question order.
+Short answers work: "y" or "ar" takes a question's recommendation, a letter picks a lettered option, and "ar all" answers every open question as recommended. Answers in a row, such as "ar ar", go by question order.
 
-What it costs: the core is about 64 KB, roughly 16,000 tokens, and every session loads it with your local workflow. Each review agent reads the plan or the change and the code around it; in the projects the loop has run in, one has used about 60,000 to 320,000 tokens.
+What it costs: the core is about 64 KB, roughly 16,000 tokens, and every session loads it with your local workflow. Each review agent reads the plan or the change and the code around it; in the projects the loop has run in, one has used about 60,000 to 320,000 tokens. Two or more agents at once are asked for first, with their cost.
 
 ## At a session's start
 
