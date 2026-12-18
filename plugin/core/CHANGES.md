@@ -2,6 +2,20 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.23.2.134
+
+Nine rules each gain the case they left out, reverse-ponytail#77.
+
+- Changed [rule.finishnotyes](WORKFLOW.md#rule.finishnotyes): a change made after the finish is shown to the owner, and the commit waits for their word on it. From reverse-ponytail#77.
+- Changed [rule.sortfindings](WORKFLOW.md#rule.sortfindings): a rare fault that loses data or exposes what should stay private goes to the owner as a question. From reverse-ponytail#77.
+- Changed [rule.publictext](WORKFLOW.md#rule.publictext): a file of a public repository is public text, and says nothing about a person it does not need; the names, emails and accounts a project's credit asks for are the exception. From reverse-ponytail#77.
+- Changed [rule.livebefore](WORKFLOW.md#rule.livebefore): a check of an installed or built copy reads that the copy is the changed one. From reverse-ponytail#77.
+- Changed [rule.samesession](WORKFLOW.md#rule.samesession): a session that ends before the plan is built is the one exception: the next goes on from what is saved. From reverse-ponytail#77.
+- Changed [rule.fixsame](WORKFLOW.md#rule.fixsame): a finding beyond the plan goes to the owner first. From reverse-ponytail#77.
+- Changed [rule.waiveddoc](WORKFLOW.md#rule.waiveddoc): the plan as agreed in chat is written to a file and posted, cleaned as a Final, where it has an issue; the build review reads that file. From reverse-ponytail#77.
+- Changed [rule.noreproduce](WORKFLOW.md#rule.noreproduce): a failure seen under shared load is looped under load; a missing runtime version is said. From reverse-ponytail#77 and reverse-ponytail#70.
+- Changed [rule.learnings](WORKFLOW.md#rule.learnings): in a public repository each file item is read as public text. From reverse-ponytail#77.
+
 ## 0.23.1.132
 
 Five cases in the backgrounds are shortened.
