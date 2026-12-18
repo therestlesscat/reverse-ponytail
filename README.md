@@ -83,7 +83,7 @@ The agent follows the loop's steps and stops where you decide:
 
 Short answers work: "y" or "ar" takes a question's recommendation, a letter picks a lettered option, and "ar all" answers every open question as recommended. Answers in a row, such as "ar ar", go by question order.
 
-What it costs: the core is about 64 KB, roughly 16,000 tokens, and every session loads it with your local workflow. Each review agent reads the plan or the change and the code around it; in the projects the loop has run in, one has used about 60,000 to 320,000 tokens. Two or more agents at once are asked for first, with their cost.
+What it costs: the core is about 64 KB, and every session loads it with your local workflow. Each review agent reads the plan or the change and the code around it, so the tokens one uses depend on your model and on what it reads. Two or more agents at once are asked for first, with their cost.
 
 ## At a session's start
 

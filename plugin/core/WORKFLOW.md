@@ -1,4 +1,4 @@
-<!-- reverse-ponytail core 0.23.5.138 -->
+<!-- reverse-ponytail core 0.23.6.139 -->
 
 # The loop: from an issue to a commit
 
@@ -179,7 +179,7 @@ The rest - the code, its data and its tests, versions, branches, the facts learn
 
 ## A. Agents in the loop
 
-- <a id="rule.splitagents"></a>**rule.splitagents:** A survey, an analysis or a review is split across agents when one would take over about 7 minutes and the parts read mostly different things in about equal shares; under that it runs as one, and the message says why. One agent's time is judged from past runs of the kind (the backgrounds below). Agents side by side are waited on for the slowest, and each pays the start and any reading the others do too. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
+- <a id="rule.splitagents"></a>**rule.splitagents:** A survey, an analysis or a review is split across agents when one would take over about 7 minutes and the parts read mostly different things in about equal shares; under that it runs as one, and the message says why. One agent's time is judged from the project's own past runs of the kind. Agents side by side are waited on for the slowest, and each pays the start and any reading the others do too. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.agentcost"></a>**rule.agentcost:** Before starting or resuming two or more agents for one step, say what each does, why it needs an agent of its own, and each one's projected token cost; the owner's yes covers that step alone. A projection is taken from what agents of the kind cost before. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.ownfolder"></a>**rule.ownfolder:** Agents at once each get a folder of their own under the scratchpad, so one agent's files never break another's runs. Where their runs use a port, a database or a server, each gets its own of those too. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.savereport"></a>**rule.savereport:** An agent's report is saved whole the moment it arrives; a summary goes beside it, never in its place. It is kept in the work folder ([setting.workfolder](#setting.workfolder)), named `<date>-<what it is>.md` - git-ignored, because a report can quote the owner's code and conversation - and added to its doc as a tab of its own. A command copies it into the file, so it is never retyped or shortened. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).

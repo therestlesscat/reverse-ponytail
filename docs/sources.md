@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 728 | 244 | 55 | 115 | 0 | 27 | 4 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 203 | 65 | 52 | 6 | 370 | 33 | 8 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 705 | 260 | 55 | 115 | 0 | 27 | 11 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 176 | 66 | 52 | 6 | 370 | 33 | 34 | 0 |
 
 ## The core
 
@@ -35,7 +35,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.outsidepr](../plugin/core/WORKFLOW.md#rule.outsidepr) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.onereading](../plugin/core/WORKFLOW.md#rule.onereading) | `ar.rule.1.9` | 2 | 0 | 0 | 0 | 0 |
 | [rule.shortpath](../plugin/core/WORKFLOW.md#rule.shortpath) | `ar.rule.1.10` | 5 | 2 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.1`: backgrounds | 28 | 12 | 0 | 8 | 0 |
+| Where these come from | `mm.bg`; `ar.step.1`: backgrounds | 26 | 14 | 0 | 8 | 0 |
 
 ### 2. Write the plan
 
@@ -91,7 +91,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.oneplanreview](../plugin/core/WORKFLOW.md#rule.oneplanreview) | `mm.rule.3.7`; `ar.rule.3.7` | 1 | 1 | 0 | 0 | 2 |
 | [rule.sortfindings](../plugin/core/WORKFLOW.md#rule.sortfindings) | `ar.rule.3.8` | 7 | 0 | 0 | 0 | 0 |
 | [rule.reviewbuilds](../plugin/core/WORKFLOW.md#rule.reviewbuilds) | `ar.rule.3.9` | 2 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.3`: backgrounds | 21 | 7 | 0 | 5 | 0 |
+| Where these come from | `mm.bg`; `ar.step.3`: backgrounds | 18 | 10 | 0 | 5 | 0 |
 
 ### 4. The owner's round
 
@@ -172,7 +172,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.namebreaks](../plugin/core/WORKFLOW.md#rule.namebreaks) | `mm.rule.7.8` | 3 | 0 | 1 | 0 | 0 |
 | [rule.groupreviews](../plugin/core/WORKFLOW.md#rule.groupreviews) | `ar.rule.7.8` | 3 | 2 | 1 | 0 | 0 |
 | [rule.offlinecopy](../plugin/core/WORKFLOW.md#rule.offlinecopy) | `ar.rule.7.9` | 3 | 0 | 1 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.7`: backgrounds | 28 | 13 | 0 | 7 | 0 |
+| Where these come from | `mm.bg`; `ar.step.7`: backgrounds | 17 | 22 | 0 | 7 | 0 |
 
 ### 8. The owner's review
 
@@ -214,7 +214,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.defensive](../plugin/core/WORKFLOW.md#rule.defensive) | `mm.rule.a.5`; `ar.rule.a.5` | 2 | 0 | 0 | 0 | 2 |
 | [rule.timelimit](../plugin/core/WORKFLOW.md#rule.timelimit) | `mm.rule.a.6`; `ar.rule.a.6` | 3 | 0 | 0 | 0 | 3 |
 | [rule.runclaim](../plugin/core/WORKFLOW.md#rule.runclaim) | `ar.rule.a.7` | 2 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 52 | 8 | 0 | 2 | 0 |
+| Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 18 | 11 | 0 | 2 | 0 |
 
 ## Settings and adapters
 
@@ -284,6 +284,13 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Piece | Why |
 | --- | --- |
+| `mm.bg.7.1.b1.s7` | measured times and token counts of agents, which depend on the model, with the issues they came from |
+| `mm.bg.7.9.p1.s1` | the case's issue and its date, which the case no longer gives |
+| `mm.bg.a.1.b1.s2` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `mm.bg.a.1.b1.s6` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `mm.bg.a.1.b1.s7` | measured waits of agents run side by side, which depend on the model |
+| `mm.bg.a.1.b1.s9` | a path in the repository the case came from |
+| `mm.bg.a.2.b1.s5` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 | `mm.rule.5.3.s2` | no yes to post is asked, so a yes to build has no post to skip; rule.postfirst keeps its first sentence |
 | `mm.rule.6.7.s1.c2` | whose the global git identity is, is a fact about one machine and no rule of the loop |
 | `mm.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments; rule.finishnotyes keeps the review that ended without being finished |
@@ -296,6 +303,32 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `ar.rule.8.6.s7.c1` | a final comment's word to commit is no longer needed: the finished review ends step 8 |
 | `ar.rule.8.6.s7.c2` | the loop no longer describes Claude Code's permission check, nor a yes asked again in chat |
 | `ar.rule.9.1.s5` | the loop no longer describes Claude Code's auto-mode check refusing a push; rule.push keeps that a push is made only when asked, and never forced |
+| `ar.step.a.background.1.s10` | it tells why one review in the measured timings took long, and goes with them |
+| `ar.step.a.background.1.s11` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s12` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s13` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s14` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s15` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s16` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s17` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s18` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s19` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s2` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s20` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s21` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s22` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s23` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s24` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s25` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s26` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s27` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s28` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s4` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s5` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s6` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s7` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s8` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
+| `ar.step.a.background.1.s9` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 
 ## Changed upstream
 

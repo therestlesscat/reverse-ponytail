@@ -2,6 +2,13 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.23.6.139
+
+Agent times and token costs, which depend on the model, leave the core, reverse-ponytail#81.
+
+- Changed [rule.splitagents](WORKFLOW.md#rule.splitagents): one agent's time is judged from the project's own past runs of the kind; its backgrounds no longer give times measured elsewhere, and its first case names no other repository's issue. From reverse-ponytail#81.
+- Background [rule.related](WORKFLOW.md#rule.related), `rule.checksize`, `rule.planreview`, `rule.splitreview`, `rule.surveyfindings`, `rule.researchfirst`, `rule.buildreview`, `rule.splitbuild`, `rule.newagent`, `rule.reviewbreaks`, `rule.fixsame`, `rule.waivereview`, `rule.agentcost`, `rule.defensive`: their cases in step 1, Take the issue, step 2, Write the plan, step 3, Plan review, step 7, Build review, and step A, Agents in the loop, no longer give an agent's time or token count, nor the issue numbers, names, versions, dates or paths of the repositories they came from. From reverse-ponytail#81.
+
 ## 0.23.5.138
 
 A finding that belongs to another repository stays there.
