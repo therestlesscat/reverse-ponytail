@@ -1,4 +1,4 @@
-<!-- reverse-ponytail core 0.23.2.134 -->
+<!-- reverse-ponytail core 0.23.3.135 -->
 
 # The loop: from an issue to a commit
 
@@ -32,7 +32,7 @@ The rest - the code, its data and its tests, versions, branches, the facts learn
 
 ## 1. Take the issue
 
-- <a id="rule.issuefirst"></a>**rule.issuefirst:** Every change has an issue before its plan is posted; work a check turned up gets one too. Repo maintenance - the agents' own files, such as a move of the local workflow - needs none. A change asked for on top of the feature just built - its look, its words - is a follow-up on that issue: planned and posted there as comments, with no new issue. Work with no issue has no Final tab, no post and no issue comment; where a rule asks for one, the plan doc as answered stands in. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue), [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
+- <a id="rule.issuefirst"></a>**rule.issuefirst:** Every change has an issue before its plan is posted; work a check turned up gets one too. Repo maintenance - the agents' own files, such as a move of the local workflow - needs none. A change asked for on top of the feature just built - its look, its words - is a follow-up on that issue: planned and posted there as comments, with no new issue. Work with no issue has no Final tab, no post and no issue comment; where a rule asks for one, the plan doc as answered stands in. A fix of a security weakness is the exception while it is open: its issue and plan stay private - in the host's private security advisory where there is one, else in the plan doc - until the fix is released, and where a rule asks for a post, the private one stands in. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue), [step 5](WORKFLOW-BACKGROUND.md#background.postbuild).
 - <a id="rule.searchfirst"></a>**rule.searchfirst:** Before drafting an issue, search every issue's title and body, and the history's "Fixes #N" and "Refs #N", unpushed commits included. A finding goes on the issue that already holds it. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
 - <a id="rule.related"></a>**rule.related:** Before a plan's first draft, read the open issues on the same path, its "Related issues" first. An issue whose gain another open issue takes is planned with it, each part's gain weighed with the agreed follow-ups done; the smallest change is tried on a prototype before a larger one is designed. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
 - <a id="rule.oneatatime"></a>**rule.oneatatime:** Issues grouped together still come one at a time: each planned, built and committed on its own. Two in one plan only when that is clearly faster, saying why. Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue).
@@ -181,11 +181,11 @@ The rest - the code, its data and its tests, versions, branches, the facts learn
 
 - <a id="rule.splitagents"></a>**rule.splitagents:** A survey, an analysis or a review is split across agents when one would take over about 7 minutes and the parts read mostly different things in about equal shares; under that it runs as one, and the message says why. One agent's time is judged from past runs of the kind (the backgrounds below). Agents side by side are waited on for the slowest, and each pays the start and any reading the others do too. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.agentcost"></a>**rule.agentcost:** Before starting or resuming two or more agents for one step, say what each does, why it needs an agent of its own, and each one's projected token cost; the owner's yes covers that step alone. A projection is taken from what agents of the kind cost before. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
-- <a id="rule.ownfolder"></a>**rule.ownfolder:** Agents at once each get a folder of their own under the scratchpad, so one agent's files never break another's runs. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
+- <a id="rule.ownfolder"></a>**rule.ownfolder:** Agents at once each get a folder of their own under the scratchpad, so one agent's files never break another's runs. Where their runs use a port, a database or a server, each gets its own of those too. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.savereport"></a>**rule.savereport:** An agent's report is saved whole the moment it arrives; a summary goes beside it, never in its place. It is kept in the work folder ([setting.workfolder](#setting.workfolder)), named `<date>-<what it is>.md` - git-ignored, because a report can quote the owner's code and conversation - and added to its doc as a tab of its own. A command copies it into the file, so it is never retyped or shortened. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.defensive"></a>**rule.defensive:** A security review is briefed as a defensive one: each weakness by its class and place, no steps of an attack. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
 - <a id="rule.timelimit"></a>**rule.timelimit:** A reviewer's brief says: every command under a time limit, and stop only processes it started, by process id. Background: [step A](WORKFLOW-BACKGROUND.md#background.agents).
-- <a id="rule.runclaim"></a>**rule.runclaim:** A reviewer's claim is run before it is acted on, or offered to the owner as an option.
+- <a id="rule.runclaim"></a>**rule.runclaim:** A reviewer's claim is run before it is acted on, or offered to the owner as an option. A claim that nothing can run, such as one about wording, is read at its source instead; one about what code does is still run.
 
 ## Settings and adapters
 

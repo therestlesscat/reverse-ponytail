@@ -2,6 +2,14 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.23.3.135
+
+Three more rules each gain the case they left out, reverse-ponytail#78.
+
+- Changed [rule.runclaim](WORKFLOW.md#rule.runclaim): a claim that nothing can run is read at its source; one about what code does is still run. From reverse-ponytail#78.
+- Changed [rule.ownfolder](WORKFLOW.md#rule.ownfolder): agents at once also get a port, a database or a server of their own where their runs use one. From reverse-ponytail#78.
+- Changed [rule.issuefirst](WORKFLOW.md#rule.issuefirst): a security weakness keeps its issue and plan private until its fix is released. From reverse-ponytail#78.
+
 ## 0.23.2.134
 
 Nine rules each gain the case they left out, reverse-ponytail#77.
