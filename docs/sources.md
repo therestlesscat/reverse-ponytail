@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 705 | 261 | 55 | 115 | 0 | 27 | 10 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 176 | 66 | 52 | 6 | 370 | 33 | 34 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 672 | 284 | 55 | 115 | 0 | 27 | 20 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 170 | 72 | 52 | 6 | 370 | 33 | 34 | 0 |
 
 ## The core
 
@@ -35,7 +35,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.outsidepr](../plugin/core/WORKFLOW.md#rule.outsidepr) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.onereading](../plugin/core/WORKFLOW.md#rule.onereading) | `ar.rule.1.9` | 2 | 0 | 0 | 0 | 0 |
 | [rule.shortpath](../plugin/core/WORKFLOW.md#rule.shortpath) | `ar.rule.1.10` | 5 | 2 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.1`: backgrounds | 26 | 14 | 0 | 8 | 0 |
+| Where these come from | `mm.bg`; `ar.step.1`: backgrounds | 14 | 23 | 0 | 8 | 0 |
 
 ### 2. Write the plan
 
@@ -91,7 +91,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.oneplanreview](../plugin/core/WORKFLOW.md#rule.oneplanreview) | `mm.rule.3.7`; `ar.rule.3.7` | 1 | 1 | 0 | 0 | 2 |
 | [rule.sortfindings](../plugin/core/WORKFLOW.md#rule.sortfindings) | `ar.rule.3.8` | 7 | 0 | 0 | 0 | 0 |
 | [rule.reviewbuilds](../plugin/core/WORKFLOW.md#rule.reviewbuilds) | `ar.rule.3.9` | 2 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.3`: backgrounds | 18 | 10 | 0 | 5 | 0 |
+| Where these come from | `mm.bg`; `ar.step.3`: backgrounds | 6 | 20 | 0 | 5 | 0 |
 
 ### 4. The owner's round
 
@@ -104,7 +104,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.answersnotyes](../plugin/core/WORKFLOW.md#rule.answersnotyes) | `mm.rule.4.4`; `ar.rule.4.4` | 3 | 1 | 0 | 0 | 4 |
 | [rule.foundlater](../plugin/core/WORKFLOW.md#rule.foundlater) | `mm.rule.4.5`; `ar.rule.4.5` | 3 | 1 | 0 | 0 | 4 |
 | [rule.shortanswers](../plugin/core/WORKFLOW.md#rule.shortanswers) | `mm.rule.4.6`; `ar.rule.4.6` | 11 | 0 | 0 | 0 | 8 |
-| Where these come from | `mm.bg` | 15 | 6 | 0 | 9 | 0 |
+| Where these come from | `mm.bg` | 9 | 11 | 0 | 9 | 0 |
 
 ### 5. Post, then build
 
@@ -200,7 +200,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.corefit](../plugin/core/WORKFLOW.md#rule.corefit) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.proposecore](../plugin/core/WORKFLOW.md#rule.proposecore) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.coreupdate](../plugin/core/WORKFLOW.md#rule.coreupdate) | No source piece | 0 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg` | 7 | 9 | 0 | 4 | 0 |
+| Where these come from | `mm.bg` | 2 | 11 | 0 | 4 | 0 |
 
 ### A. Agents in the loop
 
@@ -214,7 +214,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.defensive](../plugin/core/WORKFLOW.md#rule.defensive) | `mm.rule.a.5`; `ar.rule.a.5` | 2 | 0 | 0 | 0 | 2 |
 | [rule.timelimit](../plugin/core/WORKFLOW.md#rule.timelimit) | `mm.rule.a.6`; `ar.rule.a.6` | 3 | 0 | 0 | 0 | 3 |
 | [rule.runclaim](../plugin/core/WORKFLOW.md#rule.runclaim) | `ar.rule.a.7` | 2 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 18 | 12 | 0 | 2 | 0 |
+| Where these come from | `mm.bg`; `ar.step.a`: backgrounds | 14 | 15 | 0 | 2 | 0 |
 
 ## Settings and adapters
 
@@ -284,12 +284,22 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Piece | Why |
 | --- | --- |
+| `mm.bg.1.1.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.1.1.p2.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.1.4.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.3.4.p2.s1` | a note naming where a group of cases came from |
+| `mm.bg.3.5.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.4.2.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.7.1.b1.s7` | measured times and token counts of agents, which depend on the model, with the issues they came from |
 | `mm.bg.7.9.p1.s1` | the case's issue and its date, which the case no longer gives |
+| `mm.bg.9.1.p2.s1` | a note naming where a group of cases came from |
+| `mm.bg.9.3.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.9.4.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.a.1.b1.s2` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 | `mm.bg.a.1.b1.s6` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 | `mm.bg.a.1.b1.s7` | measured waits of agents run side by side, which depend on the model |
 | `mm.bg.a.1.b1.s9` | a path in the repository the case came from |
+| `mm.bg.a.6.p1.s1` | a note naming where a group of cases came from |
 | `mm.rule.5.3.s2` | no yes to post is asked, so a yes to build has no post to skip; rule.postfirst keeps its first sentence |
 | `mm.rule.6.7.s1.c2` | whose the global git identity is, is a fact about one machine and no rule of the loop |
 | `mm.rule.8.4.s1.c1` | a finished review now ends step 8, with or without comments; rule.finishnotyes keeps the review that ended without being finished |

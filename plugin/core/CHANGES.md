@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.24.0.142
+
+The cases of steps 1, 3, 4, 9 and A name no other project and no specific program, reverse-ponytail#83.
+
+- Background [rule.related](WORKFLOW.md#rule.related), `rule.searchfirst`, `rule.labels`, `rule.noreproduce`, `rule.oneatatime`, `rule.midtask`, `rule.issuetext`, `rule.issuefirst`, `rule.outsidepr`, `rule.shortpath`, `rule.newlyallows`, `rule.researchfirst`, `rule.conditions`, `rule.sortfindings`, `rule.reviewbuilds`, `rule.editinplace`, `rule.readall`, `rule.answersnotyes`, `rule.shortanswers`, `rule.push`, `rule.release`, `rule.loopchange`, `rule.learnings`, `rule.ownfolder`, `rule.savereport`, `rule.timelimit`: their cases in step 1, Take the issue, step 3, Plan review, step 4, The owner's round, step 9, After the last commit, and step A, Agents in the loop, are made general, with no other project's name, issue, file, commit, version or date, and no specific program or its controls; the later cases of each of these steps stand under one plain note in place of the two projects' notes of origin. From reverse-ponytail#83.
+
 ## 0.23.8.141
 
 A question built on a reviewer's finding offers every option it gave.
