@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 578 | 361 | 55 | 115 | 0 | 27 | 37 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 134 | 108 | 52 | 6 | 370 | 33 | 34 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 526 | 395 | 55 | 115 | 0 | 27 | 55 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 131 | 109 | 52 | 6 | 370 | 33 | 36 | 0 |
 
 ## The core
 
@@ -17,7 +17,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | --- | --- | --- | --- | --- | --- | --- |
 | The opening | `mm.bg`; `mm.step.0`: heading, paragraphs; `ar.step.0`: heading, paragraphs | 4 | 9 | 2 | 0 | 6 |
 | The loop | `mm.loop`; `mm.step.0`: heading; `ar.loop`; `ar.step.0`: heading | 8 | 2 | 5 | 0 | 11 |
-| The backgrounds' opening | `mm.bg`; `ar.step.0`: paragraphs | 1 | 14 | 0 | 0 | 0 |
+| The backgrounds' opening | `mm.bg` | 0 | 9 | 0 | 0 | 0 |
 
 ### 1. Take the issue
 
@@ -155,7 +155,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.breaks](../plugin/core/WORKFLOW.md#rule.breaks) | `ar.rule.6.14` | 7 | 3 | 1 | 0 | 0 |
 | [rule.cuttrees](../plugin/core/WORKFLOW.md#rule.cuttrees) | `ar.rule.6.15` | 5 | 0 | 2 | 0 | 0 |
 | [rule.treesfolder](../plugin/core/WORKFLOW.md#rule.treesfolder) | `ar.rule.6.16` | 3 | 0 | 1 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.rule.6.14`; `ar.step.6`: backgrounds | 57 | 30 | 0 | 6 | 0 |
+| Where these come from | `mm.bg`; `ar.rule.6.14`; `ar.step.6`: backgrounds | 20 | 59 | 0 | 6 | 0 |
 
 ### 7. Build review
 
@@ -186,7 +186,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.yesafter](../plugin/core/WORKFLOW.md#rule.yesafter) | `mm.rule.8.7` | 0 | 1 | 0 | 0 | 0 |
 | [rule.finishnotyes](../plugin/core/WORKFLOW.md#rule.finishnotyes) | `mm.rule.8.4`; `ar.rule.8.4`; `ar.rule.8.6` | 0 | 0 | 3 | 0 | 0 |
 | [rule.commitonyes](../plugin/core/WORKFLOW.md#rule.commitonyes) | `mm.rule.8.5`; `ar.rule.8.5` | 2 | 1 | 0 | 0 | 3 |
-| Where these come from | `mm.bg` | 18 | 12 | 0 | 7 | 0 |
+| Where these come from | `mm.bg` | 1 | 23 | 0 | 7 | 0 |
 
 ### 9. After the last commit
 
@@ -284,6 +284,10 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Piece | Why |
 | --- | --- |
+| `mm.bg.0.0.p3.s1` | that each case is as it stood in the source file, which the rewrite makes untrue |
+| `mm.bg.0.0.p3.s2` | how a reader of the cases read "this file", which the cases no longer say |
+| `mm.bg.0.0.p3.s3` | the source file's sections named in quotes, which the cases no longer name |
+| `mm.bg.0.0.p4.s1` | how a reader read "this file" and "here" in a note, which the cases no longer say |
 | `mm.bg.1.1.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.1.1.p2.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.1.4.p1.s1` | a note naming where a group of cases came from |
@@ -303,12 +307,26 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `mm.bg.5.8.p2.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.5.9.p2.s1` | a note naming where a group of cases came from |
 | `mm.bg.5.17.p2.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.6.3.p2.s1` | a note naming where a group of cases came from |
+| `mm.bg.6.3.p3.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.6.3.p4.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.6.3.p5.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.6.10.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.6.13.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.6.14.p1.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.6.15.p1.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.7.1.b1.s7` | measured times and token counts of agents, which depend on the model, with the issues they came from |
 | `mm.bg.7.1.p2.s1` | a note naming where a group of cases came from |
 | `mm.bg.7.6.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.7.7.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.7.8.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.7.9.p1.s1` | the case's issue and its date, which the case no longer gives |
+| `mm.bg.8.0.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.8.2.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.8.2.p2.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.8.6.p1.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.8.7.p1.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.8.8.p1.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.9.1.p2.s1` | a note naming where a group of cases came from |
 | `mm.bg.9.3.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.9.4.p1.s1` | a note naming where a group of cases came from |
@@ -329,6 +347,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `ar.rule.8.6.s7.c1` | a final comment's word to commit is no longer needed: the finished review ends step 8 |
 | `ar.rule.8.6.s7.c2` | the loop no longer describes Claude Code's permission check, nor a yes asked again in chat |
 | `ar.rule.9.1.s5` | the loop no longer describes Claude Code's auto-mode check refusing a push; rule.push keeps that a push is made only when asked, and never forced |
+| `ar.step.0.paragraph.2.s1` | that the loop was taken whole from one project, which the opening no longer says |
+| `ar.step.0.paragraph.2.s2` | whose rules were kept where the two projects' disagreed |
 | `ar.step.a.background.1.s10` | it tells why one review in the measured timings took long, and goes with them |
 | `ar.step.a.background.1.s11` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
 | `ar.step.a.background.1.s12` | a figure measured with the models of the projects the loop was taken from, which depends on the model |
