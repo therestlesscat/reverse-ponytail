@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.24.2.144
+
+The cases of steps 5 and 7 name no other project and no specific program, reverse-ponytail#83.
+
+- Background [rule.issuefirst](WORKFLOW.md#rule.issuefirst), `rule.finaltab`, `rule.publictext`, `rule.dependsfirst`, `rule.secondcomment`, `rule.messagepublic`, `rule.commitsize`, `rule.onecommit`, `rule.roundcommits`, `rule.sizeatask`, `rule.moveapart`, `rule.checkcanrun`, `rule.approvedcheck`, `rule.cleanfinal`, `rule.postfirst`, `rule.posting`, `rule.samefault`, `rule.away`, `rule.agreedfirst`, `rule.notcovered`, `rule.factual`, `rule.ownercheck`, `rule.livebefore`, `rule.buildreview`, `rule.splitbuild`, `rule.newagent`, `rule.reviewbreaks`, `rule.fixsame`, `rule.oneplanreview`, `rule.onebuildreview`, `rule.waivereview`, `rule.namebreaks`, `rule.offlinecopy`: their cases in step 5, Post, then build, and step 7, Build review, are made general, with no other project's name, issue, file, commit, version or date, and no specific program or its controls; the later cases of each of the two steps stand under one plain note in place of the two projects' notes of origin. From reverse-ponytail#83.
+
 ## 0.24.1.143
 
 The cases of step 2 name no other project and no specific program, reverse-ponytail#83.

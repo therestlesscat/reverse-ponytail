@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 621 | 326 | 55 | 115 | 0 | 27 | 29 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 142 | 100 | 52 | 6 | 370 | 33 | 34 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 578 | 361 | 55 | 115 | 0 | 27 | 37 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 134 | 108 | 52 | 6 | 370 | 33 | 34 | 0 |
 
 ## The core
 
@@ -131,7 +131,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.ownercheck](../plugin/core/WORKFLOW.md#rule.ownercheck) | `mm.rule.5.17`; `ar.rule.5.17` | 8 | 1 | 2 | 0 | 7 |
 | [rule.asplanned](../plugin/core/WORKFLOW.md#rule.asplanned) | `mm.rule.5.18`; `ar.rule.5.18` | 3 | 0 | 0 | 0 | 3 |
 | [rule.samesession](../plugin/core/WORKFLOW.md#rule.samesession) | `ar.rule.5.19` | 5 | 1 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.5`: backgrounds | 73 | 25 | 1 | 22 | 0 |
+| Where these come from | `mm.bg`; `ar.step.5`: backgrounds | 30 | 64 | 1 | 22 | 0 |
 
 ### 6. Prepare the commit
 
@@ -172,7 +172,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.namebreaks](../plugin/core/WORKFLOW.md#rule.namebreaks) | `mm.rule.7.8` | 3 | 0 | 1 | 0 | 0 |
 | [rule.groupreviews](../plugin/core/WORKFLOW.md#rule.groupreviews) | `ar.rule.7.8` | 3 | 2 | 1 | 0 | 0 |
 | [rule.offlinecopy](../plugin/core/WORKFLOW.md#rule.offlinecopy) | `ar.rule.7.9` | 3 | 0 | 1 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.step.7`: backgrounds | 17 | 22 | 0 | 7 | 0 |
+| Where these come from | `mm.bg`; `ar.step.7`: backgrounds | 9 | 26 | 0 | 7 | 0 |
 
 ### 8. The owner's review
 
@@ -299,7 +299,15 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `mm.bg.3.4.p2.s1` | a note naming where a group of cases came from |
 | `mm.bg.3.5.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.4.2.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.5.2.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.5.8.p2.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.5.9.p2.s1` | a note naming where a group of cases came from |
+| `mm.bg.5.17.p2.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.7.1.b1.s7` | measured times and token counts of agents, which depend on the model, with the issues they came from |
+| `mm.bg.7.1.p2.s1` | a note naming where a group of cases came from |
+| `mm.bg.7.6.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.7.7.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.7.8.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.7.9.p1.s1` | the case's issue and its date, which the case no longer gives |
 | `mm.bg.9.1.p2.s1` | a note naming where a group of cases came from |
 | `mm.bg.9.3.p1.s1` | a note naming where a group of cases came from |
