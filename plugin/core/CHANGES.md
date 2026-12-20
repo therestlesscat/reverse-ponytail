@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.24.1.143
+
+The cases of step 2 name no other project and no specific program, reverse-ponytail#83.
+
+- Background [rule.approvedplan](WORKFLOW.md#rule.approvedplan), `rule.plancontents`, `rule.settingchange`, `rule.questions`, `rule.answersnotyes`, `rule.foundlater`, `rule.plandoc`, `rule.readall`, `rule.waiveddoc`, `rule.plainwords`, `rule.mockup`, `rule.forandagainst`, `rule.removal`, `rule.scope`, `rule.ownfinding`, `rule.samefault`, `rule.unchanged`, `rule.sharedhelper`, `rule.removesearch`, `rule.headings`, `rule.diagram`, `rule.commitsize`, `rule.newroottab`, `rule.livecheck`, `rule.notcovered`, `rule.foldcost`, `rule.tracereadings`, `rule.baseline`, `rule.openquestions`, `rule.scopewords`, `rule.limits`, `rule.replacecheck`: their cases in step 2, Write the plan, are made general, with no other project's name, issue, file, commit, version or date, and no specific program or its controls; the step's later cases stand under one plain note in place of the two projects' notes of origin. From reverse-ponytail#83.
+
 ## 0.24.0.142
 
 The cases of steps 1, 3, 4, 9 and A name no other project and no specific program, reverse-ponytail#83.

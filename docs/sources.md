@@ -6,8 +6,8 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 
 | Source | Pin | Pieces | Kept | Reworded | Made general | Converted | Merged | Held for a project | Dropped | Pending |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 672 | 284 | 55 | 115 | 0 | 27 | 20 | 0 |
-| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 170 | 72 | 52 | 6 | 370 | 33 | 34 | 0 |
+| model-manager's WORKFLOW.md | `fd7fc15` | 1173 | 621 | 326 | 55 | 115 | 0 | 27 | 29 | 0 |
+| agent-review.nvim's WORKFLOW.md | `c8ca5af` | 737 | 142 | 100 | 52 | 6 | 370 | 33 | 34 | 0 |
 
 ## The core
 
@@ -75,7 +75,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.openquestions](../plugin/core/WORKFLOW.md#rule.openquestions) | `ar.rule.2.27` | 3 | 0 | 0 | 0 | 0 |
 | [rule.checksize](../plugin/core/WORKFLOW.md#rule.checksize) | `ar.rule.2.28` | 2 | 1 | 0 | 0 | 0 |
 | [rule.keys](../plugin/core/WORKFLOW.md#rule.keys) | written from #3's comment "Keys for rules and references" | 0 | 0 | 0 | 0 | 0 |
-| Where these come from | `mm.bg`; `ar.rule.2.18`; `ar.step.2`: backgrounds | 147 | 54 | 0 | 45 | 0 |
+| Where these come from | `mm.bg`; `ar.rule.2.18`; `ar.step.2`: backgrounds | 68 | 124 | 0 | 45 | 0 |
 
 ### 3. Plan review
 
@@ -287,6 +287,15 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | `mm.bg.1.1.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.1.1.p2.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.1.4.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.2.5.p2.s1` | a note naming where a group of cases came from |
+| `mm.bg.2.5.p3.s1` | a note naming where a group of cases came from |
+| `mm.bg.2.9.p3.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.2.9.p4.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.2.23.p2.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.2.23.p3.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.2.25.p1.s1` | a note naming where a group of cases came from |
+| `mm.bg.2.25.p2.s1` | the case's issue and date, which the case no longer names |
+| `mm.bg.2.26.p1.s1` | the case's issue and date, which the case no longer names |
 | `mm.bg.3.4.p2.s1` | a note naming where a group of cases came from |
 | `mm.bg.3.5.p1.s1` | a note naming where a group of cases came from |
 | `mm.bg.4.2.p1.s1` | a note naming where a group of cases came from |
