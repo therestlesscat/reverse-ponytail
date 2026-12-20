@@ -172,6 +172,10 @@ The loop's first rules were learned in two projects that used it before this plu
 - **[rule.commitsize](WORKFLOW.md#rule.commitsize): a check called fails first in the commit after the code it reads (reverse-ponytail#54).** A plan listed two page checks as fails first, and its commit table put one tab's half of them in a later commit. The code they read, a drawing function both tabs share, shipped in the earlier commit, so in the later commit both passed on the code before it: guards there, not checks that fail first. The build review found it by running them on the commit's parent, where they passed, and its grandparent, where they failed; the commit's ask and the issue's comment of changes made while building called them guards.
 - **[rule.movesearch](WORKFLOW.md#rule.movesearch): a moved control's check that held whatever the order (reverse-ponytail#55).** A change moved two controls of a filter bar, one from a collapsed section to the row always shown and the other the reverse. The plan found the checks to change by searching the suites for the controls' labels. A suite that compared the controls' positions by their ids was not among them: one comparison read the position of a control that had left the row, found none (-1), and so held true whatever the row's order, passing on the change and on the code before it alike. Nine suite files named the four moved ids; the plan had read two. The build review found it by running the plan's breaks, and the check was reworded in the same commit.
 
+*Later cases, each opening with the keys of the rules it backs:*
+
+- **[rule.questions](WORKFLOW.md#rule.questions): a question to be found and answered.** A plan round's questions each ran as one paragraph with the question inside it: the owner could not tell where one started or ended, where to answer, or what each option did, and asked whether the loop did not already say so. They were rewritten each with the question as a one-line heading, a line per option, the table and a line for the answer, and the rule now says so.
+
 <a id="background.planreview"></a>
 
 ## 3. Plan review
