@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.25.1.148
+
+A break a plan names is run while planning.
+
+- Changed [rule.checkcanrun](WORKFLOW.md#rule.checkcanrun): each break a plan names is run on its prototype or probe too, and named with the check that caught it, or as caught by none; its case is added to step 5, Post, then build. From reverse-ponytail#88.
+
 ## 0.25.0.147
 
 Sixteen proposals from projects using the loop, taken in under reverse-ponytail#88: three rules added and nine changed.

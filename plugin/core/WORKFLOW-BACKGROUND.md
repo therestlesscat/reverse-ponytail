@@ -319,6 +319,10 @@ The loop's first rules were learned in two projects that used it before this plu
 - **[rule.publictext](WORKFLOW.md#rule.publictext), [rule.cleanfinal](WORKFLOW.md#rule.cleanfinal): a link to a private page in a Final (reverse-ponytail#62).** A plan's Final tab, ready to be posted as an issue comment, linked the plan's mock-up, a page that starts private to its owner: a reader of the issue may not be able to open it, and the text leans on something the repository does not hold. The owner stopped it before it was posted.
 - **[rule.publictext](WORKFLOW.md#rule.publictext), [rule.cleanfinal](WORKFLOW.md#rule.cleanfinal): placeholders GitHub dropped (reverse-ponytail#82).** A build review found a changelog line that wrote two placeholders in angle brackets outside code, `Show <kind> <name> in the tab`; GitHub drops a tag it does not know, so the line would have read "Show in the tab". The same changelog held one such line from three months before, which still read "Download to .partial" on GitHub. [rule.cleanfinal](WORKFLOW.md#rule.cleanfinal) led to the same fault: it had the backslash the export writes before a `<` taken out, which turns `task-\<id>.zip` into a bare `task-<id>.zip`, shown as "task-.zip".
 
+*Learned in reverse-ponytail, from 2026-12-21:*
+
+- **[rule.checkcanrun](WORKFLOW.md#rule.checkcanrun): breaks named for checks that never ran them (reverse-ponytail#88).** A plan listed seven breaks, each with the check that would catch it, named from reading the checks. Its plan review ran three of them and found none caught as named: the version check checked that a version rose and was written alike in each place, not which of its numbers the change raises, so a patch raise where a rule was added passed every check; a count the plan named sat after another assertion of the same test, which failed first; and a count of the rules a script listed would not move when an issue number was dropped, as most of those rules were listed for another reason too. Each was renamed before the plan went to the owner, and the first was named in the commit's ask as caught by no check.
+
 <a id="background.preparecommit"></a>
 
 ## 6. Prepare the commit
