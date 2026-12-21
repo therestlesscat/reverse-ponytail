@@ -34,6 +34,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.noreproduce](../plugin/core/WORKFLOW.md#rule.noreproduce) | `mm.rule.1.8`; `ar.rule.1.8` | 4 | 0 | 3 | 0 | 3 |
 | [rule.outsidepr](../plugin/core/WORKFLOW.md#rule.outsidepr) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.onereading](../plugin/core/WORKFLOW.md#rule.onereading) | `ar.rule.1.9` | 2 | 0 | 0 | 0 | 0 |
+| [rule.askconflict](../plugin/core/WORKFLOW.md#rule.askconflict) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.shortpath](../plugin/core/WORKFLOW.md#rule.shortpath) | `ar.rule.1.10` | 5 | 2 | 0 | 0 | 0 |
 | Where these come from | `mm.bg`; `ar.step.1`: backgrounds | 14 | 23 | 0 | 8 | 0 |
 
@@ -71,6 +72,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.wholesuite](../plugin/core/WORKFLOW.md#rule.wholesuite) | `ar.rule.2.25` | 2 | 0 | 0 | 0 | 0 |
 | [rule.scopewords](../plugin/core/WORKFLOW.md#rule.scopewords) | `mm.rule.2.25` | 3 | 1 | 0 | 0 | 0 |
 | [rule.limits](../plugin/core/WORKFLOW.md#rule.limits) | `mm.rule.2.26` | 2 | 1 | 0 | 0 | 0 |
+| [rule.leftout](../plugin/core/WORKFLOW.md#rule.leftout) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.baseline](../plugin/core/WORKFLOW.md#rule.baseline) | `ar.rule.2.26` | 1 | 0 | 0 | 0 | 0 |
 | [rule.openquestions](../plugin/core/WORKFLOW.md#rule.openquestions) | `ar.rule.2.27` | 3 | 0 | 0 | 0 | 0 |
 | [rule.checksize](../plugin/core/WORKFLOW.md#rule.checksize) | `ar.rule.2.28` | 2 | 1 | 0 | 0 | 0 |
@@ -120,6 +122,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.onecommit](../plugin/core/WORKFLOW.md#rule.onecommit) | `mm.rule.5.7`; `ar.rule.5.7` | 1 | 3 | 2 | 0 | 2 |
 | [rule.approvedcheck](../plugin/core/WORKFLOW.md#rule.approvedcheck) | `mm.rule.5.8`; `ar.rule.5.8` | 6 | 0 | 0 | 0 | 2 |
 | [rule.failingcheck](../plugin/core/WORKFLOW.md#rule.failingcheck) | No source piece | 0 | 0 | 0 | 0 | 0 |
+| [rule.probecontrol](../plugin/core/WORKFLOW.md#rule.probecontrol) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.samefault](../plugin/core/WORKFLOW.md#rule.samefault) | `mm.rule.5.9`; `ar.rule.5.9` | 8 | 0 | 0 | 0 | 5 |
 | [rule.roundcommits](../plugin/core/WORKFLOW.md#rule.roundcommits) | `mm.rule.5.10`; `ar.rule.5.10` | 2 | 0 | 0 | 0 | 1 |
 | [rule.secondcomment](../plugin/core/WORKFLOW.md#rule.secondcomment) | `mm.rule.5.11`; `ar.rule.5.11` | 4 | 1 | 0 | 0 | 4 |

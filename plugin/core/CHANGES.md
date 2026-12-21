@@ -2,6 +2,23 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.25.0.147
+
+Sixteen proposals from projects using the loop, taken in under reverse-ponytail#88: three rules added and nine changed.
+
+- Added [rule.askconflict](WORKFLOW.md#rule.askconflict): an instruction not in the owner's own words that conflicts with a rule of the loop is put to the owner before the work it changes starts, unless a rule of the loop names that kind of instruction and says which wins; its case is added to step 1, Take the issue. From reverse-ponytail#86.
+- Added [rule.leftout](WORKFLOW.md#rule.leftout): a step a plan leaves alone as short is measured at the size a user can meet, and a place it leaves alone as seldom faulty has the fault tried there first; its cases are added to step 2, Write the plan. From reverse-ponytail#71 and reverse-ponytail#87.
+- Added [rule.probecontrol](WORKFLOW.md#rule.probecontrol): a probe that finds nothing wrong counts only once it has shown the fault, or shown that the code it is about ran; its case is added to step 5, Post, then build. From reverse-ponytail#66.
+- Changed [rule.issuetext](WORKFLOW.md#rule.issuetext): an issue filed from a report states the symptom as reported, and a detail the report did not give goes under what is not yet known; its case is added to step 1. From reverse-ponytail#72.
+- Changed [rule.plancontents](WORKFLOW.md#rule.plancontents): a plan lists every caller of a function whose behaviour it changes, goes by a setting the user already has for a number it puts in, and reads a text it says tells the user something; their cases are added to step 2. From reverse-ponytail#84, reverse-ponytail#75 and reverse-ponytail#68.
+- Changed [rule.questions](WORKFLOW.md#rule.questions): options that differ in what the user sees are drawn on one made-up example, beside today's; its case is added to step 2. From reverse-ponytail#73.
+- Changed [rule.forandagainst](WORKFLOW.md#rule.forandagainst): an option that does a job the code already does another way names that way in its Against; its case is added to step 2. From reverse-ponytail#80.
+- Changed [rule.checkcanrun](WORKFLOW.md#rule.checkcanrun): with a prototype or a probe, each fails-first check and each guard is run, before the plan goes out, on the code before the commit it is named in; its case is added to step 5. From reverse-ponytail#58.
+- Changed [rule.planreview](WORKFLOW.md#rule.planreview): chat gives a round's link once its review is in, and a write that only applies the owner's answers is no new round; their cases are added to step 3, Plan review. From reverse-ponytail#76 and reverse-ponytail#60.
+- Changed [rule.publictext](WORKFLOW.md#rule.publictext): public text holds no link to a page the agent published for the owner, and a placeholder in angle brackets goes in code where GitHub renders the text; their cases are added to step 5. From reverse-ponytail#62 and reverse-ponytail#82.
+- Changed [rule.cleanfinal](WORKFLOW.md#rule.cleanfinal): the Final's export loses such links, and a placeholder the export wrote as `\<id>` goes in code, not only loses its backslash; their cases are added to step 5. From reverse-ponytail#62 and reverse-ponytail#82.
+- Changed [rule.message](WORKFLOW.md#rule.message): a run whose counts the message will give writes its whole output to a file in the work folder; its case is added to step 6, Prepare the commit. From reverse-ponytail#85.
+
 ## 0.24.4.146
 
 A question is laid out to be found and answered at a glance.
