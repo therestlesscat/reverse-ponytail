@@ -7,6 +7,6 @@ export PYTHONDONTWRITEBYTECODE=1
 status=0
 for tool in retention measure keys plugin; do
   echo "== tools/$tool"
-  timeout 300 python3 -m unittest discover -s "tools/$tool/tests" -t "tools/$tool" || status=1
+  timeout 300 sh tools/python -m unittest discover -s "tools/$tool/tests" -t "tools/$tool" || status=1
 done
 exit $status

@@ -1,0 +1,9 @@
+#!/bin/sh
+# Runs this repository's checks and tests: `sh tools/python <arguments>` is `python3 <arguments>`, but with
+# the first Python found that is 3.8 or newer and not 3.15.3, whose interpreter fails at random in them (#49).
+for python in python3 python3.14 python3.13 python3.12 python3.11 python3.10 python3.9 python3.8; do
+  "$python" -c 'import sys; sys.exit(sys.version_info[:3] == (3, 15, 3) or sys.version_info < (3, 8))' </dev/null 2>/dev/null &&
+    exec "$python" "$@"
+done
+echo "tools/python: found no Python 3.8 or newer, or only 3.15.3, which fails at random here (#49): with that one, run a failed check again." >&2
+exec python3 "$@"

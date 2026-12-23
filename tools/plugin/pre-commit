@@ -3,4 +3,4 @@
 # .git/hooks/pre-commit as `sh tools/plugin/pre-commit`; its exit code is the hook's. A temporary
 # index (GIT_INDEX_FILE) is passed on as git gave it, so the commit's own index is read.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-timeout 60 python3 -B tools/plugin/version.py --staged || exit 1
+timeout 60 sh tools/python -B tools/plugin/version.py --staged || exit 1

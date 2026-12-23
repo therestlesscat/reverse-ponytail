@@ -4,4 +4,4 @@
 # `sh tools/plugin/pre-push "$local_sha" "$remote_sha" </dev/null`; the remote's sha is all zeros
 # for a new branch, which pushes what no remote has.
 cd "$(git rev-parse --show-toplevel)" || exit 1
-timeout 60 python3 -B tools/plugin/version.py --commit "$1" --since "$2" || exit 1
+timeout 60 sh tools/python -B tools/plugin/version.py --commit "$1" --since "$2" || exit 1

@@ -3,4 +3,4 @@
 # `sh tools/retention/commit-msg "$1"`, with the message file git hands the hook.
 msg=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(git rev-parse --show-toplevel)" || exit 1
-timeout 120 python3 -B tools/retention/check.py --message "$msg"
+timeout 120 sh tools/python -B tools/retention/check.py --message "$msg"

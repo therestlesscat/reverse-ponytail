@@ -263,6 +263,7 @@ class Hooks(LeakCase):
         # The reader the check imports, from the plugin's lib folder (#24, #17).
         os.makedirs(os.path.join(root, "plugin", "lib"))
         shutil.copy(os.path.join(TOOLS, "..", "..", "plugin", "lib", "reader.py"), os.path.join(root, "plugin", "lib"))
+        shutil.copy(os.path.join(TOOLS, "..", "python"), os.path.join(root, "tools"))
         with open(os.path.join(TOOLS, "split.py"), encoding="utf-8") as f:
             text = f.read()
         with open(os.path.join(root, "tools", "retention", "split.py"), "w", encoding="utf-8") as f:
@@ -276,7 +277,7 @@ class Hooks(LeakCase):
                 f.write(body)
             os.chmod(os.path.join(hooks, name), 0o755)
         with open(os.path.join(root, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
-            f.write("/.githooks/\n/tools/retention/*.py\n/tools/retention/pre-*\n/tools/retention/commit-msg\n"
+            f.write("/.githooks/\n/tools/python\n/tools/retention/*.py\n/tools/retention/pre-*\n/tools/retention/commit-msg\n"
                     "/plugin/bin/\n")
         self.remote = os.path.join(self.repos.tmp.name, "remote.git")
         git(self.repos.tmp.name, "init", "-q", "--bare", self.remote)

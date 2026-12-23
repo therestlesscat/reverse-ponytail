@@ -570,6 +570,8 @@ class Hooks(unittest.TestCase):
         for name in ("version.py", "pre-commit", "pre-push"):
             with open(os.path.join(ROOT, "tools/plugin", name), encoding="utf-8") as f:
                 self.repo.write("tools/plugin/" + name, f.read())
+        with open(os.path.join(ROOT, "tools/python"), encoding="utf-8") as f:
+            self.repo.write("tools/python", f.read())
         self.base = self.repo.switch()
 
     def tearDown(self):
