@@ -18,6 +18,9 @@ what=$1
 [ $# -gt 0 ] && shift
 case $0 in */*) lib=${0%/*}/../lib ;; *) lib=../lib ;; esac
 shim=${REVERSE_PONYTAIL_TEST_MACOS_SHIM:-/usr/bin/python3}
+# Windows' Python Install Manager, asked for a Python where none is installed, would install one (#28).
+PYTHON_MANAGER_AUTOMATIC_INSTALL=false
+export PYTHON_MANAGER_AUTOMATIC_INSTALL
 check='import sys
 ok = sys.version_info >= (3, 8)
 sys.stdout.write(sys.executable if ok else str())

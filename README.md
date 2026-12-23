@@ -32,7 +32,8 @@ Either agent installs the `plugin/` folder only.
 
 What it needs on the machine:
 
-- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and Claude Code also shows to you.
+- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the core and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and show to you, Codex after your first prompt. The launcher tells Windows' Python Install Manager not to install a Python; only the Install Manager's own configuration file or an administrator's policy overrides that.
+- On Windows, for Claude Code: [Git for Windows](https://git-scm.com/downloads/win), as Claude Code runs the plugin's hook in its Git Bash. Without it Claude Code uses PowerShell, which cannot start the hook: it fails at each session's start, so nothing under [At a session's start](#at-a-sessions-start) happens, and setup's copy and check commands do not run. The core itself still loads, through `CLAUDE.md`. Codex on Windows does not need Git Bash, only git.
 
 ## Updating
 
@@ -104,7 +105,7 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 
 - **Trust the hooks.** Codex runs a plugin's hooks only once they are trusted with `/hooks`, and again after every update of the plugin. Until then a session reads the files `AGENTS.md` names, and loses the core's middle.
 - **Keep the shell's start quiet.** Codex runs a hook through the login shell, `$SHELL -lc` on Linux and macOS. A profile that prints text when the shell starts puts that text before the hook's answer, and Codex then takes the answer as plain text or drops it.
-- **Windows.** Codex on Windows starts the hook through a PowerShell launcher, run by Windows PowerShell 5.1, which finds Python as `py -3`, `python` or `python3`. How Claude Code starts it on Windows is not yet checked.
+- **Windows.** Claude Code on Windows starts the hook in Git Bash, as [Installing](#installing) says. Codex on Windows starts the hook through a PowerShell launcher, run by Windows PowerShell 5.1, which finds Python as `py -3`, `python` or `python3`.
 
 ## Before `/clear`
 

@@ -167,6 +167,18 @@ class Sh(unittest.TestCase):
         script(os.path.join(self.tmp.name, "w", "py"), f"[ \"$1\" = -3 ] || exit 1\nshift\nexec '{sys.executable}' \"$@\"\n")
         self.assertEqual(self.report(self.run_sh("report", path_dirs=["w"]))["input"], INPUT)
 
+    def test_the_install_manager_with_no_python_installs_none(self):
+        # Its py, and the python and python3 it can stand behind, install a Python when none is there, unless told not to.
+        for name in ("python3", "python", "py"):
+            mark = f"{self.mark}-{name}"
+            with self.subTest(name=name):
+                script(os.path.join(self.tmp.name, "im-" + name, name), f": > '{mark}-ran'\n"
+                       f"[ \"$PYTHON_MANAGER_AUTOMATIC_INSTALL\" = false ] || : > '{mark}'\nexit 1\n")
+                r = self.run_sh("load", path_dirs=["im-" + name])
+                self.assertTrue(os.path.exists(mark + "-ran"), "the launcher did not try it")
+                self.assertFalse(os.path.exists(mark), "a Python would have been installed")
+                self.assertEqual(json.loads(r.stdout), OFF_JSON)
+
     def test_no_python_at_a_sessions_start_one_json_line(self):
         r = self.run_sh("load", path_dirs=["empty"])
         self.assertEqual(r.returncode, 0)
@@ -185,6 +197,7 @@ def windows():
     if not (shutil.which("powershell.exe") and shutil.which("wslpath")):
         return None
     r = subprocess.run(["powershell.exe", "-NoProfile", "-Command",
+                        "$env:PYTHON_MANAGER_AUTOMATIC_INSTALL = 'false'; "
                         "[System.IO.Path]::GetTempPath(); & py -3 -c 'import sys; print(sys.executable)'"],
                        capture_output=True, text=True, timeout=120)
     lines = [l.strip() for l in r.stdout.splitlines() if l.strip()]
@@ -318,6 +331,17 @@ class PowerShell(unittest.TestCase):
                            capture_output=True, timeout=300, check=True)
         r = self.run_ps("report", path_dirs=[self.win(os.path.join(venv, "Scripts")), SYSTEM32])
         self.assertEqual(self.report(r)["input"], INPUT)
+
+    def test_the_install_manager_with_no_python_installs_none(self):
+        for name in ("py", "python", "python3"):
+            mark = f"{self.mark}-{name}"
+            body = (f'echo ran> "{self.win(mark)}-ran"\n'
+                    f'if not "%PYTHON_MANAGER_AUTOMATIC_INSTALL%"=="false" echo installed> "{self.win(mark)}"\nexit /b 1\n')
+            with self.subTest(name=name):
+                r = self.run_ps("load", path_dirs=[self.win(self.bat("im-" + name, name + ".bat", body)), SYSTEM32])
+                self.assertTrue(os.path.exists(mark + "-ran"), "the launcher did not try it")
+                self.assertFalse(os.path.exists(mark), "a Python would have been installed")
+                self.assertEqual(json.loads(r.stdout), OFF_JSON)
 
     def test_no_python_at_a_sessions_start_one_json_line(self):
         r = self.run_ps("load", path_dirs=[SYSTEM32])

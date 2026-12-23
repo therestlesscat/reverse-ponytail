@@ -1,5 +1,6 @@
-# reverse-ponytail's launcher on Windows (#17), as run.sh does elsewhere: finds a Python 3.8 or newer
-# and runs plugin/lib/<name>.py with it, the hook's input and the other arguments passed through.
+# reverse-ponytail's launcher for Codex on Windows (#17): finds a Python 3.8 or newer and runs
+# plugin/lib/<name>.py with it, the hook's input and the other arguments passed through. Everywhere
+# else run.sh does this, in Claude Code on Windows too, which runs it in Git Bash (#28).
 #
 #   powershell -NoProfile -ExecutionPolicy Bypass -File run.ps1 <name> [arguments]
 #
@@ -13,6 +14,8 @@
 $what = $args[0]
 $rest = @($args | Select-Object -Skip 1)
 $lib = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) '..\lib'
+# The Python Install Manager's py, where no Python is installed, would install one (#28).
+$env:PYTHON_MANAGER_AUTOMATIC_INSTALL = 'false'
 # The check prints its interpreter's path as UTF-8 in hex: PowerShell reads a program's output in the OEM code
 # page, which turns a path's non-ASCII letters into others.
 $check = 'import sys; ok = sys.version_info >= (3, 8); sys.stdout.write(sys.executable.encode().hex() if ok else str()); sys.exit(0 if ok else 1)'

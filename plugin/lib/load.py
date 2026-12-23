@@ -1,5 +1,5 @@
 """reverse-ponytail's loading hook (#24, part 6; #26; #17), in Python, run by the launcher (hooks/run.sh,
-or hooks/run.ps1 on Windows) at a session's startup, after /clear and after each compaction.
+or hooks/run.ps1 for Codex on Windows) at a session's startup, after /clear and after each compaction.
 
 It first replaces the project's copy of the core when this plugin carries a newer core (#26, part 1), in
 both agents, and says so; then it lists the local rules a core newer than the local workflow's `Core:` line
