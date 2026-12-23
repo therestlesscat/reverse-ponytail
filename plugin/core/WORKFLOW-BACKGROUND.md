@@ -191,6 +191,10 @@ The loop's first rules were learned in two projects that used it before this plu
 - **[rule.leftout](WORKFLOW.md#rule.leftout): a step left out as short, measured once (reverse-ponytail#71).** A plan made a cancel key work during a slow listing, and left out one command because it ends after 8,000 bytes. The listing runs that command once for each changed binary file: with 500 of them it took most of 0.65 seconds, and the key did nothing in that time. The build review found it, after the plan was posted with that reason, and the fix doubled the commit, from 54 lines added to 110.
 - **[rule.leftout](WORKFLOW.md#rule.leftout): a place left out as seldom faulty, tried only after the build review (reverse-ponytail#87).** A plan changed a text that an agent follows, so that the commands it gives the agent take a form that works. A second text's commands could have the same fault; the plan left that text alone, as 8 of 269 past commands of its kind had the form that fails. After the build review the agent twice recommended leaving it. Asked how sure it was, it tried two of those commands, and neither ran. The fix was then folded in after the build review, so no reviewer read it.
 
+*Learned in reverse-ponytail, from 2026-12-21:*
+
+- **[rule.livecheck](WORKFLOW.md#rule.livecheck): a probe that changed the machine (reverse-ponytail#28).** A plan's probe asked whether a version launcher installs a runtime where it finds none. It was given an empty install folder and a download address that does not exist, and was expected to fail. It installed one from a second, built-in list, and registered it over the machine's own: the registry entries, the installed apps list and the Start menu. The launcher's own repair command put them back, on the owner's yes. When the same program was to run again as a live check, the ask had to be made twice, as the first did not say which commands would run. That run printed the settings in use first, had both lists out of reach, and compared the machine's entries before and after: nothing changed.
+
 <a id="background.planreview"></a>
 
 ## 3. Plan review
@@ -322,6 +326,7 @@ The loop's first rules were learned in two projects that used it before this plu
 *Learned in reverse-ponytail, from 2026-12-21:*
 
 - **[rule.checkcanrun](WORKFLOW.md#rule.checkcanrun): breaks named for checks that never ran them (reverse-ponytail#88).** A plan listed seven breaks, each with the check that would catch it, named from reading the checks. Its plan review ran three of them and found none caught as named: the version check checked that a version rose and was written alike in each place, not which of its numbers the change raises, so a patch raise where a rule was added passed every check; a count the plan named sat after another assertion of the same test, which failed first; and a count of the rules a script listed would not move when an issue number was dropped, as most of those rules were listed for another reason too. Each was renamed before the plan went to the owner, and the first was named in the commit's ask as caught by no check.
+- **[rule.probecontrol](WORKFLOW.md#rule.probecontrol): a check that passed with nothing run (reverse-ponytail#28).** A launcher was to look for a runtime under three names and never let one be installed. The new check put a stand-in under each name, which left a mark if it was allowed to install, and passed where there was no mark. The build review found that it also passed where the launcher never tried the stand-in. Each stand-in now leaves a second mark when it runs, and a launcher that no longer looks for one of the names fails the check.
 
 <a id="background.preparecommit"></a>
 

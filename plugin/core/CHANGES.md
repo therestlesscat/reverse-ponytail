@@ -2,6 +2,13 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.25.2.151
+
+A program that can change the machine is asked about before it is run, and a new check that something did not happen shows that the run reached the place where it would have.
+
+- Changed [rule.livecheck](WORKFLOW.md#rule.livecheck): before a probe or a live check runs a program that can install, register or remove something on the machine outside the project, what it can write is read, the owner is asked with the commands, and what could change is compared before and after; its case is added to step 2, Write the plan. From reverse-ponytail#28.
+- Changed [rule.probecontrol](WORKFLOW.md#rule.probecontrol): a new check that says that something did not happen also shows that the run reached the place where it would have; its case is added to step 5, Post, then build. From reverse-ponytail#28.
+
 ## 0.25.1.148
 
 A break a plan names is run while planning.
