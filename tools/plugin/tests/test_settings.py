@@ -274,14 +274,21 @@ class ThisRepository(unittest.TestCase):
     def test_claude_md_imports_its_own_core_the_local_workflow_and_the_settings(self):
         with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
             imports = [line[1:].strip() for line in f if line.startswith("@")]
-        self.assertEqual(imports, ["plugin/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C, L, "AGENTS.md"])
+        self.assertEqual(imports, ["plugin/core/LOOP.md", ".reverse-ponytail/WORKFLOW.md", C, L, "AGENTS.md"])
         for path in imports[:3]:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
+
+    def test_the_loop_says_to_read_a_steps_rules_whole(self):  # #94: without it no session reads them
+        with open(os.path.join(ROOT, "plugin/core/LOOP.md"), encoding="utf-8") as f:
+            text = f.read()
+        self.assertIn("**Before you act on anything that belongs to a step, have that step's rules in your context, whole.**", text)
+        for words in ("Read the section from start to end", "or a compaction came since, read them first", "also when you join a step part way"):
+            self.assertIn(words, text)
 
     def test_agents_md_sends_a_session_to_the_core_the_local_workflow_and_the_settings(self):
         with open(os.path.join(ROOT, "AGENTS.md"), encoding="utf-8") as f:
             named = [re.match(r"\d\. `([^`]+)`", line) for line in f]
-        self.assertEqual([m.group(1) for m in named if m], ["plugin/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", C])
+        self.assertEqual([m.group(1) for m in named if m], ["plugin/core/LOOP.md", ".reverse-ponytail/WORKFLOW.md", C])
 
     def test_git_ignores_the_local_settings_file(self):
         r = subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", L], timeout=60, env=clean_env())

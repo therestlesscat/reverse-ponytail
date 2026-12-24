@@ -2,6 +2,15 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.26.0.152
+
+A session loads a small file, `LOOP.md`, in place of the whole core: the steps, when each one starts, and 23 rules in short. It reads a step's rules, whole, in that step's section of `WORKFLOW.md` when the step starts. No rule is taken out, and every link to a rule works as before. From reverse-ponytail#94.
+
+In Codex nothing has to be done: the plugin's hook hands `LOOP.md`. In Claude Code, a project set up before this loads the whole core, as before, until its `CLAUDE.md` names `.reverse-ponytail/core/LOOP.md` in place of `.reverse-ponytail/core/WORKFLOW.md`: running setup again offers that.
+
+- Changed [rule.planreview](WORKFLOW.md#rule.planreview): the reviewer is also pointed at the core's sections 2 and 3, as a session no longer loads them at its start. From reverse-ponytail#94.
+- Changed [rule.buildreview](WORKFLOW.md#rule.buildreview): the reviewer is also pointed at the core's sections 5 to 7, for the same reason. From reverse-ponytail#94.
+
 ## 0.25.2.151
 
 A program that can change the machine is asked about before it is run, and a new check that something did not happen shows that the run reached the place where it would have.

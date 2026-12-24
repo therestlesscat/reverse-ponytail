@@ -3,7 +3,7 @@
     python3 tools/keys/check.py [--staged | --commit <sha>]
 
 It reads the core's files, as the working tree, the index or a commit holds them, through the
-reader in plugin/lib/: WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md in plugin/core/, docs/*.md,
+reader in plugin/lib/: LOOP.md, WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md in plugin/core/, docs/*.md,
 drafts/*/WORKFLOW.md, .reverse-ponytail/WORKFLOW.md and .reverse-ponytail/WORKFLOW-BACKGROUND.md -
 nothing under tools/, and nothing else under plugin/ - and skips fenced
 code, where example keys are written, and a fence may be indented. It fails, naming the file and
@@ -35,7 +35,9 @@ line, when:
        CHANGES.md under the core's version, or that version is not raised (#33). A line whose only
        change is its closing pointer may instead be named, as a link or a code span, anywhere in any
        of those lines or a Background line: the session-start update check reads only the first key
-       of each Added, Changed and Retired line.
+       of each Added, Changed and Retired line;
+   11. LOOP.md, the part of the core every session loads, and WORKFLOW.md disagree, or LOOP.md is over
+       its size limit (#94, loop_failures).
 
 Keys of the sources (mm., ar.) and of issues (issue1.decision.15) are not checked: they are defined
 elsewhere. A definition is read by its own pattern, not split.py's, as split.py reads a rule only
@@ -62,7 +64,7 @@ from keycheck import (  # noqa: E402, F401
     backed, pointer_failures, POINTER,
 )
 
-FILES = re.compile(r"^(plugin/core/(?:WORKFLOW|WORKFLOW-BACKGROUND|CHANGES)\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
+FILES = re.compile(r"^(plugin/core/(?:LOOP|WORKFLOW|WORKFLOW-BACKGROUND|CHANGES)\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
                    r"|\.reverse-ponytail/WORKFLOW\.md|\.reverse-ponytail/WORKFLOW-BACKGROUND\.md)$")
 
 
@@ -79,6 +81,10 @@ def files(tree):
 
 CORE = "plugin/core/WORKFLOW.md"
 CHANGELOG = "plugin/core/CHANGES.md"
+LOOP = "plugin/core/LOOP.md"
+LOOP_LIMIT = 7000  # bytes: about a tenth of the core when LOOP.md was made (#94)
+SHORT = re.compile(r"^- \*\*(rule\.[a-z0-9.]+):\*\*", re.M)
+STEP_ROW = re.compile(r"^\| `## ([^`]+)` \| [^|\s][^|]* \| [^|\s][^|]* \|$", re.M)
 HEADING = re.compile(r"^## ([0-9]+(?:\.[0-9]+)*)\b")
 CHANGE = re.compile(r"^(?:- )?(Added|Changed|Retired|Background)\b")
 FIRST_LINK = re.compile(r"^(?:- )?(?:Added|Changed|Retired|Background) \[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\([^)]*#\1\)")
@@ -119,6 +125,28 @@ def changelog_failures(text):
                                "adapter. key as its first link, written [key](WORKFLOW.md#key)"))
     close()
     return out
+
+
+def loop_failures(loop, core):
+    """[(line, what)] where LOOP.md, the part of the core every session loads, and WORKFLOW.md disagree (#94):
+    a rule given in short that WORKFLOW.md does not define or has retired, a line of
+    its last part that gives no rule, a step of its table that is no heading there, a heading there with no
+    whole row in the table, or a file past LOOP_LIMIT."""
+    out = []
+    live = {m.group(1) for m in RULE_LINE.finditer(core) if "Retired in core" not in m.group(0)}
+    at = lambda m: loop.count("\n", 0, m.start()) + 1
+    out += [(at(m), f"{m.group(1)} is no live rule of WORKFLOW.md") for m in SHORT.finditer(loop) if m.group(1) not in live]
+    moment = loop.partition("\n## At any moment\n")
+    out += [(moment[0].count("\n") + 2 + n, "a line here is a rule in short: - **rule.<name>:** <its words>")
+            for n, text in enumerate(moment[2].split("\n"), 1) if text.startswith("- ") and not SHORT.match(text)]
+    there = [h for h in re.findall(r"^## (.+)$", core, re.M) if h != "The loop"]
+    rows = {m.group(1): at(m) for m in STEP_ROW.finditer(loop)}
+    out += [(n, f"## {h} is no section of WORKFLOW.md") for h, n in rows.items() if h not in there]
+    out += [(1, f"WORKFLOW.md's section ## {h} is not in the table of steps") for h in there if h not in rows]
+    size = len(loop.encode("utf-8"))
+    if size > LOOP_LIMIT:
+        out.append((1, f"{size} bytes, over {LOOP_LIMIT}: every session loads this file, so a step's rules stay in WORKFLOW.md"))
+    return sorted(out)
 
 
 RULE_LINE = re.compile(r'^- <a id="((?:rule|setting|adapter)\.[a-z0-9.]+)"></a>.*$', re.M)
@@ -201,6 +229,8 @@ def main(argv, root=split.ROOT):
     found = failures(texts, keys_in(tree.base())) + pointer_failures(texts)
     if CHANGELOG in texts:
         found += [(CHANGELOG, n, what) for n, what in changelog_failures(texts[CHANGELOG])]
+    if LOOP in texts and CORE in texts:
+        found += [(LOOP, n, what) for n, what in loop_failures(texts[LOOP], texts[CORE])]
     base = tree.base()
     if CORE in texts and base is not None:
         found += unlogged(texts[CORE], texts.get(CHANGELOG), base.read(CORE))

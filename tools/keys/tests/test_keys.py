@@ -364,6 +364,40 @@ class Modes(unittest.TestCase):
         self.assertEqual(named, ["docs/x.md", "drafts/p/WORKFLOW.md", "plugin/core/CHANGES.md", "plugin/core/WORKFLOW-BACKGROUND.md"])
 
 
+    LOOP = "# The loop\n\n| `## 1. Start` | x | x |\n| `## Settings and adapters` | x | x |\n\n- **rule.gauge:** Short.\n"
+
+    def loop(self, text, start="## 1. Start"):  # #94: LOOP.md, which every session loads, against WORKFLOW.md
+        self.write("plugin/core/WORKFLOW.md", CORE.replace("## Settings", '- <a id="rule.mat"></a>**rule.mat:** Retired in core 0.2.0.\n\n'
+                                                           + start + "\n\n## Settings"))
+        self.git("add", ".")
+        self.git("commit", "-q", "--allow-empty", "-m", "the core")
+        self.write("plugin/core/LOOP.md", text)
+        self.git("add", ".")
+        return self.run_check("--staged")[1].replace("plugin/core/LOOP.md", "LOOP").splitlines()
+
+    def test_the_loop_and_the_core_that_agree_pass(self):
+        self.assertEqual(self.loop(self.LOOP), [])
+
+    def test_a_rule_the_loop_gives_in_short_that_is_gone_or_retired_is_named(self):
+        self.assertEqual(self.loop(self.LOOP + "- **rule.mat:** Short.\n- **rule.nowhere:** Short.\n"),
+                         ["LOOP:7: rule.mat is no live rule of WORKFLOW.md", "LOOP:8: rule.nowhere is no live rule of WORKFLOW.md"])
+
+    def test_a_step_renamed_on_one_side_is_named_on_both(self):
+        self.assertEqual(self.loop(self.LOOP, "## 1. Begin"),
+                         ["LOOP:1: WORKFLOW.md's section ## 1. Begin is not in the table of steps",
+                          "LOOP:3: ## 1. Start is no section of WORKFLOW.md"])
+
+    def test_a_line_of_the_loop_the_check_cannot_read_is_named(self):
+        self.assertEqual(self.loop(self.LOOP.replace("- **rule.gauge:**", "## At any moment\n\n- **rule.gauge**:")),
+                         ["LOOP:8: a line here is a rule in short: - **rule.<name>:** <its words>"])
+        self.assertEqual(self.loop(self.LOOP.replace("## 1. Start` | x |", "## 1. Start` | |")),
+                         ["LOOP:1: WORKFLOW.md's section ## 1. Start is not in the table of steps"])
+
+    def test_the_loop_past_its_size_is_named(self):
+        room = 7000 - len(self.LOOP)
+        self.assertEqual(self.loop(self.LOOP + "x" * room), [])
+        self.assertEqual(len(self.loop(self.LOOP + "x" * (room + 1))), 1)
+
     def test_a_rule_changed_with_no_changelog_line_fails_the_commit(self):
         core = "<!-- reverse-ponytail core 0.1.0 -->\n" + CORE
         self.write("plugin/core/WORKFLOW.md", core)

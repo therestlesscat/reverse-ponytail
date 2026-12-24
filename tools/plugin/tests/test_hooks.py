@@ -18,10 +18,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 HOOKS = os.path.join(ROOT, "plugin", "hooks")
 LIB = os.path.join(ROOT, "plugin", "lib")
 COPY, LOCAL = ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md"
+LOOP = ".reverse-ponytail/core/LOOP.md"
 SET, LOCALSET = ".reverse-ponytail/settings.json", ".reverse-ponytail/settings.local.json"
 ADAPTERS = ".reverse-ponytail/core/adapters/"
 SETUP = "run reverse-ponytail's setup ($reverse-ponytail:setup)"
 HEAD = "reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
+LOOP_HEAD = ("reverse-ponytail: this project's workflow, handed at the session's start in place of the files AGENTS.md lists. "
+             "Each file below is whole and follows its own heading line. The rules of each step are not below: LOOP.md says when "
+             "to read them.\n")
 SETTINGS = {"adapters": {"testrun": {"name": "command", "command": "make test", "timeout": 60},
                          "plandoc": {"claude": {"name": "claude-docs"}, "codex": {"name": "chatgpt-pages"}}}}
 with open(os.path.join(ROOT, "plugin", "core", "WORKFLOW.md"), encoding="utf-8") as _f:
@@ -125,6 +129,12 @@ class Bash(unittest.TestCase):
         self.assertEqual(self.handed(cwd=os.path.join(self.root, "sub")),
                          self.text(COPY, ADAPTERS + "testrun-command.md",
                               ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
+
+    def test_the_loop_is_handed_in_place_of_the_core(self):  # #94; without LOOP.md the core is handed, as above
+        self.put(LOOP, CORE_LINE + "\n# The loop, in short\n")
+        whole = self.text(LOOP, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET,
+                          files=dict(FILES, **{LOOP: CORE_LINE + "\n# The loop, in short\n"}))
+        self.assertEqual(self.handed(), whole.replace(HEAD, LOOP_HEAD))
 
     def test_a_missing_copy_is_named_and_the_rest_handed(self):
         self.drop(COPY)
@@ -563,6 +573,70 @@ class Replace(unittest.TestCase):
         os.remove(os.path.join(self.root, self.BACKGROUNDS))
         self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
         self.assertEqual(self.read(self.BACKGROUNDS), "New backgrounds.\n")
+
+    def test_a_copy_without_the_loop_gains_it(self):  # #94
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "core/LOOP.md", "New loop.\n")
+        self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
+        self.assertEqual(self.read(LOOP), "New loop.\n")
+
+    def test_stopped_at_the_loop_the_old_version_stays_and_the_next_start_finishes(self):  # #94
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "core/LOOP.md", "New loop.\n")
+        os.makedirs(os.path.join(self.root, LOOP))  # a folder in its place: the file cannot be moved over it
+        self.assertEqual(self.said()[0], f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
+                                         f"{LOOP} could not be written. It is tried again at the next session start.")
+        self.assertEqual(self.read(COPY), self.core("0.1.0", "Old rules.\n"))
+        os.rmdir(os.path.join(self.root, LOOP))
+        self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
+        self.assertEqual((self.read(LOOP), self.read(COPY)), ("New loop.\n", self.core("0.2.0", "New rules.\n")))
+
+    def test_a_loop_claude_md_loads_that_is_missing_is_named(self):  # #94
+        self.versions("0.2.0", "0.2.0")
+        self.write(self.root, "CLAUDE.md", "@.reverse-ponytail/core/WORKFLOW.md\n")
+        self.assertEqual(self.said(), [])
+        self.write(self.root, "CLAUDE.md", f"@{LOOP}\n")
+        self.assertEqual(self.said(), [f"reverse-ponytail: {LOOP}, which CLAUDE.md loads, is missing, so this session runs without "
+                                       "the loop: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+        os.remove(os.path.join(self.root, "CLAUDE.md"))
+        self.write(self.root, ".claude/CLAUDE.md", f"Read this.\r\n@../{LOOP}\r\n")
+        self.assertEqual(len(self.said()), 1)
+        os.remove(os.path.join(self.root, ".claude/CLAUDE.md"))
+        for text, times in ((f"- @{LOOP}\n", 1), (f"The loop, @{LOOP} (its steps).\n", 1), (f"Its path is `@{LOOP}`.\n", 0)):
+            with self.subTest(text=text):  # an import may stand anywhere in a line, but not in code
+                self.write(self.root, "CLAUDE.md", text)
+                self.assertEqual(len(self.said()), times)
+        self.write(self.root, "CLAUDE.md", f"@{LOOP}\n")
+        self.write(self.root, LOOP, "The loop.\n")
+        self.assertEqual(self.said(), [])
+
+    def test_the_update_that_brings_the_loop_says_once_that_claude_md_loads_the_core(self):  # #94
+        for codex, setup in ((False, "/reverse-ponytail:setup"), (True, "$reverse-ponytail:setup")):
+            for loads, times in ((COPY, 1), (LOOP, 0)):
+                with self.subTest(codex=codex, loads=loads):
+                    self.versions("0.2.0", "0.1.0")
+                    if os.path.exists(os.path.join(self.root, LOOP)):
+                        os.remove(os.path.join(self.root, LOOP))
+                    self.write(self.plugin, "core/LOOP.md", "New loop.\n")
+                    self.write(self.root, "CLAUDE.md", f"@{loads}\n")
+                    r = json.loads(self.run_hook(codex).stdout)
+                    self.assertEqual(r["systemMessage"].count("CLAUDE.md loads the whole core"), times)
+                    self.assertEqual(r["systemMessage"].count(setup), times)
+                    self.assertEqual(context(json.dumps(r)).count("Tell the owner, once"), times)
+                    self.versions("0.2.0", "0.1.0")  # a later update: LOOP.md is there already, and is replaced
+                    self.write(self.plugin, "core/LOOP.md", "Newer loop.\n")
+                    self.assertNotIn("loads the whole core", self.run_hook(codex).stdout)
+                    self.assertEqual(self.read(LOOP), "Newer loop.\n")
+
+    def test_an_update_stopped_after_the_loop_still_says_that_claude_md_loads_the_core(self):  # #94
+        self.versions("0.2.0", "0.1.0")
+        for root, path in ((self.plugin, "core/LOOP.md"), (self.root, LOOP)):  # written by the update that was stopped
+            self.write(root, path, "<!-- reverse-ponytail core 0.2.0 -->\nNew loop.\n")
+        self.write(self.root, "CLAUDE.md", f"@{COPY}\n")
+        self.assertEqual(json.loads(self.run_hook(False).stdout)["systemMessage"].count("CLAUDE.md loads the whole core"), 1)
+        self.versions("0.3.0", "0.2.0")  # the next update: said once already
+        self.write(self.plugin, "core/LOOP.md", "<!-- reverse-ponytail core 0.3.0 -->\nNewer loop.\n")
+        self.assertNotIn("loads the whole core", self.run_hook(False).stdout)
 
     def test_stopped_after_the_backgrounds_the_old_version_stays_and_the_next_start_finishes(self):
         self.versions("0.2.0", "0.1.0")
@@ -1300,8 +1374,8 @@ class ThisRepository(unittest.TestCase):
         got = json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"]
         heads = [line for line in got.splitlines() if line.startswith("===== ")]
         settings = [f"===== {p} =====" for p in (SET, LOCALSET) if os.path.exists(os.path.join(ROOT, p))]
-        self.assertEqual(heads, ["===== plugin/core/WORKFLOW.md =====", f"===== {LOCAL} ====="] + settings)
-        with open(os.path.join(ROOT, "plugin/core/WORKFLOW.md"), encoding="utf-8") as f:
+        self.assertEqual(heads, ["===== plugin/core/LOOP.md =====", f"===== {LOCAL} ====="] + settings)
+        with open(os.path.join(ROOT, "plugin/core/LOOP.md"), encoding="utf-8") as f:
             self.assertIn(f.read(), got)
 
 

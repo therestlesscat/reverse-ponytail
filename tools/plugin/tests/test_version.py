@@ -465,6 +465,17 @@ class Check(unittest.TestCase):
         self.repo.write("plugin/core/notes.md", "extra\n")
         self.assertRefused(self.committed(), "plugin/core/notes.md is none of the core's files")
 
+    def test_the_loops_version_line_is_the_cores(self):  # #94
+        self.repo.switch()
+        n = self.repo.next()
+        self.repo.manifest(f"0.14.0.{n}")
+        self.repo.core(f"0.14.0.{n}")
+        self.repo.changes(f"0.14.0.{n}")
+        self.repo.write("plugin/core/LOOP.md", f"<!-- reverse-ponytail core 0.14.0.{n} -->\n")
+        self.assertEqual(self.staged(), [])
+        self.repo.write("plugin/core/LOOP.md", "<!-- reverse-ponytail core 0.13.0 -->\n")
+        self.assertRefused(self.staged(), f"plugin/core/LOOP.md's version line is 0.13.0, not the core's version, 0.14.0.{n}")
+
     def test_a_core_file_brought_back_to_the_root_is_refused(self):
         self.repo.switch()
         for name in version.NAMES:

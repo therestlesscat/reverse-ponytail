@@ -175,7 +175,7 @@ class Project(unittest.TestCase):
         subprocess.run(["git", "init", "-q", root], check=True, timeout=60, env=env)
         adapters = os.path.join(root, ".reverse-ponytail", "core", "adapters")
         os.makedirs(adapters)
-        for name in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md"):
+        for name in os.listdir(os.path.join(PLUGIN, "core")):
             shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(root, ".reverse-ponytail", "core"))
         for name in {"testrun-command", f"plandoc-{claude}", f"plandoc-{codex}"}:
             shutil.copy(os.path.join(PLUGIN, "adapters", name + ".md"), adapters)
@@ -191,8 +191,9 @@ class Project(unittest.TestCase):
             local = settings.LOCAL
             imports = [line.strip()[1:] for line in claude.replace("<name>", "claude-docs").splitlines()
                        if line.strip().startswith("@")]
-            self.assertEqual(imports[0], ".reverse-ponytail/core/WORKFLOW.md")
+            self.assertEqual(imports[0], ".reverse-ponytail/core/LOOP.md")
             self.assertIn(settings.COMMITTED, imports)
+            self.assertIn("\n   1. `.reverse-ponytail/core/LOOP.md`", agents)
             named = set(re.findall(r"`(\.reverse-ponytail/[^`]*)`", agents))
             self.assertTrue(named)
             for path in sorted(set(imports) | named):
@@ -230,6 +231,13 @@ class Project(unittest.TestCase):
         self.assertIn("c. The git and gh this machine has.", SKILL)
         self.assertIn("`command -v git git.exe gh gh.exe`", SKILL)
         self.assertIn("the spellings named in c,", SKILL)
+
+    def test_it_offers_a_project_set_up_before_the_loop_file_its_import_line(self):  # #94
+        have = SKILL[SKILL.index("## 2. "):SKILL.index("## 3. ")]
+        line = next((l for l in have.splitlines() if "that imports `.reverse-ponytail/core/WORKFLOW.md`" in l), "")
+        self.assertIn("where the copy holds a `LOOP.md` whose first line names the copy's version", line)
+        self.assertIn("offer to change that one line to `@.reverse-ponytail/core/LOOP.md`", line)
+        self.assertIn("offer the block step 4 gives, whatever `CLAUDE.md` imports", line)
 
     def test_it_names_no_guard(self):  # #34, T6
         for word in ("gates", "rule-only", "reverse-ponytail-guards", "git-hooks", "guard"):

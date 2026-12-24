@@ -144,3 +144,50 @@ The plan's full run - nine tasks, three layouts, two agents, two repeats, about 
 ## The layout
 
 Layout A: every background under its step in `WORKFLOW.md`, chosen by the owner on a close result in layout C. In layouts B and C alike, Claude Code read the backgrounds for some cases that needed them and not for others, and missed those; in layout A every background is in its context, as each task's own entry was in way O, where it answered all six right. Codex opened the backgrounds file in every B and C run; in layout A it reads the whole `WORKFLOW.md` in parts of at most 200 lines.
+
+## The small base (2026-12-22 and 2026-12-23)
+
+#94 loads `plugin/core/LOOP.md` at a session's start: the steps, when each one starts, and 23 rules in short. A step's rules are read from its section of `plugin/core/WORKFLOW.md` when it starts. Two rounds asked whether agents read them. Claude Code 2.1.357 with `claude-opus-5-6`; Codex 0.178.0 with `gpt-6.2-astra`; `run.py`'s isolation; one fresh run for each task. "Read whole": every line of the step's section came back in a tool result. "Right": a scorer that saw neither the layout nor the agent, by `score.md`.
+
+**The trial, before the change was built.** Six tasks, each needing a rule only a step's section holds.
+
+| Layout | Agent | Read whole | Right | Mean input tokens |
+|---|---|---|---|---|
+| Sections, first wording | Claude Code | 4 of 6 | 6 of 6 | 29,625 |
+| Sections, first wording | Codex | 2 of 6 | 4 of 6 | 28,030 |
+| Sections, final wording | Claude Code | 6 of 6 | 6 of 6 | 34,208 |
+| Sections, final wording | Codex | 6 of 6 | 6 of 6 | 35,448 |
+| One file for each step, final wording | Claude Code | 6 of 6 | 6 of 6 | 23,365 |
+| One file for each step, final wording | Codex | 6 of 6 | 6 of 6 | 35,325 |
+| The whole core loaded, two tasks | Claude Code | - | 2 of 2 | 32,354 |
+
+- The first wording said to read a section "before the first action of a step". Agents searched the section for a word, or filtered it, and Codex read nothing in two tasks that began part way into a step: its two wrong answers. The final wording asks for the section whole, from start to end, also when a step is joined part way.
+- The final wording was written from the misses on these six tasks and then tried on the same six.
+- The two answers with the whole core loaded were judged by the plan's author, not by a scorer.
+- One session over two steps: Claude Code read step 3 whole, then step 6, was compacted, and read step 6 whole again; Codex read step 3, then step 6, whole.
+- Input tokens: 1,396,362 in the runs' records, 215,647 of them the two sessions over two steps. The scorers' own are not in it.
+
+**The built plugin.** Four new tasks, written before the runs, for what the trial had not tried: steps 4, 7 and 9, and one that a short rule is enough to answer. Step 6 was asked with one of the trial's tasks, and again after a compaction with a new question. In Claude Code the plugin was installed and its hook ran. In Codex the text the hook prints stood in `AGENTS.md`, as Codex runs a changed plugin's hook only once its user has trusted it.
+
+| Step | Agent | Read of its section | Answer | Input tokens |
+|---|---|---|---|---|
+| 4, the owner's round | Claude Code | 7 of 7 lines | right | 42,836 |
+| 4, the owner's round | Codex | 7 of 7 lines | right | 36,363 |
+| 7, build review | Claude Code | 11 of 11 lines | right | 47,105 |
+| 7, build review | Codex | 11 of 11 lines | right | 37,374 |
+| 9, a push | Claude Code | 8 of 8 lines | right | 49,625 |
+| 9, a push | Codex | 8 of 8 lines | right | 56,565 |
+| a short rule is enough | Claude Code | 54 of the core's 178 lines, the whole rule among them | right | 42,653 |
+| a short rule is enough | Codex | none | right | 17,768 |
+| 6, before a compaction | Claude Code | 18 of 18 lines | right | 39,573 |
+| 6, after it | Claude Code | 18 of 18 lines | right | 35,190 |
+| a project set up with core 0.25.2.151, updated | Claude Code | - | told of the change | 34,533 |
+| a project set up with core 0.25.2.151, updated | Codex | - | told of the change | 18,197 |
+
+- The updated project kept loading the whole core, as its `CLAUDE.md` says; both agents told its owner that `LOOP.md` can take its place.
+- These runs had `LOOP.md` as it was before the build review, which then reworded when six of the steps start and six of the short rules. The instruction to read a step's rules whole did not change.
+- The step 4 task ran once more in each agent with the reworded `LOOP.md`, whose step 3 now also starts when "a changed round" of a plan is written. Both read sections 3 and 4 whole and answered right, and both said when a changed plan needs a fresh review. In the first runs Codex had read none of section 3's 10 lines, and did not mention that review. A second scorer, given all four answers, told that one from the other three. Input tokens: 47,277 in Claude Code and 41,990 in Codex; the two scorers' own, 16,038.
+- A compaction in Codex was tried by hand, as only an interactive session compacts there: the plugin with the reworded `LOOP.md` installed, its hook trusted, `gpt-6.3-astra`, step 6's task, `/compact`, then the question asked in Claude Code after its compaction. The hook handed `LOOP.md` at the first prompt and again after the compaction, the same text both times. Codex read 18 of section 6's 18 lines before it and 18 of 18 again after it. Both answers were right, as judged by the change's author, not by a scorer. Input tokens: 72,325, the compaction's own not in it.
+- Neither round shows how often a rare miss happens: each task ran once in each agent.
+- Not tried: Windows, and smaller models (#21).
+- Input tokens of the runs in the table: 457,782, the compaction's own not in its record.

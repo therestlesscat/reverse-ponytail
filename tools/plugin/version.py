@@ -16,9 +16,10 @@ A commit fails, naming what it expected, when:
        the commit's count; or the manifest is gone, or not valid JSON;
     4. the template's Core: line (plugin/templates/WORKFLOW.md) does not name the core's version; a
        repository with no template is not asked for one;
-    5. plugin/core/ holds anything but the core's three files, as each install takes the whole folder (#64);
-    6. one of the three is at the repository's root where the commit's first parent had none there: the
-       core is kept in plugin/core/ alone (#64). Commits older than that rightly hold them at the root.
+    5. plugin/core/ holds anything but the core's four files, as each install takes the whole folder (#64);
+    6. one of the four is at the repository's root where the commit's first parent had none there: the
+       core is kept in plugin/core/ alone (#64). Commits older than that rightly hold them at the root;
+    7. the first line of plugin/core/LOOP.md does not name the core's version (#94).
 
 A commit whose first parent has no manifest or one in the old form (0.1.0-dev.N, or no version), and
 whose own manifest is in the old form too, was made before the new form, and is not checked. Exit 1 on a
@@ -34,8 +35,9 @@ import sys
 MANIFEST = "plugin/.claude-plugin/plugin.json"
 CORE = "plugin/core/WORKFLOW.md"
 CHANGES = "plugin/core/CHANGES.md"
+LOOP = "plugin/core/LOOP.md"
 FOLDER = "plugin/core/"
-NAMES = ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md")
+NAMES = ("LOOP.md", "WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md")
 TEMPLATE = "plugin/templates/WORKFLOW.md"
 CORE_FILES = (FOLDER, "plugin/adapters/")
 ZERO = "0" * 40
@@ -66,8 +68,8 @@ def git(root, *args, ok=False):
 
 def state(root, rev):
     """(core version, CHANGES.md's first heading, manifest version, the core's text after its first line,
-    the template's Core: version, the paths in plugin/core/ that are none of the core's three files, those of
-    the three at the root) as `rev` holds them, `rev` being a commit, or ":" for the index. The
+    the template's Core: version, the paths in plugin/core/ that are none of the core's four files, those of
+    the four at the root, LOOP.md's version) as `rev` holds them, `rev` being a commit, or ":" for the index. The
     manifest's version is MISSING with no manifest, INVALID when it is not JSON; the template's is MISSING
     with no template, None when it has no Core: line."""
     names = (FOLDER, MANIFEST, TEMPLATE) + NAMES
@@ -94,7 +96,15 @@ def state(root, rev):
     return (line.group(1) if line else None, heading.group(1) if heading else None, version, rest,
             MISSING if template is None else pinned.group(1) if pinned else None,
             sorted(p for p in listed if p.startswith(FOLDER) and p[len(FOLDER):] not in NAMES),
-            [p for p in NAMES if p in listed])
+            [p for p in NAMES if p in listed], loop_version(blob(LOOP)))
+
+
+def loop_version(text):
+    """The version on LOOP.md's first line, None with no such line, MISSING with no file."""
+    if text is None:
+        return MISSING
+    m = LINE.match(text.partition("\n")[0].rstrip("\r"))
+    return m.group(1) if m else None
 
 
 def old(version):
@@ -108,7 +118,7 @@ def three(version):
 def failures(now, before, count, changed, hint=""):
     """The failures of one commit: `now` and `before` are state() of it and of its first parent (None for
     a commit with none), `count` its count, `changed` the paths under plugin/ it changes."""
-    core, heading, manifest, rest, pinned, strays, at_root = now
+    core, heading, manifest, rest, pinned, strays, at_root, loop = now
     if old(manifest) and (before is None or old(before[2])):
         return []
     if manifest is INVALID:
@@ -140,6 +150,8 @@ def failures(now, before, count, changed, hint=""):
     if pinned is not MISSING and pinned != core:
         fails.append(f"{TEMPLATE}'s Core: line names {pinned}, not the core's version, {core}" if pinned
                      else f"{TEMPLATE} has no Core: line naming the core's version, {core}")
+    if loop is not MISSING and loop != core:
+        fails.append(f"{LOOP}'s version line is {loop}, not the core's version, {core}")
     if changed and manifest != want:
         fails.append(f"{MANIFEST}'s version is {manifest}: this commit changes the plugin, so it is {want}" + hint)
     return fails

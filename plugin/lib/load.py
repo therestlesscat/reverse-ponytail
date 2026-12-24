@@ -3,7 +3,9 @@ or hooks/run.ps1 for Codex on Windows) at a session's startup, after /clear and 
 
 It first replaces the project's copy of the core when this plugin carries a newer core (#26, part 1), in
 both agents, and says so; then it lists the local rules a core newer than the local workflow's `Core:` line
-may have made stale, read from the changelog (#5, part 3). Then, in Codex only, it hands the session the copy, the adapters the settings
+may have made stale, read from the changelog (#5, part 3). Then, in Codex only, it hands the session the copy's
+LOOP.md, the steps and when to read each one's rules in WORKFLOW.md (#94), or WORKFLOW.md itself where the copy
+has no LOOP.md, the adapters the settings
 choose for Codex, the local workflow and both settings files, each whole, as SessionStart's
 additionalContext. The copy's backgrounds file (#27) is replaced with it and never handed: a session reads
 a rule's background from it when the rule's edge is unclear. Claude Code imports the same files from CLAUDE.md, before this hook runs, so there it
@@ -14,7 +16,7 @@ for something else does not count; the two are compared as folders. A folder wit
 is no reverse-ponytail project: nothing is done there. A settings file is read only when it is a JSON
 object, as check-settings requires.
 
-In reverse-ponytail itself, which keeps no copy, plugin/core/WORKFLOW.md stands for it when it opens with
+In reverse-ponytail itself, which keeps no copy, plugin/core/ stands for it when its WORKFLOW.md opens with
 the core's version line (#64); a copy, where there is one, wins. No adapter is handed there, and nothing is replaced.
 """
 
@@ -29,6 +31,8 @@ PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOM = b"\xef\xbb\xbf"
 COPY = ".reverse-ponytail/core/WORKFLOW.md"
 OWN = "plugin/core/WORKFLOW.md"
+LOOP = ".reverse-ponytail/core/LOOP.md"
+OWN_LOOP = "plugin/core/LOOP.md"
 OWN_CHANGES = "plugin/core/CHANGES.md"
 LOCAL = ".reverse-ponytail/WORKFLOW.md"
 COMMITTED = ".reverse-ponytail/settings.json"
@@ -200,11 +204,18 @@ def root_core():
     return (first_line(OWN, 64) or "").startswith("<!-- reverse-ponytail core ")
 
 
+def imports(name):
+    """Whether the project's CLAUDE.md loads the core's file `name` (#94): an import is a path after an @, anywhere
+    in a line, written from the folder of the file that holds it."""
+    line = re.compile(r"(?:^|\s)@\S*\.reverse-ponytail/core/" + re.escape(name) + r"(?![\w-])")
+    return any(line.search(text(p) or "") for p in ("CLAUDE.md", ".claude/CLAUDE.md"))
+
+
 def replace_copy(codex, setup):
     """Replaces the copy when this plugin carries a newer core (#26, part 1); the lines it has to say.
     WORKFLOW.md, which holds the version line, goes last, so a replacement stopped part way leaves the
-    old version and is tried again next time. The backgrounds file (#27) and the license (#74) go with the
-    changelog, and a copy that has none yet gains them."""
+    old version and is tried again next time. The backgrounds file (#27), the license (#74) and LOOP.md (#94)
+    go before it with the changelog, and a copy that has none yet gains them."""
     carried = os.path.join(PLUGIN, "core", "WORKFLOW.md")
     if not (os.path.isfile(COPY) and os.path.isfile(carried)):
         return []
@@ -222,6 +233,10 @@ def replace_copy(codex, setup):
             mine = os.path.join(PLUGIN, "adapters", os.path.basename(a))
             if os.path.isfile(a) and os.path.isfile(mine):
                 pairs.append((mine, a.replace(os.sep, "/")))
+        # LOOP.md is new to the copy, or came with this same core in an update that was stopped before its end.
+        first = os.path.isfile(os.path.join(PLUGIN, "core", "LOOP.md")) and (not os.path.isfile(LOOP) or version(LOOP) == carry)
+        if os.path.isfile(os.path.join(PLUGIN, "core", "LOOP.md")):
+            pairs.append((os.path.join(PLUGIN, "core", "LOOP.md"), LOOP))
         pairs.append((carried, COPY))
         for src, dst in pairs:
             if not put(src, dst):
@@ -247,6 +262,11 @@ def replace_copy(codex, setup):
             if len(raw) > 6000:
                 log = raw[:6000].decode("utf-8", "ignore") + "\n[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]"
             said.append(f"the changes from {have} to {carry}, from the copy's CHANGES.md:\n{log}")
+        if first and imports("WORKFLOW.md"):  # said once, at the update that brings LOOP.md (#94)
+            show(f"CLAUDE.md loads the whole core, and the core now has a small file to load in its place: {setup}, "
+                 "which offers the change.")
+            said.append(f"CLAUDE.md loads {COPY} whole; the core now has {LOOP}, a small file to load in its place. "
+                        f"Tell the owner, once: to change it, {setup}. Until then all works as before.")
         # A session started with its prompt (claude -p) read CLAUDE.md's imports before this hook
         # replaced the copy; an interactive one reads them with its first prompt, after it.
         if not codex:
@@ -391,6 +411,9 @@ def note(codex, setup):
         # Claude Code skips an import of a missing file with no word (issue24.question.7); Codex is told later.
         show(f"the copy of the core is missing, so this session runs without it: {setup}.")
         gaps.append(f"{COPY}, the copy of the core, is missing, so this session runs without the core: {setup}.")
+    if not codex and os.path.isfile(COPY) and not os.path.isfile(LOOP) and imports("LOOP.md"):
+        show(f"{LOOP}, which CLAUDE.md loads, is missing, so this session runs without the loop: {setup}.")
+        gaps.append(f"{LOOP}, which CLAUDE.md loads, is missing, so this session runs without the loop: {setup}.")
     if not codex and not os.path.isfile(LOCALSET) and machine_settings()[0]:
         gaps.append(f"this session is in a git worktree, whose folder lacks this machine's settings, {LOCALSET}; the "
                     f"main checkout's are at {machine_settings()[0]}.")
@@ -398,11 +421,13 @@ def note(codex, setup):
 
 
 def handed(notes, setup, check):
-    """The text Codex is handed: the note, then each file whole under its heading line."""
+    """The text Codex is handed: the note, then each file whole under its heading line, LOOP.md in place of the
+    core where there is one (#94)."""
     core = COPY if os.path.isfile(COPY) or not root_core() else OWN
     files = []
+    base = LOOP if core == COPY else OWN_LOOP
     if os.path.isfile(core):
-        files.append(core)
+        files.append(base if os.path.isfile(base) else core)
     else:
         show(f"the copy of the core is missing, so this session runs without it: {setup}.")
         notes.append(f"{COPY}, the copy of the core, is missing: {setup}.")
@@ -443,8 +468,13 @@ def handed(notes, setup, check):
         gap(f"{LOCAL}, the local workflow, is missing: {setup}.")
     if not bad:
         files += settings
-    out = ["reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its "
-           "own heading line.\n"]
+    if base in files:
+        out = ["reverse-ponytail: this project's workflow, handed at the session's start in place of the files AGENTS.md "
+               "lists. Each file below is whole and follows its own heading line. The rules of each step are not below: "
+               "LOOP.md says when to read them.\n"]
+    else:
+        out = ["reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its "
+               "own heading line.\n"]
     out += [f"\nreverse-ponytail: {n}\n" for n in notes]
     out += [f"\n===== {f} =====\n\n{text(f) or ''}" for f in files]
     return "".join(out)
