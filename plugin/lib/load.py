@@ -205,10 +205,11 @@ def root_core():
 
 
 def imports(name):
-    """Whether the project's CLAUDE.md loads the core's file `name` (#94): an import is a path after an @, anywhere
-    in a line, written from the folder of the file that holds it."""
-    line = re.compile(r"(?:^|\s)@\S*\.reverse-ponytail/core/" + re.escape(name) + r"(?![\w-])")
-    return any(line.search(text(p) or "") for p in ("CLAUDE.md", ".claude/CLAUDE.md"))
+    """The import of the core's file `name` in the project's CLAUDE.md, as it stands there, or None (#94): a path
+    after an @, anywhere in a line, written from the folder of the file that holds it."""
+    line = re.compile(r"(?:^|\s)(@\S*\.reverse-ponytail/core/" + re.escape(name) + r")(?![\w-])")
+    found = [line.search(text(p) or "") for p in ("CLAUDE.md", ".claude/CLAUDE.md")]
+    return next((m.group(1) for m in found if m), None)
 
 
 def replace_copy(codex, setup):
@@ -263,8 +264,9 @@ def replace_copy(codex, setup):
                 log = raw[:6000].decode("utf-8", "ignore") + "\n[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]"
             said.append(f"the changes from {have} to {carry}, from the copy's CHANGES.md:\n{log}")
         if first and imports("WORKFLOW.md"):  # said once, at the update that brings LOOP.md (#94)
-            show(f"CLAUDE.md loads the whole core, and the core now has a small file to load in its place: {setup}, "
-                 "which offers the change.")
+            if codex:  # Claude Code shows its own line, at every start: note()
+                show(f"CLAUDE.md loads the whole core, and the core now has a small file to load in its place: {setup}, "
+                     "which offers the change.")
             said.append(f"CLAUDE.md loads {COPY} whole; the core now has {LOOP}, a small file to load in its place. "
                         f"Tell the owner, once: to change it, {setup}. Until then all works as before.")
         # A session started with its prompt (claude -p) read CLAUDE.md's imports before this hook
@@ -414,6 +416,11 @@ def note(codex, setup):
     if not codex and os.path.isfile(COPY) and not os.path.isfile(LOOP) and imports("LOOP.md"):
         show(f"{LOOP}, which CLAUDE.md loads, is missing, so this session runs without the loop: {setup}.")
         gaps.append(f"{LOOP}, which CLAUDE.md loads, is missing, so this session runs without the loop: {setup}.")
+    whole = None if codex else imports("WORKFLOW.md")
+    if whole and version(LOOP) and version(LOOP) == version(COPY):
+        # The owner's alone, at every start until the line is changed (#94): the session is told once, at the update.
+        show(f"CLAUDE.md loads the whole core. To load the small file in its place, change {whole} in it to "
+             f"{whole[:-len('WORKFLOW.md')]}LOOP.md, or run /reverse-ponytail:setup, which offers the change.")
     if not codex and not os.path.isfile(LOCALSET) and machine_settings()[0]:
         gaps.append(f"this session is in a git worktree, whose folder lacks this machine's settings, {LOCALSET}; the "
                     f"main checkout's are at {machine_settings()[0]}.")

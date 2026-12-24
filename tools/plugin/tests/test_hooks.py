@@ -610,33 +610,81 @@ class Replace(unittest.TestCase):
         self.write(self.root, LOOP, "The loop.\n")
         self.assertEqual(self.said(), [])
 
-    def test_the_update_that_brings_the_loop_says_once_that_claude_md_loads_the_core(self):  # #94
-        for codex, setup in ((False, "/reverse-ponytail:setup"), (True, "$reverse-ponytail:setup")):
-            for loads, times in ((COPY, 1), (LOOP, 0)):
+    def loads_whole(self, codex):
+        """The lines on screen about a CLAUDE.md that loads the whole core, and how often the session is told (#94)."""
+        r = json.loads(self.run_hook(codex).stdout or "{}")
+        self.assertNotIn("the loading hook failed", r.get("systemMessage", ""))  # or it would show nothing for that
+        lines = [x for x in r.get("systemMessage", "").splitlines() if "CLAUDE.md loads the whole core" in x]
+        return lines, context(json.dumps(r)).count("Tell the owner, once")
+
+    IN_CODEX = ("reverse-ponytail: CLAUDE.md loads the whole core, and the core now has a small file to load in its place: "
+                f"{SETUP}, which offers the change.")
+    IN_CLAUDE = ("reverse-ponytail: CLAUDE.md loads the whole core. To load the small file in its place, change "
+                 "@.reverse-ponytail/core/WORKFLOW.md in it to @.reverse-ponytail/core/LOOP.md, or run /reverse-ponytail:setup, "
+                 "which offers the change.")
+
+    def test_the_update_that_brings_the_loop_says_that_claude_md_loads_the_core(self):
+        # #94: the session is told once, in both agents; the screen shows it once in Codex, at every start in Claude Code.
+        for codex, line, later in ((False, self.IN_CLAUDE, [self.IN_CLAUDE]), (True, self.IN_CODEX, [])):
+            for loads, times in ((LOOP, 0), (COPY, 1)):
                 with self.subTest(codex=codex, loads=loads):
                     self.versions("0.2.0", "0.1.0")
                     if os.path.exists(os.path.join(self.root, LOOP)):
                         os.remove(os.path.join(self.root, LOOP))
-                    self.write(self.plugin, "core/LOOP.md", "New loop.\n")
+                    self.write(self.plugin, "core/LOOP.md", self.core("0.2.0", "New loop.\n"))
                     self.write(self.root, "CLAUDE.md", f"@{loads}\n")
-                    r = json.loads(self.run_hook(codex).stdout)
-                    self.assertEqual(r["systemMessage"].count("CLAUDE.md loads the whole core"), times)
-                    self.assertEqual(r["systemMessage"].count(setup), times)
-                    self.assertEqual(context(json.dumps(r)).count("Tell the owner, once"), times)
-                    self.versions("0.2.0", "0.1.0")  # a later update: LOOP.md is there already, and is replaced
-                    self.write(self.plugin, "core/LOOP.md", "Newer loop.\n")
-                    self.assertNotIn("loads the whole core", self.run_hook(codex).stdout)
-                    self.assertEqual(self.read(LOOP), "Newer loop.\n")
+                    self.assertEqual(self.loads_whole(codex), ([line] * times, times))
+                    if not times:
+                        continue
+                    self.assertEqual(self.loads_whole(codex), (later, 0))
+                    self.versions("0.3.0", "0.2.0")  # a later update: LOOP.md is there already, and is replaced
+                    self.write(self.plugin, "core/LOOP.md", self.core("0.3.0", "Newer loop.\n"))
+                    self.assertEqual(self.loads_whole(codex), (later, 0))
+                    self.assertEqual(self.read(LOOP), self.core("0.3.0", "Newer loop.\n"))
+
+    def test_claude_code_shows_the_whole_core_line_whichever_agent_updated_the_copy(self):  # #94
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.plugin, "core/LOOP.md", self.core("0.2.0", "New loop.\n"))
+        self.write(self.root, "CLAUDE.md", f"@{COPY}\n")
+        self.assertEqual(self.loads_whole(True), ([self.IN_CODEX], 1))
+        self.assertEqual(self.loads_whole(False), ([self.IN_CLAUDE], 0))
+        self.assertEqual(self.said(), [])  # the line is the owner's alone
+        self.write(self.root, "CLAUDE.md", f"@{LOOP}\n")
+        self.assertEqual(self.loads_whole(False), ([], 0))
+
+    def test_claude_code_shows_the_whole_core_line_only_beside_a_loop_of_the_same_core(self):  # #94, as setup offers it
+        self.versions("0.1.0", "0.2.0")  # a plugin older than the copy, so the copy stays as it is
+        self.write(self.root, "CLAUDE.md", f"@{COPY}\n")
+        for loop, lines in ((None, []), (self.core("0.1.0", "The loop.\n"), []), (self.core("0.3.0", "The loop.\n"), []),
+                            ("The loop.\n", []),
+                            (self.core("0.2.0", "The loop.\n"), [self.IN_CLAUDE])):
+            with self.subTest(loop=loop):
+                if loop:
+                    self.write(self.root, LOOP, loop)
+                self.assertEqual(self.loads_whole(False), (lines, 0))
+        both = f"@{LOOP}\n@{COPY}\n"
+        for path, text, line in (("CLAUDE.md", both, self.IN_CLAUDE), ("CLAUDE.md", f"@./{COPY}\n", self.IN_CLAUDE.replace("@", "@./")),
+                                 (".claude/CLAUDE.md", f"@../{COPY}\n", self.IN_CLAUDE.replace("@", "@../"))):
+            with self.subTest(path=path, text=text):  # the import is named as the file writes it
+                os.remove(os.path.join(self.root, "CLAUDE.md"))
+                self.write(self.root, path, text)
+                self.assertEqual(self.loads_whole(False), ([line], 0))
+                self.write(self.root, "CLAUDE.md", "")
+        self.write(self.root, COPY, "Old rules.\n")  # no version line in either
+        self.write(self.root, LOOP, "The loop.\n")
+        self.assertEqual(self.loads_whole(False), ([], 0))
 
     def test_an_update_stopped_after_the_loop_still_says_that_claude_md_loads_the_core(self):  # #94
-        self.versions("0.2.0", "0.1.0")
-        for root, path in ((self.plugin, "core/LOOP.md"), (self.root, LOOP)):  # written by the update that was stopped
-            self.write(root, path, "<!-- reverse-ponytail core 0.2.0 -->\nNew loop.\n")
-        self.write(self.root, "CLAUDE.md", f"@{COPY}\n")
-        self.assertEqual(json.loads(self.run_hook(False).stdout)["systemMessage"].count("CLAUDE.md loads the whole core"), 1)
-        self.versions("0.3.0", "0.2.0")  # the next update: said once already
-        self.write(self.plugin, "core/LOOP.md", "<!-- reverse-ponytail core 0.3.0 -->\nNewer loop.\n")
-        self.assertNotIn("loads the whole core", self.run_hook(False).stdout)
+        for codex, line, later in ((False, self.IN_CLAUDE, [self.IN_CLAUDE]), (True, self.IN_CODEX, [])):
+            with self.subTest(codex=codex):
+                self.versions("0.2.0", "0.1.0")
+                for root, path in ((self.plugin, "core/LOOP.md"), (self.root, LOOP)):  # written by the update that was stopped
+                    self.write(root, path, self.core("0.2.0", "New loop.\n"))
+                self.write(self.root, "CLAUDE.md", f"@{COPY}\n")
+                self.assertEqual(self.loads_whole(codex), ([line], 1))
+                self.versions("0.3.0", "0.2.0")  # the next update: the session was told already
+                self.write(self.plugin, "core/LOOP.md", self.core("0.3.0", "Newer loop.\n"))
+                self.assertEqual(self.loads_whole(codex), (later, 0))
 
     def test_stopped_after_the_backgrounds_the_old_version_stays_and_the_next_start_finishes(self):
         self.versions("0.2.0", "0.1.0")

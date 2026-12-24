@@ -6,6 +6,7 @@ import os
 import subprocess
 import tempfile
 import unittest
+import unittest.mock
 
 import version
 
@@ -571,6 +572,81 @@ class Check(unittest.TestCase):
         self.repo.write("plugin/lib/load.py", "# the loader, changed\n")
         tip = self.repo.commit("a plugin change, version kept")
         self.assertRefused(version.pushed(self.repo.root, tip, version.ZERO), "this commit changes the plugin")
+
+
+class Raised(unittest.TestCase):
+    """#94: from the count RAISED on, any change to the plugin raises its three numbers, not one to the core alone."""
+
+    setUp, tearDown, staged, committed, assertRefused = (Check.setUp, Check.tearDown, Check.staged, Check.committed,
+                                                         Check.assertRefused)
+
+    def hook(self, v):
+        """The loader changed, and the manifest at `v`; the core and its version stay."""
+        self.repo.write("plugin/lib/load.py", f"# the loader, changed for {v}\n")
+        self.repo.manifest(v)
+
+    def raised(self, since=0):
+        self.repo.switch()
+        mock = unittest.mock.patch.object(version, "RAISED", since)
+        mock.start()
+        self.addCleanup(mock.stop)
+        return self.repo.next()
+
+    def test_a_hook_change_that_raises_the_plugin_alone_passes(self):
+        n = self.raised()
+        for v in (f"0.13.1.{n}", f"0.14.0.{n + 1}", f"0.14.1.{n + 2}"):
+            self.hook(v)
+            self.assertEqual(self.committed(), [])
+
+    def test_a_hook_change_that_raises_only_the_count_is_refused(self):
+        n = self.raised()
+        self.hook(f"0.13.0.{n}")
+        self.assertRefused(self.committed(), f"three numbers are raised from 0.13.0.{n - 1} and its fourth is {n}, as in 0.13.1.{n}")
+
+    def test_a_hook_change_with_lower_numbers_another_count_or_another_form_is_refused(self):
+        n = self.raised()
+        for v in (f"0.12.9.{n}", f"0.13.1.{n + 1}", f"0.13.1.1{n}", "0.13.1", f"0.13.1.0.{n}", NO_VERSION):
+            with self.subTest(v=v):
+                self.hook(v)
+                self.assertRefused(self.staged(), f"as in 0.13.1.{n}")
+
+    def test_a_change_to_the_manifest_or_a_skill_alone_raises_it_too(self):
+        n = self.raised()
+        self.repo.write("plugin/skills/setup/SKILL.md", "# Setup\n")
+        self.assertRefused(self.staged(), f"as in 0.13.1.{n}")
+        self.repo.manifest(f"0.13.1.{n}")
+        self.assertEqual(self.committed(), [])
+        self.repo.write(version.MANIFEST, json.dumps({"name": "probe two", "version": f"0.13.1.{n}"}) + "\n")
+        self.assertRefused(self.committed(), f"as in 0.13.2.{n + 1}")
+
+    def test_a_core_change_is_raised_over_the_plugin(self):
+        n = self.raised()
+        self.hook(f"0.13.1.{n}")
+        self.assertEqual(self.committed(), [])
+        for v, fails in ((f"0.13.1.{n + 1}", 1), (f"0.13.2.{n + 1}", 0)):
+            with self.subTest(v=v):
+                self.repo.core(v, rule="- A rule, changed.")
+                self.repo.changes(v, f"0.13.0.{n - 1}", "0.13.0")
+                self.repo.manifest(v)
+                got = self.staged()
+                self.assertEqual(len(got), fails, got)
+                if fails:
+                    self.assertIn(f"is {v}, its first three numbers not raised from 0.13.1.{n}", got[0])
+        self.assertEqual(self.committed(), [])
+
+    def test_a_commit_before_the_count_is_held_to_the_rule_it_was_made_under(self):
+        n = self.raised(since=0)
+        for since, v in ((n + 1, f"0.13.0.{n}"), (n, f"0.13.1.{n}")):
+            with self.subTest(since=since), unittest.mock.patch.object(version, "RAISED", since):
+                self.hook(v)
+                self.assertEqual(self.staged(), [])
+
+    def test_this_repositorys_count(self):
+        def judge(count, plugin):  # the loader changed at `count`, after a commit whose core and plugin are 0.26.0.150
+            now, before = ((c, c, m, "", c, [], [], c) for c, m in (("0.26.0.150", plugin), ("0.26.0.150", "0.26.0.150")))
+            return len(version.failures(now, before, count, ["plugin/lib/load.py"]))
+        self.assertEqual([judge(152, "0.26.0.152"), judge(152, "0.26.1.152")], [0, 1])
+        self.assertEqual([judge(153, "0.26.0.153"), judge(153, "0.26.1.153")], [1, 0])
 
 
 class Hooks(unittest.TestCase):

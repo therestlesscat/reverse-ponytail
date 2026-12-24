@@ -8,12 +8,15 @@ the number of commits the repository holds with the commit itself.
 
 A commit fails, naming what it expected, when:
 
-    1. it changes the core's version line, and that line's first three numbers are not raised (but for
-       the first stamp of a three-number line with its count), the line is not those three numbers and
-       the commit's count, or CHANGES.md's first section is not headed with it;
+    1. it changes the core's version line, and that line's first three numbers are not raised over the
+       core's and the plugin's before it (but for the first stamp of a three-number line with its count),
+       the line is not those three numbers and the commit's count, or CHANGES.md's first section is not
+       headed with it;
     2. it changes a path under plugin/core/ or plugin/adapters/, and not the core's version line;
-    3. it changes a path under plugin/, and the manifest's version is not the core's three numbers and
-       the commit's count; or the manifest is gone, or not valid JSON;
+    3. it changes a path under plugin/, and the manifest's version is not the core's, where it changes that
+       too, or else its three numbers are not raised or its fourth is not the commit's count; or the manifest
+       is gone, or not valid JSON. A commit whose count is under RAISED was made when only a change to the
+       core raised them: there the manifest's version is the core's three numbers and the count;
     4. the template's Core: line (plugin/templates/WORKFLOW.md) does not name the core's version; a
        repository with no template is not asked for one;
     5. plugin/core/ holds anything but the core's four files, as each install takes the whole folder (#64);
@@ -40,6 +43,7 @@ FOLDER = "plugin/core/"
 NAMES = ("LOOP.md", "WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md")
 TEMPLATE = "plugin/templates/WORKFLOW.md"
 CORE_FILES = (FOLDER, "plugin/adapters/")
+RAISED = 153  # the first count at which any change to the plugin raises its three numbers (#94)
 ZERO = "0" * 40
 LINE = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
 HEADING = re.compile(r"^## (\S+)", re.M)
@@ -111,6 +115,11 @@ def old(version):
     return version is MISSING or version is None or (isinstance(version, str) and "-dev." in version)
 
 
+def four(version):
+    """Whether it is a version in the form <major>.<minor>.<patch>.<count>."""
+    return isinstance(version, str) and re.fullmatch(r"[0-9]+(\.[0-9]+){3}", version) is not None
+
+
 def three(version):
     return [int(n) for n in version.split(".")[:3]]
 
@@ -137,8 +146,9 @@ def failures(now, before, count, changed, hint=""):
         # The first stamp (#61): the switch commit alone, with no other change to the core's text.
         stamp = (was and len(was.split(".")) == 3 and three(was) == three(core) and old(before[2])
                  and rest == before[3])
-        if was and three(core) <= three(was) and not stamp:
-            fails.append(f"the core's version line is {core}, its first three numbers not raised from {was}")
+        last = max([v for v in (was, before[2]) if four(v)], key=three, default=was) if before else None
+        if last and three(core) <= three(last) and not stamp:
+            fails.append(f"the core's version line is {core}, its first three numbers not raised from {last}")
         if core != want:
             fails.append(f"the core's version line is {core}: a commit that changes it writes the core's three "
                          f"numbers and its count, {want}")
@@ -152,7 +162,12 @@ def failures(now, before, count, changed, hint=""):
                      else f"{TEMPLATE} has no Core: line naming the core's version, {core}")
     if loop is not MISSING and loop != core:
         fails.append(f"{LOOP}'s version line is {loop}, not the core's version, {core}")
-    if changed and manifest != want:
+    if changed and core == was and count >= RAISED and four(before[2]):
+        major, minor, patch = three(before[2])
+        if not (four(manifest) and three(manifest) > [major, minor, patch] and manifest.endswith(f".{count}")):
+            fails.append(f"{MANIFEST}'s version is {manifest}: this commit changes the plugin, so its three numbers are raised "
+                         f"from {before[2]} and its fourth is {count}, as in {major}.{minor}.{patch + 1}.{count}" + hint)
+    elif changed and manifest != want:
         fails.append(f"{MANIFEST}'s version is {manifest}: this commit changes the plugin, so it is {want}" + hint)
     return fails
 
