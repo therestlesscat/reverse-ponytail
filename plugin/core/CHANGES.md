@@ -2,6 +2,14 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.26.2.154
+
+Three lessons of building reverse-ponytail#94: a plan gives the alternative that asks nothing of the users there already are, what the owner is given to paste or start works as given, and the ask for the short path says what it posts.
+
+- Changed [rule.shortpath](WORKFLOW.md#rule.shortpath): an ask that puts the plan with it says all that its yes covers, the post of that plan on its issue included, and a yes given before the plan is written covers the path alone; its case is added to step 1, Take the issue. From reverse-ponytail#94.
+- Changed [rule.plancontents](WORKFLOW.md#rule.plancontents): a plan whose change works only once each user or existing install has done something by hand beyond updating also gives the alternative that asks nothing of them, with its cost traced, or says that there is none, and one set aside is named with the reason; its case is added to step 2, Write the plan. From reverse-ponytail#94.
+- Changed [rule.ownercheck](WORKFLOW.md#rule.ownercheck): text the owner is to paste is in lines short enough to copy whole, broken only where a break changes nothing, and a script they are given starts by its path alone, or the step gives the whole command that starts it; its case is added to step 5, Post, then build. From reverse-ponytail#94.
+
 ## 0.26.0.152
 
 A session loads a small file, `LOOP.md`, in place of the whole core: the steps, when each one starts, and 23 rules in short. It reads a step's rules, whole, in that step's section of `WORKFLOW.md` when the step starts. No rule is taken out, and every link to a rule works as before. From reverse-ponytail#94.
