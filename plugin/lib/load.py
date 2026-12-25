@@ -391,8 +391,9 @@ def update_check(room, pending):
         return [head + f"No local rule names what changed: raise its `Core:` line to {have} on the owner's yes "
                 "(rule.coreupdate)."]
     head += (f"Before any other work, read rule.coreupdate in {core}, then put each local rule below to the owner as it says: "
-             "as remove, keep or reword, with the changelog line that named it. Then raise its `Core:` line to "
-             f"{have} on the owner's yes.")
+             "as remove, keep or reword, with the changelog line that named it. Offer remove only where you can say when "
+             "the local rule is needed and where the core says it at that moment, and say both. Then raise its `Core:` "
+             f"line to {have} on the owner's yes.")
     lines, used = [], len(head) + 20
     for i, line in enumerate(found):
         more = len(found) - i - 1

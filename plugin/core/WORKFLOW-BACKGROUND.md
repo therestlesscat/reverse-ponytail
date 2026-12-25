@@ -148,6 +148,9 @@ The loop's first rules were learned in two projects that used it before this plu
 - **[rule.forandagainst](WORKFLOW.md#rule.forandagainst): an option that rested on one version's answer (reverse-ponytail#93).** A plan told a state apart by asking the runtime a question whose answer had changed in its newest release, and the option it recommended relied on that answer staying as it was. The owner asked whether the choice could become a problem later. Which checks fail if a later release changes the answer went into the plan only then.
 - **[rule.mockup](WORKFLOW.md#rule.mockup): a list drawn short and narrow (reverse-ponytail#95).** A plan counted that a table would hold about 200 rows, and its mock-up drew 12, in a panel narrower than the real window. In use the table was too wide to follow a row from its name to its control, and it could be neither sorted nor searched. Two more commits mended that.
 
+*Learned in reverse-ponytail, from 2026-12-25:*
+- **[rule.questions](WORKFLOW.md#rule.questions): a question with a long text under it (reverse-ponytail#100).** A message gave the results of a trial, asked which of three ways to go on, and then quoted a comment for an issue whole, 31 lines of it. The owner had to ask what the question was, and asked that a question come last, with everything else above it.
+
 <a id="background.planreview"></a>
 ## 3. Plan review
 ### Where these come from

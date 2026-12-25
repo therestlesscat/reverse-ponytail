@@ -1007,8 +1007,9 @@ class UpdateCheck(unittest.TestCase):
     BACKGROUND = "- **[localrule.4.oneline](#localrule.4.oneline): one line.** It once said rule.learnings twice.\n"
     HEAD = ("reverse-ponytail: this project's local workflow was last checked against core {h}, and the core is {c}. "
             "Before any other work, read rule.coreupdate in .reverse-ponytail/core/WORKFLOW.md, then put each local rule "
-            "below to the owner as it says: as remove, keep or reword, with the changelog line that named it. Then raise "
-            "its `Core:` line to {c} on the owner's yes.")
+            "below to the owner as it says: as remove, keep or reword, with the changelog line that named it. Offer remove "
+            "only where you can say when the local rule is needed and where the core says it at that moment, and say both. "
+            "Then raise its `Core:` line to {c} on the owner's yes.")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()

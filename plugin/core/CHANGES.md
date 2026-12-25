@@ -2,6 +2,13 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.27.1.160
+
+Two lessons of building reverse-ponytail#100: a question with a long text under it is lost, and a check that an agent has to go and read may not be made.
+
+- Changed [rule.questions](WORKFLOW.md#rule.questions): a message that asks the owner something ends with the question and its options, with all else above and nothing after, and `LOOP.md` gives this in short, as it holds at any moment; its case is added to step 2, Write the plan. From reverse-ponytail#100.
+- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): the start hook's message after a core update also gives the rule's check itself: remove is offered only with when the local rule is needed and where the core says it at that moment. No rule's words change. From reverse-ponytail#100.
+
 ## 0.27.0.159
 
 Seven proposals from projects that use the loop, and six more rules said where they are needed as well as in the step that holds them: two new rules, and ten rules added to.

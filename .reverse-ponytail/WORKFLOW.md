@@ -1,6 +1,6 @@
 # Local workflow: reverse-ponytail
 
-Core: 0.27.0.159, `plugin/core/WORKFLOW.md`. This file's backgrounds, the cases its rules were learned from, are in `WORKFLOW-BACKGROUND.md` beside it, under the same step headings; no session loads that file. A local rule learned from a case ends with a pointer there, and a new case is written there. Until #3's last commit the loop was the interim loop.
+Core: 0.27.1.160, `plugin/core/WORKFLOW.md`. This file's backgrounds, the cases its rules were learned from, are in `WORKFLOW-BACKGROUND.md` beside it, under the same step headings; no session loads that file. A local rule learned from a case ends with a pointer there, and a new case is written there. Until #3's last commit the loop was the interim loop.
 
 ## The loop
 
