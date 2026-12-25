@@ -15,6 +15,7 @@ A key is lower-case words and numbers joined by dots, the most general part firs
 | A piece of a source | `<source>.<block>.s<sentence>[.c<clause>]` | `mm.rule.2.3.s1.c4` |
 | A setting | `setting.<name>` | `setting.commitsize` |
 | An adapter | `adapter.<name>` | `adapter.testrun` |
+| A section of the core | `loop.<name>` | `loop.takeissue` |
 | A decision of an issue | `issue<number>.decision.<number>` | `issue1.decision.15` |
 | A question of an issue's plan | `issue<number>.question.<number>` | `issue2.question.4` |
 
@@ -32,7 +33,7 @@ A rule opens with an HTML anchor of its key, then the key in bold with a colon:
 - <a id="rule.commitsize"></a>**rule.commitsize:** The plan lists its commits, ...
 ```
 
-A heading is not used, as GitHub drops the dots from a heading's anchor. A rule's backgrounds link back to it: a background bullet is titled with a link to its rule, or a group of bullets opens with an italic line, `*Backs [rule.x](#rule.x).*`, linking each rule the group backs.
+A heading is not used, as GitHub drops the dots from a heading's anchor; a section of the core, which has a heading, has the anchor of its key on the line above it. A rule's backgrounds link back to it: a background bullet is titled with a link to its rule, or a group of bullets opens with an italic line, `*Backs [rule.x](#rule.x).*`, linking each rule the group backs.
 
 ## Naming and linking a key
 

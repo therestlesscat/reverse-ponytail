@@ -364,11 +364,11 @@ class Modes(unittest.TestCase):
         self.assertEqual(named, ["docs/x.md", "drafts/p/WORKFLOW.md", "plugin/core/CHANGES.md", "plugin/core/WORKFLOW-BACKGROUND.md"])
 
 
-    LOOP = "# The loop\n\n| `## 1. Start` | x | x |\n| `## Settings and adapters` | x | x |\n\n- **rule.gauge:** Short.\n"
+    LOOP = "# The loop\n\n| [loop.start](WORKFLOW.md#loop.start) | x | x |\n| [loop.settings](WORKFLOW.md#loop.settings) | x | x |\n\n- **rule.gauge:** Short.\n"
 
-    def loop(self, text, start="## 1. Start"):  # #94: LOOP.md, which every session loads, against WORKFLOW.md
+    def loop(self, text, start='<a id="loop.start"></a>\n## 1. loop.start - Start'):  # #94: LOOP.md, which every session loads, against WORKFLOW.md
         self.write("plugin/core/WORKFLOW.md", CORE.replace("## Settings", '- <a id="rule.mat"></a>**rule.mat:** Retired in core 0.2.0.\n\n'
-                                                           + start + "\n\n## Settings"))
+                                                           + start + '\n\n<a id="loop.settings"></a>\n## loop.settings - Settings'))
         self.git("add", ".")
         self.git("commit", "-q", "--allow-empty", "-m", "the core")
         self.write("plugin/core/LOOP.md", text)
@@ -383,18 +383,50 @@ class Modes(unittest.TestCase):
                          ["LOOP:7: rule.mat is no live rule of WORKFLOW.md", "LOOP:8: rule.nowhere is no live rule of WORKFLOW.md"])
 
     def test_a_step_renamed_on_one_side_is_named_on_both(self):
-        self.assertEqual(self.loop(self.LOOP, "## 1. Begin"),
-                         ["LOOP:1: WORKFLOW.md's section ## 1. Begin is not in the table of steps",
-                          "LOOP:3: ## 1. Start is no section of WORKFLOW.md"])
+        self.assertEqual(self.loop(self.LOOP, '<a id="loop.begin"></a>\n## 1. loop.begin - Start'),
+                         ["LOOP:1: WORKFLOW.md's section loop.begin is not in the table of steps",
+                          "LOOP:3: [loop.start](WORKFLOW.md#loop.start) is no link to a section of WORKFLOW.md"])
+
+    def test_a_section_with_no_name_is_named(self):  # #98
+        self.assertEqual(self.loop(self.LOOP, "## 1. Start"),
+                         ["LOOP:1: WORKFLOW.md's section ## 1. Start has no name: ## <step>. loop.<name> - <title>",
+                          "LOOP:3: [loop.start](WORKFLOW.md#loop.start) is no link to a section of WORKFLOW.md"])
+
+    def test_a_section_with_no_anchor_of_its_name_is_named(self):  # #98
+        says = ["LOOP:1: WORKFLOW.md's section loop.start has no <a id=\"loop.start\"></a> on the line above its heading"]
+        for above in ("", '<a id="loop.begin"></a>\n', '<a id="loop.start"></a>\n\n'):
+            with self.subTest(above):
+                self.assertEqual(self.loop(self.LOOP, above + "## 1. loop.start - Start"), says)
+
+    def test_a_section_named_by_anything_but_a_link_to_it_is_named(self):  # #98
+        for said in ("[loop.start](#loop.start)", "[loop.stop](WORKFLOW.md#loop.stop)", "[start](WORKFLOW.md#loop.stop)", "`loop.start`", "loop.start"):
+            with self.subTest(said):
+                self.assertEqual(self.loop(self.LOOP + f"\nBack to {said} then.\n"), [f"LOOP:8: {said} is no link to a section of WORKFLOW.md"])
+        self.assertEqual(self.loop(self.LOOP + "\nBack to [loop.start](WORKFLOW.md#loop.start), as the loop. Then on.\n"), [])
+
+    def test_a_row_that_names_a_section_another_way_is_named(self):  # #98
+        self.assertEqual(self.loop(self.LOOP.replace("[loop.start](WORKFLOW.md#loop.start)", "`loop.start`")),
+                         ["LOOP:1: WORKFLOW.md's section loop.start is not in the table of steps",
+                          "LOOP:3: `loop.start` is no link to a section of WORKFLOW.md"])
+        self.assertEqual(self.loop(self.LOOP.replace("\n\n- **", "\n| `## 1. Start` | x | x |\n\n- **")),
+                         ["LOOP:5: a row here names no section: | [loop.<name>](WORKFLOW.md#loop.<name>) | <when> | <end> |"])
+
+    def test_a_link_of_the_core_to_a_section_it_does_not_have_is_named(self):  # #98
+        start = 'To [loop.start](#loop.start) and [loop.stop](#loop.stop).\n\n<a id="loop.start"></a>\n## 1. loop.start - Start'
+        self.assertEqual(self.loop(self.LOOP, start), ["LOOP:1: WORKFLOW.md links to #loop.stop, which no section of it has"])
+
+    def test_a_name_two_sections_have_is_named(self):  # #98
+        two = '<a id="loop.start"></a>\n## 1. loop.start - Start\n\n<a id="loop.start"></a>\n## B. loop.start - Other'
+        self.assertEqual(self.loop(self.LOOP, two), ["LOOP:1: WORKFLOW.md has two sections named loop.start"])
 
     def test_a_line_of_the_loop_the_check_cannot_read_is_named(self):
         self.assertEqual(self.loop(self.LOOP.replace("- **rule.gauge:**", "## At any moment\n\n- **rule.gauge**:")),
                          ["LOOP:8: a line here is a rule in short: - **rule.<name>:** <its words>"])
-        self.assertEqual(self.loop(self.LOOP.replace("## 1. Start` | x |", "## 1. Start` | |")),
-                         ["LOOP:1: WORKFLOW.md's section ## 1. Start is not in the table of steps"])
+        self.assertEqual(self.loop(self.LOOP.replace("#loop.start) | x |", "#loop.start) | |")),
+                         ["LOOP:1: WORKFLOW.md's section loop.start is not in the table of steps"])
 
     def test_the_loop_past_its_size_is_named(self):
-        room = 7000 - len(self.LOOP)
+        room = 8192 - len(self.LOOP)
         self.assertEqual(self.loop(self.LOOP + "x" * room), [])
         self.assertEqual(len(self.loop(self.LOOP + "x" * (room + 1))), 1)
 

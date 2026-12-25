@@ -54,8 +54,14 @@ class RowsAndRender(unittest.TestCase):
         patch.start()
         self.addCleanup(patch.stop)
 
-    def table(self, one=(), two=()):
-        return split.rows({"one": list(one), "two": list(two)}, CORE)
+    def table(self, one=(), two=(), core=CORE):
+        return split.rows({"one": list(one), "two": list(two)}, core)
+
+    def test_a_sections_name_changes_no_row(self):  # #98
+        named = CORE.replace("## 1. ", "## 1. loop.start - ").replace("## Settings", "## loop.settings - Settings")
+        self.assertNotEqual(named, CORE)
+        kept = [e("aa.step.1.heading.1", "kept", "WORKFLOW.md#1. Start")]
+        self.assertEqual(self.table(kept, core=named), self.table(kept))
 
     def row(self, table, label):
         for _, lines in table["steps"]:

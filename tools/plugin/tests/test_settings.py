@@ -282,7 +282,7 @@ class ThisRepository(unittest.TestCase):
         with open(os.path.join(ROOT, "plugin/core/LOOP.md"), encoding="utf-8") as f:
             text = f.read()
         self.assertIn("**Before you act on anything that belongs to a step, have that step's rules in your context, whole.**", text)
-        for words in ("Read the section from start to end", "or a compaction came since, read them first", "also when you join a step part way"):
+        for words in ("from the heading that holds its name to the next", "Read the section from start to end", "or a compaction came since, read them first", "also when you join a step part way"):
             self.assertIn(words, text)
 
     def test_agents_md_sends_a_session_to_the_core_the_local_workflow_and_the_settings(self):

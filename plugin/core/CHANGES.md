@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.26.4.157
+
+Each section of `WORKFLOW.md` that `LOOP.md` sends a session to has a name and an anchor, and `LOOP.md` links to it by that name in place of the section's heading line or number.
+
+- Background [rule.keys](WORKFLOW.md#rule.keys): the headings of the ten steps, and of the settings and adapters, each carry a name, such as `loop.takeissue`, with an anchor of that name above it; `LOOP.md` links to them by these names wherever it names a section, and so does each line of `WORKFLOW.md`'s summary of the steps. No rule's words change. The blank lines, wrapped lines and indents that `WORKFLOW.md` and `WORKFLOW-BACKGROUND.md` do not need are taken out. From reverse-ponytail#98.
+
 ## 0.26.3.156
 
 A lesson of building reverse-ponytail#96: a fix to a test can let through a break the test caught before.

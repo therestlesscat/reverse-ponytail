@@ -208,7 +208,7 @@ def parse(text, target=False):
             if m:
                 step = m.group(1).lower()
             in_loop = raw.rstrip() == "## The loop"
-            open_block("heading", f"step.{step}.heading.{count('heading')}", raw.lstrip("#").strip(), n)
+            open_block("heading", f"step.{step}.heading.{count('heading')}", titled(raw.lstrip("#").strip()), n)
             flush()
             continue
         m = LOOP_ITEM.match(raw)
@@ -787,6 +787,16 @@ KINDS = ("heading", "paragraph", "background")
 NO_SOURCE = {"rule.keys": "written from #3's comment \"Keys for rules and references\""}
 
 
+# A section of the core has a name before its title (#98): `## 1. loop.start - Start`. A target, a kept heading and the
+# mapping go by its step and title, as the sources and the backgrounds file write it.
+SECTION_NAME = re.compile(r"^((?:\w+\. )?)loop\.[a-z]+ - ")
+
+
+def titled(heading):
+    """A heading's text without its section's name: "1. Start" of "1. loop.start - Start"."""
+    return SECTION_NAME.sub(r"\1", heading)
+
+
 def _layout(core, backgrounds=""):
     """The core's places in its order: the groups of the steps, each [(target, label)], and the
     settings and adapters. A definition counts only at the start of a line, outside fenced code.
@@ -802,7 +812,7 @@ def _layout(core, backgrounds=""):
         if fence:
             continue
         if line.startswith("## "):
-            step = line[3:].strip()
+            step = titled(line[3:].strip())
             if step not in ("The loop", "Settings and adapters"):
                 groups.append((step, [(f"{CORE}#{step}", "Its heading")]))
         elif line.strip() == "### Where these come from" and groups[-1][0] == step:

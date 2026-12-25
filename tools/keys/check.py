@@ -82,9 +82,12 @@ def files(tree):
 CORE = "plugin/core/WORKFLOW.md"
 CHANGELOG = "plugin/core/CHANGES.md"
 LOOP = "plugin/core/LOOP.md"
-LOOP_LIMIT = 7000  # bytes: about a tenth of the core when LOOP.md was made (#94)
+LOOP_LIMIT = 8192  # bytes: 8 KB, about a tenth of the core with room to grow (#94, #98)
 SHORT = re.compile(r"^- \*\*(rule\.[a-z0-9.]+):\*\*", re.M)
-STEP_ROW = re.compile(r"^\| `## ([^`]+)` \| [^|\s][^|]* \| [^|\s][^|]* \|$", re.M)
+STEP_ROW = re.compile(r"^\| \[(loop\.[a-z]+)\]\([^)]*\) \| [^|\s][^|]* \| [^|\s][^|]* \|$", re.M)
+# A section of the core (#98): its anchor, then its heading with its name, `## 1. loop.start - Start`, or no step before the name.
+SECTION = re.compile(r'^(?:<a id="([^"]*)"></a>\n)?## (?!The loop$)((?:\w+\. )?(?:(loop\.[a-z]+) - )?.+)$', re.M)
+SECTION_LINK = re.compile(r"\[(loop\.[a-z]+)\]\(WORKFLOW\.md#\1\)")
 HEADING = re.compile(r"^## ([0-9]+(?:\.[0-9]+)*)\b")
 CHANGE = re.compile(r"^(?:- )?(Added|Changed|Retired|Background)\b")
 FIRST_LINK = re.compile(r"^(?:- )?(?:Added|Changed|Retired|Background) \[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\([^)]*#\1\)")
@@ -130,8 +133,9 @@ def changelog_failures(text):
 def loop_failures(loop, core):
     """[(line, what)] where LOOP.md, the part of the core every session loads, and WORKFLOW.md disagree (#94):
     a rule given in short that WORKFLOW.md does not define or has retired, a line of
-    its last part that gives no rule, a step of its table that is no heading there, a heading there with no
-    whole row in the table, or a file past LOOP_LIMIT."""
+    its last part that gives no rule, a section it names by anything but a link that reaches it, a row
+    that names none, a section there with no name, another's name, no anchor of its name or no whole row,
+    a link of WORKFLOW.md to a section it does not have, or a file past LOOP_LIMIT."""
     out = []
     live = {m.group(1) for m in RULE_LINE.finditer(core) if "Retired in core" not in m.group(0)}
     at = lambda m: loop.count("\n", 0, m.start()) + 1
@@ -139,10 +143,20 @@ def loop_failures(loop, core):
     moment = loop.partition("\n## At any moment\n")
     out += [(moment[0].count("\n") + 2 + n, "a line here is a rule in short: - **rule.<name>:** <its words>")
             for n, text in enumerate(moment[2].split("\n"), 1) if text.startswith("- ") and not SHORT.match(text)]
-    there = [h for h in re.findall(r"^## (.+)$", core, re.M) if h != "The loop"]
     rows = {m.group(1): at(m) for m in STEP_ROW.finditer(loop)}
-    out += [(n, f"## {h} is no section of WORKFLOW.md") for h, n in rows.items() if h not in there]
-    out += [(1, f"WORKFLOW.md's section ## {h} is not in the table of steps") for h in there if h not in rows]
+    sections = SECTION.findall(core)
+    names = [name for _, _, name in sections if name]
+    for n, line in enumerate(loop.split("\n"), 1):
+        rest = SECTION_LINK.sub(lambda m: "" if m.group(1) in names else m.group(0), line)
+        out += [(n, f"{said} is no link to a section of WORKFLOW.md") for said in re.findall(r"\S*\bloop\.[a-z]\S*", rest)]
+        if re.match(r"\| (?!Section \||-)", line) and "loop." not in line:
+            out.append((n, "a row here names no section: | [loop.<name>](WORKFLOW.md#loop.<name>) | <when> | <end> |"))
+    out += [(1, f"WORKFLOW.md links to #{to}, which no section of it has") for to in re.findall(r"\]\(#(loop\.[^)]*)\)", core) if to not in names]
+    out += [(1, f"WORKFLOW.md has two sections named {name}") for name in sorted(set(names)) if names.count(name) > 1]
+    out += [(1, f"WORKFLOW.md's section ## {h} has no name: ## <step>. loop.<name> - <title>") for _, h, name in sections if not name]
+    out += [(1, f'WORKFLOW.md\'s section {name} has no <a id="{name}"></a> on the line above its heading')
+            for anchor, _, name in sections if name and anchor != name]
+    out += [(1, f"WORKFLOW.md's section {name} is not in the table of steps") for name in names if name not in rows]
     size = len(loop.encode("utf-8"))
     if size > LOOP_LIMIT:
         out.append((1, f"{size} bytes, over {LOOP_LIMIT}: every session loads this file, so a step's rules stay in WORKFLOW.md"))

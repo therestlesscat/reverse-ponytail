@@ -383,6 +383,16 @@ class FromTheBuildReview(CheckCase):
         out = self.assertFails("in the ledger")
         self.assertIn("dropped with no answer", out)
 
+    def test_a_named_section_is_found_by_its_step_and_title(self):  # #98
+        self.outcome("aa.step.1.heading.1", outcome="kept", target="WORKFLOW.md#1. Start")
+        for heading, fault in (("1. Start", None), ("1. loop.start - Start", None),
+                               ("1. loop.start - Begin", "target section WORKFLOW.md#1. Start does not exist"),
+                               ("1. start - Start", "target section WORKFLOW.md#1. Start does not exist")):
+            with self.subTest(heading):
+                self.repos.write("plugin/core/WORKFLOW.md", CORE.replace("## 1. Start", "## " + heading))
+                self.repos.stage(".")
+                self.assertFails(fault) if fault else self.assertPasses()
+
     def test_a_kept_heading_as_text_inside_a_section(self):
         self.outcome("aa.step.1.heading.2", outcome="kept", target="WORKFLOW-BACKGROUND.md#1. Start")
         self.assertFails("kept heading is not the heading of its target section")

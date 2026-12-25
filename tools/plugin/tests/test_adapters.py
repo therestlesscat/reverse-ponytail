@@ -73,8 +73,10 @@ class Template(unittest.TestCase):
         self.assertIn(f"\nCore: {version}, ", TEMPLATE)
 
     def test_it_holds_the_cores_steps_in_order(self):
-        steps = [h for h in re.findall(r"^## (.+)$", CORE, re.M) if h not in ("The loop", "Settings and adapters")]
-        self.assertEqual(re.findall(r"^## (.+)$", TEMPLATE, re.M), ["Settings"] + steps)
+        # The core's headings carry a name before the title (#98); a project's own file does not.
+        steps = re.findall(r"^## (\w+\. )loop\.[a-z]+ - (.+)$", CORE, re.M)
+        self.assertEqual(len(steps), 10)
+        self.assertEqual(re.findall(r"^## (.+)$", TEMPLATE, re.M), ["Settings"] + [n + title for n, title in steps])
 
     def test_it_names_each_setting_and_adapter_of_the_core(self):
         named = {r.key for r in keycheck.references(".reverse-ponytail/WORKFLOW.md", TEMPLATE)}
