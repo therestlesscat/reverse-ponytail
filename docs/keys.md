@@ -42,4 +42,4 @@ Text names a rule by its key, never by a number alone, as a number does not say 
 - In a file of the repository, a link is the file's path relative to the linking file, then `#` and the key: `[rule.commitsize](../plugin/core/WORKFLOW.md#rule.commitsize)`, or `#rule.commitsize` within the same file.
 - In an issue or a comment, GitHub gives each anchor the id `user-content-<key>`, and a link is written that way: `[rule.commitsize](#user-content-rule.commitsize)`.
 
-Not yet verified: on GitHub's view of a repository file, a `#<key>` link is expected to reach the anchor all the same. This is confirmed when the core is first pushed.
+On GitHub's view of a repository file, a `#<key>` link reaches the anchor all the same.
