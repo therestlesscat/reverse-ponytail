@@ -1,4 +1,4 @@
-<!-- reverse-ponytail core 0.26.2.154 -->
+<!-- reverse-ponytail core 0.26.3.156 -->
 
 # The loop: from an issue to a commit
 

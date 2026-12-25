@@ -424,6 +424,8 @@ The loop's first rules were learned in two projects that used it before this plu
 
 - **[rule.message](WORKFLOW.md#rule.message): counts lost to a compaction (reverse-ponytail#85).** A commit message gave counts from runs of the old code: how many checks of a new suite failed there, and how many of five changed suites. The runs printed to the session alone. After the session's context was compacted, the counts could no longer be printed by a command in the turn that wrote the message, and the six suites were run again, about two minutes, only to print them.
 
+- **[rule.breaks](WORKFLOW.md#rule.breaks): a break let through by a fix to its test (reverse-ponytail#96).** A test runner's own tests had caught every break but one when its build review began. A fix after that review added a case to one of those tests. The added case ran first and printed a character, so a line the test has its made-up suite print, which counts only where it starts a line, no longer started one. The full test run passed. The break that reads the first count in the output in place of the last, caught before, was no longer noticed, and it showed only because every break was run again. The line was given a line break before it, and the test caught the break again.
+
 <a id="background.buildreview"></a>
 
 ## 7. Build review
