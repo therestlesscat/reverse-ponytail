@@ -1006,8 +1006,9 @@ class UpdateCheck(unittest.TestCase):
                 "- Labels ([setting.labels](core/WORKFLOW.md#setting.labels)): bug, and the rest.\n")
     BACKGROUND = "- **[localrule.4.oneline](#localrule.4.oneline): one line.** It once said rule.learnings twice.\n"
     HEAD = ("reverse-ponytail: this project's local workflow was last checked against core {h}, and the core is {c}. "
-            "Before any other work, put each local rule below to the owner as remove, keep or reword, with the changelog "
-            "line that named it (rule.coreupdate); then raise its `Core:` line to {c} on the owner's yes.")
+            "Before any other work, read rule.coreupdate in .reverse-ponytail/core/WORKFLOW.md, then put each local rule "
+            "below to the owner as it says: as remove, keep or reword, with the changelog line that named it. Then raise "
+            "its `Core:` line to {c} on the owner's yes.")
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -1238,6 +1239,7 @@ class UpdateCheck(unittest.TestCase):
         self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.2.0 -->\n\nIts own.\n")
         self.write(self.root, "plugin/core/CHANGES.md", self.LOG)
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", self.listed())
+        self.assertIn(" read rule.coreupdate in plugin/core/WORKFLOW.md, then ", self.listed()[0])
 
     def test_a_copys_changelog_wins_over_the_cores_own(self):
         self.project()

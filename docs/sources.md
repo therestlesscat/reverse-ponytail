@@ -26,6 +26,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | Its heading | `mm.step.1`: heading; `ar.step.1`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.issuefirst](../plugin/core/WORKFLOW.md#rule.issuefirst) | `mm.rule.1.1`; `ar.rule.1.1` | 3 | 1 | 0 | 0 | 2 |
 | [rule.searchfirst](../plugin/core/WORKFLOW.md#rule.searchfirst) | `mm.rule.1.2`; `ar.rule.1.2` | 4 | 1 | 0 | 0 | 3 |
+| [rule.offerissue](../plugin/core/WORKFLOW.md#rule.offerissue) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.related](../plugin/core/WORKFLOW.md#rule.related) | `mm.rule.1.3`; `ar.rule.1.3` | 5 | 0 | 0 | 0 | 5 |
 | [rule.oneatatime](../plugin/core/WORKFLOW.md#rule.oneatatime) | `mm.rule.1.4`; `ar.rule.1.4` | 3 | 0 | 0 | 0 | 3 |
 | [rule.midtask](../plugin/core/WORKFLOW.md#rule.midtask) | `mm.rule.1.5`; `ar.rule.1.5` | 8 | 0 | 0 | 0 | 7 |
@@ -62,6 +63,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | [rule.removesearch](../plugin/core/WORKFLOW.md#rule.removesearch) | `mm.rule.2.17`; `ar.rule.2.17` | 0 | 3 | 0 | 0 | 0 |
 | [rule.replacecheck](../plugin/core/WORKFLOW.md#rule.replacecheck) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.movesearch](../plugin/core/WORKFLOW.md#rule.movesearch) | No source piece | 0 | 0 | 0 | 0 | 0 |
+| [rule.checkatentry](../plugin/core/WORKFLOW.md#rule.checkatentry) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.commitsize](../plugin/core/WORKFLOW.md#rule.commitsize) | `mm.rule.2.18`; `ar.rule.2.18` | 8 | 2 | 3 | 0 | 11 |
 | [rule.checkcanrun](../plugin/core/WORKFLOW.md#rule.checkcanrun) | `mm.rule.2.19`; `ar.rule.2.19` | 1 | 1 | 0 | 0 | 0 |
 | [rule.newroottab](../plugin/core/WORKFLOW.md#rule.newroottab) | `mm.rule.2.20`; `ar.rule.2.20` | 2 | 0 | 0 | 0 | 2 |

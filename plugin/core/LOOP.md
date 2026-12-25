@@ -1,14 +1,12 @@
-<!-- reverse-ponytail core 0.26.4.157 -->
-
+<!-- reverse-ponytail core 0.27.0.159 -->
 # The loop: from an issue to a commit
-
 Every change goes through these steps, in this order. This file is what a session always holds: the steps, and the rules that hold at any moment. Each step's own rules are in `WORKFLOW.md`, beside this file, which no session loads. A number in a rule is a default: the local workflow may set another. The plan doc is a Claude Doc in Claude Code and a ChatGPT Page in Codex, which does what a rule says of a tab, a revision or an export by its own means.
 
 **Before you act on anything that belongs to a step, have that step's rules in your context, whole.** They are that step's section of `WORKFLOW.md`, from the heading that holds its name to the next. If you have not read them in this session, or a compaction came since, read them first: also when you join a step part way, and also when you think you know the rule. Read the section from start to end: a search or a filter shows some of its rules and hides the rest. A question or a chat that belongs to no step needs none.
 
 | Section | The step starts when | It ends with |
 | --- | --- | --- |
-| [loop.takeissue](WORKFLOW.md#loop.takeissue) | a change is asked for; an issue is taken up, searched for, filed, commented on, or found not to reproduce | its related issues read |
+| [loop.takeissue](WORKFLOW.md#loop.takeissue) | a change is asked for; an issue is picked, taken up, searched for, filed, commented on, or found not to reproduce | its related issues read |
 | [loop.writeplan](WORKFLOW.md#loop.writeplan) | a plan, an option, a suggestion or a question for the owner is to be written | a plan doc, its questions last |
 | [loop.planreview](WORKFLOW.md#loop.planreview) | a plan, or a changed round of it, is written, on the short path too, or its review comes back; a design question comes up while building | a fresh agent's findings dealt with |
 | [loop.ownersround](WORKFLOW.md#loop.ownersround) | the owner answers or comments on a plan | *Gate:* the owner's yes to start building |
@@ -20,16 +18,13 @@ Every change goes through these steps, in this order. This file is what a sessio
 | [loop.agents](WORKFLOW.md#loop.agents) | an agent is to be started, or its report comes back | its report saved whole |
 | [loop.settings](WORKFLOW.md#loop.settings) | a rule names a setting or an adapter | its value, from the local workflow |
 
-An agent that reviews reads the sections of what it reviews: [loop.writeplan](WORKFLOW.md#loop.writeplan) and [loop.planreview](WORKFLOW.md#loop.planreview) for a plan, [loop.postbuild](WORKFLOW.md#loop.postbuild) to [loop.buildreview](WORKFLOW.md#loop.buildreview) for a commit.
+An agent that reviews reads the sections of what it reviews: [loop.writeplan](WORKFLOW.md#loop.writeplan) and [loop.planreview](WORKFLOW.md#loop.planreview) for a plan, [loop.postbuild](WORKFLOW.md#loop.postbuild), [loop.preparecommit](WORKFLOW.md#loop.preparecommit) and [loop.buildreview](WORKFLOW.md#loop.buildreview) for a commit.
 
 A rule is named by its key, such as `rule.explicityes`; a search of `WORKFLOW.md` for the key finds it. The case it was learned from is in `WORKFLOW-BACKGROUND.md`: read it before acting on a case the rule's words leave open, or asking the owner about one.
 
 The project's own rules, and the values of the settings and adapters, are in `.reverse-ponytail/WORKFLOW.md`.
-
 ## At any moment
-
 Each of these is a rule of `WORKFLOW.md` in short; where the two differ, that file holds.
-
 - **rule.askfirst:** No code change unless asked. Say what you are about to change, and ask, before changing it. Suggest improvements only when invited.
 - **rule.approvedplan:** No change without an approved plan. An ask to start on an issue asks for a plan, not code.
 - **rule.explicityes:** A proposal needs an explicit yes. Moving on to something else is not one.

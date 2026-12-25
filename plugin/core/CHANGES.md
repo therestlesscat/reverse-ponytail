@@ -2,6 +2,24 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `reverse-ponytail#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.27.0.159
+
+Seven proposals from projects that use the loop, and six more rules said where they are needed as well as in the step that holds them: two new rules, and ten rules added to.
+
+- Added [rule.offerissue](WORKFLOW.md#rule.offerissue): an issue the agent picks for the owner is offered beside the other candidates before any work on it, and `LOOP.md`'s row for step 1 names that moment; its case is added to step 1, Take the issue. From reverse-ponytail#89.
+- Added [rule.checkatentry](WORKFLOW.md#rule.checkatentry): a plan that fixes a bad value lists every place that uses it and has it checked where it is read in; its case is added to step 2, Write the plan. From reverse-ponytail#91.
+- Changed [rule.plancontents](WORKFLOW.md#rule.plancontents): each behaviour a plan's change states has a check, or the tests say that it has none and why, and where a question's options differ in what the code does, the plan names the check that tells them apart and that check's break, code that acts as each option not chosen; its cases are added to step 2, Write the plan. From reverse-ponytail#92.
+- Changed [rule.forandagainst](WORKFLOW.md#rule.forandagainst): an option that relies on how a dependency behaves in a given version says what a later version would break, and which checks would show it; its case is added to step 2, Write the plan. From reverse-ponytail#93.
+- Changed [rule.mockup](WORKFLOW.md#rule.mockup): a list is mocked up at its real number of rows and width, and the plan says how a user finds one row; its case is added to step 2, Write the plan. From reverse-ponytail#95.
+- Changed [rule.onebuildreview](WORKFLOW.md#rule.onebuildreview): the next commit's reviewer also reads what changed after the last build review, where that commit builds on it; its case is added to step 7, Build review. From reverse-ponytail#97.
+- Changed [rule.plandoc](WORKFLOW.md#rule.plandoc): it says too, as the three plan doc adapters now do, that a plan's link waits, whatever a tool asks, until the round's review is dealt with. From reverse-ponytail#99.
+- Changed [rule.checkcanrun](WORKFLOW.md#rule.checkcanrun): it says too that a run whose counts the commit message or a comment will give writes its output to a file, and holds a plan's probes to `rule.probecontrol`. From reverse-ponytail#99 and reverse-ponytail#100.
+- Changed [rule.onecommit](WORKFLOW.md#rule.onecommit): a run made while building, whose counts the commit message or a comment on the issue will give, writes its whole output to a file in the work folder. From reverse-ponytail#99.
+- Changed [rule.buildreview](WORKFLOW.md#rule.buildreview): it says too that a text the plan says tells the user something is read for it again, names the file a plan agreed in chat is read from, and says what unchanged means; `LOOP.md` names each of the three sections a build reviewer reads. From reverse-ponytail#99 and reverse-ponytail#100.
+- Changed [rule.commitsize](WORKFLOW.md#rule.commitsize): it says too that a move is a commit of its own, and that a plan asks how its commits are reviewed: once at the end for documentation alone, grouped for a long change. From reverse-ponytail#100.
+- Changed [rule.coreupdate](WORKFLOW.md#rule.coreupdate): a local rule the core has taken in is offered as remove only once the moment it is needed is checked too, and the start hook's message says to read the rule first; its case is added to step 9, After the last commit. From reverse-ponytail#99.
+- Background [rule.keys](WORKFLOW.md#rule.keys): `LOOP.md` loses five blank lines it does not need. From reverse-ponytail#100.
+
 ## 0.26.4.157
 
 Each section of `WORKFLOW.md` that `LOOP.md` sends a session to has a name and an anchor, and `LOOP.md` links to it by that name in place of the section's heading line or number.
