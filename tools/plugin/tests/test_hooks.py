@@ -6,6 +6,7 @@ Each case runs on both systems: through run.sh under this machine's Python, and 
 the Windows Python it finds where `powershell.exe` and `wslpath` are (WSL on Windows), its projects in
 the Windows temporary folder so Windows' git reads them. Both must hand the same text."""
 
+import functools
 import json
 import os
 import shutil
@@ -55,11 +56,14 @@ def text(*paths, notes=(), files=FILES):
     return out + "".join(f"\n===== {p} =====\n\n{files[p]}" for p in paths)
 
 
+@functools.lru_cache(None)
 def windows_temp():
     if not (shutil.which("powershell.exe") and shutil.which("wslpath")):
         return None
     r = subprocess.run(["powershell.exe", "-NoProfile", "-Command", "[System.IO.Path]::GetTempPath()"],
-                       capture_output=True, text=True, timeout=60)
+                       capture_output=True, text=True, timeout=60, check=True)
+    if not r.stdout.strip():  # wslpath would make it the current folder, this repository
+        raise OSError("powershell.exe did not say where the temporary folder is")
     return subprocess.run(["wslpath", "-u", r.stdout.strip()], capture_output=True, text=True,
                           timeout=60).stdout.strip() or None
 

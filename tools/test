@@ -1,12 +1,7 @@
 #!/bin/sh
-# This repository's full test run: each tool's suite in its own discover, each under its time
-# limit, judged by its exit code. Fails when any suite fails.
+# This repository's full test run: the suite in each tool's tests folder, all as parts at once (tools/parts.py),
+# judged by its exit code. Fails when any part fails.
 cd "$(dirname "$0")/.." || exit 2
 # No bytecode cache: one under plugin/ would go into a plugin installed from this folder (#24).
 export PYTHONDONTWRITEBYTECODE=1
-status=0
-for tool in retention measure keys plugin; do
-  echo "== tools/$tool"
-  timeout 300 sh tools/python -m unittest discover -s "tools/$tool/tests" -t "tools/$tool" || status=1
-done
-exit $status
+exec sh tools/python tools/parts.py tools/*/tests
