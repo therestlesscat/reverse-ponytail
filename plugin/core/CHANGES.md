@@ -2,6 +2,14 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `assent#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.28.7.177
+
+Three gaps in the version before, each in where a rule is read.
+
+- Changed [rule.askfirst](WORKFLOW.md#rule.askfirst): `LOOP.md` too says that a change to words already there is shown as a diff first, as such a change comes up in every step.
+- Changed [rule.shortpath](WORKFLOW.md#rule.shortpath): `LOOP.md` says that a commit without its build review says so in its message; the ask gives how long reviews took where any has run.
+- Changed [rule.waiveddoc](WORKFLOW.md#rule.waiveddoc): the short path also waives the build review where the owner leaves it out.
+
 ## 0.28.5.171
 
 Two lessons of small changes: what a review costs is the owner's to weigh, and a rewording is shown as a diff.

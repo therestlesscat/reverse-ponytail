@@ -132,7 +132,7 @@ Before `/clear`, run **`/assent:learnings` in Claude Code** or **`$assent:learni
 
 ![A fix arrives after review. You run Assent’s learnings command, approve the proposed rule, and the agent saves it to the local workflow. Approved lessons can go to the local workflow, AGENTS.md or memory. A later session reads the rule and asks before committing a late fix.](docs/images/assent-learnings.png)
 
-*The three-minute gap comes from [issue #77](https://github.com/therestlesscat/assent/issues/77). The example illustrates how you could capture that lesson with `learnings` in your own project.*
+*The three-minute gap comes from [issue #77](https://github.com/therestlesscat/assent/issues/77). That lesson is now one of Assent's shared rules, so every project already has it. The example illustrates how you could capture one like it with `learnings` in your own project.*
 
 Under `rule.learnings`, a lesson can go into the project’s local workflow, `AGENTS.md` or memory. Saving a project rule in the local workflow makes it available to future sessions, even if you switch between Claude Code and Codex.
 
