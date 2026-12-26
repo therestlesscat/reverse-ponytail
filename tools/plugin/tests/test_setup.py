@@ -239,6 +239,29 @@ class Project(unittest.TestCase):
         self.assertIn("offer to change that one line to `@.assent/core/LOOP.md`", line)
         self.assertIn("offer the block step 4 gives, whatever `CLAUDE.md` imports", line)
 
+    def test_it_moves_a_project_of_the_former_name(self):  # #102: what is looked at first, each step in order, each stop
+        parts = ["Offer to move it, before anything else. Look first, and change nothing:",
+                 "Where a `.assent/` is there, stop.",
+                 "One that holds `settings.local.json` alone was left by another branch",
+                 "`git ls-files --others --ignored --exclude-standard -- .reverse-ponytail`",
+                 "Where git tracks `settings.local.json`, say so",
+                 "On a no, stop:",
+                 "1. The ignore rules, first,", "and the old one stays",
+                 "Where it holds none,", "`.assent/settings.local.json` is added to it", "Nothing in `.git` is changed.",
+                 "2. The folder: `git mv .reverse-ponytail .assent`",
+                 "3. `CLAUDE.md`, `.claude/CLAUDE.md` and `AGENTS.md`",
+                 "4. `.assent/WORKFLOW.md` and `.assent/WORKFLOW-BACKGROUND.md`",
+                 "\"Proposed for core: reverse-ponytail#N.\" stays",
+                 "5. The check: `git check-ignore` names each file listed at first",
+                 "name each other file that holds `reverse-ponytail`",
+                 "one git ignores too, such as `CLAUDE.local.md`, as no diff shows a change there",
+                 "6. Name the files to commit together", "it is not to be committed there",
+                 "everyone who works on the project replaces the old plugin before they take in that commit",
+                 "Then list each file of step 4"]
+        places = [SKILL.find(p) for p in parts]
+        self.assertNotIn(-1, places, "a step or a stop is missing: " + "; ".join(p for p, at in zip(parts, places) if at < 0))
+        self.assertEqual(places, sorted(places))
+
     def test_it_names_no_guard(self):  # #34, T6
         for word in ("gates", "rule-only", "assent-guards", "git-hooks", "guard"):
             self.assertNotIn(word, SKILL)

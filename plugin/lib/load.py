@@ -12,8 +12,9 @@ a rule's background from it when the rule's edge is unclear. Claude Code imports
 hands only what it has to say. What the owner has to act on, a copy of the core that is not committed among it, goes
 to the owner as well, at every run, as systemMessage, which each agent puts on screen (#69). Codex sets PLUGIN_ROOT for its hooks, to the folder it sets
 CLAUDE_PLUGIN_ROOT to, and Claude Code sets only CLAUDE_PLUGIN_ROOT, so a PLUGIN_ROOT a user's shell holds
-for something else does not count; the two are compared as folders. A folder with no .assent/
-is no assent project: nothing is done there. A settings file is read only when it is a JSON
+for something else does not count; the two are compared as folders. A folder with no .assent/ of this
+plugin's is no assent project: nothing is done there, but where it was set up under the plugin's former
+name (#102) the hook says that setup moves it. A settings file is read only when it is a JSON
 object, as check-settings requires.
 
 In assent itself, which keeps no copy, plugin/core/ stands for it when its WORKFLOW.md opens with
@@ -55,6 +56,7 @@ LINK = re.compile(r"\[([^\]]*)\]\(")
 CAP = 9500  # what the note may hold: Claude Code keeps 10,000 characters of a hook's text
 WINDOWS = os.name == "nt"
 FOLDER = ".assent/core"
+FORMER = ".reverse-ponytail"  # the project's folder while the plugin was named reverse-ponytail (#102)
 SLOW = 5  # seconds git gets to say whether the copy is committed
 SHOWN = []  # the owner's lines, which the agent puts on screen (#69)
 
@@ -407,6 +409,28 @@ def update_check(room, pending):
     return [head + "\n" + "\n".join(lines)]
 
 
+def ours(name):
+    """Whether the project's folder `name` is this plugin's: another program may keep a folder of the same name (#102)."""
+    return any(os.path.isfile(os.path.join(name, f)) for f in ("WORKFLOW.md", "settings.json", "core/WORKFLOW.md"))
+
+
+def former(codex, setup):
+    """What a project set up under the plugin's former name is told (#102): nothing in it is read or changed. Where
+    this machine's settings are in .assent/ already, another branch of the project is moved, and this one is not."""
+    now = ("read whole, in order, the files AGENTS.md lists for this workflow" if codex else
+           "the files CLAUDE.md loads from it hold, as they stand")
+    if os.path.isfile(LOCALSET):
+        show(f"this branch is from before the project moved to .assent/, so assent does not run in it: it gets the move by a "
+             f"merge. Do not commit {LOCALSET} here: it holds this machine's own settings.")
+        return (f"this branch is from before the project moved to .assent/: its workflow is still in {FORMER}/, and it gets the "
+                f"move by a merge. {LOCALSET} holds this machine's own settings, and this branch's .gitignore may not name it: "
+                f"do not commit it here. Until the merge {now}.")
+    show(f"this project was set up while the plugin was named reverse-ponytail, so assent does not run in it yet: {setup}, "
+         f"which offers to move {FORMER}/ to .assent/.")
+    return (f"this project's workflow is still in {FORMER}/, the folder this plugin used under its former name, so assent "
+            f"does not keep its core current. Tell the owner: {setup}, which offers to move it. Until then {now}.")
+
+
 def note(codex, setup):
     """The note (#26, part 2; #34): a line for each thing the session should know about its files, none when
     there is nothing to say. Codex is told of a missing copy where it is handed the files."""
@@ -418,6 +442,12 @@ def note(codex, setup):
     if not codex and os.path.isfile(COPY) and not os.path.isfile(LOOP) and imports("LOOP.md"):
         show(f"{LOOP}, which CLAUDE.md loads, is missing, so this session runs without the loop: {setup}.")
         gaps.append(f"{LOOP}, which CLAUDE.md loads, is missing, so this session runs without the loop: {setup}.")
+    left = FORMER + "/settings.local.json"
+    if os.path.isfile(left) and not os.path.isfile(LOCALSET):  # the project was moved in another clone (#102)
+        show(f"this machine's settings are still in {left} and are not read: move that file to {LOCALSET}. A branch "
+             "from before the move lists it as new: do not commit it there.")
+        gaps.append(f"this project moved to .assent/, and this machine's settings are still in {left}, so they are not read: "
+                    f"tell the owner to move that file to {LOCALSET}, and not to commit it on a branch from before the move.")
     whole = None if codex else imports("WORKFLOW.md")
     if whole and version(LOOP) and version(LOOP) == version(COPY):
         # The owner's alone, at every start until the line is changed (#94): the session is told once, at the update.
@@ -526,9 +556,11 @@ def run():
         os.chdir(root)
     except OSError:
         return 0
-    if not os.path.isdir(".assent"):
-        return 0
     setup = "run assent's setup (" + ("$assent:setup)" if codex else "/assent:setup)")
+    if not ours(".assent"):
+        if ours(FORMER):
+            answer(f"assent: {former(codex, setup)}\n")
+        return 0
     # The settings check as Codex runs it (#17), for the note only Codex is given.
     root_env = os.environ.get("PLUGIN_ROOT", "")
     if WINDOWS:

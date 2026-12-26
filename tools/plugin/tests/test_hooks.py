@@ -212,6 +212,81 @@ class Bash(unittest.TestCase):
         self.assertEqual(self.handed(plugin_root=plugin_root, claude_plugin_root=claude_plugin_root), self.text(
             COPY, ADAPTERS + "testrun-command.md", ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
+    def former_project(self):
+        """The project as it was set up under the plugin's former name (#102)."""
+        os.rename(os.path.join(self.root, ".assent"), os.path.join(self.root, ".reverse-ponytail"))
+        return self.files()
+
+    def files(self):
+        """{path: what it holds} of the project's files, git's own left out."""
+        out = {}
+        for d, _, names in os.walk(self.root):
+            for name in names if ".git" not in d.split(os.sep) else ():
+                with open(os.path.join(d, name), "rb") as f:
+                    out[os.path.relpath(os.path.join(d, name), self.root)] = f.read()
+        return out
+
+    def test_a_project_of_the_former_name_is_told_to_move_in_both_agents(self):
+        before = self.former_project()
+        for codex, setup, now in ((True, "$assent:setup", "read whole, in order, the files AGENTS.md lists for this workflow"),
+                                  (False, "/assent:setup", "the files CLAUDE.md loads from it hold, as they stand")):
+            r = self.run_hook() if codex else self.run_hook(plugin_root=None, claude_plugin_root="/plugin")
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertTrue(r.stdout, "the project is told nothing")
+            self.assertEqual(json.loads(r.stdout)["systemMessage"],
+                             "assent: this project was set up while the plugin was named reverse-ponytail, so assent does not "
+                             f"run in it yet: run assent's setup ({setup}), which offers to move .reverse-ponytail/ to .assent/.")
+            self.assertEqual(context(r.stdout),
+                             "assent: this project's workflow is still in .reverse-ponytail/, the folder this plugin used under "
+                             "its former name, so assent does not keep its core current. Tell the owner: run assent's setup "
+                             f"({setup}), which offers to move it. Until then {now}.\n")
+        self.assertEqual(self.files(), before)
+
+    def test_another_programs_folder_of_the_same_name_is_left_alone(self):
+        self.former_project()
+        self.put(".assent/verify.py", "pass\n")
+        self.put(".assent/a-plan/plan.md", "# A plan\n")
+        self.assertIn("still in .reverse-ponytail/", self.handed() or "")  # the former project is told all the same
+        shutil.rmtree(os.path.join(self.root, ".reverse-ponytail"))
+        r = self.run_hook()
+        self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
+
+    def test_a_branch_from_before_the_move_is_told_not_to_commit_the_machines_settings(self):
+        self.former_project()
+        self.put(LOCALSET, "{}\n")  # git leaves it there when a branch from before the move is checked out
+        before = self.files()
+        for codex in (True, False):
+            r = self.run_hook() if codex else self.run_hook(plugin_root=None, claude_plugin_root="/plugin")
+            self.assertEqual(json.loads(r.stdout or "{}").get("systemMessage"),
+                             "assent: this branch is from before the project moved to .assent/, so assent does not run in it: it "
+                             f"gets the move by a merge. Do not commit {LOCALSET} here: it holds this machine's own settings.")
+            self.assertIn("do not commit it here. Until the merge " + ("read whole, in order," if codex else "the files CLAUDE.md loads"),
+                          context(r.stdout))
+        self.assertEqual(self.files(), before)
+
+    def test_a_folder_that_holds_the_core_alone_is_the_plugins(self):
+        for path in (LOCAL, SET, LOCALSET):
+            self.drop(path)
+        self.put(".reverse-ponytail/WORKFLOW.md", "left behind\n")
+        self.assertIn(f"{LOCAL}, the local workflow, is missing", self.handed())
+
+    def test_a_moved_project_is_no_former_one(self):
+        whole = self.handed()
+        self.put(".reverse-ponytail/WORKFLOW.md", "left behind\n")
+        self.assertIn(FILES[LOCAL], whole)
+        self.assertEqual(self.handed(), whole)
+
+    def test_machine_settings_left_by_a_move_in_another_clone_are_named(self):
+        left = ".reverse-ponytail/settings.local.json"
+        self.put(left, "{}\n")
+        self.assertNotIn(left, self.handed())  # this machine's settings are where they belong: nothing to say
+        self.drop(LOCALSET)
+        r = self.run_hook(plugin_root=None, claude_plugin_root="/plugin")
+        self.assertIn(f"this machine's settings are still in {left} and are not read: move that file to {LOCALSET}. "
+                      "A branch from before the move lists it as new: do not commit it there.",
+                      json.loads(r.stdout or "{}").get("systemMessage", ""))
+        self.assertIn(f"this machine's settings are still in {left}, so they are not read", self.handed())
+
     def test_settings_that_are_empty_null_or_a_list_are_not_read(self):
         for body in ("", "null", "[]"):
             self.put(LOCALSET, body)

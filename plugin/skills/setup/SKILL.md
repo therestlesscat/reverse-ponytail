@@ -17,7 +17,21 @@ The owner started this; never start it yourself. It writes files into the projec
 
 ## 2. What is there
 
-List each file of step 4 the project already has, and each it lacks. Offer only what it lacks:
+A project that holds `.reverse-ponytail/` and no `.assent/` of this plugin's was set up while the plugin was named reverse-ponytail. Offer to move it, before anything else. Look first, and change nothing:
+
+- Where a `.assent/` is there, stop. One that holds `settings.local.json` alone was left by another branch of this project, already moved: say that this branch gets the move by a merge. Any other is another program's: say that the two cannot share the folder.
+- List what git ignores in the old folder, `git ls-files --others --ignored --exclude-standard -- .reverse-ponytail`: each file moves along, unseen in the owner's diff, and must be ignored after the move too: name them. Where git tracks `settings.local.json`, say so, as it holds this machine's own values.
+
+Then show the steps below with the lines each changes, and make them on one yes, in this order. On a no, stop: setup makes no second folder beside the first.
+
+1. The ignore rules, first, so that git never lists this machine's own file as a new one. In `.gitignore`, each rule for the old folder gets the same rule for `.assent/` beside it, and the old one stays, as another clone still has its own file in the old folder. Where it holds none, as where the rule is in a list no commit holds, `.assent/settings.local.json` is added to it. Nothing in `.git` is changed.
+2. The folder: `git mv .reverse-ponytail .assent`, which takes its git-ignored files along; a plain move where git tracks nothing in it.
+3. `CLAUDE.md`, `.claude/CLAUDE.md` and `AGENTS.md`, each where it is there: `.reverse-ponytail/` becomes `.assent/`, and `reverse-ponytail` in the heading and the text of the blocks setup wrote becomes `assent`.
+4. `.assent/WORKFLOW.md` and `.assent/WORKFLOW-BACKGROUND.md`: the paths alone, the same way. "Proposed for core: reverse-ponytail#N." stays: the hook reads both names. `.assent/core/` is left as it is: the hook replaces it at the next session's start.
+5. The check: `git check-ignore` names each file listed at first, at its new path. Where it does not, say so before anything else, and offer the rule that is missing. Then name each other file that holds `reverse-ponytail`, for the owner to change: one git ignores too, such as `CLAUDE.local.md`, as no diff shows a change there. Left out are `.assent/core/`, the ignore rule that stays and the "Proposed for core" lines. In `.claude/settings.json` and `.claude/settings.local.json`, an entry that ends in `@reverse-ponytail` is what an old install left: say that it can go.
+6. Name the files to commit together, `.gitignore` and those of step 3 with the folder: `git mv` stages the folder alone, and a commit of that alone leaves `CLAUDE.md` naming files that are gone. Say that a branch from before the move lists `.assent/settings.local.json` as a new file, as its `.gitignore` does not name it: it is not to be committed there. Say too that everyone who works on the project replaces the old plugin before they take in that commit, as the old one finds nothing in a moved project.
+
+Then list each file of step 4 the project already has, and each it lacks. Offer only what it lacks:
 
 - `.assent/WORKFLOW.md` is never rewritten once it exists, and a value already in a settings file is never changed: setup only adds a key a settings file lacks, on a yes; the lines setup adds to `.gitignore`, `CLAUDE.md` and `AGENTS.md` are added only where they are missing; a plan-doc import line goes in the assent block of `CLAUDE.md`, after the other adapter lines.
 - A `CLAUDE.md` that imports `.assent/core/WORKFLOW.md`, as setup wrote it before the core had `LOOP.md`, loads the whole core: where the copy holds a `LOOP.md` whose first line names the copy's version, offer to change that one line to `@.assent/core/LOOP.md`, with what stands before `.assent` in it kept, such as the `../` of one in `.claude/CLAUDE.md`. Where the copy holds that file and the block in `AGENTS.md` still lists `.assent/core/WORKFLOW.md` first, offer the block step 4 gives, whatever `CLAUDE.md` imports. A line or a block the owner keeps still works; the hook names a kept `CLAUDE.md` line on screen at every start of Claude Code.

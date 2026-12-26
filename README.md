@@ -17,7 +17,7 @@ claude plugin marketplace add therestlesscat/assent
 claude plugin install assent@assent
 ```
 
-An install whose marketplace was added as `therestlesscat/assent#rc` stays on `rc`. To move it to `main`, run `claude plugin marketplace remove assent`, which also uninstalls the plugin from every project, then the two commands above. An install made with `--scope project` or `--scope local` needs the same option on the second command again, run in its project.
+An install whose marketplace was added with `#rc` stays on `rc`. To move it to `main`, run `claude plugin marketplace remove assent`, which also uninstalls the plugin from every project, then the two commands above. An install made with `--scope project` or `--scope local` needs the same option on the second command again, run in its project.
 
 In Codex, from GitHub:
 
@@ -34,6 +34,42 @@ What it needs on the machine:
 
 - Python 3.8 or newer. Every hook of the plugin, and every command but `assent-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the project's workflow and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and show to you, Codex after your first prompt. The launcher tells Windows' Python Install Manager not to install a Python; only the Install Manager's own configuration file or an administrator's policy overrides that.
 - On Windows, for Claude Code: [Git for Windows](https://git-scm.com/downloads/win), as Claude Code runs the plugin's hook in its Git Bash. Without it Claude Code uses PowerShell, which cannot start the hook: it fails at each session's start, so nothing under [At a session's start](#at-a-sessions-start) happens, and setup's copy and check commands do not run. The core itself still loads, through `CLAUDE.md`. Codex on Windows does not need Git Bash, only git.
+
+## Moving from reverse-ponytail
+
+Until version 0.27.2 the plugin was named reverse-ponytail. An install under that name does not update to assent by itself: replace it, then move each project. Everyone who works on a project replaces the plugin before they take in the commit that moves it, as the old plugin finds nothing in a moved project.
+
+In Claude Code, first in each project where the old plugin was installed with `--scope project` or `--scope local`, with that scope. Where it says that the plugin is not found, as after an update, go on:
+
+```sh
+claude plugin uninstall reverse-ponytail@reverse-ponytail --scope project
+```
+
+Then once:
+
+```sh
+claude plugin marketplace remove reverse-ponytail
+claude plugin marketplace add therestlesscat/assent
+```
+
+Then install it as it was before: once for all your projects, or in each of those projects with its scope:
+
+```sh
+claude plugin install assent@assent
+```
+
+An entry that ends in `@reverse-ponytail` may be left in a project's `.claude/settings.json` or `.claude/settings.local.json`: take it out.
+
+In Codex, then trust the hook with `/hooks`:
+
+```sh
+codex plugin remove reverse-ponytail@reverse-ponytail
+codex plugin marketplace remove reverse-ponytail
+codex plugin marketplace add therestlesscat/assent
+codex plugin add assent@assent
+```
+
+A project set up before keeps its files in `.reverse-ponytail/`. assent does not run in it, and says so at each session's start, until it is moved: start setup there, `/assent:setup` in Claude Code, `$assent:setup` in Codex. Setup shows what it would change - the folder, the ignore rules, and the lines that name the folder in `CLAUDE.md`, `AGENTS.md` and the local workflow - and does it on your yes. In another clone of a moved project, move your own `.reverse-ponytail/settings.local.json` to `.assent/`: the start says so until you do. On a branch from before the move git lists that file as new, as the branch's `.gitignore` does not name it: do not commit it there.
 
 ## Updating
 
