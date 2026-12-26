@@ -1,6 +1,4 @@
-# Assent
-
-**Delegate the coding, not the engineering.**
+# ![Assent — Delegate the coding, not the engineering.](docs/images/assent-banner.png)
 
 Assent is a plugin for Claude Code and Codex that puts you in charge of planning and committing changes. You approve the plan before the agent writes code, and you review the staged changes before it commits. In the standard workflow, a fresh agent reviews both the plan and the implementation before you do.
 
@@ -14,9 +12,17 @@ Assent is a plugin for Claude Code and Codex that puts you in charge of planning
 2. **Review what changed.** When you give the go-ahead, the agent posts the plan on the issue and starts building. For each commit, it runs the tests and has a fresh agent review the change before handing it to you.
 3. **Finish the review.** Inspect the staged changes in your preferred tool and give the agent your feedback. Once you finish the review, the agent commits. It pushes only when you ask.
 
-**Short answers work.** Use `y` or `ar` to take a recommendation, a letter to choose a listed option, or `ar all` to accept every open recommendation. A sequence such as `ar ar` answers questions in order.
+**Short answers work.** Use `ar` to take a recommendation, or `y` when a question lists no options, a letter to choose a listed option, or `ar all` to accept every open recommendation. A sequence such as `ar ar` answers questions in order.
 
 **Choose your review tool.** Assent waits for your word. If you name a tool, the agent reads its instructions and records the procedure in your project's local workflow. For example, [agent-review.nvim](https://github.com/therestlesscat/agent-review.nvim) shows changes in Neovim and sends your comments back to Claude Code or Codex.
+
+### A decision in practice
+
+Suppose a user requests the same download twice. You choose how the app should respond. The agent updates the plan and waits for you to authorize the build.
+
+[![Illustrative terminal exchange. You choose B to reuse the active download. The agent then asks whether to post the plan and start building.](docs/images/assent-terminal.png)](docs/media/assent-walkthrough.mp4)
+
+[View the 21-second walkthrough](docs/media/assent-walkthrough.mp4) · Silent, simulated exchange. The wording and layout are illustrative.
 
 ## Install
 
@@ -78,7 +84,7 @@ Assent recognizes its own repository by the opening version line (`<!-- assent c
 
 Each project keeps a copy of the shared rules alongside its own workflow. The agent starts with a short guide and reads detailed instructions as it reaches each step.
 
-![At session start the agent loads LOOP.md, the local workflow, adapters and settings. At each step it reads the relevant 2 to 18 KB of WORKFLOW.md.](docs/images/assent-context.png)
+![At session start the agent loads LOOP.md, the local workflow, adapters and settings. At each step it reads the relevant 2 to 23 KB of WORKFLOW.md.](docs/images/assent-context.png)
 
 | Core file | What it explains |
 | --- | --- |
@@ -87,7 +93,7 @@ Each project keeps a copy of the shared rules alongside its own workflow. The ag
 | [WORKFLOW-BACKGROUND.md](plugin/core/WORKFLOW-BACKGROUND.md) | The cases that led to those rules. |
 | [CHANGES.md](plugin/core/CHANGES.md) | What changed between versions. |
 
-**Context and cost.** The startup guide is about 7 KB. Each step reads 2–18 KB of the roughly 70 KB workflow. Reviewers also read the plan or change and surrounding code. Token use depends on the model and material. Before running two or more agents at once, the agent explains the cost and asks for approval.
+**Context and cost.** The startup guide is about 8 KB. Each step reads 2–23 KB of the roughly 78 KB workflow. Reviewers also read the plan or change and surrounding code. Token use depends on the model and material. Before running two or more agents at once, the agent explains the cost and asks for approval.
 
 ### Session startup
 
@@ -125,6 +131,8 @@ The hook stays quiet when no action is needed. It ignores unrelated uncommitted 
 ## Before clearing a session
 
 Run `/assent:learnings` in Claude Code or `$assent:learnings` in Codex before `/clear`. You initiate this step. Under `rule.learnings`, the agent proposes each lesson in one line and suggests a destination in the local workflow, `AGENTS.md` or memory. You approve what gets written.
+
+![You ask for lessons, the agent proposes them, and you approve which ones to keep in the local workflow, AGENTS.md or memory for future sessions.](docs/images/assent-learnings.png)
 
 You can separately ask at any time to propose a shared core rule. The agent checks `rule.corefit`, searches this repository's existing issues, and shows you the full issue text. It files the proposal only with your approval.
 
