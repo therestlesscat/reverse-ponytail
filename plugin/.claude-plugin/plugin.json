@@ -1,6 +1,6 @@
 {
   "name": "assent",
-  "version": "0.28.2.166",
+  "version": "0.28.3.167",
   "description": "A human-governed development loop for Claude Code and Codex: plan, review, the owner's round, build, review, the owner's review, commit.",
   "repository": "https://github.com/therestlesscat/assent",
   "license": "MIT"
