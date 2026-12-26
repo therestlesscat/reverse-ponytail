@@ -16,7 +16,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 HOOKS = os.path.join(ROOT, "plugin", "hooks")
-OFF = ("reverse-ponytail: the plugin's hooks are off: no Python 3.8 or newer was found as python3, python or py. "
+OFF = ("assent: the plugin's hooks are off: no Python 3.8 or newer was found as python3, python or py. "
        "Install Python 3, then start a new session.")
 OFF_JSON = {"systemMessage": OFF, "hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": OFF}}
 # The program the launcher runs: it reports its input, its arguments and two of its settings, then exits
@@ -120,7 +120,7 @@ class Sh(unittest.TestCase):
         script(os.path.join(self.tmp.name, "tools", "uname"), "echo Darwin\n")
         script(os.path.join(self.tmp.name, "tools", "xcode-select"), "exit 2\n")
         self.link("b", "python")
-        r = self.run_sh("report", path_dirs=["usrbin", "tools", "b"], env={"REVERSE_PONYTAIL_TEST_MACOS_SHIM": shim})
+        r = self.run_sh("report", path_dirs=["usrbin", "tools", "b"], env={"ASSENT_TEST_MACOS_SHIM": shim})
         self.assertEqual(self.report(r)["input"], INPUT)
         self.assertFalse(os.path.exists(self.mark))
 
@@ -129,7 +129,7 @@ class Sh(unittest.TestCase):
         script(os.path.join(self.tmp.name, "tools", "uname"), "echo Darwin\n")
         script(os.path.join(self.tmp.name, "tools", "xcode-select"), "exit 0\n")
         shim = os.path.join(self.tmp.name, "usrbin", "python3")
-        r = self.run_sh("report", path_dirs=["usrbin", "tools"], env={"REVERSE_PONYTAIL_TEST_MACOS_SHIM": shim})
+        r = self.run_sh("report", path_dirs=["usrbin", "tools"], env={"ASSENT_TEST_MACOS_SHIM": shim})
         self.assertEqual(self.report(r)["input"], INPUT)
 
     def test_a_python_too_old_or_a_broken_shim_is_passed_over(self):
@@ -255,7 +255,7 @@ class PowerShell(unittest.TestCase):
             canned = os.path.join(self.tmp.name, "fsutil.txt")
             with open(canned, "w", encoding="utf-8") as f:
                 f.write(fsutil)
-            lines.append(f"$env:REVERSE_PONYTAIL_TEST_FSUTIL = '{self.win(canned)}'")
+            lines.append(f"$env:ASSENT_TEST_FSUTIL = '{self.win(canned)}'")
         quoted = " ".join("'" + a.replace("'", "''") + "'" for a in args)
         lines.append(f"& '{self.win(os.path.join(self.root, 'hooks', 'run.ps1'))}' {quoted}")
         lines.append("exit $LASTEXITCODE")

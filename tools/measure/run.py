@@ -6,7 +6,7 @@ one way of loading, in a fresh folder.
 <agent> is claude or codex; <way> is A, B, C, D, R or O (cut.py). Several task ids make one batched run:
 the material is loaded once, each task is answered under its own heading, and each gets a row of its
 own, which names the batch and carries the batch's tokens. The folder is built under the runs folder
-named in .reverse-ponytail/sources.local.json ("measure"), outside any repository, so no CLAUDE.md or
+named in .assent/sources.local.json ("measure"), outside any repository, so no CLAUDE.md or
 AGENTS.md above it is found. Claude Code runs with a configuration folder of its own and Codex with a
 home of its own, each logged in once by the owner, so none of the owner's setup reaches a run. The
 record is copied into work/measure/records/, git-ignored, as it holds the owner's quotes. A run made
@@ -144,7 +144,7 @@ def spawn(argv, folder, env):
 
 
 def measure_settings():
-    with open(os.path.join(ROOT, ".reverse-ponytail", "sources.local.json"), encoding="utf-8") as f:
+    with open(os.path.join(ROOT, ".assent", "sources.local.json"), encoding="utf-8") as f:
         return json.load(f)["measure"]
 
 

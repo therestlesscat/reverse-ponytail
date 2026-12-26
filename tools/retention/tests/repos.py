@@ -78,10 +78,10 @@ class Repos:
             clones[name] = clone
         self.patch = mock.patch.dict(split.SOURCES, sources, clear=True)
         self.patch.start()
-        os.makedirs(os.path.join(self.root, ".reverse-ponytail"))
+        os.makedirs(os.path.join(self.root, ".assent"))
         git(self.root, "init", "-q")
         self.write(split.SETTINGS, json.dumps({"sources": clones}))
-        self.write(".gitignore", ".reverse-ponytail/sources.local.json\nignored/\n")
+        self.write(".gitignore", ".assent/sources.local.json\nignored/\n")
         self.stage(".gitignore")
 
     def close(self):

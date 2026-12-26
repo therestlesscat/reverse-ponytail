@@ -1,4 +1,4 @@
-"""reverse-ponytail's loading hook (#24, part 6; #26; #17), in Python, run by the launcher (hooks/run.sh,
+"""assent's loading hook (#24, part 6; #26; #17), in Python, run by the launcher (hooks/run.sh,
 or hooks/run.ps1 for Codex on Windows) at a session's startup, after /clear and after each compaction.
 
 It first replaces the project's copy of the core when this plugin carries a newer core (#26, part 1), in
@@ -12,11 +12,11 @@ a rule's background from it when the rule's edge is unclear. Claude Code imports
 hands only what it has to say. What the owner has to act on, a copy of the core that is not committed among it, goes
 to the owner as well, at every run, as systemMessage, which each agent puts on screen (#69). Codex sets PLUGIN_ROOT for its hooks, to the folder it sets
 CLAUDE_PLUGIN_ROOT to, and Claude Code sets only CLAUDE_PLUGIN_ROOT, so a PLUGIN_ROOT a user's shell holds
-for something else does not count; the two are compared as folders. A folder with no .reverse-ponytail/
-is no reverse-ponytail project: nothing is done there. A settings file is read only when it is a JSON
+for something else does not count; the two are compared as folders. A folder with no .assent/
+is no assent project: nothing is done there. A settings file is read only when it is a JSON
 object, as check-settings requires.
 
-In reverse-ponytail itself, which keeps no copy, plugin/core/ stands for it when its WORKFLOW.md opens with
+In assent itself, which keeps no copy, plugin/core/ stands for it when its WORKFLOW.md opens with
 the core's version line (#64); a copy, where there is one, wins. No adapter is handed there, and nothing is replaced.
 """
 
@@ -29,32 +29,32 @@ import sys
 
 PLUGIN = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BOM = b"\xef\xbb\xbf"
-COPY = ".reverse-ponytail/core/WORKFLOW.md"
+COPY = ".assent/core/WORKFLOW.md"
 OWN = "plugin/core/WORKFLOW.md"
-LOOP = ".reverse-ponytail/core/LOOP.md"
+LOOP = ".assent/core/LOOP.md"
 OWN_LOOP = "plugin/core/LOOP.md"
 OWN_CHANGES = "plugin/core/CHANGES.md"
-LOCAL = ".reverse-ponytail/WORKFLOW.md"
-COMMITTED = ".reverse-ponytail/settings.json"
-LOCALSET = ".reverse-ponytail/settings.local.json"
-CHANGES = ".reverse-ponytail/core/CHANGES.md"
-BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
-LICENSE = ".reverse-ponytail/core/LICENSE"
-VERSION = re.compile(r"^<!-- reverse-ponytail core ([0-9]+(?:\.[0-9]+)*) -->$")
+LOCAL = ".assent/WORKFLOW.md"
+COMMITTED = ".assent/settings.json"
+LOCALSET = ".assent/settings.local.json"
+CHANGES = ".assent/core/CHANGES.md"
+BACKGROUNDS = ".assent/core/WORKFLOW-BACKGROUND.md"
+LICENSE = ".assent/core/LICENSE"
+VERSION = re.compile(r"^<!-- (?:assent|reverse-ponytail) core ([0-9]+(?:\.[0-9]+)*) -->$")
 NAME = re.compile(r"[a-z0-9]+(-[a-z0-9]+)*")
 # The update check (#5): the local workflow's `Core:` line, a changelog line it reads, a key and its left edge.
 HEADER = re.compile(r"^Core: ([0-9]+(?:\.[0-9]+)*)\b")
 SECTION = re.compile(r"^## ([0-9]+(?:\.[0-9]+)*)\b")
 CHANGE = re.compile(r"^(?:- )?(Added|Changed|Retired) ")
 KEY = re.compile(r"(?<![\w.])((?:rule|setting|adapter)\.[a-z0-9]+(?:\.[a-z0-9]+)*)")
-ISSUE = re.compile(r"reverse-ponytail#([0-9]+)\b")
-PROPOSED = re.compile(r"Proposed for core: reverse-ponytail#([0-9]+)\b")
+ISSUE = re.compile(r"assent#([0-9]+)\b")
+PROPOSED = re.compile(r"Proposed for core: (?:assent|reverse-ponytail)#([0-9]+)\b")
 FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 RULE = re.compile(r'^- <a id="(localrule\.[a-z0-9.]+)"></a>\*\*[^*]*\*\*\s*(.*)$')
 LINK = re.compile(r"\[([^\]]*)\]\(")
 CAP = 9500  # what the note may hold: Claude Code keeps 10,000 characters of a hook's text
 WINDOWS = os.name == "nt"
-FOLDER = ".reverse-ponytail/core"
+FOLDER = ".assent/core"
 SLOW = 5  # seconds git gets to say whether the copy is committed
 SHOWN = []  # the owner's lines, which the agent puts on screen (#69)
 
@@ -87,7 +87,7 @@ def first_line(path, limit):
 
 
 def version(path):
-    """The version on a core file's first line, `<!-- reverse-ponytail core 1.2.3 -->`, or None."""
+    """The version on a core file's first line, `<!-- assent core 1.2.3 -->`, or None."""
     m = VERSION.match(first_line(path, 200) or "")
     return m.group(1) if m else None
 
@@ -169,7 +169,7 @@ def main_checkout():
 
 def machine_settings():
     """(the path of this machine's settings file the session reads, its JSON object or None): the
-    folder's own .reverse-ponytail/settings.local.json, or, in a git worktree, which holds no git-ignored
+    folder's own .assent/settings.local.json, or, in a git worktree, which holds no git-ignored
     file, the main checkout's (#32). (None, None) where neither is there."""
     if os.path.isfile(LOCALSET):
         return LOCALSET, json_object(LOCALSET)
@@ -201,13 +201,13 @@ def merge(a, b):
 
 def root_core():
     """Whether this is the core's own repository: its plugin/core/WORKFLOW.md opens with the version line."""
-    return (first_line(OWN, 64) or "").startswith("<!-- reverse-ponytail core ")
+    return (first_line(OWN, 64) or "").startswith("<!-- assent core ")
 
 
 def imports(name):
     """The import of the core's file `name` in the project's CLAUDE.md, as it stands there, or None (#94): a path
     after an @, anywhere in a line, written from the folder of the file that holds it."""
-    line = re.compile(r"(?:^|\s)(@\S*\.reverse-ponytail/core/" + re.escape(name) + r")(?![\w-])")
+    line = re.compile(r"(?:^|\s)(@\S*\.assent/core/" + re.escape(name) + r")(?![\w-])")
     found = [line.search(text(p) or "") for p in ("CLAUDE.md", ".claude/CLAUDE.md")]
     return next((m.group(1) for m in found if m), None)
 
@@ -230,7 +230,7 @@ def replace_copy(codex, setup):
             pairs.append((os.path.join(PLUGIN, "core", "WORKFLOW-BACKGROUND.md"), BACKGROUNDS))
         if os.path.isfile(os.path.join(PLUGIN, "LICENSE")):  # MIT asks for its notice in every copy (#74)
             pairs.append((os.path.join(PLUGIN, "LICENSE"), LICENSE))
-        for a in sorted(glob.glob(".reverse-ponytail/core/adapters/*.md")):
+        for a in sorted(glob.glob(".assent/core/adapters/*.md")):
             mine = os.path.join(PLUGIN, "adapters", os.path.basename(a))
             if os.path.isfile(a) and os.path.isfile(mine):
                 pairs.append((mine, a.replace(os.sep, "/")))
@@ -261,7 +261,7 @@ def replace_copy(codex, setup):
         if log:
             raw = log.encode("utf-8")
             if len(raw) > 6000:
-                log = raw[:6000].decode("utf-8", "ignore") + "\n[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]"
+                log = raw[:6000].decode("utf-8", "ignore") + "\n[cut here: the whole is in .assent/core/CHANGES.md]"
             said.append(f"the changes from {have} to {carry}, from the copy's CHANGES.md:\n{log}")
         if first and imports("WORKFLOW.md"):  # said once, at the update that brings LOOP.md (#94)
             if codex:  # Claude Code shows its own line, at every start: note()
@@ -277,7 +277,7 @@ def replace_copy(codex, setup):
         return said
     if carry and newer(have, carry):
         show(f"this project's core is {have} and this agent's plugin carries {carry}: update the plugin in this agent.")
-        return [f"this project's core is {have}; this agent's plugin carries {carry}: update reverse-ponytail in this agent."]
+        return [f"this project's core is {have}; this agent's plugin carries {carry}: update assent in this agent."]
     return []
 
 
@@ -379,7 +379,7 @@ def update_check(room, pending):
             parts = ["names " + "; ".join(parts)]
         for n in dict.fromkeys(PROPOSED.findall(body)):
             if n in issues:
-                parts.append(f"was proposed as reverse-ponytail#{n}, which {issues[n]} took in")
+                parts.append(f"was proposed as assent#{n}, which {issues[n]} took in")
         if parts:
             found.append(f"- {name} " + "; and ".join(parts) + ".")
     head = (f"this project's local workflow was last checked against core {header}, and the core is {have}. ")
@@ -422,7 +422,7 @@ def note(codex, setup):
     if whole and version(LOOP) and version(LOOP) == version(COPY):
         # The owner's alone, at every start until the line is changed (#94): the session is told once, at the update.
         show(f"CLAUDE.md loads the whole core. To load the small file in its place, change {whole} in it to "
-             f"{whole[:-len('WORKFLOW.md')]}LOOP.md, or run /reverse-ponytail:setup, which offers the change.")
+             f"{whole[:-len('WORKFLOW.md')]}LOOP.md, or run /assent:setup, which offers the change.")
     if not codex and not os.path.isfile(LOCALSET) and machine_settings()[0]:
         gaps.append(f"this session is in a git worktree, whose folder lacks this machine's settings, {LOCALSET}; the "
                     f"main checkout's are at {machine_settings()[0]}.")
@@ -466,7 +466,7 @@ def handed(notes, setup, check):
             name = entry.get("name") if isinstance(entry, dict) else None
             if not (isinstance(name, str) and NAME.fullmatch(name)):
                 continue
-            adapter = f".reverse-ponytail/core/adapters/{kind}-{name}.md"
+            adapter = f".assent/core/adapters/{kind}-{name}.md"
             if os.path.isfile(adapter):
                 files.append(adapter)
             else:
@@ -478,13 +478,13 @@ def handed(notes, setup, check):
     if not bad:
         files += settings
     if base in files:
-        out = ["reverse-ponytail: this project's workflow, handed at the session's start in place of the files AGENTS.md "
+        out = ["assent: this project's workflow, handed at the session's start in place of the files AGENTS.md "
                "lists. Each file below is whole and follows its own heading line. The rules of each step are not below: "
                "LOOP.md says when to read them.\n"]
     else:
-        out = ["reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its "
+        out = ["assent: this project's workflow, handed whole at the session's start. Each file follows its "
                "own heading line.\n"]
-    out += [f"\nreverse-ponytail: {n}\n" for n in notes]
+    out += [f"\nassent: {n}\n" for n in notes]
     out += [f"\n===== {f} =====\n\n{text(f) or ''}" for f in files]
     return "".join(out)
 
@@ -500,13 +500,13 @@ def main():
     except Exception as e:  # a fault of the hook's own: the session goes on, told so (#17)
         line = f"the loading hook failed ({e.__class__.__name__}) and stopped part way, so it may not have done all its work at this start."
         show(line)
-        answer(f"reverse-ponytail: {line}\n")
+        answer(f"assent: {line}\n")
         return 0
 
 
 def answer(context):
     """One JSON object, as both agents read it: the session's text, and the owner's lines, which each agent shows."""
-    out = {"systemMessage": "\n".join(f"reverse-ponytail: {s}" for s in SHOWN)} if SHOWN else {}
+    out = {"systemMessage": "\n".join(f"assent: {s}" for s in SHOWN)} if SHOWN else {}
     if context:
         out["hookSpecificOutput"] = {"hookEventName": "SessionStart", "additionalContext": context}
     if out:
@@ -526,9 +526,9 @@ def run():
         os.chdir(root)
     except OSError:
         return 0
-    if not os.path.isdir(".reverse-ponytail"):
+    if not os.path.isdir(".assent"):
         return 0
-    setup = "run reverse-ponytail's setup (" + ("$reverse-ponytail:setup)" if codex else "/reverse-ponytail:setup)")
+    setup = "run assent's setup (" + ("$assent:setup)" if codex else "/assent:setup)")
     # The settings check as Codex runs it (#17), for the note only Codex is given.
     root_env = os.environ.get("PLUGIN_ROOT", "")
     if WINDOWS:
@@ -542,10 +542,10 @@ def run():
         show(pending)
     gaps = note(codex, setup)
     # What the note already holds, as Claude Code is given it: the update check takes what room is left.
-    used = sum(len("reverse-ponytail: ") + len(s) + 1 for s in gaps + said)
+    used = sum(len("assent: ") + len(s) + 1 for s in gaps + said)
     said += update_check(CAP - used, pending)
     # Claude Code loads the files itself: the note alone.
-    context = handed(gaps + said, setup, check) if codex else "".join(f"reverse-ponytail: {s}\n" for s in gaps + said)
+    context = handed(gaps + said, setup, check) if codex else "".join(f"assent: {s}\n" for s in gaps + said)
     answer(context)
     return 0
 

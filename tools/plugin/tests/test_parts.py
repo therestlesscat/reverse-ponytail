@@ -107,7 +107,7 @@ class Parts(unittest.TestCase):
         spec.loader.exec_module(parts)
         part = os.path.join(self.root, "tools", "two", "tests"), "test_a", ["tests.test_a.T.test_x"]
         self.assertIn("not finished", parts.run(part, time.monotonic() + 1)[0], "a part that starts late has only what is left")
-        with open(os.path.join(ROOT, ".reverse-ponytail", "settings.json")) as f:
+        with open(os.path.join(ROOT, ".assent", "settings.json")) as f:
             whole = json.load(f)["adapters"]["testrun"]["timeout"]
         self.assertTrue(whole - 60 <= parts.LIMIT <= whole - 20, f"{parts.LIMIT} seconds, of the whole run's {whole}")
 

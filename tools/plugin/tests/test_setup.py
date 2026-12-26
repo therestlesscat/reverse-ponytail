@@ -64,15 +64,15 @@ class Skill(unittest.TestCase):
         # AGENTS.md block tells a Codex session where the backgrounds are without loading them.
         carried = sorted(os.listdir(os.path.join(PLUGIN, "core")))
         self.assertIn("WORKFLOW-BACKGROUND.md", carried)
-        step = next(line for line in SKILL.split("\n") if line.startswith("1. `.reverse-ponytail/core/WORKFLOW.md`"))
+        step = next(line for line in SKILL.split("\n") if line.startswith("1. `.assent/core/WORKFLOW.md`"))
         for name in carried:
-            self.assertIn(f"`.reverse-ponytail/core/{name}`", step)
-        block = SKILL[SKILL.index("7. `AGENTS.md`"):SKILL.index("8. `.reverse-ponytail/settings.local.json`")]
-        self.assertIn("`.reverse-ponytail/core/WORKFLOW-BACKGROUND.md`", block)
+            self.assertIn(f"`.assent/core/{name}`", step)
+        block = SKILL[SKILL.index("7. `AGENTS.md`"):SKILL.index("8. `.assent/settings.local.json`")]
+        self.assertIn("`.assent/core/WORKFLOW-BACKGROUND.md`", block)
 
     def test_it_copies_the_license_beside_the_core(self):
-        step = next(line for line in SKILL.split("\n") if line.startswith("1. `.reverse-ponytail/core/WORKFLOW.md`"))
-        self.assertIn("`.reverse-ponytail/core/LICENSE`", step)
+        step = next(line for line in SKILL.split("\n") if line.startswith("1. `.assent/core/WORKFLOW.md`"))
+        self.assertIn("`.assent/core/LICENSE`", step)
         self.assertIn("copied from `<plugin>/LICENSE`", step)
 
     def test_it_offers_each_plan_doc_adapter_the_plugin_carries(self):
@@ -87,7 +87,7 @@ class Skill(unittest.TestCase):
         self.assertEqual(keycheck.definitions("SKILL.md", SKILL), [])
 
 
-COPY = os.path.join(PLUGIN, "bin", "reverse-ponytail-copy")
+COPY = os.path.join(PLUGIN, "bin", "assent-copy")
 
 
 @unittest.skipUnless(shutil.which("bash"), "bash is not on PATH")
@@ -112,17 +112,17 @@ class Copy(unittest.TestCase):
                       if ".git" not in os.path.relpath(d, self.root).split(os.sep) for n in ns)
 
     def test_the_skill_names_it_and_the_plugin_carries_it(self):
-        self.assertIn("`reverse-ponytail-copy <file in the plugin> <destination>`", SKILL)
+        self.assertIn("`assent-copy <file in the plugin> <destination>`", SKILL)
         self.assertTrue(os.access(COPY, os.X_OK))
         # The mode git records is what an installed plugin gets; this drive shows every file as executable.
-        mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "plugin/bin/reverse-ponytail-copy"],
+        mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "plugin/bin/assent-copy"],
                               capture_output=True, text=True, timeout=60).stdout.split(" ")[0]
-        self.assertEqual(mode, "100755", "plugin/bin/reverse-ponytail-copy is not executable in git")
+        self.assertEqual(mode, "100755", "plugin/bin/assent-copy is not executable in git")
 
     def test_it_copies_byte_for_byte_into_a_folder_or_to_a_name(self):
-        for src, dest, at in (("core/WORKFLOW.md", ".reverse-ponytail/core/", ".reverse-ponytail/core/WORKFLOW.md"),
-                              ("templates/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md"),
-                              ("adapters/testrun-command.md", ".reverse-ponytail/core", ".reverse-ponytail/core/testrun-command.md")):
+        for src, dest, at in (("core/WORKFLOW.md", ".assent/core/", ".assent/core/WORKFLOW.md"),
+                              ("templates/WORKFLOW.md", ".assent/WORKFLOW.md", ".assent/WORKFLOW.md"),
+                              ("adapters/testrun-command.md", ".assent/core", ".assent/core/testrun-command.md")):
             r = self.copy(src, dest)
             self.assertEqual(r.returncode, 0, r.stderr)
             with open(os.path.join(PLUGIN, src), "rb") as a, open(os.path.join(self.root, at), "rb") as b:
@@ -130,9 +130,9 @@ class Copy(unittest.TestCase):
 
     def test_from_a_subfolder_it_copies_from_the_projects_top(self):
         os.makedirs(os.path.join(self.root, "sub"))
-        r = self.copy("core/CHANGES.md", ".reverse-ponytail/core/", cwd=os.path.join(self.root, "sub"))
+        r = self.copy("core/CHANGES.md", ".assent/core/", cwd=os.path.join(self.root, "sub"))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(self.files(), [os.path.join(".reverse-ponytail", "core", "CHANGES.md")])
+        self.assertEqual(self.files(), [os.path.join(".assent", "core", "CHANGES.md")])
 
     def test_a_destination_starting_with_a_dash_is_a_name(self):
         r = self.copy("core/CHANGES.md", "-x")
@@ -143,14 +143,14 @@ class Copy(unittest.TestCase):
         with tempfile.TemporaryDirectory() as away:
             r = self.copy("core/CHANGES.md", "x", cwd=away)
             self.assertEqual((r.returncode, r.stderr, os.listdir(away)),
-                             (1, "reverse-ponytail-copy: no git project here\n", []))
+                             (1, "assent-copy: no git project here\n", []))
 
     def test_it_never_overwrites(self):
         self.copy("core/CHANGES.md", "CHANGES.md")
         with open(os.path.join(self.root, "CHANGES.md"), "w", encoding="utf-8") as f:
             f.write("the project's own\n")
         r = self.copy("core/CHANGES.md", "CHANGES.md")
-        self.assertEqual((r.returncode, r.stderr), (1, "reverse-ponytail-copy: CHANGES.md: already there; setup never overwrites\n"))
+        self.assertEqual((r.returncode, r.stderr), (1, "assent-copy: CHANGES.md: already there; setup never overwrites\n"))
         self.assertEqual(read(os.path.join(self.root, "CHANGES.md")), "the project's own\n")
 
     def test_it_takes_no_path_that_leaves_either_folder(self):
@@ -162,7 +162,7 @@ class Copy(unittest.TestCase):
                                 ("core/nosuch.md", "x", "core/nosuch.md: the plugin holds no such file"),
                                 ("core", "x", "core: the plugin holds no such file")):
             r = self.copy(src, dest)
-            self.assertEqual((r.returncode, r.stderr), (1, f"reverse-ponytail-copy: {what}\n"), (src, dest))
+            self.assertEqual((r.returncode, r.stderr), (1, f"assent-copy: {what}\n"), (src, dest))
         self.assertEqual(self.files(), [])
 
 
@@ -173,14 +173,14 @@ class Project(unittest.TestCase):
         root = os.path.join(tmp, f"{claude}-{codex}")
         env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         subprocess.run(["git", "init", "-q", root], check=True, timeout=60, env=env)
-        adapters = os.path.join(root, ".reverse-ponytail", "core", "adapters")
+        adapters = os.path.join(root, ".assent", "core", "adapters")
         os.makedirs(adapters)
         for name in os.listdir(os.path.join(PLUGIN, "core")):
-            shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(root, ".reverse-ponytail", "core"))
+            shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(root, ".assent", "core"))
         for name in {"testrun-command", f"plandoc-{claude}", f"plandoc-{codex}"}:
             shutil.copy(os.path.join(PLUGIN, "adapters", name + ".md"), adapters)
-        shutil.copy(os.path.join(PLUGIN, "templates", "WORKFLOW.md"), os.path.join(root, ".reverse-ponytail"))
-        with open(os.path.join(root, ".reverse-ponytail", "settings.json"), "w", encoding="utf-8") as f:
+        shutil.copy(os.path.join(PLUGIN, "templates", "WORKFLOW.md"), os.path.join(root, ".assent"))
+        with open(os.path.join(root, ".assent", "settings.json"), "w", encoding="utf-8") as f:
             json.dump(settings_example(claude, codex), f)
         return root, env
 
@@ -191,10 +191,10 @@ class Project(unittest.TestCase):
             local = settings.LOCAL
             imports = [line.strip()[1:] for line in claude.replace("<name>", "claude-docs").splitlines()
                        if line.strip().startswith("@")]
-            self.assertEqual(imports[0], ".reverse-ponytail/core/LOOP.md")
+            self.assertEqual(imports[0], ".assent/core/LOOP.md")
             self.assertIn(settings.COMMITTED, imports)
-            self.assertIn("\n   1. `.reverse-ponytail/core/LOOP.md`", agents)
-            named = set(re.findall(r"`(\.reverse-ponytail/[^`]*)`", agents))
+            self.assertIn("\n   1. `.assent/core/LOOP.md`", agents)
+            named = set(re.findall(r"`(\.assent/[^`]*)`", agents))
             self.assertTrue(named)
             for path in sorted(set(imports) | named):
                 if path != local:
@@ -214,7 +214,7 @@ class Project(unittest.TestCase):
         self.assertIn(f'"{marker}"', read(os.path.join(PLUGIN, "lib", "load.py")))
 
     def test_each_command_it_runs_by_name_is_the_plugins(self):
-        for name in re.findall(r"`(check-settings|check-keys|reverse-ponytail-copy)\b", SKILL):
+        for name in re.findall(r"`(check-settings|check-keys|assent-copy)\b", SKILL):
             self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "bin", name)), name)
         self.assertIn("`check-settings` and `check-keys` by their names", SKILL)
 
@@ -234,13 +234,13 @@ class Project(unittest.TestCase):
 
     def test_it_offers_a_project_set_up_before_the_loop_file_its_import_line(self):  # #94
         have = SKILL[SKILL.index("## 2. "):SKILL.index("## 3. ")]
-        line = next((l for l in have.splitlines() if "that imports `.reverse-ponytail/core/WORKFLOW.md`" in l), "")
+        line = next((l for l in have.splitlines() if "that imports `.assent/core/WORKFLOW.md`" in l), "")
         self.assertIn("where the copy holds a `LOOP.md` whose first line names the copy's version", line)
-        self.assertIn("offer to change that one line to `@.reverse-ponytail/core/LOOP.md`", line)
+        self.assertIn("offer to change that one line to `@.assent/core/LOOP.md`", line)
         self.assertIn("offer the block step 4 gives, whatever `CLAUDE.md` imports", line)
 
     def test_it_names_no_guard(self):  # #34, T6
-        for word in ("gates", "rule-only", "reverse-ponytail-guards", "git-hooks", "guard"):
+        for word in ("gates", "rule-only", "assent-guards", "git-hooks", "guard"):
             self.assertNotIn(word, SKILL)
         self.assertNotIn("gates", settings_example("claude-docs", "chatgpt-pages"))
 

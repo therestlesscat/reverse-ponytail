@@ -10,8 +10,8 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 GIT = ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"]
-LOCAL, CORE, CHANGES = ".reverse-ponytail/WORKFLOW.md", ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/core/CHANGES.md"
-BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
+LOCAL, CORE, CHANGES = ".assent/WORKFLOW.md", ".assent/core/WORKFLOW.md", ".assent/core/CHANGES.md"
+BACKGROUNDS = ".assent/core/WORKFLOW-BACKGROUND.md"
 BACKGROUNDS_TEXT = "# Backgrounds\n\n<a id=\"background.start\"></a>\n\n## 1. Start\n\n- **[rule.keys](WORKFLOW.md#rule.keys): named.** A case.\n"
 
 LOCAL_TEXT = """# Local workflow: a project
@@ -25,7 +25,7 @@ CHANGES_TEXT = "# Changes\n\n## 0.1.0\n\n- [rule.keys](WORKFLOW.md#rule.keys) is
 OWN = {
     "CHANGES.md": "- <a id=\"rule.own\"></a>**rule.own:** The project's own.\n",
     "docs/notes.md": "- <a id=\"rule.notes\"></a>**rule.notes:** Notes.\n",
-    ".reverse-ponytail/core/adapters/testrun-command.md": "- <a id=\"rule.adapter\"></a>**rule.adapter:** An adapter.\n",
+    ".assent/core/adapters/testrun-command.md": "- <a id=\"rule.adapter\"></a>**rule.adapter:** An adapter.\n",
 }
 
 
@@ -129,7 +129,7 @@ class Project(Case):
 
     def test_a_local_backgrounds_file_is_read_when_there_is_one(self):
         # #27: a local workflow may keep its own backgrounds beside it; a pointer there reaches it.
-        local_bg = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
+        local_bg = ".assent/WORKFLOW-BACKGROUND.md"
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys").replace(
             "**localrule.1.mat:** Adds to [rule.keys](core/WORKFLOW.md#rule.keys).",
             "**localrule.1.mat:** Adds to [rule.keys](core/WORKFLOW.md#rule.keys). "
@@ -142,7 +142,7 @@ class Project(Case):
 
     def test_a_local_rules_pointer_is_checked_against_the_local_backgrounds(self):
         # #27: with a local backgrounds file, a local rule it backs ends with a pointer to the sections that back it.
-        local_bg = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
+        local_bg = ".assent/WORKFLOW-BACKGROUND.md"
         self.put(local_bg, '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n\n'
                            '- **[localrule.1.mat](WORKFLOW.md#localrule.1.mat): a mat.** A case.\n')
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
@@ -169,20 +169,20 @@ class Project(Case):
 
     def test_the_plugins_own_core_as_a_projects_copy(self):
         for name in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md"):
-            shutil.copy(os.path.join(ROOT, "plugin", "core", name), os.path.join(self.root, ".reverse-ponytail", "core"))
+            shutil.copy(os.path.join(ROOT, "plugin", "core", name), os.path.join(self.root, ".assent", "core"))
         self.put(LOCAL, LOCAL_TEXT.replace("kyes", "keys"))
         r = self.run_check()
         self.assertEqual((r.returncode, r.stdout), (0, ""), r.stdout + r.stderr)
 
 
 class CoresOwnRepository(Case):
-    """A repository whose plugin/core/WORKFLOW.md is the core, as reverse-ponytail's is, and keeps no copy."""
+    """A repository whose plugin/core/WORKFLOW.md is the core, as assent's is, and keeps no copy."""
 
     def setUp(self):
         super().setUp()
         for path in (CORE, BACKGROUNDS, CHANGES):
             os.remove(os.path.join(self.root, path))
-        self.put("plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+        self.put("plugin/core/WORKFLOW.md", "<!-- assent core 0.1.0 -->\n\n" + CORE_TEXT)
         self.put("plugin/core/WORKFLOW-BACKGROUND.md", BACKGROUNDS_TEXT)
         self.put("plugin/core/CHANGES.md", CHANGES_TEXT)
         self.put(LOCAL, LOCAL_TEXT.replace("core/WORKFLOW.md", "../plugin/core/WORKFLOW.md"))
@@ -199,7 +199,7 @@ class CoresOwnRepository(Case):
                                                      f"{CHANGES}: missing: setup writes it"])
 
     def test_a_byte_order_mark_on_its_own_core(self):
-        self.put("plugin/core/WORKFLOW.md", "\ufeff<!-- reverse-ponytail core 0.1.0 -->\n\n" + CORE_TEXT)
+        self.put("plugin/core/WORKFLOW.md", "\ufeff<!-- assent core 0.1.0 -->\n\n" + CORE_TEXT)
         r = self.run_check()
         self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in ../plugin/core/WORKFLOW.md\n")
 

@@ -1,9 +1,9 @@
-"""The core names no other project and no specific program (reverse-ponytail#83).
+"""The core names no other project and no specific program (assent#83).
 
 A project's copy of the core holds the rules, their backgrounds and the changelog. They name neither project the loop
 was taken from, nor a specific program or its world, and the backgrounds hold no bare issue number, which a reader
 would take for their own project's (issue83.decision.1, issue83.decision.5, issue83.decision.7, issue83.decision.10).
-Generic technology, the agents and plan doc tools the plugin runs on, and this repository's own `reverse-ponytail#N`
+Generic technology, the agents and plan doc tools the plugin runs on, and this repository's own `assent#N`
 stay.
 """
 
@@ -24,7 +24,7 @@ PROJECTS = re.compile(r"sd-webui-forge-model-manager|model[- ]manager|agent-revi
 PROGRAMS = re.compile(r"\bWebUIs?\b|\bForge\b")
 PROGRAMS_ANY_CASE = re.compile(r"(?<![\w.-])(?:Gradio|Civitai|ControlNet|LoRAs?|img2img|ESRGAN|VAE|DPM\+\+|AutoV\d*"
                                r"|Hires fix|Neovims?|nvim|noice)(?!\w)", re.I)
-# A bare issue number, in code too, with or without the export's backslash; `reverse-ponytail#N` is no bare one.
+# A bare issue number, in code too, with or without the export's backslash; `assent#N` is no bare one.
 BARE = re.compile(r"(?<![\w#/&-])\\?#\d+\b")
 
 

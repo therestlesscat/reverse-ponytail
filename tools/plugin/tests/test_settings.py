@@ -46,7 +46,7 @@ class Case(unittest.TestCase):
             with open(os.path.join(self.plugin, "adapters", name + ".md"), "w", encoding="utf-8") as f:
                 f.write("An adapter.\n")
         self.root = os.path.join(top, "project")
-        os.makedirs(os.path.join(self.root, ".reverse-ponytail"))
+        os.makedirs(os.path.join(self.root, ".assent"))
         subprocess.run(["git", "init", "-q", self.root], check=True, env=clean_env(), timeout=60)
 
     def tearDown(self):
@@ -221,7 +221,7 @@ class Command(Case):
     def test_it_prints_the_merged_result(self):
         self.put(C, GOOD)
         self.put(L, {"commands": {"gh": ["gh.exe"]}})
-        r = self.run_check(os.path.join(self.root, ".reverse-ponytail"))
+        r = self.run_check(os.path.join(self.root, ".assent"))
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(json.loads(r.stdout)["commands"]["gh"], ["gh", "gh.exe"])
         self.assertIn("settings check: 0 failures", r.stderr)
@@ -262,7 +262,7 @@ class Command(Case):
 
 
 class ThisRepository(unittest.TestCase):
-    """24h: reverse-ponytail on its own plugin. The local settings file is this machine's, git-ignored."""
+    """24h: assent on its own plugin. The local settings file is this machine's, git-ignored."""
 
     def test_its_settings_pass_the_check(self):
         merged, fails = settings.check(ROOT, os.path.join(ROOT, "plugin"))
@@ -274,7 +274,7 @@ class ThisRepository(unittest.TestCase):
     def test_claude_md_imports_its_own_core_the_local_workflow_and_the_settings(self):
         with open(os.path.join(ROOT, "CLAUDE.md"), encoding="utf-8") as f:
             imports = [line[1:].strip() for line in f if line.startswith("@")]
-        self.assertEqual(imports, ["plugin/core/LOOP.md", ".reverse-ponytail/WORKFLOW.md", C, L, "AGENTS.md"])
+        self.assertEqual(imports, ["plugin/core/LOOP.md", ".assent/WORKFLOW.md", C, L, "AGENTS.md"])
         for path in imports[:3]:
             self.assertTrue(os.path.isfile(os.path.join(ROOT, path)), path)
 
@@ -288,7 +288,7 @@ class ThisRepository(unittest.TestCase):
     def test_agents_md_sends_a_session_to_the_core_the_local_workflow_and_the_settings(self):
         with open(os.path.join(ROOT, "AGENTS.md"), encoding="utf-8") as f:
             named = [re.match(r"\d\. `([^`]+)`", line) for line in f]
-        self.assertEqual([m.group(1) for m in named if m], ["plugin/core/LOOP.md", ".reverse-ponytail/WORKFLOW.md", C])
+        self.assertEqual([m.group(1) for m in named if m], ["plugin/core/LOOP.md", ".assent/WORKFLOW.md", C])
 
     def test_git_ignores_the_local_settings_file(self):
         r = subprocess.run(["git", "-C", ROOT, "check-ignore", "-q", L], timeout=60, env=clean_env())

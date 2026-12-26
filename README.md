@@ -1,4 +1,4 @@
-# reverse-ponytail
+# assent
 
 A plugin for Claude Code and Codex that packages a human-governed development loop: plan, review, the owner's round, build, review, the owner's review, commit.
 
@@ -13,26 +13,26 @@ Add this repository as a plugin marketplace, then install the plugin from it.
 In Claude Code, from GitHub:
 
 ```sh
-claude plugin marketplace add therestlesscat/reverse-ponytail
-claude plugin install reverse-ponytail@reverse-ponytail
+claude plugin marketplace add therestlesscat/assent
+claude plugin install assent@assent
 ```
 
-An install whose marketplace was added as `therestlesscat/reverse-ponytail#rc` stays on `rc`. To move it to `main`, run `claude plugin marketplace remove reverse-ponytail`, which also uninstalls the plugin from every project, then the two commands above. An install made with `--scope project` or `--scope local` needs the same option on the second command again, run in its project.
+An install whose marketplace was added as `therestlesscat/assent#rc` stays on `rc`. To move it to `main`, run `claude plugin marketplace remove assent`, which also uninstalls the plugin from every project, then the two commands above. An install made with `--scope project` or `--scope local` needs the same option on the second command again, run in its project.
 
 In Codex, from GitHub:
 
 ```sh
-codex plugin marketplace add therestlesscat/reverse-ponytail
-codex plugin add reverse-ponytail@reverse-ponytail
+codex plugin marketplace add therestlesscat/assent
+codex plugin add assent@assent
 ```
 
-Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, choose reverse-ponytail's session-start hook and trust it. It takes effect in the next session you start. Codex asks for this again after every update of the plugin, as it trusts the plugin's files as a whole. Until it is trusted, Codex is not handed the project's workflow, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
+Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, choose assent's session-start hook and trust it. It takes effect in the next session you start. Codex asks for this again after every update of the plugin, as it trusts the plugin's files as a whole. Until it is trusted, Codex is not handed the project's workflow, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
 
 Either agent installs the `plugin/` folder only.
 
 What it needs on the machine:
 
-- Python 3.8 or newer. Every hook of the plugin, and every command but `reverse-ponytail-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the project's workflow and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and show to you, Codex after your first prompt. The launcher tells Windows' Python Install Manager not to install a Python; only the Install Manager's own configuration file or an administrator's policy overrides that.
+- Python 3.8 or newer. Every hook of the plugin, and every command but `assent-copy`, runs in it, started by a small launcher that finds it as `python3`, `python` or `py`, and passes over Windows' Microsoft Store alias and macOS's `/usr/bin/python3` before Apple's Command Line Tools are installed. Without it the plugin's hooks are off: the copy of the core is not replaced, Codex is not handed the project's workflow and reads the files `AGENTS.md` names instead, and setup's checks are skipped. The session's start says the hooks are off in one line, which both agents hand to the session and show to you, Codex after your first prompt. The launcher tells Windows' Python Install Manager not to install a Python; only the Install Manager's own configuration file or an administrator's policy overrides that.
 - On Windows, for Claude Code: [Git for Windows](https://git-scm.com/downloads/win), as Claude Code runs the plugin's hook in its Git Bash. Without it Claude Code uses PowerShell, which cannot start the hook: it fails at each session's start, so nothing under [At a session's start](#at-a-sessions-start) happens, and setup's copy and check commands do not run. The core itself still loads, through `CLAUDE.md`. Codex on Windows does not need Git Bash, only git.
 
 ## Updating
@@ -40,8 +40,8 @@ What it needs on the machine:
 In Claude Code the plugin is updated only when you ask, as automatic updates are off for a marketplace added this way. In the project:
 
 ```sh
-claude plugin marketplace update reverse-ponytail
-claude plugin update reverse-ponytail@reverse-ponytail
+claude plugin marketplace update assent
+claude plugin update assent@assent
 ```
 
 Then type `/reload-plugins`, or start Claude Code again: an open session keeps the version it loaded, also after `/clear`.
@@ -49,30 +49,30 @@ Then type `/reload-plugins`, or start Claude Code again: an open session keeps t
 Codex fetches a newer version by itself when it starts. To update without waiting for that:
 
 ```sh
-codex plugin marketplace upgrade reverse-ponytail
+codex plugin marketplace upgrade assent
 ```
 
 Then start a new session. After every update, trust the plugin's hook again with `/hooks`, as [Installing](#installing) says.
 
 ## Setting up a project
 
-Start setup in the project: `/reverse-ponytail:setup` in Claude Code, `$reverse-ponytail:setup` in Codex. An agent never starts it on its own.
+Start setup in the project: `/assent:setup` in Claude Code, `$assent:setup` in Codex. An agent never starts it on its own.
 
 Setup asks which plan doc each agent writes plans in, the command that runs the project's full test run with its time limit, and which spellings of git and gh this machine's sessions run besides plain `git` and `gh`. It then shows each file it would write, and writes it on a yes:
 
 | File | What it holds |
 | --- | --- |
-| `.reverse-ponytail/core/` | The copy of the core, `WORKFLOW.md`, `LOOP.md`, `WORKFLOW-BACKGROUND.md` and `CHANGES.md`, with its `LICENSE`, and the adapters chosen: the procedures for the test run and the plan doc |
-| `.reverse-ponytail/WORKFLOW.md` | The local workflow: the project's own rules, and the values of the core's settings, most of them still to be written |
-| `.reverse-ponytail/settings.json` | The values a tool reads: the adapters chosen, the test run's command and time limit |
-| `.reverse-ponytail/settings.local.json` | This machine's own spellings of git and gh, where there are any |
-| `.gitignore` | `.reverse-ponytail/settings.local.json`, the file for this machine's own values |
+| `.assent/core/` | The copy of the core, `WORKFLOW.md`, `LOOP.md`, `WORKFLOW-BACKGROUND.md` and `CHANGES.md`, with its `LICENSE`, and the adapters chosen: the procedures for the test run and the plan doc |
+| `.assent/WORKFLOW.md` | The local workflow: the project's own rules, and the values of the core's settings, most of them still to be written |
+| `.assent/settings.json` | The values a tool reads: the adapters chosen, the test run's command and time limit |
+| `.assent/settings.local.json` | This machine's own spellings of git and gh, where there are any |
+| `.gitignore` | `.assent/settings.local.json`, the file for this machine's own values |
 | `CLAUDE.md` | Lines that import the core's `LOOP.md`, the adapters, the local workflow and the settings, so Claude Code loads them whole |
 | `AGENTS.md` | A block at its start naming the same files, for a Codex session whose hooks are not trusted yet |
 
 Then it runs the settings check and the key check.
 
-A project whose `plugin/core/WORKFLOW.md` opens with the core's version line (`<!-- reverse-ponytail core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands the `LOOP.md` beside that file.
+A project whose `plugin/core/WORKFLOW.md` opens with the core's version line (`<!-- assent core ...`) is taken for the core's own repository, as this one is: setup makes no copy there, and the loading hook hands the `LOOP.md` beside that file.
 
 ## Working in the loop
 
@@ -90,14 +90,14 @@ What it costs: every session loads the core's `LOOP.md`, about 7 KB, with your l
 
 The plugin's loading hook runs at a session's start, after `/clear` and after each compaction, in both agents:
 
-- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.reverse-ponytail/core/`, the hook copies its `WORKFLOW.md`, its `LOOP.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md`, its license and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. You are told on screen, at every start until you commit it. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. Where `CLAUDE.md` still loads the whole core, the update that first brings `LOOP.md` tells the session so once, and you are told on screen: once in Codex, and in Claude Code at every start until `CLAUDE.md` names `LOOP.md` in its place, a line you change yourself or have setup change. Until then the project works as before. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
+- **A newer core replaces the copy.** When the plugin carries a newer core than the project's `.assent/core/`, the hook copies its `WORKFLOW.md`, its `LOOP.md`, its `WORKFLOW-BACKGROUND.md`, its `CHANGES.md`, its license and the adapters the project already has over the copy, and the session is told that the copy changed and is uncommitted. You are told on screen, at every start until you commit it. An older plugin changes nothing and says to update the plugin in that agent. Each session is given the changelog between the two versions. Where `CLAUDE.md` still loads the whole core, the update that first brings `LOOP.md` tells the session so once, and you are told on screen: once in Codex, and in Claude Code at every start until `CLAUDE.md` names `LOOP.md` in its place, a line you change yourself or have setup change. Until then the project works as before. An interactive Claude Code session reads the new copy with its first prompt; one started with its prompt (`claude -p`) read the old copy before the hook ran, and is told to ask for a `/clear` if its core is still the old one.
 - **Local rules a newer core touched.** When the core is newer than the version the local workflow's `Core:` line names, the hook reads the changelog's lines between the two and lists the local rules that name a rule, setting or adapter those lines added, changed or retired, or that were proposed for the core in an issue the newer core took in. The session puts each to you as remove, keep or reword, and raises the `Core:` line on your yes; until then every start lists them again.
-- **The note.** A session is told what it should know about the project's files: a missing copy of the core, in both agents; a missing `LOOP.md`, in Claude Code, where `CLAUDE.md` loads it; and, in a git worktree, which holds no git-ignored file, where the main checkout's `.reverse-ponytail/settings.local.json` is, which Codex is handed whole. With nothing to say, Claude Code is given no note.
+- **The note.** A session is told what it should know about the project's files: a missing copy of the core, in both agents; a missing `LOOP.md`, in Claude Code, where `CLAUDE.md` loads it; and, in a git worktree, which holds no git-ignored file, where the main checkout's `.assent/settings.local.json` is, which Codex is handed whole. With nothing to say, Claude Code is given no note.
 - **What you see.** What you have to act on is also shown on your screen, each time the hook runs, until it is dealt with, such as a copy of the core that is not committed, how many local rules may need a change, a missing copy, a copy that could not be replaced, in Claude Code a `CLAUDE.md` that still loads the whole core, a plugin older than the project's core, a failure of the hook itself. For example:
 
   ```
-  reverse-ponytail: the core's copy went from 0.22.0.121 to 0.23.0.122 and is not committed yet.
-    What changed: .reverse-ponytail/core/CHANGES.md
+  assent: the core's copy went from 0.22.0.121 to 0.23.0.122 and is not committed yet.
+    What changed: .assent/core/CHANGES.md
   ```
 
   Codex shows it after your first prompt. With nothing to act on, nothing is shown. Other uncommitted files are not mentioned, nor is a newer plugin that is published but not installed.
@@ -109,7 +109,7 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 
 ## Before `/clear`
 
-Type `/reverse-ponytail:learnings` in Claude Code, `$reverse-ponytail:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md` or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
+Type `/assent:learnings` in Claude Code, `$assent:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md` or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
 
 You can also ask an agent at any time to propose a rule for the core. It checks whether the rule belongs there, as the core's `rule.corefit` says, searches the issues already here, and shows you the issue's whole text before filing it.
 
@@ -119,4 +119,4 @@ The loop has the owner review each prepared commit before it is made. The plugin
 
 ## License
 
-MIT; see [LICENSE](LICENSE). A project's copy of the core carries the same license beside it, in `.reverse-ponytail/core/LICENSE`: setup puts it there, and a project set up before gets it with its next newer core, or by running setup again. It covers the files in that folder, not the project's own files.
+MIT; see [LICENSE](LICENSE). A project's copy of the core carries the same license beside it, in `.assent/core/LICENSE`: setup puts it there, and a project set up before gets it with its next newer core, or by running setup again. It covers the files in that folder, not the project's own files.

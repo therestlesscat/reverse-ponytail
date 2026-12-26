@@ -171,7 +171,7 @@ class Ledger(unittest.TestCase):
         for args in (["init", "-q"], ["add", "WORKFLOW.md"], ["commit", "-q", "-m", "fixture"]):
             subprocess.run(git + args, check=True, env=env, timeout=60)
         pin = subprocess.run(git + ["rev-parse", "HEAD"], check=True, env=env, capture_output=True, text=True).stdout.strip()
-        os.makedirs(os.path.join(root, ".reverse-ponytail"))
+        os.makedirs(os.path.join(root, ".assent"))
         with open(os.path.join(root, split.SETTINGS), "w", encoding="utf-8") as f:
             json.dump({"sources": {"fixture": clone}}, f)
         self.patch = mock.patch.dict(split.SOURCES, {"fixture": {"key": "fx", "file": "WORKFLOW.md", "pin": pin}}, clear=True)

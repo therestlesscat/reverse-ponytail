@@ -1,7 +1,7 @@
 """A project's settings (#24, part 3): the key table, its validator and the merge.
 
-A project keeps what a tool reads in .reverse-ponytail/settings.json, committed, and what is this
-machine's own in .reverse-ponytail/settings.local.json, git-ignored. The local file is merged into
+A project keeps what a tool reads in .assent/settings.json, committed, and what is this
+machine's own in .assent/settings.local.json, git-ignored. The local file is merged into
 the committed one: objects key by key, lists joined with duplicates dropped, any other value
 replaced; a local file cannot remove an item. Each file is checked against the key table on its
 own, so a failure names its file; a required key is looked for in the merged result.
@@ -15,8 +15,8 @@ import json
 import os
 import re
 
-COMMITTED = ".reverse-ponytail/settings.json"
-LOCAL = ".reverse-ponytail/settings.local.json"
+COMMITTED = ".assent/settings.json"
+LOCAL = ".assent/settings.local.json"
 NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 
 

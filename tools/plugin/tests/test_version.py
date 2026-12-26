@@ -38,7 +38,7 @@ class Repo:
         self.write("plugin/adapters/claude.md", "# Adapter\n")
         self.write("plugin/lib/load.py", "# the loader\n")
         self.write("README.md", "# probe\n")
-        self.write(".reverse-ponytail/WORKFLOW.md", "Core: 0.13.0, `plugin/core/WORKFLOW.md`.\n")
+        self.write(".assent/WORKFLOW.md", "Core: 0.13.0, `plugin/core/WORKFLOW.md`.\n")
         self.commit("base")
 
     def git(self, *args):
@@ -56,7 +56,7 @@ class Repo:
 
     def core(self, v, rule="- A rule.", newline=""):
         """The core at `v`, and the template's Core: line with it, as a core raise writes both."""
-        self.write("plugin/core/WORKFLOW.md", f"<!-- reverse-ponytail core {v} -->\n# The core\n\n{rule}\n", newline)
+        self.write("plugin/core/WORKFLOW.md", f"<!-- assent core {v} -->\n# The core\n\n{rule}\n", newline)
         self.template(v)
 
     def template(self, v):
@@ -226,7 +226,7 @@ class Check(unittest.TestCase):
 
     def test_a_commit_that_raises_only_the_core_line_of_the_local_workflow_passes(self):
         sha = self.repo.switch()
-        self.repo.write(".reverse-ponytail/WORKFLOW.md", f"Core: 0.13.0.{self.repo.next() - 1}, `plugin/core/WORKFLOW.md`.\n")
+        self.repo.write(".assent/WORKFLOW.md", f"Core: 0.13.0.{self.repo.next() - 1}, `plugin/core/WORKFLOW.md`.\n")
         self.assertEqual(self.committed(), [])
         self.assertEqual(version.state(self.repo.root, "HEAD")[2], version.state(self.repo.root, sha)[2])
 
@@ -472,9 +472,9 @@ class Check(unittest.TestCase):
         self.repo.manifest(f"0.14.0.{n}")
         self.repo.core(f"0.14.0.{n}")
         self.repo.changes(f"0.14.0.{n}")
-        self.repo.write("plugin/core/LOOP.md", f"<!-- reverse-ponytail core 0.14.0.{n} -->\n")
+        self.repo.write("plugin/core/LOOP.md", f"<!-- assent core 0.14.0.{n} -->\n")
         self.assertEqual(self.staged(), [])
-        self.repo.write("plugin/core/LOOP.md", "<!-- reverse-ponytail core 0.13.0 -->\n")
+        self.repo.write("plugin/core/LOOP.md", "<!-- assent core 0.13.0 -->\n")
         self.assertRefused(self.staged(), f"plugin/core/LOOP.md's version line is 0.13.0, not the core's version, 0.14.0.{n}")
 
     def test_a_core_file_brought_back_to_the_root_is_refused(self):
@@ -531,7 +531,7 @@ class Check(unittest.TestCase):
         self.repo.commit("the check")
         n = self.repo.next()
         self.repo.switch()
-        self.repo.write(".reverse-ponytail/WORKFLOW.md", f"Core: 0.13.0.{n}, `plugin/core/WORKFLOW.md`.\n")
+        self.repo.write(".assent/WORKFLOW.md", f"Core: 0.13.0.{n}, `plugin/core/WORKFLOW.md`.\n")
         tip = self.repo.commit("Core: line")
         self.assertEqual(version.pushed(self.repo.root, tip, base), [])
 

@@ -2,7 +2,7 @@
 
 Core: 0.1.0, the core this draft was written against.
 
-A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's core: what the core took out of the project's WORKFLOW.md as the project's own (#3).
+A draft of sd-webui-forge-model-manager's local workflow on assent's core: what the core took out of the project's WORKFLOW.md as the project's own (#3).
 
 ## Settings
 
@@ -33,8 +33,8 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 ### Where these come from
 
 - **[localrule.2.librarycases](#localrule.2.librarycases): a library's cases and its ids.** model-manager's rule 1.7 asked an issue for how many cases one library has, and had its draft searched for ids, as an issue names no image, model or version from the owner's library. Both are this project's; the core's [rule.issuetext](../../plugin/core/WORKFLOW.md#rule.issuetext) keeps the rest of that rule for any project.
-- **[localrule.11.outsidepr](#localrule.11.outsidepr): an outside pull request goes in as theirs.** model-manager's rule 1.9, with the core's sentence on its plan in chat (reverse-ponytail#34). The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
-- **[localrule.15.labels](#localrule.15.labels): labels.** model-manager's rules 1.6 and 1.8. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.11.outsidepr](#localrule.11.outsidepr): an outside pull request goes in as theirs.** model-manager's rule 1.9, with the core's sentence on its plan in chat (assent#34). The core held it until core 0.17.0.116, which leaves it to each project (assent#61).
+- **[localrule.15.labels](#localrule.15.labels): labels.** model-manager's rules 1.6 and 1.8. The core held it until core 0.20.0.119, which leaves it to each project (assent#63).
 
 ## 2. Write the plan
 
@@ -64,7 +64,7 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 - **[localrule.6.library](#localrule.6.library): the owner's library.** model-manager's rule 5.4 kept the owner's models, images and prompts, and Civitai's names for them, out of public text, and set where a path starts in a WebUI. The core keeps personal information and paths out for any project; the library and the WebUIs are this project's.
 - **[localrule.7.playwright](#localrule.7.playwright): Playwright.** model-manager's rule 5.14 asked for Playwright each time, as its `AGENTS.md` does. The core says when a live check runs, and how it runs is the project's.
 - **[localrule.8.checkmodels](#localrule.8.checkmodels): models by name.** model-manager's rule 5.17 named the models a check uses. The core names the files and whatever else a check uses.
-- **[localrule.17.factual](#localrule.17.factual): factual comments.** model-manager's rule 5.16. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.17.factual](#localrule.17.factual): factual comments.** model-manager's rule 5.16. The core held it until core 0.20.0.119, which leaves it to each project (assent#63).
 
 ## 6. Prepare the commit
 
@@ -75,10 +75,10 @@ A draft of sd-webui-forge-model-manager's local workflow on reverse-ponytail's c
 
 ### Where these come from
 
-- **[localrule.12.noattribution](#localrule.12.noattribution): no attribution.** model-manager's rule 6.8, with agent-review.nvim's list of what attribution is. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
-- **[localrule.13.issuewords](#localrule.13.issuewords): refs and fixes.** model-manager's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
-- **[localrule.14.versions](#localrule.14.versions): versions.** model-manager's rules 2.3, 2.18, 6.2, 6.14, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
-- **[localrule.16.identity](#localrule.16.identity): the project's identity.** model-manager's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.12.noattribution](#localrule.12.noattribution): no attribution.** model-manager's rule 6.8, with agent-review.nvim's list of what attribution is. The core held it until core 0.17.0.116, which leaves it to each project (assent#61).
+- **[localrule.13.issuewords](#localrule.13.issuewords): refs and fixes.** model-manager's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (assent#61).
+- **[localrule.14.versions](#localrule.14.versions): versions.** model-manager's rules 2.3, 2.18, 6.2, 6.14, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (assent#63).
+- **[localrule.16.identity](#localrule.16.identity): the project's identity.** model-manager's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (assent#63).
 
 ## 7. Build review
 

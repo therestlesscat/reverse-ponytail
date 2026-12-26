@@ -1,5 +1,6 @@
 work/
 .claude/settings.local.json
-.reverse-ponytail/sources.local.json
+.assent/sources.local.json
 __pycache__/
-.reverse-ponytail/settings.local.json
+.assent/settings.local.json
+.reverse-ponytail/*.local.json

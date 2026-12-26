@@ -1,7 +1,7 @@
 #!/bin/bash
 # Setup's copy of one of the plugin's files into the project (#24, part 7).
 #
-#     reverse-ponytail-copy <file in the plugin> <destination in the project>
+#     assent-copy <file in the plugin> <destination in the project>
 #
 # Claude Code puts a plugin's bin/ on its shell's PATH, and refuses a cp that names the plugin's own
 # folder as an edit of a sensitive file; this names only the project's path. The file is given
@@ -11,7 +11,7 @@
 # or a leading /. A link inside the project is followed. Exit 1 on a refusal.
 
 plugin=$(cd "$(dirname "$0")/.." && pwd) || exit 1
-fail() { printf 'reverse-ponytail-copy: %s\n' "$1" >&2; exit 1; }
+fail() { printf 'assent-copy: %s\n' "$1" >&2; exit 1; }
 [ $# -eq 2 ] || fail "give a file in the plugin and a destination in the project"
 src=$1 dest=$2
 top=$(git rev-parse --show-toplevel 2>/dev/null) && cd "$top" || fail "no git project here"

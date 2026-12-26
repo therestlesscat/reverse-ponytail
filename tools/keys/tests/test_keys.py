@@ -30,7 +30,7 @@ LOCAL = """# Local workflow
 - <a id="localrule.2.card"></a>**localrule.2.card:** As [localrule.1.mat](#localrule.1.mat), and `setting.benchmat`. Not checked: `ar.rule.6.11`, `issue1.decision.15`.
 """
 
-GOOD = {"WORKFLOW.md": CORE, ".reverse-ponytail/WORKFLOW.md": LOCAL}
+GOOD = {"WORKFLOW.md": CORE, ".assent/WORKFLOW.md": LOCAL}
 
 
 def found(texts, before=None):
@@ -68,21 +68,21 @@ class Failures(unittest.TestCase):
         self.assertIn("rule.gauge also defined in WORKFLOW.md line 4", found(texts))
         twice = LOCAL + '- <a id="localrule.1.mat"></a>**localrule.1.mat:** Again.\n'
         self.assertIn("localrule.1.mat defined twice in this file (line 3)",
-                      found(dict(GOOD, **{".reverse-ponytail/WORKFLOW.md": twice})))
+                      found(dict(GOOD, **{".assent/WORKFLOW.md": twice})))
         other = '- <a id="localrule.1.mat"></a>**localrule.1.mat:** A draft of its own.\n'
         self.assertEqual(found(dict(GOOD, **{"drafts/project/WORKFLOW.md": other})), [])
 
     def test_3_a_reference_that_reaches_nothing(self):
         cases = [
             ("WORKFLOW.md", "(#rule.gauge)", "(#rule.gaug)", "rule.gaug is not defined in this file"),
-            (".reverse-ponytail/WORKFLOW.md", "(../WORKFLOW.md#rule.drybench)", "(WORKFLOW.md#rule.drybench)",
+            (".assent/WORKFLOW.md", "(../WORKFLOW.md#rule.drybench)", "(WORKFLOW.md#rule.drybench)",
              "rule.drybench is not defined in WORKFLOW.md"),
-            (".reverse-ponytail/WORKFLOW.md", "`setting.benchmat`", "`setting.benchmats`",
+            (".assent/WORKFLOW.md", "`setting.benchmat`", "`setting.benchmats`",
              "setting.benchmats is not defined in anywhere"),
-            ("WORKFLOW.md", "(#rule.gauge)", "(.reverse-ponytail/WORKFLOW.md#rule.gauge)",
-             "rule.gauge is not defined in .reverse-ponytail/WORKFLOW.md"),
+            ("WORKFLOW.md", "(#rule.gauge)", "(.assent/WORKFLOW.md#rule.gauge)",
+             "rule.gauge is not defined in .assent/WORKFLOW.md"),
         ]
-        cases.append((".reverse-ponytail/WORKFLOW.md", "(#localrule.1.mat)", "(#rule.gauge)",
+        cases.append((".assent/WORKFLOW.md", "(#localrule.1.mat)", "(#rule.gauge)",
                       "rule.gauge is not defined in this file"))
         for path, old, new, words in cases:
             with self.subTest(new=new):
@@ -125,7 +125,7 @@ class Failures(unittest.TestCase):
                 self.assertIn(f"{bad}: not lower-case parts joined by dots, its name one word", [w for _, _, w in got])
 
     def test_6_a_local_rule_number_used_twice(self):
-        got = self.broken(".reverse-ponytail/WORKFLOW.md", "localrule.2.card", "localrule.1.card")
+        got = self.broken(".assent/WORKFLOW.md", "localrule.2.card", "localrule.1.card")
         self.assertIn("local rule number 1 used twice: localrule.1.mat and localrule.1.card", [w for _, _, w in got])
 
     def test_a_fence_closes_only_on_its_own_kind_and_may_be_indented(self):
@@ -143,7 +143,7 @@ class Failures(unittest.TestCase):
     def test_fenced_code_and_other_keys_are_not_read(self):
         self.assertEqual([d.key for d in check.definitions("WORKFLOW.md", CORE)],
                          ["rule.drybench", "rule.gauge", "setting.benchmat"])
-        self.assertEqual({r.key for r in check.references(".reverse-ponytail/WORKFLOW.md", LOCAL)},
+        self.assertEqual({r.key for r in check.references(".assent/WORKFLOW.md", LOCAL)},
                          {"rule.drybench", "localrule.1.mat", "setting.benchmat"})
 
 
@@ -234,10 +234,10 @@ class Backgrounds(unittest.TestCase):
     def test_a_local_anchor_gone_while_the_cores_of_that_name_stays(self):
         # Each backgrounds file's anchors are its own: one taken away is named, though the other file keeps its name.
         local_bg = '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n'
-        before_texts = {"WORKFLOW.md": BG_CORE, "WORKFLOW-BACKGROUND.md": BG, ".reverse-ponytail/WORKFLOW-BACKGROUND.md": local_bg}
+        before_texts = {"WORKFLOW.md": BG_CORE, "WORKFLOW-BACKGROUND.md": BG, ".assent/WORKFLOW-BACKGROUND.md": local_bg}
         before = {check.identity(d): d for path, text in before_texts.items() for d in check.definitions(path, text)}
-        after = dict(before_texts, **{".reverse-ponytail/WORKFLOW-BACKGROUND.md": "# Local backgrounds\n\n## 1. Start\n"})
-        self.assertIn((".reverse-ponytail/WORKFLOW-BACKGROUND.md", 3,
+        after = dict(before_texts, **{".assent/WORKFLOW-BACKGROUND.md": "# Local backgrounds\n\n## 1. Start\n"})
+        self.assertIn((".assent/WORKFLOW-BACKGROUND.md", 3,
                        "background.start, defined before, is no longer defined: retire it in place"),
                       check.failures(after, before))
 
@@ -254,10 +254,10 @@ class Backgrounds(unittest.TestCase):
         local_bg = ('# Local backgrounds\n\n<a id="background.loop"></a>\n\n## The loop\n\n'
                     '- **[localrule.1.mat](WORKFLOW.md#localrule.1.mat): a mat.** A case.\n'
                     '- **[localrule.2.card](WORKFLOW.md#localrule.2.card): a card.** Another.\n')
-        texts = {".reverse-ponytail/WORKFLOW.md": local, ".reverse-ponytail/WORKFLOW-BACKGROUND.md": local_bg}
+        texts = {".assent/WORKFLOW.md": local, ".assent/WORKFLOW-BACKGROUND.md": local_bg}
         self.assertEqual([w for _, _, w in check.pointer_failures(texts)],
                          ["localrule.2.card has no pointer to its backgrounds: end it with Background: background.loop"])
-        texts[".reverse-ponytail/WORKFLOW.md"] = local.replace("[the loop]", "[step 1]")
+        texts[".assent/WORKFLOW.md"] = local.replace("[the loop]", "[step 1]")
         self.assertIn("localrule.1.mat's pointer calls background.loop [step 1], but that section is [the loop]",
                       [w for _, _, w in check.pointer_failures(texts)])
 
@@ -281,15 +281,15 @@ class Backgrounds(unittest.TestCase):
     def test_a_backgrounds_files_anchors_are_its_own(self):
         # The same step name in the core's file and a local one is no second definition.
         texts = {"WORKFLOW.md": BG_CORE, "WORKFLOW-BACKGROUND.md": BG,
-                 ".reverse-ponytail/WORKFLOW.md": "# Local\n",
-                 ".reverse-ponytail/WORKFLOW-BACKGROUND.md": '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n'}
+                 ".assent/WORKFLOW.md": "# Local\n",
+                 ".assent/WORKFLOW-BACKGROUND.md": '# Local backgrounds\n\n<a id="background.start"></a>\n\n## 1. Start\n'}
         self.assertNotIn("background.start", " ".join(w for _, _, w in check.failures(texts, {})))
 
     def test_this_repositorys_pointers_hold(self):
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
         texts = {}
-        for p in ("plugin/core/WORKFLOW.md", "plugin/core/WORKFLOW-BACKGROUND.md", ".reverse-ponytail/WORKFLOW.md",
-                  ".reverse-ponytail/WORKFLOW-BACKGROUND.md"):
+        for p in ("plugin/core/WORKFLOW.md", "plugin/core/WORKFLOW-BACKGROUND.md", ".assent/WORKFLOW.md",
+                  ".assent/WORKFLOW-BACKGROUND.md"):
             with open(os.path.join(root, p), encoding="utf-8") as f:
                 texts[p] = f.read()
         self.assertEqual(check.pointer_failures(texts), [])
@@ -300,7 +300,7 @@ class Backgrounds(unittest.TestCase):
         # those of 2026-12-16 two, those after #67 one, and those after #83 one; #88 adds localrule.57.proposalbatch;
         # the learnings after #28 and #49 add localrule.58.testparts; those after #98, localrule.59.noblanklines; those
         # after #100, localrule.60.unknownusers and localrule.61.whenneeded.
-        local = texts[".reverse-ponytail/WORKFLOW.md"].split("\n")
+        local = texts[".assent/WORKFLOW.md"].split("\n")
         self.assertEqual(sum(1 for line in local if " Background: [" in line), 51)
         self.assertTrue(any("[the loop](WORKFLOW-BACKGROUND.md#background.loop)" in line for line in local))
 
@@ -432,7 +432,7 @@ class Modes(unittest.TestCase):
         self.assertEqual(len(self.loop(self.LOOP + "x" * (room + 1))), 1)
 
     def test_a_rule_changed_with_no_changelog_line_fails_the_commit(self):
-        core = "<!-- reverse-ponytail core 0.1.0 -->\n" + CORE
+        core = "<!-- assent core 0.1.0 -->\n" + CORE
         self.write("plugin/core/WORKFLOW.md", core)
         self.git("add", ".")
         self.git("commit", "-q", "-m", "versioned")
@@ -457,12 +457,12 @@ From 0.2.0 on, each line names its key first; this paragraph names [rule.gauge](
 
 ## 0.3.0
 
-- Retired [rule.gauge](WORKFLOW.md#rule.gauge): read once now, as [rule.drybench](WORKFLOW.md#rule.drybench) says. From reverse-ponytail#9.
-- Background [rule.drybench](WORKFLOW.md#rule.drybench): a case added. From reverse-ponytail#9.
+- Retired [rule.gauge](WORKFLOW.md#rule.gauge): read once now, as [rule.drybench](WORKFLOW.md#rule.drybench) says. From assent#9.
+- Background [rule.drybench](WORKFLOW.md#rule.drybench): a case added. From assent#9.
 
 ## 0.2.0
 
-Added [setting.benchmat](WORKFLOW.md#setting.benchmat): the mat. From reverse-ponytail#5.
+Added [setting.benchmat](WORKFLOW.md#setting.benchmat): the mat. From assent#5.
 
 ```markdown
 - Changed the example in a fence is not read.
@@ -506,7 +506,7 @@ class Changelog(unittest.TestCase):
         self.assertEqual([n for n, _ in got], [8])
 
     def test_a_newer_version_with_no_line_fails(self):
-        got = self.broken("Added [setting.benchmat](WORKFLOW.md#setting.benchmat): the mat. From reverse-ponytail#5.", "The mat was added.")
+        got = self.broken("Added [setting.benchmat](WORKFLOW.md#setting.benchmat): the mat. From assent#5.", "The mat was added.")
         self.assertEqual(got, [(10, "version 0.2.0 has no Added, Changed, Retired or Background line")])
 
     def test_a_heading_that_is_no_version_ends_the_version_above(self):
@@ -529,10 +529,10 @@ class Changelog(unittest.TestCase):
 class Unlogged(unittest.TestCase):
     """#33: a rule the core changes is named in CHANGES.md under its raised version."""
 
-    BASE = ('<!-- reverse-ponytail core 0.1.0 -->\n# The loop\n\n'
+    BASE = ('<!-- assent core 0.1.0 -->\n# The loop\n\n'
             '- <a id="rule.one"></a>**rule.one:** One.\n- <a id="rule.two"></a>**rule.two:** Two.\n')
     NOW = BASE.replace("0.1.0", "0.2.0").replace("**rule.one:** One.", "**rule.one:** One, and more.")
-    LOG = "# Changes\n\n## 0.2.0\n\n- Changed [rule.one](WORKFLOW.md#rule.one): more. From reverse-ponytail#1.\n\n## 0.1.0\n"
+    LOG = "# Changes\n\n## 0.2.0\n\n- Changed [rule.one](WORKFLOW.md#rule.one): more. From assent#1.\n\n## 0.1.0\n"
 
     def test_a_changed_rule_its_version_names_passes(self):
         self.assertEqual(check.unlogged(self.NOW, self.LOG, self.BASE), [])
@@ -544,12 +544,12 @@ class Unlogged(unittest.TestCase):
     POINTED = " Background: [step 1](WORKFLOW-BACKGROUND.md#background.takeissue)."
 
     def test_a_pointer_alone_named_as_a_code_span_of_a_background_line_passes(self):
-        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.one](WORKFLOW.md#rule.one), `rule.two`: cases.")
+        log = self.LOG.replace("From assent#1.", "From assent#1.\n- Background [rule.one](WORKFLOW.md#rule.one), `rule.two`: cases.")
         self.assertEqual(check.unlogged(self.NOW.replace("Two.", "Two." + self.POINTED), log, self.BASE), [])
 
     def test_changed_words_named_only_in_a_background_line_fail(self):
         # The update check reads no Background line, so a local rule naming rule.two would not be listed.
-        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.two](WORKFLOW.md#rule.two): a case.")
+        log = self.LOG.replace("From assent#1.", "From assent#1.\n- Background [rule.two](WORKFLOW.md#rule.two): a case.")
         got = check.unlogged(self.NOW.replace("Two.", "Two, too." + self.POINTED), log, self.BASE)
         self.assertEqual(len(got), 1)
         self.assertIn("rule.two's words changed in the core, and no Added, Changed or Retired line under 0.2.0 has it as its first key", got[0][2])
@@ -563,7 +563,7 @@ class Unlogged(unittest.TestCase):
 
     def test_an_added_rule_named_only_in_a_background_line_fails(self):
         now = self.NOW.replace("Two.\n", "Two.\n- <a id=\"rule.three\"></a>**rule.three:** Three.\n")
-        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.three](WORKFLOW.md#rule.three): a case.")
+        log = self.LOG.replace("From assent#1.", "From assent#1.\n- Background [rule.three](WORKFLOW.md#rule.three): a case.")
         got = check.unlogged(now, log, self.BASE)
         self.assertEqual(len(got), 1)
         self.assertIn("rule.three's words changed", got[0][2])
@@ -571,7 +571,7 @@ class Unlogged(unittest.TestCase):
     def test_a_pointer_that_names_one_more_step_is_a_pointer_alone(self):
         base = self.BASE.replace("Two.", "Two." + self.POINTED)
         now = self.NOW.replace("Two.", "Two." + self.POINTED.replace(").", "), [step 2](WORKFLOW-BACKGROUND.md#background.writeplan)."))
-        log = self.LOG.replace("From reverse-ponytail#1.", "From reverse-ponytail#1.\n- Background [rule.two](WORKFLOW.md#rule.two): a case in step 2.")
+        log = self.LOG.replace("From assent#1.", "From assent#1.\n- Background [rule.two](WORKFLOW.md#rule.two): a case in step 2.")
         self.assertEqual(check.unlogged(now, log, base), [])
 
     def test_a_pointer_alone_named_in_no_line_fails(self):

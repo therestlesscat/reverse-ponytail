@@ -1,4 +1,4 @@
-<!-- reverse-ponytail core 0.27.1.160 -->
+<!-- assent core 0.27.2.162 -->
 # The loop: from an issue to a commit
 Every change goes through these steps, in this order. This file is what a session always holds: the steps, and the rules that hold at any moment. Each step's own rules are in `WORKFLOW.md`, beside this file, which no session loads. A number in a rule is a default: the local workflow may set another. The plan doc is a Claude Doc in Claude Code and a ChatGPT Page in Codex, which does what a rule says of a tab, a revision or an export by its own means.
 
@@ -22,7 +22,7 @@ An agent that reviews reads the sections of what it reviews: [loop.writeplan](WO
 
 A rule is named by its key, such as `rule.explicityes`; a search of `WORKFLOW.md` for the key finds it. The case it was learned from is in `WORKFLOW-BACKGROUND.md`: read it before acting on a case the rule's words leave open, or asking the owner about one.
 
-The project's own rules, and the values of the settings and adapters, are in `.reverse-ponytail/WORKFLOW.md`.
+The project's own rules, and the values of the settings and adapters, are in `.assent/WORKFLOW.md`.
 ## At any moment
 Each of these is a rule of `WORKFLOW.md` in short; where the two differ, that file holds.
 - **rule.askfirst:** No code change unless asked. Say what you are about to change, and ask, before changing it. Suggest improvements only when invited.

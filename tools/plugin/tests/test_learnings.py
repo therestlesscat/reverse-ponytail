@@ -59,7 +59,7 @@ class Skill(unittest.TestCase):
         self.assertIn(f"{MANIFEST['repository']} are searched", rule)
         self.assertIn("(#rule.corefit)", rule)
         self.assertIn("rule.corefit", CORE_KEYS)
-        self.assertIn('"Proposed for core: reverse-ponytail#N."', rule)
+        self.assertIn('"Proposed for core: assent#N."', rule)
         # What goes public is seen first, mid-task too.
         self.assertIn("quoted whole with the local rule's text, and posted only once the owner says yes", rule)
 
@@ -79,8 +79,8 @@ class Skill(unittest.TestCase):
         self.assertIn("The plugin's learnings skill runs these steps, in both agents.", CORE)
         for path in (os.path.join(PLUGIN, "skills", "setup", "SKILL.md"), os.path.join(ROOT, "README.md")):
             text = read(path)
-            self.assertIn("`/reverse-ponytail:learnings`", text, path)
-            self.assertIn("`$reverse-ponytail:learnings`", text, path)
+            self.assertIn("`/assent:learnings`", text, path)
+            self.assertIn("`$assent:learnings`", text, path)
 
 
 if __name__ == "__main__":

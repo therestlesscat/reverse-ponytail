@@ -1,4 +1,4 @@
-# reverse-ponytail's launcher for Codex on Windows (#17): finds a Python 3.8 or newer and runs
+# assent's launcher for Codex on Windows (#17): finds a Python 3.8 or newer and runs
 # plugin/lib/<name>.py with it, the hook's input and the other arguments passed through. Everywhere
 # else run.sh does this, in Claude Code on Windows too, which runs it in Git Bash (#28).
 #
@@ -9,7 +9,7 @@
 # Installer's redirector, of the Microsoft.DesktopAppInstaller package, runs no Python and is passed
 # over; a packaged Python's alias is tried like any other. Python runs as a plain statement, never
 # captured or piped, which would re-encode its output. Without a Python it fails open as run.sh does.
-# REVERSE_PONYTAIL_TEST_FSUTIL names a file holding fsutil's output, for the launcher's own tests.
+# ASSENT_TEST_FSUTIL names a file holding fsutil's output, for the launcher's own tests.
 
 $what = $args[0]
 $rest = @($args | Select-Object -Skip 1)
@@ -22,7 +22,7 @@ $check = 'import sys; ok = sys.version_info >= (3, 8); sys.stdout.write(sys.exec
 
 function Test-Redirector($path) {
   if ($path -notmatch '\\WindowsApps\\') { return $false }
-  $lines = if ($env:REVERSE_PONYTAIL_TEST_FSUTIL) { Get-Content $env:REVERSE_PONYTAIL_TEST_FSUTIL } else { fsutil reparsepoint query $path }
+  $lines = if ($env:ASSENT_TEST_FSUTIL) { Get-Content $env:ASSENT_TEST_FSUTIL } else { fsutil reparsepoint query $path }
   $bytes = foreach ($l in $lines) {
     if ($l -match '^[0-9a-f]{4}:\s+((?:[0-9a-f]{2}\s+)+)') { $Matches[1].Trim() -split '\s+' | ForEach-Object { [Convert]::ToByte($_, 16) } }
   }
@@ -49,10 +49,10 @@ if ($found) {
   $env:PYTHONUTF8 = '1'
   $env:PYTHONDONTWRITEBYTECODE = '1'
   $exe, $pre = $found
-  try { & $exe @pre (Join-Path $lib "$what.py") @rest } catch { [Console]::Error.WriteLine("reverse-ponytail: $exe could not be started: $_"); exit 1 }
+  try { & $exe @pre (Join-Path $lib "$what.py") @rest } catch { [Console]::Error.WriteLine("assent: $exe could not be started: $_"); exit 1 }
   exit $LASTEXITCODE
 }
-$off = "reverse-ponytail: the plugin's hooks are off: no Python 3.8 or newer was found as python3, python or py. Install Python 3, then start a new session."
+$off = "assent: the plugin's hooks are off: no Python 3.8 or newer was found as python3, python or py. Install Python 3, then start a new session."
 if ($what -eq 'load') {
   [Console]::Out.Write("{`"systemMessage`": `"$off`", `"hookSpecificOutput`": {`"hookEventName`": `"SessionStart`", `"additionalContext`": `"$off`"}}`n")
 } elseif ($what -in @('check-settings', 'check-keys')) {

@@ -2,7 +2,7 @@
 
 Core: 0.1.0, the core this draft was written against.
 
-A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what the core took out of the project's WORKFLOW.md as the project's own (#3).
+A draft of agent-review.nvim's local workflow on assent's core: what the core took out of the project's WORKFLOW.md as the project's own (#3).
 
 ## Settings
 
@@ -32,7 +32,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ### Where these come from
 
 - **[localrule.3.testedon](#localrule.3.testedon): which version.** Where model-manager's rule 1.8 asked on which version an issue was tested, agent-review.nvim's asked on which Neovim and which agent. The core keeps "which version"; for this project, that is the two.
-- **[localrule.16.labels](#localrule.16.labels): labels.** agent-review.nvim's rules 1.6 and 1.8. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.16.labels](#localrule.16.labels): labels.** agent-review.nvim's rules 1.6 and 1.8. The core held it until core 0.20.0.119, which leaves it to each project (assent#63).
 
 ## 2. Write the plan
 
@@ -56,7 +56,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ### Where these come from
 
 - **[localrule.6.checkkeys](#localrule.6.checkkeys): keys by name.** agent-review.nvim's rule 5.17 named the keys a check presses. The core names the files and whatever else a check uses.
-- **[localrule.18.factual](#localrule.18.factual): factual comments.** agent-review.nvim's rule 5.16. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.18.factual](#localrule.18.factual): factual comments.** agent-review.nvim's rule 5.16. The core held it until core 0.20.0.119, which leaves it to each project (assent#63).
 
 ## 6. Prepare the commit
 
@@ -71,11 +71,11 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 ### Where these come from
 
 - **[localrule.7.windowsmodes](#localrule.7.windowsmodes): file modes.** agent-review.nvim's rule 6.15 said how its trees take each file's mode, as the drive its repository is on shows every file as executable. The core's rule of cutting trees is the rest.
-- **[localrule.11.noattribution](#localrule.11.noattribution): no attribution.** agent-review.nvim's rule 6.8. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
-- **[localrule.12.issuewords](#localrule.12.issuewords): refs and fixes.** agent-review.nvim's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (reverse-ponytail#61).
-- **[localrule.13.versions](#localrule.13.versions): versions.** agent-review.nvim's rules 2.3, 2.18, 6.2, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (reverse-ponytail#63).
-- **[localrule.17.identity](#localrule.17.identity): the project's identity.** agent-review.nvim's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (reverse-ponytail#63).
-- **[localrule.19.breakscript](#localrule.19.breakscript): break scripts.** agent-review.nvim's rule 6.14. The core's rule held it until core 0.21.0.120 (reverse-ponytail#63).
+- **[localrule.11.noattribution](#localrule.11.noattribution): no attribution.** agent-review.nvim's rule 6.8. The core held it until core 0.17.0.116, which leaves it to each project (assent#61).
+- **[localrule.12.issuewords](#localrule.12.issuewords): refs and fixes.** agent-review.nvim's rule 6.12. The core held it until core 0.17.0.116, which leaves it to each project (assent#61).
+- **[localrule.13.versions](#localrule.13.versions): versions.** agent-review.nvim's rules 2.3, 2.18, 6.2, 7.1 and 8.5. The core asked for a version on each commit until core 0.18.0.117, which leaves it to each project (assent#63).
+- **[localrule.17.identity](#localrule.17.identity): the project's identity.** agent-review.nvim's rule 6.7. The core held it until core 0.20.0.119, which leaves it to each project (assent#63).
+- **[localrule.19.breakscript](#localrule.19.breakscript): break scripts.** agent-review.nvim's rule 6.14. The core's rule held it until core 0.21.0.120 (assent#63).
 
 ## 7. Build review
 
@@ -95,7 +95,7 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 ### Where these come from
 
-- **[localrule.14.references](#localrule.14.references): the README's References.** agent-review.nvim's rule 9.3. The core held it until core 0.19.0.118, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.14.references](#localrule.14.references): the README's References.** agent-review.nvim's rule 9.3. The core held it until core 0.19.0.118, which leaves it to each project (assent#63).
 
 ## A. Agents in the loop
 
@@ -103,4 +103,4 @@ A draft of agent-review.nvim's local workflow on reverse-ponytail's core: what t
 
 ### Where these come from
 
-- **[localrule.15.tmux](#localrule.15.tmux): tmux servers.** agent-review.nvim's rule A.6. The core held it until core 0.19.0.118, which leaves it to each project (reverse-ponytail#63).
+- **[localrule.15.tmux](#localrule.15.tmux): tmux servers.** agent-review.nvim's rule A.6. The core held it until core 0.19.0.118, which leaves it to each project (assent#63).

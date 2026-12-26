@@ -9,17 +9,17 @@ the core define or name holds together.
 
 Run in the project: its root is the top folder git finds there. It reads four files from the
 working tree, tracked or not, as setup runs it before they are committed:
-.reverse-ponytail/WORKFLOW.md, .reverse-ponytail/core/WORKFLOW.md,
-.reverse-ponytail/core/WORKFLOW-BACKGROUND.md (#27) and .reverse-ponytail/core/CHANGES.md - nothing
-of the project's own, and no adapter, as adapters hold no anchors. In reverse-ponytail itself, which
+.assent/WORKFLOW.md, .assent/core/WORKFLOW.md,
+.assent/core/WORKFLOW-BACKGROUND.md (#27) and .assent/core/CHANGES.md - nothing
+of the project's own, and no adapter, as adapters hold no anchors. In assent itself, which
 keeps no copy, the core's own WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md in plugin/core/ stand for
-it (#64): there .reverse-ponytail/core/ is missing and plugin/core/WORKFLOW.md opens with the core's version line. A copy, where there is one, wins.
+it (#64): there .assent/core/ is missing and plugin/core/WORKFLOW.md opens with the core's version line. A copy, where there is one, wins.
 
 It checks the local workflow against the copy: of the six failures tools/keys/check.py names in
-reverse-ponytail itself, it reports those in the local workflow, each with its file and line, the
+assent itself, it reports those in the local workflow, each with its file and line, the
 keys it defined before read from HEAD, and in the local workflow's own backgrounds file,
-.reverse-ponytail/WORKFLOW-BACKGROUND.md, read when there is one, where each local rule's pointer must also
-name exactly the sections of that file that back it, as tools/keys/check.py asks of the core's rules. The copy's own text is checked in reverse-ponytail, where
+.assent/WORKFLOW-BACKGROUND.md, read when there is one, where each local rule's pointer must also
+name exactly the sections of that file that back it, as tools/keys/check.py asks of the core's rules. The copy's own text is checked in assent, where
 the keys its examples name are defined. It also names each of the four files that is missing.
 Exit 1 on a failure, 2 when git finds no project here or with any argument, 0 otherwise.
 """
@@ -34,14 +34,14 @@ from keycheck import definitions, failures, identity, pointer_failures  # noqa: 
 from reader import Tree  # noqa: E402
 
 # The copy first: a key the local workflow defines again is named in the local workflow.
-FILES = (".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md",
-         ".reverse-ponytail/core/CHANGES.md", ".reverse-ponytail/WORKFLOW.md")
+FILES = (".assent/core/WORKFLOW.md", ".assent/core/WORKFLOW-BACKGROUND.md",
+         ".assent/core/CHANGES.md", ".assent/WORKFLOW.md")
 LOCAL = FILES[-1]
 # The core's own repository: its plugin/core/, which the local workflow links as ../plugin/core/WORKFLOW.md.
 OWN = ("plugin/core/WORKFLOW.md", "plugin/core/WORKFLOW-BACKGROUND.md", "plugin/core/CHANGES.md", LOCAL)
-# A local workflow may keep its own backgrounds beside it, as reverse-ponytail's does (#27): read when there.
-LOCAL_BACKGROUNDS = ".reverse-ponytail/WORKFLOW-BACKGROUND.md"
-MARK = "<!-- reverse-ponytail core "
+# A local workflow may keep its own backgrounds beside it, as assent's does (#27): read when there.
+LOCAL_BACKGROUNDS = ".assent/WORKFLOW-BACKGROUND.md"
+MARK = "<!-- assent core "
 
 
 def paths(root):

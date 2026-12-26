@@ -4,7 +4,7 @@
 
 It reads the core's files, as the working tree, the index or a commit holds them, through the
 reader in plugin/lib/: LOOP.md, WORKFLOW.md, WORKFLOW-BACKGROUND.md and CHANGES.md in plugin/core/, docs/*.md,
-drafts/*/WORKFLOW.md, .reverse-ponytail/WORKFLOW.md and .reverse-ponytail/WORKFLOW-BACKGROUND.md -
+drafts/*/WORKFLOW.md, .assent/WORKFLOW.md and .assent/WORKFLOW-BACKGROUND.md -
 nothing under tools/, and nothing else under plugin/ - and skips fenced
 code, where example keys are written, and a fence may be indented. It fails, naming the file and
 line, when:
@@ -65,7 +65,7 @@ from keycheck import (  # noqa: E402, F401
 )
 
 FILES = re.compile(r"^(plugin/core/(?:LOOP|WORKFLOW|WORKFLOW-BACKGROUND|CHANGES)\.md|docs/[^/]+\.md|drafts/[^/]+/WORKFLOW\.md"
-                   r"|\.reverse-ponytail/WORKFLOW\.md|\.reverse-ponytail/WORKFLOW-BACKGROUND\.md)$")
+                   r"|\.assent/WORKFLOW\.md|\.assent/WORKFLOW-BACKGROUND\.md)$")
 
 
 def files(tree):
@@ -164,7 +164,7 @@ def loop_failures(loop, core):
 
 
 RULE_LINE = re.compile(r'^- <a id="((?:rule|setting|adapter)\.[a-z0-9.]+)"></a>.*$', re.M)
-VERSION_LINE = re.compile(r"^<!-- reverse-ponytail core ([0-9.]+) -->")
+VERSION_LINE = re.compile(r"^<!-- (?:assent|reverse-ponytail) core ([0-9.]+) -->")
 NAMED = re.compile(r"\[((?:rule|setting|adapter)\.[a-z0-9.]+)\]\(|`((?:rule|setting|adapter)\.[a-z0-9.]+)`")
 
 

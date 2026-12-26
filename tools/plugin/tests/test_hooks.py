@@ -18,13 +18,13 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 HOOKS = os.path.join(ROOT, "plugin", "hooks")
 LIB = os.path.join(ROOT, "plugin", "lib")
-COPY, LOCAL = ".reverse-ponytail/core/WORKFLOW.md", ".reverse-ponytail/WORKFLOW.md"
-LOOP = ".reverse-ponytail/core/LOOP.md"
-SET, LOCALSET = ".reverse-ponytail/settings.json", ".reverse-ponytail/settings.local.json"
-ADAPTERS = ".reverse-ponytail/core/adapters/"
-SETUP = "run reverse-ponytail's setup ($reverse-ponytail:setup)"
-HEAD = "reverse-ponytail: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
-LOOP_HEAD = ("reverse-ponytail: this project's workflow, handed at the session's start in place of the files AGENTS.md lists. "
+COPY, LOCAL = ".assent/core/WORKFLOW.md", ".assent/WORKFLOW.md"
+LOOP = ".assent/core/LOOP.md"
+SET, LOCALSET = ".assent/settings.json", ".assent/settings.local.json"
+ADAPTERS = ".assent/core/adapters/"
+SETUP = "run assent's setup ($assent:setup)"
+HEAD = "assent: this project's workflow, handed whole at the session's start. Each file follows its own heading line.\n"
+LOOP_HEAD = ("assent: this project's workflow, handed at the session's start in place of the files AGENTS.md lists. "
              "Each file below is whole and follows its own heading line. The rules of each step are not below: LOOP.md says when "
              "to read them.\n")
 SETTINGS = {"adapters": {"testrun": {"name": "command", "command": "make test", "timeout": 60},
@@ -52,7 +52,7 @@ def context(stdout):
 
 def text(*paths, notes=(), files=FILES):
     """The text the hook hands: its heading, each note, then each file under its heading line."""
-    out = HEAD + "".join(f"\nreverse-ponytail: {n}\n" for n in notes)
+    out = HEAD + "".join(f"\nassent: {n}\n" for n in notes)
     return out + "".join(f"\n===== {p} =====\n\n{files[p]}" for p in paths)
 
 
@@ -235,18 +235,18 @@ class Bash(unittest.TestCase):
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
 
     def test_a_folder_that_is_no_project_is_handed_nothing(self):
-        shutil.rmtree(os.path.join(self.root, ".reverse-ponytail"))
+        shutil.rmtree(os.path.join(self.root, ".assent"))
         self.assertIsNone(self.handed())
 
     def test_the_cores_own_repository_hands_its_own_core_and_no_adapter(self):
-        core = "<!-- reverse-ponytail core 0.1.0 -->\n\n" + FILES[COPY]
+        core = "<!-- assent core 0.1.0 -->\n\n" + FILES[COPY]
         self.put("plugin/core/WORKFLOW.md", core)
         self.drop(COPY)
         self.assertEqual(self.handed(), self.text("plugin/core/WORKFLOW.md", LOCAL, SET, LOCALSET,
                                                   files=dict(FILES, **{"plugin/core/WORKFLOW.md": core})))
 
     def test_a_copy_wins_over_the_cores_own_file(self):
-        self.put("plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.1.0 -->\n\nIts own.\n")
+        self.put("plugin/core/WORKFLOW.md", "<!-- assent core 0.1.0 -->\n\nIts own.\n")
         self.assertEqual(self.handed(), self.text(
             COPY, ADAPTERS + "testrun-command.md",
             ADAPTERS + "plandoc-chatgpt-pages.md", LOCAL, SET, LOCALSET))
@@ -327,9 +327,9 @@ class Replace(unittest.TestCase):
     """#26, part 1: a newer core replaces the copy, in both agents, on the bash side. Each case runs a
     copy of the hook from a throwaway plugin folder whose core carries the version the case needs."""
 
-    CHANGES = ".reverse-ponytail/core/CHANGES.md"
-    BACKGROUNDS = ".reverse-ponytail/core/WORKFLOW-BACKGROUND.md"
-    LICENSE = ".reverse-ponytail/core/LICENSE"
+    CHANGES = ".assent/core/CHANGES.md"
+    BACKGROUNDS = ".assent/core/WORKFLOW-BACKGROUND.md"
+    LICENSE = ".assent/core/LICENSE"
     LOG = "# Changes\n\n## 0.2.0\n\nNew in 0.2.0.\n\n## 0.1.0\n\nThe first.\n"
     RUN, DOC, GONE = (ADAPTERS + n for n in ("testrun-command.md", "plandoc-claude-docs.md", "gone.md"))
 
@@ -356,7 +356,7 @@ class Replace(unittest.TestCase):
 
     @staticmethod
     def core(version, body):
-        return (f"<!-- reverse-ponytail core {version} -->\n\n" if version else "") + body
+        return (f"<!-- assent core {version} -->\n\n" if version else "") + body
 
     def write(self, folder, path, body):
         full = os.path.join(folder, path)
@@ -429,23 +429,29 @@ class Replace(unittest.TestCase):
             self.blocked = None
 
     def went(self, have, carry):
-        return (f"reverse-ponytail: the copy of the core went from {have} to {carry} and is uncommitted.")
+        return (f"assent: the copy of the core went from {have} to {carry} and is uncommitted.")
+
+    def test_a_copy_of_the_former_name_is_replaced(self):  # #102: a project moved from .reverse-ponytail/
+        self.versions("0.2.0", "0.1.0")
+        self.write(self.root, COPY, self.read(COPY).replace("<!-- assent core", "<!-- reverse-ponytail core", 1))
+        self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
+        self.assertTrue(self.read(COPY).startswith("<!-- assent core 0.2.0 -->"))
 
     def test_a_newer_core_replaces_the_copy_and_the_adapters_it_has(self):
         self.versions("0.2.0", "0.1.0")
         self.assertEqual(self.said(), [self.went("0.1.0", "0.2.0"),
-                                       "reverse-ponytail: the changes from 0.1.0 to 0.2.0, from the copy's CHANGES.md:",
+                                       "assent: the changes from 0.1.0 to 0.2.0, from the copy's CHANGES.md:",
                                        "## 0.2.0", "", "New in 0.2.0.",
-                                       "reverse-ponytail: if the core in your context is still 0.1.0, it was read before the replacement: "
+                                       "assent: if the core in your context is still 0.1.0, it was read before the replacement: "
                                        "before any other work, ask the owner for a /clear, so this session reads core 0.2.0."])
         self.assertEqual(self.project(), {COPY: self.core("0.2.0", "New rules.\n"), self.CHANGES: self.LOG,
                                           self.BACKGROUNDS: "New backgrounds.\n", self.RUN: "New run.\n", self.DOC: "New doc.\n", self.GONE: "Gone.\n",
                                           ADAPTERS + "plandoc-markdown.md": None})
-        left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
+        left = [n for _, _, names in os.walk(os.path.join(self.root, ".assent")) for n in names if n.endswith(".tmp")]
         self.assertEqual(left, [])
 
-    UPDATED = ["reverse-ponytail: the core's copy went from 0.1.0 to 0.2.0 and is not committed yet.",
-               "  What changed: .reverse-ponytail/core/CHANGES.md"]
+    UPDATED = ["assent: the core's copy went from 0.1.0 to 0.2.0 and is not committed yet.",
+               "  What changed: .assent/core/CHANGES.md"]
 
     def in_git(self, *args):
         subprocess.run(["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
@@ -454,7 +460,7 @@ class Replace(unittest.TestCase):
     def commit(self):
         # Windows' git reads no executable bit, which this system's git records on a Windows drive.
         self.in_git("config", "core.fileMode", "false")
-        self.in_git("add", "--", ".reverse-ponytail")
+        self.in_git("add", "--", ".assent")
         self.in_git("commit", "-q", "-m", "x")
 
     def shown(self, codex=False):
@@ -472,7 +478,7 @@ class Replace(unittest.TestCase):
                 self.commit()
                 self.assertEqual(self.shown(codex), self.UPDATED)
                 self.assertEqual(self.shown(codex), self.UPDATED)
-                self.in_git("add", "--", ".reverse-ponytail")
+                self.in_git("add", "--", ".assent")
                 self.assertEqual(self.shown(codex), self.UPDATED)
                 self.commit()
                 self.assertEqual(self.shown(codex), [])
@@ -514,7 +520,7 @@ class Replace(unittest.TestCase):
     # #61: guards for four-part versions, the core's three numbers and a commit count.
 
     STAMPED = ("# Changes\n\n## 0.14.1.120\n\nNewest.\n\n## 0.13.0.108\n\nThe stamp.\n\n"
-               "- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): four numbers. From reverse-ponytail#61.\n\n"
+               "- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): four numbers. From assent#61.\n\n"
                "## 0.13.0\n\nThree numbers.\n")
 
     def test_a_stamp_of_the_count_replaces_a_three_number_copy(self):
@@ -523,7 +529,7 @@ class Replace(unittest.TestCase):
                    + self.STAMPED.split("Newest.\n\n")[1])
         said = self.said()
         self.assertEqual(said[:3], [self.went("0.13.0", "0.13.0.108"),
-                                    "reverse-ponytail: the changes from 0.13.0 to 0.13.0.108, from the copy's CHANGES.md:",
+                                    "assent: the changes from 0.13.0 to 0.13.0.108, from the copy's CHANGES.md:",
                                     "## 0.13.0.108"])
         self.assertIn("The stamp.", said)
         self.assertNotIn("## 0.13.0", said)
@@ -542,8 +548,8 @@ class Replace(unittest.TestCase):
     def test_an_older_plugin_changes_nothing_and_says_so(self):
         self.versions("0.9.0", "0.10.0")
         before = self.project()
-        self.assertEqual(self.said(), ["reverse-ponytail: this project's core is 0.10.0; this agent's plugin carries 0.9.0: "
-                                       "update reverse-ponytail in this agent."])
+        self.assertEqual(self.said(), ["assent: this project's core is 0.10.0; this agent's plugin carries 0.9.0: "
+                                       "update assent in this agent."])
         self.assertEqual(self.project(), before)
 
     def test_the_same_version_says_nothing(self):
@@ -555,17 +561,17 @@ class Replace(unittest.TestCase):
     def test_a_copy_with_no_version_line_is_named_and_left(self):
         self.versions("0.2.0", None)
         before = self.project()
-        self.assertEqual(self.said(), [f"reverse-ponytail: {COPY} has no version line, so its version cannot be read: "
-                                       "run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+        self.assertEqual(self.said(), [f"assent: {COPY} has no version line, so its version cannot be read: "
+                                       "run assent's setup (/assent:setup)."])
         self.assertEqual(self.project(), before)
 
     def test_a_write_that_fails_leaves_the_old_version_and_the_next_start_finishes(self):
         self.versions("0.2.0", "0.1.0")
         self.block(self.DOC)
-        self.assertEqual(self.said(), [f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: {self.DOC} "
+        self.assertEqual(self.said(), [f"assent: the copy of the core was not replaced from 0.1.0 to 0.2.0: {self.DOC} "
                                        "could not be written. It is tried again at the next session start."])
         self.assertEqual(self.read(COPY), self.core("0.1.0", "Old rules.\n"))
-        left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
+        left = [n for _, _, names in os.walk(os.path.join(self.root, ".assent")) for n in names if n.endswith(".tmp")]
         self.assertEqual(left, [])
         self.unblock()
         self.assertEqual(self.said()[0], self.went("0.1.0", "0.2.0"))
@@ -588,7 +594,7 @@ class Replace(unittest.TestCase):
         self.versions("0.2.0", "0.1.0")
         self.write(self.plugin, "core/LOOP.md", "New loop.\n")
         os.makedirs(os.path.join(self.root, LOOP))  # a folder in its place: the file cannot be moved over it
-        self.assertEqual(self.said()[0], f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
+        self.assertEqual(self.said()[0], f"assent: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
                                          f"{LOOP} could not be written. It is tried again at the next session start.")
         self.assertEqual(self.read(COPY), self.core("0.1.0", "Old rules.\n"))
         os.rmdir(os.path.join(self.root, LOOP))
@@ -597,11 +603,11 @@ class Replace(unittest.TestCase):
 
     def test_a_loop_claude_md_loads_that_is_missing_is_named(self):  # #94
         self.versions("0.2.0", "0.2.0")
-        self.write(self.root, "CLAUDE.md", "@.reverse-ponytail/core/WORKFLOW.md\n")
+        self.write(self.root, "CLAUDE.md", "@.assent/core/WORKFLOW.md\n")
         self.assertEqual(self.said(), [])
         self.write(self.root, "CLAUDE.md", f"@{LOOP}\n")
-        self.assertEqual(self.said(), [f"reverse-ponytail: {LOOP}, which CLAUDE.md loads, is missing, so this session runs without "
-                                       "the loop: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+        self.assertEqual(self.said(), [f"assent: {LOOP}, which CLAUDE.md loads, is missing, so this session runs without "
+                                       "the loop: run assent's setup (/assent:setup)."])
         os.remove(os.path.join(self.root, "CLAUDE.md"))
         self.write(self.root, ".claude/CLAUDE.md", f"Read this.\r\n@../{LOOP}\r\n")
         self.assertEqual(len(self.said()), 1)
@@ -621,10 +627,10 @@ class Replace(unittest.TestCase):
         lines = [x for x in r.get("systemMessage", "").splitlines() if "CLAUDE.md loads the whole core" in x]
         return lines, context(json.dumps(r)).count("Tell the owner, once")
 
-    IN_CODEX = ("reverse-ponytail: CLAUDE.md loads the whole core, and the core now has a small file to load in its place: "
+    IN_CODEX = ("assent: CLAUDE.md loads the whole core, and the core now has a small file to load in its place: "
                 f"{SETUP}, which offers the change.")
-    IN_CLAUDE = ("reverse-ponytail: CLAUDE.md loads the whole core. To load the small file in its place, change "
-                 "@.reverse-ponytail/core/WORKFLOW.md in it to @.reverse-ponytail/core/LOOP.md, or run /reverse-ponytail:setup, "
+    IN_CLAUDE = ("assent: CLAUDE.md loads the whole core. To load the small file in its place, change "
+                 "@.assent/core/WORKFLOW.md in it to @.assent/core/LOOP.md, or run /assent:setup, "
                  "which offers the change.")
 
     def test_the_update_that_brings_the_loop_says_that_claude_md_loads_the_core(self):
@@ -694,7 +700,7 @@ class Replace(unittest.TestCase):
         self.versions("0.2.0", "0.1.0")
         self.write(self.plugin, "LICENSE", "The license.\n")  # #74: written before the core, so a stop is tried again
         self.block(self.DOC)
-        self.assertEqual(self.said()[0], f"reverse-ponytail: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
+        self.assertEqual(self.said()[0], f"assent: the copy of the core was not replaced from 0.1.0 to 0.2.0: "
                                          f"{self.DOC} could not be written. It is tried again at the next session start.")
         self.assertEqual((self.read(self.BACKGROUNDS), self.read(self.LICENSE), self.read(COPY)),
                          ("New backgrounds.\n", "The license.\n", self.core("0.1.0", "Old rules.\n")))
@@ -737,21 +743,21 @@ class Replace(unittest.TestCase):
         self.versions("0.2.0", "0.2.0")
         os.remove(os.path.join(self.root, COPY))
         self.assertEqual(self.said(), [
-            f"reverse-ponytail: {COPY}, the copy of the core, is missing, so this session runs without the core: "
-            "run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+            f"assent: {COPY}, the copy of the core, is missing, so this session runs without the core: "
+            "run assent's setup (/assent:setup)."])
 
     def test_a_long_changelog_is_cut_with_a_pointer(self):
         self.versions("0.2.0", "0.1.0")
         self.write(self.plugin, "core/CHANGES.md", "# Changes\n\n## 0.2.0\n\n" + "A line of change.\n" * 1000 + "\n## 0.1.0\n")
         said = "\n".join(self.said())
-        self.assertIn("[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]", said)
+        self.assertIn("[cut here: the whole is in .assent/core/CHANGES.md]", said)
         self.assertLess(len(said), 7000)
 
     def test_codex_is_told_of_a_missing_copy(self):
         self.versions("0.2.0", "0.2.0")
         os.remove(os.path.join(self.root, COPY))
-        self.assertIn(f"reverse-ponytail: {COPY}, the copy of the core, is missing: run reverse-ponytail's setup "
-                      "($reverse-ponytail:setup).", self.note(codex=True))
+        self.assertIn(f"assent: {COPY}, the copy of the core, is missing: run assent's setup "
+                      "($assent:setup).", self.note(codex=True))
 
 
 @unittest.skipUnless(windows_temp(), "Windows PowerShell is not reachable from here")
@@ -809,8 +815,8 @@ class Worktree(Replace):
     def worktree(self):
         """The project committed as a project commits it, and a worktree of it."""
         self.write(self.root, "src/keep", "\n")
-        paths = [p for p in (".reverse-ponytail/core", LOCAL, SET, ".claude/settings.json",
-                             ".codex/rules/reverse-ponytail.rules", "src/keep") if os.path.exists(os.path.join(self.root, p))]
+        paths = [p for p in (".assent/core", LOCAL, SET, ".claude/settings.json",
+                             ".codex/rules/assent.rules", "src/keep") if os.path.exists(os.path.join(self.root, p))]
         self.git(self.root, "add", "--", *paths)
         self.git(self.root, "commit", "-q", "-m", "x")
         self.git(self.root, "worktree", "add", "-q", self.tree)
@@ -820,8 +826,8 @@ class Worktree(Replace):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh.exe"]}}\n')
         self.assertEqual(self.note(cwd=self.worktree()), [
-            "reverse-ponytail: this session is in a git worktree, whose folder lacks this machine's settings, "
-            f".reverse-ponytail/settings.local.json; the main checkout's are at {os.path.join(self.root, LOCALSET)}."])
+            "assent: this session is in a git worktree, whose folder lacks this machine's settings, "
+            f".assent/settings.local.json; the main checkout's are at {os.path.join(self.root, LOCALSET)}."])
         self.assertNotIn("systemMessage", self.run_hook(cwd=self.tree).stdout)  # the agent's alone (#69)
 
     def test_the_worktrees_own_settings_are_read_over_the_main_checkouts(self):
@@ -845,9 +851,9 @@ class Worktree(Replace):
         self.write(self.root, SET, '{"commands": {"git": ["git"]}}\n')
         self.write(self.root, LOCALSET, '["gh.exe"]\n')
         handed = self.note(codex=True, cwd=self.worktree())
-        self.assertIn(f"\nreverse-ponytail: {os.path.join(self.root, LOCALSET)} is not a JSON object, so the settings were "
+        self.assertIn(f"\nassent: {os.path.join(self.root, LOCALSET)} is not a JSON object, so the settings were "
                       "not read", handed)
-        self.assertNotIn("===== .reverse-ponytail/settings.json", handed)
+        self.assertNotIn("===== .assent/settings.json", handed)
 
 
 # Worktree borrows Replace's setup, not its cases, which Replace runs.
@@ -923,7 +929,7 @@ class LoadEdges(Replace):
                 self.write(self.root, SET, json.dumps({"adapters": {"testrun": {"name": name}}}) + "\n")
                 got = self.handed_codex()
                 self.assertNotIn("testrun adapter", got)
-                self.assertNotIn("=====" + " .reverse-ponytail/core/adapters/testrun", got)
+                self.assertNotIn("=====" + " .assent/core/adapters/testrun", got)
 
     def test_in_claude_code_the_gaps_come_before_what_the_replacement_says(self):
         # The one gap a project with its copy can have: a git worktree without this machine's settings (#32).
@@ -931,7 +937,7 @@ class LoadEdges(Replace):
         self.write(self.root, LOCALSET, '{"commands": {"gh": ["gh"]}}\n')
         git = ["git", "-C", self.root, "-c", "user.name=t", "-c", "user.email=t@example.com"]
         tree = os.path.join(os.path.dirname(self.root), "tree")
-        for args in (["add", "--", ".reverse-ponytail/core", LOCAL], ["commit", "-q", "-m", "x"], ["worktree", "add", "-q", tree]):
+        for args in (["add", "--", ".assent/core", LOCAL], ["commit", "-q", "-m", "x"], ["worktree", "add", "-q", tree]):
             subprocess.run(git + args, check=True, timeout=60, env=clean_env(), capture_output=True)
         lines = self.note(cwd=tree)
         gap = next(i for i, l in enumerate(lines) if "this session is in a git worktree" in l)
@@ -953,7 +959,7 @@ class LoadEdges(Replace):
         os.remove(os.path.join(self.root, self.CHANGES))
         os.makedirs(os.path.join(self.root, self.CHANGES, "in-the-way"))
         self.assertIn(f"{self.CHANGES} could not be written", "\n".join(self.said()))
-        left = [n for _, _, names in os.walk(os.path.join(self.root, ".reverse-ponytail")) for n in names if n.endswith(".tmp")]
+        left = [n for _, _, names in os.walk(os.path.join(self.root, ".assent")) for n in names if n.endswith(".tmp")]
         self.assertEqual(left, [])
 
     def test_a_file_that_cannot_be_read_is_handed_empty(self):
@@ -973,7 +979,7 @@ class LoadEdges(Replace):
         self.versions("0.2.0", "0.2.0")
         r = self.run_hook(cwd="a\u0000b")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("reverse-ponytail: the loading hook failed", r.stdout)
+        self.assertIn("assent: the loading hook failed", r.stdout)
 
 
 # LoadEdges borrows Replace's setup, not its cases, which Replace runs (#32).
@@ -988,25 +994,25 @@ class UpdateCheck(unittest.TestCase):
 
     LOG = ("# Changes\n\nFrom 0.2.0 on, lines name their key first; rule.wording is free text here.\n\n"
            "## 0.2.0\n\n"
-           "- Changed [rule.learnings](WORKFLOW.md#rule.learnings): proposed for the core too, as rule.push says. From reverse-ponytail#5.\n"
-           "- Added [rule.wise](WORKFLOW.md#rule.wise): a lesson a project proposed. From reverse-ponytail#12.\n"
-           "- Changed [adapter.testrun](WORKFLOW.md#adapter.testrun): its timeout. From reverse-ponytail#5.\n"
-           "- Background [rule.release](WORKFLOW.md#rule.release): a case. From reverse-ponytail#5.\n\n"
+           "- Changed [rule.learnings](WORKFLOW.md#rule.learnings): proposed for the core too, as rule.push says. From assent#5.\n"
+           "- Added [rule.wise](WORKFLOW.md#rule.wise): a lesson a project proposed. From assent#12.\n"
+           "- Changed [adapter.testrun](WORKFLOW.md#adapter.testrun): its timeout. From assent#5.\n"
+           "- Background [rule.release](WORKFLOW.md#rule.release): a case. From assent#5.\n\n"
            "## 0.1.0\n\nEvery rule is new: rule.push, rule.release, rule.learnings.\n")
     RULES = ('- <a id="localrule.4.oneline"></a>**localrule.4.oneline:** Changes [rule.learnings](core/WORKFLOW.md#rule.learnings): one line.\n'
              '- <a id="localrule.5.pushed"></a>**localrule.5.pushed:** Changes `rule.push`: pushed at night.\n'
              '- <a id="localrule.6.old"></a>**localrule.6.old:** Retired in core 0.1.0: it read `rule.learnings`.\n'
-             '- <a id="localrule.7.wise"></a>**localrule.7.wise:** A lesson any project needs. Proposed for core: reverse-ponytail#12.\n'
+             '- <a id="localrule.7.wise"></a>**localrule.7.wise:** A lesson any project needs. Proposed for core: assent#12.\n'
              '- <a id="localrule.8.tail"></a>**localrule.8.tail:** As `ar.rule.9.3` and `xrule.learnings` say.\n'
              '- <a id="localrule.9.release"></a>**localrule.9.release:** Changes `rule.release`: released monthly.\n'
-             '- <a id="localrule.10.notyet"></a>**localrule.10.notyet:** A lesson. Proposed for core: reverse-ponytail#99.\n'
-             '- <a id="localrule.11.cited"></a>**localrule.11.cited:** As reverse-ponytail#12 decided, and `rule.learningsmore` says.\n'
+             '- <a id="localrule.10.notyet"></a>**localrule.10.notyet:** A lesson. Proposed for core: assent#99.\n'
+             '- <a id="localrule.11.cited"></a>**localrule.11.cited:** As assent#12 decided, and `rule.learningsmore` says.\n'
              '\nA paragraph after the list, naming rule.learnings.\n')
     SETTINGS = ("- Full test run ([adapter.testrun](core/WORKFLOW.md#adapter.testrun)): `make test`.\n"
                 "- Labels ([setting.labels](core/WORKFLOW.md#setting.labels)): bug, and the rest.\n")
     BACKGROUND = "- **[localrule.4.oneline](#localrule.4.oneline): one line.** It once said rule.learnings twice.\n"
-    HEAD = ("reverse-ponytail: this project's local workflow was last checked against core {h}, and the core is {c}. "
-            "Before any other work, read rule.coreupdate in .reverse-ponytail/core/WORKFLOW.md, then put each local rule "
+    HEAD = ("assent: this project's local workflow was last checked against core {h}, and the core is {c}. "
+            "Before any other work, read rule.coreupdate in .assent/core/WORKFLOW.md, then put each local rule "
             "below to the owner as it says: as remove, keep or reword, with the changelog line that named it. Offer remove "
             "only where you can say when the local rule is needed and where the core says it at that moment, and say both. "
             "Then raise its `Core:` line to {c} on the owner's yes.")
@@ -1040,10 +1046,10 @@ class UpdateCheck(unittest.TestCase):
                  + "\n## 1. Take the issue\n\n" + (self.RULES if rules is None else rules)
                  + "\n### Where these come from\n\n" + self.BACKGROUND)
         eol = (lambda s: s.replace("\n", "\r\n")) if crlf else (lambda s: s)
-        self.write(self.plugin, "core/WORKFLOW.md", f"<!-- reverse-ponytail core {carry or core} -->\n\nRules.\n")
+        self.write(self.plugin, "core/WORKFLOW.md", f"<!-- assent core {carry or core} -->\n\nRules.\n")
         self.write(self.plugin, "core/CHANGES.md", eol(log))
-        self.write(self.root, COPY, eol(f"<!-- reverse-ponytail core {core} -->\n\nRules.\n"))
-        self.write(self.root, ".reverse-ponytail/core/CHANGES.md", eol(log))
+        self.write(self.root, COPY, eol(f"<!-- assent core {core} -->\n\nRules.\n"))
+        self.write(self.root, ".assent/core/CHANGES.md", eol(log))
         self.write(self.root, LOCAL, eol(local))
 
     def run_hook(self, codex=False):
@@ -1054,6 +1060,10 @@ class UpdateCheck(unittest.TestCase):
                            input=json.dumps({"cwd": self.root}), capture_output=True, text=True, timeout=60, env=env)
         self.assertEqual(r.returncode, 0, r.stderr)
         return json.loads(r.stdout)["hookSpecificOutput"]["additionalContext"] if codex else context(r.stdout)
+
+    def test_a_rule_proposed_under_the_former_name_is_listed(self):  # #102
+        self.project(rules=self.RULES.replace("core: assent#12", "core: reverse-ponytail#12"))
+        self.assertIn("- localrule.7.wise was proposed as assent#12, which 0.2.0 took in.", self.run_hook())
 
     def listed(self, codex=False):
         """The update check's lines: its first line, and each line of the list under it."""
@@ -1074,7 +1084,7 @@ class UpdateCheck(unittest.TestCase):
         want = [self.HEAD.format(h="0.1.0", c="0.2.0"),
                 "- the Settings line for adapter.testrun names adapter.testrun, changed in 0.2.0.",
                 "- localrule.4.oneline names rule.learnings, changed in 0.2.0.",
-                "- localrule.7.wise was proposed as reverse-ponytail#12, which 0.2.0 took in."]
+                "- localrule.7.wise was proposed as assent#12, which 0.2.0 took in."]
         self.assertEqual(self.listed(), want)
         self.assertEqual(self.listed(codex=True), want)
 
@@ -1091,14 +1101,14 @@ class UpdateCheck(unittest.TestCase):
             self.assertNotIn(name, got)
 
     def test_a_line_changing_a_key_that_ends_another_names_only_its_own(self):
-        self.project(log="# Changes\n\n## 0.2.0\n\n- Changed [rule.9.3](WORKFLOW.md#rule.9.3): x. From reverse-ponytail#5.\n")
+        self.project(log="# Changes\n\n## 0.2.0\n\n- Changed [rule.9.3](WORKFLOW.md#rule.9.3): x. From assent#5.\n")
         self.assertEqual(self.listed()[1:], [])
         self.assertIn("No local rule names what changed", self.listed()[0])
 
     def test_each_version_between_header_and_core_is_read_and_a_rule_gets_one_line(self):
         log = self.LOG.replace("## 0.2.0", "## 0.3.0\n\n- Retired [rule.push](WORKFLOW.md#rule.push): gone. From "
-                               "reverse-ponytail#20.\n- Changed [rule.learnings](WORKFLOW.md#rule.learnings): again. From "
-                               "reverse-ponytail#21.\n\n## 0.2.0", 1)
+                               "assent#20.\n- Changed [rule.learnings](WORKFLOW.md#rule.learnings): again. From "
+                               "assent#21.\n\n## 0.2.0", 1)
         rules = self.RULES.replace("Changes `rule.push`: pushed", "Changes `rule.push` and [rule.learnings](x#rule.learnings): pushed")
         self.project(core="0.3.0", log=log, rules=rules)
         got = self.listed()
@@ -1112,7 +1122,7 @@ class UpdateCheck(unittest.TestCase):
         # #61: the core's first four-number version changes no rule; the update check lists none, though a
         # local rule names the key its Background line names.
         log = ("# Changes\n\n## 0.13.0.108\n\nThe stamp.\n\n- Background [rule.coreupdate](WORKFLOW.md#rule.coreupdate): "
-               "four numbers. From reverse-ponytail#61.\n\n" + self.LOG.split("\n\n", 2)[2].replace("## 0.2.0", "## 0.13.0", 1))
+               "four numbers. From assent#61.\n\n" + self.LOG.split("\n\n", 2)[2].replace("## 0.2.0", "## 0.13.0", 1))
         rules = self.RULES + '- <a id="localrule.12.copied"></a>**localrule.12.copied:** Changes `rule.coreupdate`: raised monthly.\n'
         self.project(core="0.13.0.108", header="0.13.0", log=log, rules=rules)
         got = self.listed()
@@ -1121,8 +1131,8 @@ class UpdateCheck(unittest.TestCase):
 
     def test_four_number_versions_read_only_the_sections_past_the_core_line(self):
         # #61: a `Core:` line at 0.14.0.112 reads 0.14.1.120's section, not its own.
-        log = ("# Changes\n\n## 0.14.1.120\n\n- Changed [rule.learnings](WORKFLOW.md#rule.learnings): x. From reverse-ponytail#70.\n\n"
-               "## 0.14.0.112\n\n- Changed [rule.push](WORKFLOW.md#rule.push): y. From reverse-ponytail#65.\n\n## 0.13.0\n")
+        log = ("# Changes\n\n## 0.14.1.120\n\n- Changed [rule.learnings](WORKFLOW.md#rule.learnings): x. From assent#70.\n\n"
+               "## 0.14.0.112\n\n- Changed [rule.push](WORKFLOW.md#rule.push): y. From assent#65.\n\n## 0.13.0\n")
         self.project(core="0.14.1.120", header="0.14.0.112", log=log)
         got = self.listed()
         self.assertEqual(got[:1], [self.HEAD.format(h="0.14.0.112", c="0.14.1.120")])
@@ -1131,7 +1141,7 @@ class UpdateCheck(unittest.TestCase):
 
     def test_a_section_newer_than_the_core_is_not_read(self):
         self.project(log=self.LOG.replace("## 0.2.0", "## 0.4.0\n\n- Changed [rule.push](WORKFLOW.md#rule.push): x. From "
-                                                       "reverse-ponytail#30.\n\n## 0.2.0", 1))
+                                                       "assent#30.\n\n## 0.2.0", 1))
         self.assertNotIn("localrule.5.pushed", "\n".join(self.listed()))
 
     def test_the_header_and_the_core_the_same_say_nothing(self):
@@ -1144,7 +1154,7 @@ class UpdateCheck(unittest.TestCase):
         self.assertEqual(self.listed(), [])
         # 0.1 is 0.1.0: its section, which here changes rule.push, is not newer than the header.
         log = self.LOG.replace("Every rule is new: rule.push, rule.release, rule.learnings.",
-                               "- Changed [rule.push](WORKFLOW.md#rule.push): x. From reverse-ponytail#3.")
+                               "- Changed [rule.push](WORKFLOW.md#rule.push): x. From assent#3.")
         self.project(header="0.1", log=log)
         got = self.listed()
         self.assertEqual(got[0], self.HEAD.format(h="0.1", c="0.2.0"))
@@ -1161,8 +1171,8 @@ class UpdateCheck(unittest.TestCase):
 
     def test_a_missing_changelog_says_the_check_cannot_run(self):
         self.project()
-        os.remove(os.path.join(self.root, ".reverse-ponytail/core/CHANGES.md"))
-        self.assertIn(".reverse-ponytail/core/CHANGES.md, the core's changelog, is missing, so the local rules core 0.2.0 "
+        os.remove(os.path.join(self.root, ".assent/core/CHANGES.md"))
+        self.assertIn(".assent/core/CHANGES.md, the core's changelog, is missing, so the local rules core 0.2.0 "
                       "may have made stale since 0.1.0 cannot be listed.", self.run_hook())
 
     def test_a_fenced_example_in_the_changelog_is_not_a_change(self):
@@ -1176,14 +1186,14 @@ class UpdateCheck(unittest.TestCase):
 
     def test_no_core_line_says_the_check_cannot_run(self):
         self.project(header=None)
-        self.assertEqual(self.listed(), [f"reverse-ponytail: {LOCAL} has no `Core:` line in its first 20 lines, so the "
+        self.assertEqual(self.listed(), [f"assent: {LOCAL} has no `Core:` line in its first 20 lines, so the "
                                          "rules a newer core may have made stale cannot be listed: once its rules are "
                                          "checked against core 0.2.0, add the line `Core: 0.2.0` under its title, on "
                                          "the owner's yes."])
 
     def test_nothing_matching_says_to_raise_the_header(self):
         self.project(rules="", settings="")
-        self.assertEqual(self.listed(), ["reverse-ponytail: this project's local workflow was last checked against core "
+        self.assertEqual(self.listed(), ["assent: this project's local workflow was last checked against core "
                                          "0.1.0, and the core is 0.2.0. No local rule names what changed: raise its "
                                          "`Core:` line to 0.2.0 on the owner's yes (rule.coreupdate)."])
 
@@ -1197,7 +1207,7 @@ class UpdateCheck(unittest.TestCase):
         """25 local rules, each naming the 20 long keys a 0.2.0 changed: each rule's line holds about 1,800
         characters, far past the note's room together. (changelog, rules)"""
         keys = [f"rule.{'k' * 60}{n}" for n in range(20)]
-        log = self.LOG.replace("- Background", "".join(f"- Changed [{k}](WORKFLOW.md#{k}): x. From reverse-ponytail#5.\n"
+        log = self.LOG.replace("- Background", "".join(f"- Changed [{k}](WORKFLOW.md#{k}): x. From assent#5.\n"
                                                        for k in keys) + "- Background", 1)
         rules = "".join(f'- <a id="localrule.{n}.many"></a>**localrule.{n}.many:** Changes '
                         + ", ".join(f"`{k}`" for k in keys) + ".\n" for n in range(100, 125))
@@ -1222,13 +1232,13 @@ class UpdateCheck(unittest.TestCase):
         self.project(core="0.1.0", carry="0.2.0", log=log, rules=rules, settings="")
         out = self.run_hook()
         self.assertLess(len(out), 10000)
-        self.assertIn("[cut here: the whole is in .reverse-ponytail/core/CHANGES.md]", out)
+        self.assertIn("[cut here: the whole is in .assent/core/CHANGES.md]", out)
         self.assertTrue(self.listed()[-1].startswith("- and "), self.listed()[-1])
 
     def test_after_a_replacement_its_lines_come_first_unchanged(self):
         self.project(core="0.1.0", carry="0.2.0")
         out = self.run_hook().split("\n")
-        self.assertEqual(out[0], 'reverse-ponytail: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted.')
+        self.assertEqual(out[0], 'assent: the copy of the core went from 0.1.0 to 0.2.0 and is uncommitted.')
         at = out.index(self.HEAD.format(h="0.1.0", c="0.2.0"))
         self.assertIn("ask the owner for a /clear", out[at - 1])
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", out[at:])
@@ -1236,8 +1246,8 @@ class UpdateCheck(unittest.TestCase):
     def test_the_cores_own_repository_reads_its_own_changelog(self):
         self.project()
         os.remove(os.path.join(self.root, COPY))
-        os.remove(os.path.join(self.root, ".reverse-ponytail/core/CHANGES.md"))
-        self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.2.0 -->\n\nIts own.\n")
+        os.remove(os.path.join(self.root, ".assent/core/CHANGES.md"))
+        self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- assent core 0.2.0 -->\n\nIts own.\n")
         self.write(self.root, "plugin/core/CHANGES.md", self.LOG)
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", self.listed())
         self.assertIn(" read rule.coreupdate in plugin/core/WORKFLOW.md, then ", self.listed()[0])
@@ -1246,7 +1256,7 @@ class UpdateCheck(unittest.TestCase):
         self.project()
         want = self.listed()
         self.assertIn("- localrule.4.oneline names rule.learnings, changed in 0.2.0.", want)
-        self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- reverse-ponytail core 0.3.0 -->\n\nIts own.\n")
+        self.write(self.root, "plugin/core/WORKFLOW.md", "<!-- assent core 0.3.0 -->\n\nIts own.\n")
         self.write(self.root, "plugin/core/CHANGES.md", "# Changes\n\n## 0.3.0\n\n- Background: a line.\n")
         self.assertEqual(self.listed(), want)
 
@@ -1255,7 +1265,7 @@ class Shown(Replace):
     """#69: what is shown to the owner and what is not. The project is committed first, so what git holds a
     change to is what the case changed."""
 
-    CHANGED = "reverse-ponytail: the core's copy, .reverse-ponytail/core/, has changes that are not committed yet."
+    CHANGED = "assent: the core's copy, .assent/core/, has changes that are not committed yet."
 
     def test_nothing_else_uncommitted_is_shown(self):
         self.versions("0.2.0", "0.2.0")
@@ -1290,7 +1300,7 @@ class Shown(Replace):
 
     def test_an_ignored_copy_or_no_repository_shows_nothing(self):
         self.versions("0.2.0", "0.1.0")
-        self.write(self.root, ".gitignore", ".reverse-ponytail/core/\n")
+        self.write(self.root, ".gitignore", ".assent/core/\n")
         self.assertEqual(self.shown(), [])
         shutil.rmtree(os.path.join(self.root, ".git"))
         self.assertEqual(self.shown(), [])
@@ -1298,13 +1308,13 @@ class Shown(Replace):
     def test_each_finding_the_owner_acts_on_is_shown(self):
         self.versions("0.2.0", None)
         self.commit()
-        self.assertEqual(self.shown(), ["reverse-ponytail: the version of the core's copy cannot be read: run reverse-ponytail's setup (/reverse-ponytail:setup)."])
+        self.assertEqual(self.shown(), ["assent: the version of the core's copy cannot be read: run assent's setup (/assent:setup)."])
         self.versions("0.1.0", "0.2.0")
         self.commit()
-        self.assertEqual(self.shown(), ["reverse-ponytail: this project's core is 0.2.0 and this agent's plugin carries 0.1.0: update the plugin in this agent."])
+        self.assertEqual(self.shown(), ["assent: this project's core is 0.2.0 and this agent's plugin carries 0.1.0: update the plugin in this agent."])
         self.drop_copy()
         for codex, setup in ((False, "/"), (True, "$")):
-            self.assertEqual(self.shown(codex), [f"reverse-ponytail: the copy of the core is missing, so this session runs without it: run reverse-ponytail's setup ({setup}reverse-ponytail:setup)."])
+            self.assertEqual(self.shown(codex), [f"assent: the copy of the core is missing, so this session runs without it: run assent's setup ({setup}assent:setup)."])
 
     def drop_copy(self):
         os.remove(os.path.join(self.root, COPY))
@@ -1320,16 +1330,16 @@ class Shown(Replace):
                 self.write(self.root, self.CHANGES, UpdateCheck.LOG)
                 self.write(self.root, LOCAL, body)
                 self.commit()
-                self.assertEqual(self.shown(), [f"reverse-ponytail: {line}{raises}"])
+                self.assertEqual(self.shown(), [f"assent: {line}{raises}"])
                 self.write(self.root, self.RUN, f"Edited: {line}\n")
-                self.assertEqual(self.shown()[1:], [f"reverse-ponytail: {line}{raises} Commit that file together with the core's copy."])
+                self.assertEqual(self.shown()[1:], [f"assent: {line}{raises} Commit that file together with the core's copy."])
 
     def test_files_that_are_missing_or_unreadable_are_shown(self):
         self.versions("0.2.0", "0.2.0")
         self.write(self.root, LOCAL, "# Local workflow\n\nCore: 0.1.0, the copy.\n")
         os.remove(os.path.join(self.root, self.CHANGES))
         self.commit()
-        self.assertEqual(self.shown(), [f"reverse-ponytail: {self.CHANGES} is missing, so the local rules core 0.2.0 may have made stale cannot be listed: run setup again."])
+        self.assertEqual(self.shown(), [f"assent: {self.CHANGES} is missing, so the local rules core 0.2.0 may have made stale cannot be listed: run setup again."])
         self.write(self.root, LOCAL, "# Local workflow\n")
         self.assertIn("names no core version", "\n".join(self.shown()))
         self.write(self.root, SET, json.dumps({"adapters": {"testrun": {"name": "none"}}}))
@@ -1345,7 +1355,7 @@ class Shown(Replace):
         self.commit()
         self.write(self.plugin, "lib/load.py", self.read_plugin("lib/load.py").replace(
             "    gaps = note(codex, setup)\n", "    raise KeyError\n", 1))
-        failed = "reverse-ponytail: the loading hook failed (KeyError) and stopped part way, so it may not have done all its work at this start."
+        failed = "assent: the loading hook failed (KeyError) and stopped part way, so it may not have done all its work at this start."
         self.assertEqual(self.shown(), self.UPDATED + [failed])
         self.assertEqual(self.session, failed + "\n")
 
@@ -1353,7 +1363,7 @@ class Shown(Replace):
         self.versions("0.2.0", "0.1.0")
         self.commit()
         self.block(COPY)
-        self.assertEqual(self.shown(), [f"reverse-ponytail: the core was not updated from 0.1.0 to 0.2.0: {self.CHANGES} could not be written. It is tried again at the next session start."])
+        self.assertEqual(self.shown(), [f"assent: the core was not updated from 0.1.0 to 0.2.0: {self.CHANGES} could not be written. It is tried again at the next session start."])
 
     def read_plugin(self, path):
         with open(os.path.join(self.plugin, path), encoding="utf-8") as f:
@@ -1366,7 +1376,7 @@ class Shown(Replace):
         self.write(self.plugin, "lib/load.py", real.replace("            if not put(src, dst):", "            if dst == BACKGROUNDS or not put(src, dst):", 1))
         got = self.shown()
         self.assertEqual(self.read(self.CHANGES), self.LOG)
-        self.assertEqual([line[:46] for line in got], ["reverse-ponytail: the core was not updated from"[:46]])
+        self.assertEqual([line[:37] for line in got], ["assent: the core was not updated from"])
 
 
 # Shown borrows Replace's setup, not its cases, which Replace runs.
@@ -1396,7 +1406,7 @@ class Removed(unittest.TestCase):
     """#34: the plugin's folder holds none of the guards (T2), and the core describes no permission check (T7)."""
 
     def test_the_plugin_holds_no_guard(self):
-        for path in ("lib/guard.py", "lib/guards.py", "lib/reverse-ponytail-guards.py", "bin/reverse-ponytail-guards",
+        for path in ("lib/guard.py", "lib/guards.py", "lib/assent-guards.py", "bin/assent-guards",
                      "git-hooks"):
             with self.subTest(path=path):
                 self.assertFalse(os.path.exists(os.path.join(ROOT, "plugin", path)))
@@ -1406,7 +1416,7 @@ class Removed(unittest.TestCase):
         for path in ("README.md", "plugin/hooks/run.sh", "plugin/hooks/run.ps1", ".gitattributes"):
             with self.subTest(path=path), open(os.path.join(ROOT, path), encoding="utf-8") as f:
                 text = f.read()
-                for gone in ("reverse-ponytail-guards", "git-hooks", "## The guards"):
+                for gone in ("assent-guards", "git-hooks", "## The guards"):
                     self.assertNotIn(gone, text)
 
     def test_the_core_describes_no_permission_check(self):

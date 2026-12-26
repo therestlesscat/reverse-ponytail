@@ -2,6 +2,7 @@
 fresh Codex home holds plugin/ only (#24, part 1). Run without a model; skipped where an agent's
 command is not on PATH."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -10,7 +11,7 @@ import unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-NAME = "reverse-ponytail"
+NAME = "assent"
 
 
 def env(**extra):
@@ -63,6 +64,10 @@ class Install(unittest.TestCase):
         self.assertEqual(got - plugin_files(), set(), "installed files that plugin/ does not hold")
         self.assertIn("core/WORKFLOW.md", got)
         self.assertIn("LICENSE", got)
+
+    def test_an_install_of_the_former_name_finds_the_plugin(self):  # #102: Claude Code reads the map
+        with open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f).get("renames"), {"reverse-ponytail": NAME})
 
     @unittest.skipUnless(shutil.which("claude"), "claude is not on PATH")
     def test_claude_code(self):

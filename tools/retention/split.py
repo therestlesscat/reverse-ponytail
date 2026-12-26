@@ -259,7 +259,7 @@ SOURCES = {
     "agent-review.nvim": {"key": "ar", "file": "WORKFLOW.md", "pin": "c8ca5af"},
 }
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SETTINGS = os.path.join(".reverse-ponytail", "sources.local.json")
+SETTINGS = os.path.join(".assent", "sources.local.json")
 LEDGER_DIR = os.path.join("tools", "retention", "ledger")
 REPORT = os.path.join("work", "retention", "report.md")
 

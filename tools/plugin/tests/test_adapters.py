@@ -69,7 +69,7 @@ class Adapters(unittest.TestCase):
 
 class Template(unittest.TestCase):
     def test_it_names_the_cores_version(self):
-        version = re.match(r"<!-- reverse-ponytail core (\S+) -->", CORE).group(1)
+        version = re.match(r"<!-- assent core (\S+) -->", CORE).group(1)
         self.assertIn(f"\nCore: {version}, ", TEMPLATE)
 
     def test_it_holds_the_cores_steps_in_order(self):
@@ -79,7 +79,7 @@ class Template(unittest.TestCase):
         self.assertEqual(re.findall(r"^## (.+)$", TEMPLATE, re.M), ["Settings"] + [n + title for n, title in steps])
 
     def test_it_names_each_setting_and_adapter_of_the_core(self):
-        named = {r.key for r in keycheck.references(".reverse-ponytail/WORKFLOW.md", TEMPLATE)}
+        named = {r.key for r in keycheck.references(".assent/WORKFLOW.md", TEMPLATE)}
         wanted = {k for k in CORE_KEYS - RETIRED if k.startswith(("setting.", "adapter."))} | {"rule.plandoc"}
         self.assertEqual(sorted(wanted - named), [])
 
@@ -87,12 +87,12 @@ class Template(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
             subprocess.run(["git", "init", "-q", tmp], check=True, timeout=60, env=env)
-            os.makedirs(os.path.join(tmp, ".reverse-ponytail", "core", "adapters"))
+            os.makedirs(os.path.join(tmp, ".assent", "core", "adapters"))
             for name in ("WORKFLOW.md", "WORKFLOW-BACKGROUND.md", "CHANGES.md"):
-                shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(tmp, ".reverse-ponytail", "core"))
+                shutil.copy(os.path.join(PLUGIN, "core", name), os.path.join(tmp, ".assent", "core"))
             for file in os.listdir(ADAPTERS):
-                shutil.copy(os.path.join(ADAPTERS, file), os.path.join(tmp, ".reverse-ponytail", "core", "adapters"))
-            shutil.copy(os.path.join(PLUGIN, "templates", "WORKFLOW.md"), os.path.join(tmp, ".reverse-ponytail"))
+                shutil.copy(os.path.join(ADAPTERS, file), os.path.join(tmp, ".assent", "core", "adapters"))
+            shutil.copy(os.path.join(PLUGIN, "templates", "WORKFLOW.md"), os.path.join(tmp, ".assent"))
             r = subprocess.run(["sh", os.path.join(PLUGIN, "bin", "check-keys")], cwd=tmp,
                                capture_output=True, text=True, timeout=60, env=env)
             self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
