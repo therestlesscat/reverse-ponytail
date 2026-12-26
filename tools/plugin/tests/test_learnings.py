@@ -74,7 +74,7 @@ class Skill(unittest.TestCase):
         self.assertIn("is proposed for the core only when the owner asks for that, as `rule.proposecore` says: do not offer it", SKILL)
         self.assertNotIn("core", front(SKILL)["description"].replace("the core's rule.learnings", ""))
         readme = read(os.path.join(ROOT, "README.md"))
-        self.assertIn("only when you ask for it", readme)
+        self.assertIn("You can separately ask at any time to propose a shared core rule", readme)
         for text in (CORE, SKILL, readme):
             self.assertNotIn("also proposed for the core", text)
 
