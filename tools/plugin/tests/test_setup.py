@@ -87,12 +87,12 @@ class Skill(unittest.TestCase):
         self.assertEqual(keycheck.definitions("SKILL.md", SKILL), [])
 
 
-COPY = os.path.join(PLUGIN, "bin", "assent-copy")
+COPY = os.path.join(PLUGIN, "scripts", "assent-copy")
 
 
 @unittest.skipUnless(shutil.which("bash"), "bash is not on PATH")
 class Copy(unittest.TestCase):
-    """The command setup copies with in Claude Code, which refuses a cp that names the plugin's folder."""
+    """The script setup copies with in Claude Code, which asks before a cp from the plugin's folder even with cp allowed (#107)."""
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -112,12 +112,12 @@ class Copy(unittest.TestCase):
                       if ".git" not in os.path.relpath(d, self.root).split(os.sep) for n in ns)
 
     def test_the_skill_names_it_and_the_plugin_carries_it(self):
-        self.assertIn("`assent-copy <file in the plugin> <destination>`", SKILL)
+        self.assertIn('`"<plugin>/scripts/assent-copy" <file in the plugin> <destination>`', SKILL)
         self.assertTrue(os.access(COPY, os.X_OK))
         # The mode git records is what an installed plugin gets; this drive shows every file as executable.
-        mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "plugin/bin/assent-copy"],
+        mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "plugin/scripts/assent-copy"],
                               capture_output=True, text=True, timeout=60).stdout.split(" ")[0]
-        self.assertEqual(mode, "100755", "plugin/bin/assent-copy is not executable in git")
+        self.assertEqual(mode, "100755", "plugin/scripts/assent-copy is not executable in git")
 
     def test_it_copies_byte_for_byte_into_a_folder_or_to_a_name(self):
         for src, dest, at in (("core/WORKFLOW.md", ".assent/core/", ".assent/core/WORKFLOW.md"),
@@ -213,14 +213,21 @@ class Project(unittest.TestCase):
         self.assertTrue(read(os.path.join(PLUGIN, "core", "WORKFLOW.md")).startswith(marker))
         self.assertIn(f'"{marker}"', read(os.path.join(PLUGIN, "lib", "load.py")))
 
-    def test_each_command_it_runs_by_name_is_the_plugins(self):
-        for name in re.findall(r"`(check-settings|check-keys|assent-copy)\b", SKILL):
-            self.assertTrue(os.path.isfile(os.path.join(PLUGIN, "bin", name)), name)
-        self.assertIn("`check-settings` and `check-keys` by their names", SKILL)
+    def test_each_script_it_runs_is_the_plugins_and_is_run_by_its_path_in_claude_code(self):
+        # No bash or sh before it: "don't ask again" then covers every copy, not the one command (#107).
+        names = re.findall(r'`"<plugin>/scripts/([^"]*)"', SKILL)
+        self.assertEqual(sorted(names), ["assent-copy", "check-keys", "check-settings"])
+        self.assertEqual(sorted(os.listdir(os.path.join(PLUGIN, "scripts"))), sorted(names))
+        self.assertNotIn('bash "<plugin>', SKILL)
+
+    def test_the_plugin_has_no_bin_folder(self):
+        # claude.ai and Cowork install no plugin that has one (#107).
+        self.assertFalse(os.path.exists(os.path.join(PLUGIN, "bin")))
+        self.assertNotIn("bin/", SKILL)
 
     def test_it_starts_the_commands_through_the_launcher_in_codex(self):
         # Codex runs a command's sh entry point, and on Windows run.ps1: never python3 or py -3 (#17).
-        self.assertIn('in Codex `sh "<plugin>/bin/check-settings"`', SKILL)
+        self.assertIn('in Codex `sh "<plugin>/scripts/check-settings"` and `sh "<plugin>/scripts/check-keys"`', SKILL)
         self.assertEqual(SKILL.count('`powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/hooks/run.ps1"'), 1)
         for name in ("check-settings", "check-keys"):
             for text in (SKILL, read(os.path.join(PLUGIN, "lib", name + ".py"))):
@@ -272,7 +279,7 @@ class Project(unittest.TestCase):
             for claude, codex in itertools.product(("claude-docs", "markdown"), ("chatgpt-pages", "markdown")):
                 root, env = self.make(tmp, claude, codex)
                 for check in ("check-settings", "check-keys"):
-                    r = subprocess.run(["sh", os.path.join(PLUGIN, "bin", check)], cwd=root,
+                    r = subprocess.run(["sh", os.path.join(PLUGIN, "scripts", check)], cwd=root,
                                        capture_output=True, text=True, timeout=60, env=env)
                     self.assertEqual(r.returncode, 0, f"{claude}, {codex}, {check}: {r.stdout}{r.stderr}")
 

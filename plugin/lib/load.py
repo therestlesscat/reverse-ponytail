@@ -567,7 +567,7 @@ def run():
         check = (f"run powershell -NoProfile -ExecutionPolicy Bypass -File \"{root_env}/hooks/run.ps1\" check-settings "
                  "in the project")
     else:
-        check = f"run sh \"{root_env}/bin/check-settings\" in the project"
+        check = f"run sh \"{root_env}/scripts/check-settings\" in the project"
     said = replace_copy(codex, setup)
     pending = uncommitted()
     if pending:

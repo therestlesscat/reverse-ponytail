@@ -356,15 +356,15 @@ class PowerShell(unittest.TestCase):
 class Shipped(unittest.TestCase):
     """The launchers keep LF endings in a Windows checkout, and run.sh is POSIX sh."""
 
-    def test_the_launchers_keep_lf_endings(self):
-        for path in ("plugin/hooks/run.sh", "plugin/hooks/run.ps1"):
+    def test_the_launchers_and_the_copy_keep_lf_endings(self):
+        for path in ("plugin/hooks/run.sh", "plugin/hooks/run.ps1", "plugin/scripts/assent-copy"):
             r = subprocess.run(["git", "-C", ROOT, "check-attr", "eol", "--", path], capture_output=True, text=True,
                                timeout=60)
             self.assertTrue(r.stdout.strip().endswith("eol: lf"), r.stdout)
 
     def test_the_entry_points_are_executable_and_keep_lf_endings(self):
         for name in ("check-settings", "check-keys"):
-            path = f"plugin/bin/{name}"
+            path = f"plugin/scripts/{name}"
             mode = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", path], capture_output=True, text=True,
                                   timeout=60).stdout.split(" ")[0]
             self.assertEqual(mode, "100755", f"{path} is not executable in git")
@@ -372,6 +372,19 @@ class Shipped(unittest.TestCase):
                 r = subprocess.run(["git", "-C", ROOT, "check-attr", "eol", "--", p], capture_output=True, text=True,
                                    timeout=60)
                 self.assertTrue(r.stdout.strip().endswith("eol: lf"), r.stdout)
+
+    @unittest.skipIf(os.name == "nt", "a script is not run by its path alone on Windows")
+    def test_each_script_runs_by_its_path_with_a_space_in_it(self):
+        # As setup runs them in Claude Code (#107); outside a git project each says so, once it has started.
+        with tempfile.TemporaryDirectory() as tmp:
+            plugin = os.path.join(tmp, "the plugin")
+            shutil.copytree(os.path.join(ROOT, "plugin"), plugin)
+            env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+            for name in sorted(os.listdir(os.path.join(plugin, "scripts"))):
+                args = ["core/LOOP.md", "x"] if name == "assent-copy" else []
+                r = subprocess.run([os.path.join(plugin, "scripts", name), *args], cwd=tmp, capture_output=True, text=True,
+                                   timeout=60, env=dict(env, PYTHONDONTWRITEBYTECODE="1"))
+                self.assertIn("no git project here", r.stderr, name)
 
     def test_run_sh_parses_as_posix_sh(self):
         dash = shutil.which("dash")

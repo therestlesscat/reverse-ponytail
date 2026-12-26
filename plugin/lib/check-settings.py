@@ -2,8 +2,8 @@
 """The settings check (#24, part 4): a project's .assent/settings.json, and its
 settings.local.json if there is one, against the plugin's key table.
 
-    check-settings                                in Claude Code, by its name
-    sh <plugin>/bin/check-settings                in Codex
+    <plugin>/scripts/check-settings               in Claude Code
+    sh <plugin>/scripts/check-settings            in Codex
     powershell -NoProfile -ExecutionPolicy Bypass -File <plugin>/hooks/run.ps1 check-settings
                                               on Windows
 

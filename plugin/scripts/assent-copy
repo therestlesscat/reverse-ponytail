@@ -3,12 +3,12 @@
 #
 #     assent-copy <file in the plugin> <destination in the project>
 #
-# Claude Code puts a plugin's bin/ on its shell's PATH, and refuses a cp that names the plugin's own
-# folder as an edit of a sensitive file; this names only the project's path. The file is given
-# relative to the plugin's folder (core/WORKFLOW.md), the destination relative to the project's top
-# folder, the one git finds where it runs; a destination that is a folder, or ends in /, gets the
-# file's own name, and its folders are made. It never overwrites, and takes no path with a `..` part
-# or a leading /. A link inside the project is followed. Exit 1 on a refusal.
+# Claude Code runs it by its path, "<plugin>/scripts/assent-copy", with no bash before it: one "don't ask
+# again" then covers every copy, where a cp from the plugin's folder asks even with cp allowed (#107).
+# The file is given relative to the plugin's folder (core/WORKFLOW.md), the destination relative to the
+# project's top folder, the one git finds where it runs; a destination that is a folder, or ends in /,
+# gets the file's own name, and its folders are made. It never overwrites, and takes no path with a `..`
+# part or a leading /. A link inside the project is followed. Exit 1 on a refusal.
 
 plugin=$(cd "$(dirname "$0")/.." && pwd) || exit 1
 fail() { printf 'assent-copy: %s\n' "$1" >&2; exit 1; }

@@ -40,8 +40,8 @@ class Case(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         top = os.path.realpath(self.tmp.name)
-        self.bin = os.path.join(top, "plugin", "bin")
-        for folder, names in (("bin", ("check-keys",)), ("lib", ("keycheck.py", "reader.py", "check-keys.py")),
+        self.scripts = os.path.join(top, "plugin", "scripts")
+        for folder, names in (("scripts", ("check-keys",)), ("lib", ("keycheck.py", "reader.py", "check-keys.py")),
                               ("hooks", ("run.sh",))):
             os.makedirs(os.path.join(top, "plugin", folder))
             for name in names:
@@ -67,7 +67,7 @@ class Case(unittest.TestCase):
             f.write(text)
 
     def run_check(self, cwd=None):
-        return subprocess.run(["sh", os.path.join(self.bin, "check-keys")], cwd=cwd or self.root,
+        return subprocess.run(["sh", os.path.join(self.scripts, "check-keys")], cwd=cwd or self.root,
                               capture_output=True, text=True, timeout=60, env=clean_env())
 
 
@@ -212,25 +212,25 @@ class CoresOwnRepository(Case):
         self.assertEqual(r.stdout, f"{LOCAL}:4: rule.kyes is not defined in core/WORKFLOW.md\n")
 
     def test_this_repository(self):
-        r = subprocess.run(["sh", os.path.join(ROOT, "plugin", "bin", "check-keys")], cwd=ROOT,
+        r = subprocess.run(["sh", os.path.join(ROOT, "plugin", "scripts", "check-keys")], cwd=ROOT,
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
 
 class Command(Case):
     def test_outside_a_git_project_it_exits_2(self):
-        r = self.run_check(self.bin)
+        r = self.run_check(self.scripts)
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
         self.assertIn("no git project here", r.stderr)
 
     def test_an_argument_exits_2(self):
-        r = subprocess.run(["sh", os.path.join(self.bin, "check-keys"), "--staged"], cwd=self.root,
+        r = subprocess.run(["sh", os.path.join(self.scripts, "check-keys"), "--staged"], cwd=self.root,
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual(r.returncode, 2)
 
     def test_it_writes_no_cache_into_the_plugin(self):
         self.run_check()
-        self.assertFalse(os.path.exists(os.path.join(self.bin, "__pycache__")))
+        self.assertFalse(os.path.exists(os.path.join(self.scripts, "__pycache__")))
 
 
 if __name__ == "__main__":

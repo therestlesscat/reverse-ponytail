@@ -36,7 +36,7 @@ class Case(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         top = os.path.realpath(self.tmp.name)
         self.plugin = os.path.join(top, "plugin")
-        for folder, names in (("bin", ("check-settings",)), ("lib", ("settings.py", "check-settings.py")),
+        for folder, names in (("scripts", ("check-settings",)), ("lib", ("settings.py", "check-settings.py")),
                               ("hooks", ("run.sh",))):
             os.makedirs(os.path.join(self.plugin, folder))
             for name in names:
@@ -215,7 +215,7 @@ class Merge(Case):
 
 class Command(Case):
     def run_check(self, cwd):
-        return subprocess.run(["sh", os.path.join(self.plugin, "bin", "check-settings")], cwd=cwd,
+        return subprocess.run(["sh", os.path.join(self.plugin, "scripts", "check-settings")], cwd=cwd,
                               capture_output=True, text=True, timeout=60, env=clean_env())
 
     def test_it_prints_the_merged_result(self):
@@ -239,7 +239,7 @@ class Command(Case):
         self.assertEqual(r.stdout, f"{C}: gates is not a key the settings know\n")
 
     def test_an_argument_reaches_the_program_through_its_entry_point(self):
-        r = subprocess.run(["sh", os.path.join(self.plugin, "bin", "check-settings"), "--bogus"], cwd=self.root,
+        r = subprocess.run(["sh", os.path.join(self.plugin, "scripts", "check-settings"), "--bogus"], cwd=self.root,
                            capture_output=True, text=True, timeout=60, env=clean_env())
         self.assertEqual(r.returncode, 2, r.stdout + r.stderr)
 
@@ -253,10 +253,10 @@ class Command(Case):
         env = {k: v for k, v in clean_env().items() if k not in ("PYTHONDONTWRITEBYTECODE", "PYTHONPYCACHEPREFIX")}
         # The program itself, as the launcher does not start it here, and through its entry point (#17).
         for command in ([sys.executable, os.path.join(self.plugin, "lib", "check-settings.py")],
-                        ["sh", os.path.join(self.plugin, "bin", "check-settings")]):
+                        ["sh", os.path.join(self.plugin, "scripts", "check-settings")]):
             r = subprocess.run(command, cwd=self.root, capture_output=True, text=True, timeout=60, env=env)
             self.assertEqual(r.returncode, 0, r.stderr)
-            for folder in ("bin", "lib"):
+            for folder in ("scripts", "lib"):
                 self.assertFalse(os.path.exists(os.path.join(self.plugin, folder, "__pycache__")), folder)
 
 

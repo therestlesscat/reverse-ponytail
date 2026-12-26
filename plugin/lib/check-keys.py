@@ -2,8 +2,8 @@
 """The key check on a project (#24, part 4): every key the project's local workflow and its copy of
 the core define or name holds together.
 
-    check-keys                                in Claude Code, by its name
-    sh <plugin>/bin/check-keys                in Codex
+    <plugin>/scripts/check-keys               in Claude Code
+    sh <plugin>/scripts/check-keys            in Codex
     powershell -NoProfile -ExecutionPolicy Bypass -File <plugin>/hooks/run.ps1 check-keys
                                               on Windows
 

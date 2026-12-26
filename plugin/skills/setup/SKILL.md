@@ -10,7 +10,7 @@ The owner started this; never start it yourself. It writes files into the projec
 
 ## 1. The plugin and the project
 
-- The plugin's folder holds `core/`, `adapters/`, `templates/`, `bin/` and `LICENSE`. In Claude Code it is `${CLAUDE_PLUGIN_ROOT}`, which Claude Code fills in as a path. Where that is still a name in braces, not a path, as in Codex, the plugin's folder is two folders above the folder that holds this file; where that folder is not known, it is the one folder matching `${CODEX_HOME:-$HOME/.codex}/plugins/cache/assent/assent/*/`, written in PowerShell on Windows. Your shell sets no variable for it: write the path out. Below, `<plugin>` is that folder. In Claude Code, read the plugin's files with the Read tool, not the shell: a shell command that names the plugin's folder asks the owner's approval each time.
+- The plugin's folder holds `core/`, `adapters/`, `templates/`, `scripts/` and `LICENSE`. In Claude Code it is `${CLAUDE_PLUGIN_ROOT}`, which Claude Code fills in as a path. Where that is still a name in braces, not a path, as in Codex, the plugin's folder is two folders above the folder that holds this file; where that folder is not known, it is the one folder matching `${CODEX_HOME:-$HOME/.codex}/plugins/cache/assent/assent/*/`, written in PowerShell on Windows. Your shell sets no variable for it: write the path out. Below, `<plugin>` is that folder. In Claude Code, read the plugin's files with the Read tool, not the shell.
 - The project is the top folder git finds where the session runs (`git rev-parse --show-toplevel`). With no git project there, say so and stop.
 - The core's version is on the first line of `<plugin>/core/WORKFLOW.md`, `<!-- assent core <version> -->`; the plugin's is `version` in `<plugin>/.claude-plugin/plugin.json`. Open with both: `assent setup for this project (core <version>, plugin <version>)`.
 - A project whose `plugin/core/WORKFLOW.md` opens with `<!-- assent core ` keeps the core itself, as assent's own repository does: its sessions load the `LOOP.md` beside that file. There, make no copy and no adapters, leave `CLAUDE.md` and `AGENTS.md` as they are, say why, and offer the rest of step 4.
@@ -52,7 +52,7 @@ Nothing else is asked. The local workflow's other settings stay "to be written" 
 
 Show each file before it is written: a file setup writes, whole; a file it adds lines to, the lines and where they go; a file it copies, its source and size. Write each on the owner's yes, one by one, or all on one yes when the owner says so.
 
-A copy is made by a command, never retyped. In Claude Code it is `assent-copy <file in the plugin> <destination>`, run by its name, as the plugin puts its `bin/` on the shell's path: Claude Code refuses a `cp` that names the plugin's folder, as an edit of a sensitive file. The file is named from the plugin's folder (`core/WORKFLOW.md`), the destination from the project's top folder, and a destination that ends in `/` gets the file's own name. In Codex it is the shell's own copy command, from `<plugin>`, never over a file that is there.
+A copy is made by a command, never retyped. In Claude Code it is `"<plugin>/scripts/assent-copy" <file in the plugin> <destination>`, with no `bash` or `sh` before it, and never `cp`. The file is named from the plugin's folder (`core/WORKFLOW.md`), the destination from the project's top folder, and a destination that ends in `/` gets the file's own name. In Codex it is the shell's own copy command, from `<plugin>`, never over a file that is there.
 
 1. `.assent/core/WORKFLOW.md`, `.assent/core/LOOP.md`, `.assent/core/WORKFLOW-BACKGROUND.md` and `.assent/core/CHANGES.md`: copied from `<plugin>/core/`; and `.assent/core/LICENSE`, the license the files in that folder are under, copied from `<plugin>/LICENSE`.
 2. `.assent/core/adapters/`: copied from `<plugin>/adapters/`: `testrun-command.md`, and `plandoc-<name>.md` for each agent's plan doc, `<name>` being `claude-docs`, `chatgpt-pages` or `markdown`.
@@ -103,7 +103,7 @@ A copy is made by a command, never retyped. In Claude Code it is `assent-copy <f
 
 ## 5. The checks
 
-In the project, run the settings check and the key check: in Claude Code `check-settings` and `check-keys` by their names, as for the copy; in Codex `sh "<plugin>/bin/check-settings"` and `sh "<plugin>/bin/check-keys"`, and on Windows `powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/hooks/run.ps1"` followed by `check-settings` or `check-keys`. Give each result. Where they say Python 3.8 or newer was not found (exit 3), say the two checks were skipped for that, once, with what to install, and go on.
+In the project, run the settings check and the key check: in Claude Code `"<plugin>/scripts/check-settings"` and `"<plugin>/scripts/check-keys"`, as for the copy; in Codex `sh "<plugin>/scripts/check-settings"` and `sh "<plugin>/scripts/check-keys"`, and on Windows `powershell -NoProfile -ExecutionPolicy Bypass -File "<plugin>/hooks/run.ps1"` followed by `check-settings` or `check-keys`. Give each result. Where they say Python 3.8 or newer was not found (exit 3), say the two checks were skipped for that, once, with what to install, and go on.
 
 ## 6. The end
 

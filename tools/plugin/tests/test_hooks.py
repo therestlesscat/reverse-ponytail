@@ -107,7 +107,7 @@ class Bash(unittest.TestCase):
     def stdin(self, cwd):
         return json.dumps({"session_id": "s", "hook_event_name": "SessionStart", "source": "startup", "cwd": cwd})
 
-    check = 'run sh "/plugin/bin/check-settings" in the project'  # the settings check as Codex runs it (#17)
+    check = 'run sh "/plugin/scripts/check-settings" in the project'  # the settings check as Codex runs it (#17)
 
     def run_hook(self, cwd=None, plugin_root="/plugin", claude_plugin_root=None, here=ROOT, stdin=None):
         """The hook run as Codex runs it: PLUGIN_ROOT and CLAUDE_PLUGIN_ROOT both set to the plugin's folder."""

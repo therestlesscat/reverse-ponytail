@@ -277,8 +277,7 @@ class Hooks(LeakCase):
                 f.write(body)
             os.chmod(os.path.join(hooks, name), 0o755)
         with open(os.path.join(root, ".git", "info", "exclude"), "a", encoding="utf-8") as f:
-            f.write("/.githooks/\n/tools/python\n/tools/retention/*.py\n/tools/retention/pre-*\n/tools/retention/commit-msg\n"
-                    "/plugin/bin/\n")
+            f.write("/.githooks/\n/tools/python\n/tools/retention/*.py\n/tools/retention/pre-*\n/tools/retention/commit-msg\n")
         self.remote = os.path.join(self.repos.tmp.name, "remote.git")
         git(self.repos.tmp.name, "init", "-q", "--bare", self.remote)
         self.run_git("remote", "add", "origin", self.remote)

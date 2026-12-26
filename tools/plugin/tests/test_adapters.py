@@ -93,7 +93,7 @@ class Template(unittest.TestCase):
             for file in os.listdir(ADAPTERS):
                 shutil.copy(os.path.join(ADAPTERS, file), os.path.join(tmp, ".assent", "core", "adapters"))
             shutil.copy(os.path.join(PLUGIN, "templates", "WORKFLOW.md"), os.path.join(tmp, ".assent"))
-            r = subprocess.run(["sh", os.path.join(PLUGIN, "bin", "check-keys")], cwd=tmp,
+            r = subprocess.run(["sh", os.path.join(PLUGIN, "scripts", "check-keys")], cwd=tmp,
                                capture_output=True, text=True, timeout=60, env=env)
             self.assertEqual((r.returncode, r.stdout), (0, ""), r.stderr)
 
