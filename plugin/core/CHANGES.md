@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `assent#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.28.0.164
+
+A lesson of moving projects to the plugin's new name: a change no diff shows is the owner's to make.
+
+- Added [rule.visiblechange](WORKFLOW.md#rule.visiblechange): nothing is changed where the owner's diff does not show it, such as in `.git` or outside the project, unless they ask for it, and `LOOP.md` gives this in short, as it holds at any moment; its case is added to step 2, Write the plan. From assent#102.
+
 ## 0.27.2.162
 
 The plugin is named assent. Until this version it was named reverse-ponytail, and so were its repository, the project's folder and its commands; earlier sections give them under the new name. The issues are the same ones, under the same numbers.

@@ -45,6 +45,7 @@ A piece is a sentence of a source workflow, or a clause of a rule cut at a comma
 | --- | --- | --- | --- | --- | --- | --- |
 | Its heading | `mm.step.2`: heading; `ar.step.2`: heading | 1 | 0 | 0 | 0 | 1 |
 | [rule.askfirst](../plugin/core/WORKFLOW.md#rule.askfirst) | `mm.rule.2.1`; `ar.rule.2.1` | 4 | 0 | 0 | 0 | 4 |
+| [rule.visiblechange](../plugin/core/WORKFLOW.md#rule.visiblechange) | No source piece | 0 | 0 | 0 | 0 | 0 |
 | [rule.approvedplan](../plugin/core/WORKFLOW.md#rule.approvedplan) | `mm.rule.2.2`; `ar.rule.2.2` | 3 | 0 | 0 | 2 | 3 |
 | [rule.plancontents](../plugin/core/WORKFLOW.md#rule.plancontents) | `mm.rule.2.3`; `ar.rule.2.3` | 10 | 1 | 4 | 0 | 10 |
 | [rule.settingchange](../plugin/core/WORKFLOW.md#rule.settingchange) | `mm.rule.2.4`; `ar.rule.2.4` | 0 | 2 | 0 | 0 | 0 |

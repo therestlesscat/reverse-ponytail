@@ -1,4 +1,4 @@
-<!-- assent core 0.27.2.162 -->
+<!-- assent core 0.28.0.164 -->
 # The loop: from an issue to a commit
 Every change goes through these steps, in this order. This file is what a session always holds: the steps, and the rules that hold at any moment. Each step's own rules are in `WORKFLOW.md`, beside this file, which no session loads. A number in a rule is a default: the local workflow may set another. The plan doc is a Claude Doc in Claude Code and a ChatGPT Page in Codex, which does what a rule says of a tab, a revision or an export by its own means.
 
@@ -26,6 +26,7 @@ The project's own rules, and the values of the settings and adapters, are in `.a
 ## At any moment
 Each of these is a rule of `WORKFLOW.md` in short; where the two differ, that file holds.
 - **rule.askfirst:** No code change unless asked. Say what you are about to change, and ask, before changing it. Suggest improvements only when invited.
+- **rule.visiblechange:** Nothing is changed where the owner's diff does not show it - in `.git`, a git-ignored file, a machine-wide setting, outside the project - unless they ask for it, or say yes to it named on its own. What git's commands and the project's own build and tests write, and the agent's own notes and work files, are not meant.
 - **rule.approvedplan:** No change without an approved plan. An ask to start on an issue asks for a plan, not code.
 - **rule.explicityes:** A proposal needs an explicit yes. Moving on to something else is not one.
 - **rule.answersnotyes:** Answered questions are not a yes to build.
