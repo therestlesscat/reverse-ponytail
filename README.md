@@ -2,7 +2,7 @@
 
 Assent is a plugin for Claude Code and Codex that puts you in charge of planning and committing changes. You approve the plan before the agent writes code, and you review the staged changes before it commits. In the standard workflow, a fresh agent reviews both the plan and the implementation before you do.
 
-[Install](#install) · [Set up a project](#set-up-a-project) · [Update](#update) · [Migrate from Reverse Ponytail](#migrate-from-reverse-ponytail) · [Troubleshooting](#troubleshooting)
+[Install](#install) · [Set up a project](#set-up-a-project) · [Update](#update) · [Troubleshooting](#troubleshooting)
 
 ![The standard Assent workflow. A fresh agent reviews the plan before you approve it and the tested change before you finish your review. A push requires a separate request.](docs/images/assent-workflow.png)
 
@@ -27,8 +27,6 @@ Suppose a user requests the same download twice. You choose how the app should r
 ## Install
 
 Use **Python 3.8 or newer**. On Windows, Claude Code also needs **Git for Windows** for Git Bash. Codex on Windows needs Git but can run without Git Bash. Both clients install only the `plugin/` directory.
-
-Already using the old plugin? Follow the [migration guide](#migrate-from-reverse-ponytail) first.
 
 ### Claude Code
 
@@ -175,63 +173,6 @@ codex plugin marketplace upgrade assent
 ```
 
 Start a new session, [trust the hook again](#codex), then start another session to use it.
-
-## Migrate from Reverse Ponytail
-
-The plugin used the name `reverse-ponytail` until version `0.27.2`. The old installation cannot update to Assent automatically.
-
-> [!WARNING]
-> Everyone working on the project should replace the plugin **before pulling the commit that moves the project**. The old plugin cannot find a migrated project.
-
-### 1. Replace the plugin
-
-<details>
-<summary><strong>Claude Code migration</strong></summary>
-
-First uninstall the old plugin in each project where you installed it with a project or local scope. Use the original scope, replacing `project` with `local` where applicable. Continue if Claude Code says the plugin is missing, which can happen after an update.
-
-```sh
-claude plugin uninstall reverse-ponytail@reverse-ponytail --scope project
-```
-
-Replace the marketplace once.
-
-```sh
-claude plugin marketplace remove reverse-ponytail
-claude plugin marketplace add therestlesscat/assent
-```
-
-Install once for all projects, or repeat inside each scoped project with the original scope option.
-
-```sh
-claude plugin install assent@assent
-```
-
-Remove any leftover entry ending in `@reverse-ponytail` from `.claude/settings.json` or `.claude/settings.local.json`.
-
-</details>
-
-<details>
-<summary><strong>Codex migration</strong></summary>
-
-```sh
-codex plugin remove reverse-ponytail@reverse-ponytail
-codex plugin marketplace remove reverse-ponytail
-codex plugin marketplace add therestlesscat/assent
-codex plugin add assent@assent
-```
-
-[Trust the loading hook](#codex) using `/hooks`.
-
-</details>
-
-### 2. Move each project
-
-Run [setup](#set-up-a-project) in each existing project. It previews the folder move from `.reverse-ponytail/` to `.assent/`, the ignore rules, and updated references in `CLAUDE.md`, `AGENTS.md` and the local workflow. Approve the changes to proceed. Until then, Assent reports the old folder at every session start and stays inactive in that project.
-
-### 3. Move local settings in other clones
-
-Move your own `.reverse-ponytail/settings.local.json` to `.assent/`. Startup reminders continue until you do. **Keep this file out of commits on older branches.** Their ignore rules may leave the moved file visible as a new file.
 
 ## Troubleshooting
 
