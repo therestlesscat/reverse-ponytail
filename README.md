@@ -126,11 +126,15 @@ The hook stays quiet when no action is needed. It ignores unrelated uncommitted 
 
 </details>
 
-## Before clearing a session
+## Turn a correction into a rule with `learnings`
 
-Run `/assent:learnings` in Claude Code or `$assent:learnings` in Codex before `/clear`. You initiate this step. Under `rule.learnings`, the agent proposes each lesson in one line and suggests a destination in the local workflow, `AGENTS.md` or memory. You approve what gets written.
+Before `/clear`, run **`/assent:learnings` in Claude Code** or **`$assent:learnings` in Codex**. You start this step. The agent proposes one line per lesson and suggests where it belongs. You choose what to save.
 
-![You ask for lessons, the agent proposes them, and you approve which ones to keep in the local workflow, AGENTS.md or memory for future sessions.](docs/images/assent-learnings.png)
+![A fix arrives after review. You run Assent’s learnings command, approve the proposed rule, and the agent saves it to the local workflow. Approved lessons can go to the local workflow, AGENTS.md or memory. A later session reads the rule and asks before committing a late fix.](docs/images/assent-learnings.png)
+
+*The three-minute gap comes from [issue #77](https://github.com/therestlesscat/assent/issues/77). The example illustrates how you could capture that lesson with `learnings` in your own project.*
+
+Under `rule.learnings`, a lesson can go into the project’s local workflow, `AGENTS.md` or memory. Saving a project rule in the local workflow makes it available to future sessions, even if you switch between Claude Code and Codex.
 
 You can separately ask at any time to propose a shared core rule. The agent checks `rule.corefit`, searches this repository's existing issues, and shows you the full issue text. It files the proposal only with your approval.
 
