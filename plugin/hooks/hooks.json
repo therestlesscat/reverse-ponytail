@@ -10,6 +10,7 @@
             "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/run.sh\" load",
             "commandWindows": "powershell -NoProfile -ExecutionPolicy Bypass -File \"${CLAUDE_PLUGIN_ROOT}/hooks/run.ps1\" load",
             "timeout": 30,
+            "statusMessage": "Loading assent's workflow",
             "additionalContextLimit": 0
           }
         ]

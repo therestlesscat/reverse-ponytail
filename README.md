@@ -26,7 +26,7 @@ codex plugin marketplace add therestlesscat/assent
 codex plugin add assent@assent
 ```
 
-Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, choose assent's session-start hook and trust it. It takes effect in the next session you start. Codex asks for this again after every update of the plugin, as it trusts the plugin's files as a whole. Until it is trusted, Codex is not handed the project's workflow, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
+Then trust the plugin's hook, as Codex runs none until you do: start `codex`, type `/hooks`, open SessionStart, choose "Loading assent's workflow" and trust it. It takes effect in the next session you start. Codex asks for this again after every update of the plugin, as it trusts the plugin's files as a whole. Until it is trusted, Codex is not handed the project's workflow, and `codex exec` does not say so; a session then reads the files `AGENTS.md` names, as [At a session's start](#at-a-sessions-start) says.
 
 Either agent installs the `plugin/` folder only.
 

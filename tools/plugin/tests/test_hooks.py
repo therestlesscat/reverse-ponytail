@@ -1472,6 +1472,9 @@ class Entry(unittest.TestCase):
         [entry] = group["hooks"]
         self.assertEqual(entry["additionalContextLimit"], 0)
         self.assertEqual(entry["timeout"], 30)
+        self.assertEqual(entry.get("statusMessage"), "Loading assent's workflow")  # its name in Codex's /hooks (#105)
+        with open(os.path.join(ROOT, "README.md"), encoding="utf-8") as f:
+            self.assertTrue(f'choose "{entry["statusMessage"]}" and trust it' in f.read(), "README.md gives the hook another name")
         self.assertEqual(entry["command"], 'sh "${CLAUDE_PLUGIN_ROOT}/hooks/run.sh" load')
         self.assertEqual(entry["commandWindows"],
                          'powershell -NoProfile -ExecutionPolicy Bypass -File "${CLAUDE_PLUGIN_ROOT}/hooks/run.ps1" load')
