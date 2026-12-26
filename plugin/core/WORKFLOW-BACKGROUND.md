@@ -151,6 +151,7 @@ The loop's first rules were learned in two projects that used it before this plu
 *Learned in assent, from 2026-12-25:*
 - **[rule.questions](WORKFLOW.md#rule.questions): a question with a long text under it (assent#100).** A message gave the results of a trial, asked which of three ways to go on, and then quoted a comment for an issue whole, 31 lines of it. The owner had to ask what the question was, and asked that a question come last, with everything else above it.
 - **[rule.visiblechange](WORKFLOW.md#rule.visiblechange): a line in git's own ignore list (assent#102).** A plan moved a project's folder, and with it a file git ignores that holds one machine's own values. On a branch from before the move, git listed that file as new. The plan offered to add a line to `.git/info/exclude`, which hides the file on every branch of that clone, shown with the other lines before the owner's yes. The owner turned it down: no diff shows a change there, so the user cannot see that it was made. The move names the branches that list the file instead.
+- **[rule.movesearch](WORKFLOW.md#rule.movesearch): a file git ignores, moved with its folder (assent#102).** A plan moved a project's folder, with a file in it that git ignores and that holds one machine's own values, and was tried in the clone that moves alone. Its review found the file listed as new, ready to be committed, in another clone that took in the move, on a branch from before it, and where the ignore rule named the whole folder.
 
 <a id="background.planreview"></a>
 ## 3. Plan review

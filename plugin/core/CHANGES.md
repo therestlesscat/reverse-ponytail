@@ -2,6 +2,12 @@
 
 From 0.2.0 on, a version's section has one line for each rule, setting or adapter it touches: `Added`, `Changed`, `Retired` or `Background` first, then the key as the line's first link, then what changed and the issue it came from, as `assent#N`. A session's start reads the `Added`, `Changed` and `Retired` lines newer than a project's local workflow, and lists the local rules that name their keys ([rule.coreupdate](WORKFLOW.md#rule.coreupdate)). `Background` is for a change to a rule's background, to its closing pointer, or to text no rule holds, such as this opening: it lists nothing. A change to a rule's own words, even one that asks nothing new, is a `Changed` line with the rule as its first key, so that the update check lists the local rules that name it. A `Background` line may name every rule of one step, when a change touches them all alike, as a move of a step's backgrounds does.
 
+## 0.28.1.165
+
+A lesson of moving a project's folder: a file git ignores moves with it, and can come out as new somewhere else.
+
+- Changed [rule.movesearch](WORKFLOW.md#rule.movesearch): a move that takes along a file git ignores is tried in another clone, on a branch from before it, and where the ignore rule is wider than that file; its case is added to step 2, Write the plan. From assent#102.
+
 ## 0.28.0.164
 
 A lesson of moving projects to the plugin's new name: a change no diff shows is the owner's to make.
