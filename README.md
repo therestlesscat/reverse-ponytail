@@ -73,7 +73,7 @@ A project set up before keeps its files in `.reverse-ponytail/`. assent does not
 
 ## Updating
 
-In Claude Code the plugin is updated only when you ask, as automatic updates are off for a marketplace added this way. In the project:
+In Claude Code the plugin is updated only when you ask, as automatic updates are off for a marketplace added this way. To turn them on, type `/plugin`, open the Marketplaces tab, select `assent` and choose "Turn on auto-update". The plugin's own page, under Installed, has no such entry. Claude Code then fetches a new version in the background, within about ten minutes of a session's first message. To update by hand, in the project:
 
 ```sh
 claude plugin marketplace update assent
