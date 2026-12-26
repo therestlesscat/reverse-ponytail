@@ -63,6 +63,21 @@ class Skill(unittest.TestCase):
         # What goes public is seen first, mid-task too.
         self.assertIn("quoted whole with the local rule's text, and posted only once the owner says yes", rule)
 
+    def test_nothing_is_proposed_for_the_core_unless_the_owner_asks(self):
+        # Until core 0.28.4.169 a learnings round drafted the issue unasked, and one yes wrote the lessons and posted it.
+        def rule(key):
+            return re.search(rf'\*\*{re.escape(key)}:\*\* (.*)', CORE).group(1)
+        self.assertIn("is proposed for the core only when the owner asks for that: the agent does not offer it", rule("rule.proposecore"))
+        self.assertIn("written on the same yes, where it is not there yet, and ends", rule("rule.proposecore"))
+        self.assertIn("is proposed for the core only when the owner asks", rule("rule.learnings"))
+        self.assertIn("A lesson of the loop is not such a finding", rule("rule.ownfinding"))
+        self.assertIn("is proposed for the core only when the owner asks for that, as `rule.proposecore` says: do not offer it", SKILL)
+        self.assertNotIn("core", front(SKILL)["description"].replace("the core's rule.learnings", ""))
+        readme = read(os.path.join(ROOT, "README.md"))
+        self.assertIn("only when you ask for it", readme)
+        for text in (CORE, SKILL, readme):
+            self.assertNotIn("also proposed for the core", text)
+
     def test_it_follows_the_local_rules_that_change_the_core_rule(self):
         # A local rule may change rule.learnings, as this repository's localrule.11.noremoval does (#5's build review).
         self.assertIn("as any rule of the local workflow that changes it says", SKILL)

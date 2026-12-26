@@ -145,9 +145,9 @@ The plugin's loading hook runs at a session's start, after `/clear` and after ea
 
 ## Before `/clear`
 
-Type `/assent:learnings` in Claude Code, `$assent:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md` or memory, written on your yes. A lesson of the loop any project would need is also proposed for the core, as an issue on this repository, filed on your yes. An agent never starts it on its own.
+Type `/assent:learnings` in Claude Code, `$assent:learnings` in Codex, to have the session's learnings proposed, as the core's `rule.learnings` says: one line each, to the local workflow, `AGENTS.md` or memory, written on your yes. An agent never starts it on its own.
 
-You can also ask an agent at any time to propose a rule for the core. It checks whether the rule belongs there, as the core's `rule.corefit` says, searches the issues already here, and shows you the issue's whole text before filing it.
+A rule is proposed for the core, as an issue on this repository, only when you ask for it, which you can do at any time. The agent then checks whether it belongs there, as the core's `rule.corefit` says, searches the issues already here, and shows you the issue's whole text before filing it on your yes.
 
 ## The owner's review
 
